@@ -1,0 +1,222 @@
+{% extends "switching/base_switching.html" %}
+{% load static %}
+
+{% block title %}Hoja Switching - Operaciones{% endblock %}
+
+{% block switching_content %}
+
+<!-- FILTERS -->
+<div class="sw-card">
+    <div class="sw-card-header">
+        <div class="sw-card-title">
+            <i class="fas fa-filter"></i>
+            Filtros de Búsqueda
+        </div>
+        <a href="{% url 'switching:listado' %}" class="sw-btn sw-btn-outline">
+            <i class="fas fa-redo"></i>
+            Reiniciar
+        </a>
+    </div>
+    
+    <form method="get" class="sw-filters" style="background: transparent; border: none; padding: 0; margin: 0;">
+        <div class="sw-filter-group">
+            <label class="sw-filter-label">Puesto</label>
+            <select name="puesto" class="sw-filter-select">
+                <option value="">Todos</option>
+                <option value="1">Puesto 1</option>
+                <option value="2">Puesto 2</option>
+                <option value="3">Puesto 3</option>
+            </select>
+        </div>
+        
+        <div class="sw-filter-group">
+            <label class="sw-filter-label">Fecha Desde</label>
+            <input type="date" name="fecha_desde" class="sw-filter-input">
+        </div>
+        
+        <div class="sw-filter-group">
+            <label class="sw-filter-label">Fecha Hasta</label>
+            <input type="date" name="fecha_hasta" class="sw-filter-input">
+        </div>
+        
+        <div class="sw-filter-group">
+            <label class="sw-filter-label">Bloque</label>
+            <select name="bloque" class="sw-filter-select">
+                <option value="">Todos</option>
+            </select>
+        </div>
+        
+        <div class="sw-filter-group">
+            <label class="sw-filter-label">Estado</label>
+            <select name="estado" class="sw-filter-select">
+                <option value="">Todos</option>
+                <option value="cerrados">Solo Cerrados</option>
+                <option value="abiertos">Solo Abiertos</option>
+                <option value="arrastre">Solo Arrastre</option>
+            </select>
+        </div>
+        
+        <div class="sw-filter-group">
+            <label class="sw-filter-label">Interruptor</label>
+            <input type="text" name="interruptor" class="sw-filter-input" placeholder="Buscar...">
+        </div>
+        
+        <div class="sw-filter-group" style="justify-content: flex-end;">
+            <button type="submit" class="sw-btn sw-btn-primary">
+                <i class="fas fa-search"></i>
+                Filtrar
+            </button>
+        </div>
+    </form>
+</div>
+
+<!-- RESULTS -->
+{% if not data %}
+<div class="sw-empty">
+    <div class="sw-empty-icon">🔍</div>
+    <div class="sw-empty-title">Sin resultados</div>
+    <div class="sw-empty-text">No se encontraron operaciones de switching para los filtros seleccionados.</div>
+    <a href="{% url 'switching:listado' %}" class="sw-btn sw-btn-primary" style="margin-top: 20px;">
+        <i class="fas fa-list"></i>
+        Ver todos los registros
+    </a>
+</div>
+{% else %}
+
+<!-- STATS -->
+<div class="sw-stats" style="background: white; border: 1px solid #e2e8f0; margin-bottom: 24px;">
+    <div class="sw-stat">
+        <span class="sw-stat-value" style="color: #3b82f6;">{{ data|length }}</span>
+        <span class="sw-stat-label">Operaciones</span>
+    </div>
+    <div class="sw-stat">
+        <span class="sw-stat-value" style="color: #8b5cf6;">{% regroup data by Id_Bloque as bloques %}{{ bloques|length }}</span>
+        <span class="sw-stat-label">Bloques</span>
+    </div>
+    <div class="sw-stat">
+        <span class="sw-stat-value" style="color: #10b981;">{% now "H:i" %}</span>
+        <span class="sw-stat-label">Actualizado</span>
+    </div>
+</div>
+
+<!-- TABLE -->
+<div class="sw-card">
+    <div class="sw-card-header">
+        <div class="sw-card-title">
+            <i class="fas fa-list-alt"></i>
+            Operaciones de Switching
+        </div>
+        <button class="sw-btn sw-btn-outline" onclick="window.print()">
+            <i class="fas fa-print"></i>
+            Imprimir
+        </button>
+    </div>
+
+    <div class="sw-table-wrapper">
+        <table class="sw-table">
+            <thead>
+                <tr>
+                    <th>Interruptor</th>
+                    <th>Relevador</th>
+                    <th>Fase</th>
+                    <th style="text-align: center;">Abierto</th>
+                    <th style="text-align: center;">Cerrado</th>
+                    <th style="text-align: center;">T/A</th>
+                    <th style="text-align: center;">V/L</th>
+                    <th style="text-align: center;">Rec.</th>
+                    <th style="text-align: center;">MW</th>
+                    <th>Observaciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% regroup data by Id_Bloque as bloques %}
+                {% for bloque in bloques %}
+                <!-- Bloque Header -->
+                <tr style="background: linear-gradient(135deg, #f8fafc, #f1f5f9);">
+                    <td colspan="10" style="font-weight: 700; color: #1e293b; padding: 16px;">
+                        <div style="display: flex; align-items: center; gap: 12px;">
+                            <div style="width: 32px; height: 32px; border-radius: 8px; background: linear-gradient(135deg, #3b82f6, #2563eb); color: white; display: flex; align-items: center; justify-content: center; font-size: 14px;">
+                                <i class="fas fa-layer-group"></i>
+                            </div>
+                            <span>{{ bloque.grouper|default:"Bloque sin nombre" }}</span>
+                            <span class="sw-pill sw-pill-info">
+                                {{ bloque.list|length }} registros
+                            </span>
+                        </div>
+                    </td>
+                </tr>
+                
+                <!-- Rows -->
+                {% for row in bloque.list %}
+                <tr>
+                    <td>
+                        <div style="font-weight: 600; color: #1e293b;">
+                            {{ row.Desconectivo|default:"—" }}
+                        </div>
+                    </td>
+                    <td>{{ row.Relevador|default:"—" }}</td>
+                    <td>
+                        <span class="sw-pill sw-pill-info">
+                            {{ row.Fase|default:"—" }}
+                        </span>
+                    </td>
+                    <td style="text-align: center;">
+                        {% if row.Abierto %}
+                        <span style="font-weight: 700; color: #ef4444;">{{ row.Abierto }}</span>
+                        {% else %}
+                        <span style="color: #cbd5e1;">—</span>
+                        {% endif %}
+                    </td>
+                    <td style="text-align: center;">
+                        {% if row.Cerrado %}
+                        <span style="font-weight: 700; color: #10b981;">{{ row.Cerrado }}</span>
+                        {% else %}
+                        <span style="color: #cbd5e1;">—</span>
+                        {% endif %}
+                    </td>
+                    <td style="text-align: center;">
+                        {% if row.TA %}
+                        <span class="sw-pill sw-pill-warning">Sí</span>
+                        {% else %}
+                        <span style="color: #94a3b8;">No</span>
+                        {% endif %}
+                    </td>
+                    <td style="text-align: center;">
+                        <span style="font-weight: 600;">{{ row.VLNum|default:"—" }}</span>
+                    </td>
+                    <td style="text-align: center;">
+                        <span style="font-weight: 700; color: #8b5cf6;">{{ row.Recerro|default:"0" }}</span>
+                    </td>
+                    <td style="text-align: center;">
+                        <span style="font-weight: 700; color: #3b82f6;">{{ row.MW|default:"0" }} MW</span>
+                    </td>
+                    <td>
+                        <span style="color: #64748b; font-size: 12px;">
+                            {{ row.Observaciones|default:"—" }}
+                        </span>
+                    </td>
+                </tr>
+                {% endfor %}
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- LEGEND -->
+    <div style="margin-top: 20px; padding: 16px; background: #f8fafc; border-radius: 12px; border: 1px solid #e2e8f0;">
+        <div style="font-weight: 700; color: #1e293b; margin-bottom: 12px; font-size: 13px;">
+            <i class="fas fa-info-circle" style="color: #3b82f6;"></i>
+            Leyenda
+        </div>
+        <div style="display: flex; gap: 20px; flex-wrap: wrap; font-size: 12px; color: #64748b;">
+            <div><strong>T/A:</strong> Tripping Automático</div>
+            <div><strong>V/L:</strong> Vía Libre</div>
+            <div><strong>Rec.:</strong> Recierres</div>
+            <div><strong>MW:</strong> Megavatios</div>
+        </div>
+    </div>
+</div>
+
+{% endif %}
+
+{% endblock %}

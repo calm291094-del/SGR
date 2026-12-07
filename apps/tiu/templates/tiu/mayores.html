@@ -1,0 +1,129 @@
+{% extends "tiu/base_tiu.html" %}
+{% load static %}
+
+{% block title %}Interrupciones Mayores - TIU{% endblock %}
+
+{% block tiu_content %}
+
+<!-- FILTROS -->
+<div class="tiu-card">
+    <div class="tiu-card-header">
+        <div class="tiu-card-title">
+            <i class="fas fa-filter"></i>
+            Filtros de Consulta
+        </div>
+    </div>
+    
+    <form method="get" class="tiu-filters" style="background: transparent; border: none; padding: 0; margin: 0;">
+        <div class="tiu-filter-group">
+            <label class="tiu-filter-label">Mes</label>
+            <select name="mes" class="tiu-filter-select">
+                <option value="">-- Mes --</option>
+                {% for m in meses %}
+                <option value="{{ m.id }}">{{ m.nombre }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="tiu-filter-group">
+            <label class="tiu-filter-label">Causa</label>
+            <select name="causa" class="tiu-filter-select">
+                <option value="">Todas</option>
+                {% for c in causas %}
+                <option value="{{ c.Causa }}">{{ c.Causa }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="tiu-filter-group">
+            <label class="tiu-filter-label">Subcausa</label>
+            <select name="subcausa" class="tiu-filter-select">
+                <option value="">Todas</option>
+                {% for s in subcausas %}
+                <option value="{{ s.SubC }}">{{ s.SubC }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        
+        <div class="tiu-filter-group" style="justify-content: flex-end;">
+            <button type="submit" class="tiu-btn tiu-btn-primary">
+                <i class="fas fa-search"></i>
+                Buscar
+            </button>
+        </div>
+    </form>
+</div>
+
+<!-- TABLA -->
+<div class="tiu-card">
+    <div class="tiu-card-header">
+        <div class="tiu-card-title">
+            <i class="fas fa-exclamation-circle"></i>
+            Interrupciones Mayores
+        </div>
+        <button class="tiu-btn tiu-btn-outline" onclick="window.print()">
+            <i class="fas fa-print"></i> Imprimir
+        </button>
+    </div>
+
+    <div class="tiu-table-wrapper">
+        <table class="tiu-table">
+            <thead>
+                <tr>
+                    <th style="width: 50px;">No</th>
+                    <th>Unidad</th>
+                    <th>Instalación</th>
+                    <th>Fecha</th>
+                    <th style="text-align: center;">Clientes</th>
+                    <th style="text-align: right;">TIU</th>
+                    <th>Causa</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in data %}
+                <tr>
+                    <td>
+                        <div style="width: 28px; height: 28px; border-radius: 50%; background: #f1f5f9; color: #64748b; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 12px;">
+                            {{ row.Numero }}
+                        </div>
+                    </td>
+                    <td style="font-weight: 600; color: #1e293b;">{{ row.Unidad }}</td>
+                    <td>{{ row.Instalacion }}</td>
+                    <td>
+                        <div style="font-size: 12px;">
+                            <div style="color: #64748b;">{{ row.Fecha }}</div>
+                            <div style="color: #1e293b; font-weight: 600;">{{ row.Hora }}</div>
+                        </div>
+                    </td>
+                    <td style="text-align: center;">
+                        <span class="tiu-pill tiu-pill-info">{{ row.Clientes }}</span>
+                    </td>
+                    <td style="text-align: right;">
+                        <span style="font-weight: 900; color: #d97706; font-size: 15px; font-family: 'SF Mono', monospace;">
+                            {{ row.tiu|floatformat:2 }}
+                        </span>
+                    </td>
+                    <td>
+                        <span class="tiu-pill tiu-pill-danger">
+                            <span class="tiu-pill-dot"></span>
+                            {{ row.Causa }}
+                        </span>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7">
+                        <div class="tiu-empty">
+                            <div class="tiu-empty-icon">📊</div>
+                            <div class="tiu-empty-title">Sin registros</div>
+                            <div class="tiu-empty-text">No se encontraron interrupciones mayores para los filtros seleccionados.</div>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}

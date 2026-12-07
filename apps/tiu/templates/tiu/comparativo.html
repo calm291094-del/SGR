@@ -1,0 +1,117 @@
+{% extends "tiu/base_tiu.html" %}
+{% load static %}
+
+{% block title %}Comparativo Anual - TIU{% endblock %}
+
+{% block tiu_content %}
+
+<!-- FILTRO -->
+<div class="tiu-card">
+    <div class="tiu-card-header">
+        <div class="tiu-card-title">
+            <i class="fas fa-calendar-alt"></i>
+            Período de Comparación
+        </div>
+    </div>
+    
+    <form method="get" class="tiu-filters" style="background: transparent; border: none; padding: 0; margin: 0;">
+        <div class="tiu-filter-group">
+            <label class="tiu-filter-label">Mes Comparativo</label>
+            <select name="mes" class="tiu-filter-select">
+                <option value="">-- Seleccionar Mes --</option>
+                {% for m in meses %}
+                <option value="{{ m.id }}" {% if request.GET.mes == m.id|stringformat:"s" %}selected{% endif %}>{{ m.nombre }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        
+        <div class="tiu-filter-group" style="justify-content: flex-end;">
+            <button type="submit" class="tiu-btn tiu-btn-primary">
+                <i class="fas fa-balance-scale"></i>
+                Ver Comparativa
+            </button>
+        </div>
+    </form>
+</div>
+
+<!-- HEADER -->
+<div class="tiu-alert tiu-alert-info">
+    <div class="tiu-alert-icon">
+        <i class="fas fa-chart-bar"></i>
+    </div>
+    <div>
+        <div class="tiu-alert-title">Comparativo Año Actual vs Año Anterior</div>
+        <div class="tiu-alert-text">Evaluación del comportamiento del TIU mensual y acumulado en horas, comparando el período actual con el mismo período del año anterior.</div>
+    </div>
+</div>
+
+<!-- TABLA COMPARATIVA -->
+<div class="tiu-card">
+    <div class="tiu-card-header">
+        <div class="tiu-card-title">
+            <i class="fas fa-table"></i>
+            Resultados por Unidad (OBE)
+        </div>
+        <button class="tiu-btn tiu-btn-outline" onclick="window.print()">
+            <i class="fas fa-print"></i>
+            Imprimir
+        </button>
+    </div>
+
+    <div class="tiu-table-wrapper">
+        <table class="tiu-table">
+            <thead>
+                <tr>
+                    <th rowspan="2" style="vertical-align: middle;">OBE</th>
+                    <th colspan="2" style="text-align: center; border-right: 1px solid #fde68a;">Mes (Minutos)</th>
+                    <th colspan="2" style="text-align: center; border-right: 1px solid #fde68a;">Acumulado (Horas)</th>
+                    <th rowspan="2" style="text-align: center; vertical-align: middle;">Diferencia (Hrs)</th>
+                </tr>
+                <tr>
+                    <th style="text-align: right;">Año Ant.</th>
+                    <th style="text-align: right; border-right: 1px solid #fde68a;">Año Act.</th>
+                    <th style="text-align: right;">Año Ant.</th>
+                    <th style="text-align: right; border-right: 1px solid #fde68a;">Año Act.</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in data %}
+                <tr>
+                    <td style="font-weight: 700; color: #1e293b;">{{ row.Unidad }}</td>
+                    <td style="text-align: right; font-family: 'SF Mono', monospace;">{{ row.MesAAnt }}</td>
+                    <td style="text-align: right; font-family: 'SF Mono', monospace; font-weight: 600;">{{ row.RealMes }}</td>
+                    <td style="text-align: right; font-family: 'SF Mono', monospace;">{{ row.AcuAAnt|floatformat:2 }}</td>
+                    <td style="text-align: right; font-family: 'SF Mono', monospace; font-weight: 600;">{{ row.RealAcu|floatformat:2 }}</td>
+                    <td style="text-align: center;">
+                        {% if row.Diferencia > 0 %}
+                        <span class="tiu-pill tiu-pill-danger" style="font-family: 'SF Mono', monospace; font-weight: 700;">
+                            +{{ row.Diferencia|floatformat:2 }}
+                        </span>
+                        {% elif row.Diferencia < 0 %}
+                        <span class="tiu-pill tiu-pill-success" style="font-family: 'SF Mono', monospace; font-weight: 700;">
+                            {{ row.Diferencia|floatformat:2 }}
+                        </span>
+                        {% else %}
+                        <span class="tiu-pill tiu-pill-info" style="font-family: 'SF Mono', monospace; font-weight: 700;">
+                            0.00
+                        </span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6">
+                        <div class="tiu-empty">
+                            <div class="tiu-empty-icon">📊</div>
+                            <div class="tiu-empty-title">Sin datos comparativos</div>
+                            <div class="tiu-empty-text">Seleccione un mes para generar la comparación.</div>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}

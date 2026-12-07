@@ -1,0 +1,246 @@
+{% extends "tiu/base_tiu.html" %}
+{% load static %}
+
+{% block tiu_content %}
+
+<!-- FILTROS -->
+<div class="tiu-card">
+    <div class="tiu-card-header">
+        <div class="tiu-card-title">
+            <i class="fas fa-filter"></i>
+            Filtros de Búsqueda
+        </div>
+    </div>
+    
+    <form method="get" class="tiu-filters" style="background: transparent; border: none; padding: 0; margin: 0;">
+        <div class="tiu-filter-group">
+            <label class="tiu-filter-label">Unidad (OBE)</label>
+            <select name="obe" class="tiu-filter-select">
+                <option value="">Todas</option>
+                {% if filtros.obe != '%' %}
+                <option value="{{ filtros.obe }}" selected>{{ filtros.obe }}</option>
+                {% endif %}
+            </select>
+        </div>
+        
+        <div class="tiu-filter-group">
+            <label class="tiu-filter-label">Provincia</label>
+            <select name="provincia" class="tiu-filter-select">
+                <option value="">-- Seleccionar --</option>
+                {% for u in unidades %}
+                <option value="{{ u.id }}" {% if request.GET.provincia == u.id|stringformat:"s" %}selected{% endif %}>
+                    {{ u.Nombre }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+        
+        <div class="tiu-filter-group">
+            <label class="tiu-filter-label">Circuito</label>
+            <select name="circuito" class="tiu-filter-select">
+                <option value="">Todos</option>
+                {% for c in circuitos %}
+                <option value="{{ c.id }}" {% if request.GET.circuito == c.id|stringformat:"s" %}selected{% endif %}>
+                    {{ c.Circuito }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+        
+        <div class="tiu-filter-group">
+            <label class="tiu-filter-label">Fecha Desde</label>
+            <input type="date" name="fecha_desde" class="tiu-filter-input" value="{{ request.GET.fecha_desde }}">
+        </div>
+        
+        <div class="tiu-filter-group">
+            <label class="tiu-filter-label">Fecha Hasta</label>
+            <input type="date" name="fecha_hasta" class="tiu-filter-input" value="{{ request.GET.fecha_hasta }}">
+        </div>
+        
+        <div class="tiu-filter-group" style="justify-content: flex-end;">
+            <button type="submit" class="tiu-btn tiu-btn-primary">
+                <i class="fas fa-search"></i>
+                Filtrar
+            </button>
+        </div>
+    </form>
+</div>
+
+{% if not data_resumen and not data_detalle %}
+<div class="tiu-empty">
+    <div class="tiu-empty-icon">🔍</div>
+    <div class="tiu-empty-title">Sin resultados</div>
+    <div class="tiu-empty-text">No se encontraron datos de afectaciones para los filtros seleccionados.</div>
+</div>
+{% else %}
+
+<!-- RESUMEN POR INSTALACIONES -->
+{% if data_resumen %}
+<div class="tiu-card">
+    <div class="tiu-card-header">
+        <div class="tiu-card-title">
+            <i class="fas fa-chart-pie"></i>
+            Resumen por Instalaciones
+        </div>
+        <button class="tiu-btn tiu-btn-outline" onclick="window.print()">
+            <i class="fas fa-print"></i>
+            Imprimir
+        </button>
+    </div>
+
+    <div class="tiu-table-wrapper">
+        <table class="tiu-table">
+            <thead>
+                <tr>
+                    <th>Instalación / Circuito</th>
+                    <th style="text-align: center;">Desayuno</th>
+                    <th style="text-align: center;">Almuerzo</th>
+                    <th style="text-align: center;">Comida</th>
+                    <th style="text-align: center;">Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in data_resumen %}
+                <tr>
+                    <td>
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <div style="width: 32px; height: 32px; border-radius: 8px; background: linear-gradient(135deg, #fef3c7, #fde68a); display: flex; align-items: center; justify-content: center; font-size: 14px;">
+                                🔌
+                            </div>
+                            <span style="font-weight: 600; color: #1e293b;">{{ row.Circuito }}</span>
+                        </div>
+                    </td>
+                    <td style="text-align: center;">
+                        <span class="tiu-pill tiu-pill-info">{{ row.Des|default:"0" }}</span>
+                    </td>
+                    <td style="text-align: center;">
+                        <span class="tiu-pill tiu-pill-warning">{{ row.Alm|default:"0" }}</span>
+                    </td>
+                    <td style="text-align: center;">
+                        <span class="tiu-pill tiu-pill-danger">{{ row.Com|default:"0" }}</span>
+                    </td>
+                    <td style="text-align: center;">
+                        <span style="font-weight: 900; color: #d97706; font-size: 16px; font-family: 'SF Mono', Consolas, monospace;">
+                            {{ row.Total|default:"0" }}
+                        </span>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5">
+                        <div class="tiu-empty">
+                            <div class="tiu-empty-icon">📊</div>
+                            <div class="tiu-empty-title">Sin datos de resumen</div>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+
+<!-- TOTALES GENERALES -->
+{% if data_detalle %}
+<div class="tiu-stats" style="background: white; border: 1px solid #e2e8f0; margin-bottom: 24px;">
+    <div class="tiu-stat">
+        <span class="tiu-stat-value" style="color: #3b82f6;">{{ data_detalle.0.DesT|default:0 }}</span>
+        <span class="tiu-stat-label">Total Desayuno</span>
+    </div>
+    <div class="tiu-stat">
+        <span class="tiu-stat-value" style="color: #f59e0b;">{{ data_detalle.0.AlmT|default:0 }}</span>
+        <span class="tiu-stat-label">Total Almuerzo</span>
+    </div>
+    <div class="tiu-stat">
+        <span class="tiu-stat-value" style="color: #ef4444;">{{ data_detalle.0.ComT|default:0 }}</span>
+        <span class="tiu-stat-label">Total Comida</span>
+    </div>
+    <div class="tiu-stat">
+        <span class="tiu-stat-value" style="color: #d97706;">{{ data_detalle.0.TotalT|default:0 }}</span>
+        <span class="tiu-stat-label">Total General</span>
+    </div>
+</div>
+
+<!-- LISTADO DETALLADO -->
+<div class="tiu-card">
+    <div class="tiu-card-header">
+        <div class="tiu-card-title">
+            <i class="fas fa-list-alt"></i>
+            Listado de Afectaciones
+        </div>
+        <span class="tiu-pill tiu-pill-warning">
+            <span class="tiu-pill-dot"></span>
+            {{ data_detalle|length }} registros
+        </span>
+    </div>
+
+    <div class="tiu-table-wrapper">
+        <table class="tiu-table">
+            <thead>
+                <tr>
+                    <th>Causa</th>
+                    <th>Denominación</th>
+                    <th>Circuito</th>
+                    <th>Sección</th>
+                    <th style="text-align: center;">Cli</th>
+                    <th>Inicio</th>
+                    <th>Fin</th>
+                    <th style="text-align: center;">Des</th>
+                    <th style="text-align: center;">Alm</th>
+                    <th style="text-align: center;">Com</th>
+                    <th style="text-align: center;">Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in data_detalle %}
+                <tr>
+                    <td>
+                        <span class="tiu-pill tiu-pill-danger">
+                            <span class="tiu-pill-dot"></span>
+                            {{ row.Causa }}
+                        </span>
+                    </td>
+                    <td style="font-weight: 600; color: #1e293b;">{{ row.Causas }}</td>
+                    <td>{{ row.Circuito }}</td>
+                    <td>{{ row.Seccion }}</td>
+                    <td style="text-align: center;">
+                        <span style="font-weight: 700; color: #8b5cf6;">{{ row.Clientes }}</span>
+                    </td>
+                    <td>
+                        <div style="font-size: 12px;">
+                            <div style="color: #64748b;">{{ row.FechaIni|date:"d/m/Y" }}</div>
+                            <div style="color: #1e293b; font-weight: 600;">{{ row.FechaIni|time:"H:i" }}</div>
+                        </div>
+                    </td>
+                    <td>
+                        <div style="font-size: 12px;">
+                            <div style="color: #64748b;">{{ row.FechaFin|date:"d/m/Y" }}</div>
+                            <div style="color: #1e293b; font-weight: 600;">{{ row.FechaFin|time:"H:i" }}</div>
+                        </div>
+                    </td>
+                    <td style="text-align: center;">
+                        <span class="tiu-pill tiu-pill-info">{{ row.Des|default:"0" }}</span>
+                    </td>
+                    <td style="text-align: center;">
+                        <span class="tiu-pill tiu-pill-warning">{{ row.Alm|default:"0" }}</span>
+                    </td>
+                    <td style="text-align: center;">
+                        <span class="tiu-pill tiu-pill-danger">{{ row.Com|default:"0" }}</span>
+                    </td>
+                    <td style="text-align: center;">
+                        <span style="font-weight: 900; color: #d97706; font-size: 15px; font-family: 'SF Mono', Consolas, monospace;">
+                            {{ row.Total|default:"0" }}
+                        </span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+
+{% endif %}
+
+{% endblock %}

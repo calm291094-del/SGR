@@ -1,0 +1,112 @@
+{% extends "tiu/base_tiu.html" %}
+{% load static %}
+
+{% block title %}TIU Distribución - TIU{% endblock %}
+
+{% block tiu_content %}
+
+<!-- HEADER -->
+<div class="tiu-alert tiu-alert-info">
+    <div class="tiu-alert-icon">
+        <i class="fas fa-chart-pie"></i>
+    </div>
+    <div>
+        <div class="tiu-alert-title">TIU de Distribución del Mes {{ mes }} y Acumulado</div>
+        <div class="tiu-alert-text">Análisis detallado de los tiempos de interrupción por nivel de tensión en la red de distribución.</div>
+    </div>
+    <button class="tiu-btn tiu-btn-outline" onclick="window.print()" style="margin-left: auto;">
+        <i class="fas fa-print"></i> Imprimir
+    </button>
+</div>
+
+<!-- RESUMEN GENERAL -->
+<div class="tiu-card">
+    <div class="tiu-card-header">
+        <div class="tiu-card-title">
+            <i class="fas fa-tachometer-alt"></i>
+            Resumen General
+        </div>
+    </div>
+
+    <div class="tiu-stats" style="background: #fffbeb; border: 1px solid #fde68a;">
+        {% for row in data %}
+        <div class="tiu-stat">
+            <span class="tiu-stat-value" style="color: #d97706;">{{ row.Mes|floatformat:2 }}</span>
+            <span class="tiu-stat-label">TIU del Mes</span>
+        </div>
+        <div class="tiu-stat">
+            <span class="tiu-stat-value" style="color: #92400e;">{{ row.Acumulado|floatformat:2 }}</span>
+            <span class="tiu-stat-label">TIU Acumulado</span>
+        </div>
+        {% empty %}
+        <div class="tiu-stat">
+            <span class="tiu-stat-value" style="color: #94a3b8;">0.00</span>
+            <span class="tiu-stat-label">Sin datos</span>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- DESGLOSE POR NIVELES -->
+<div class="tiu-card">
+    <div class="tiu-card-header">
+        <div class="tiu-card-title">
+            <i class="fas fa-layer-group"></i>
+            Desglose por Niveles de Tensión
+        </div>
+    </div>
+
+    <div class="tiu-table-wrapper">
+        <table class="tiu-table">
+            <thead>
+                <tr>
+                    <th rowspan="2" style="vertical-align: middle; border-right: 2px solid #fde68a;">Nivel</th>
+                    <th colspan="2" style="text-align: center; border-right: 1px solid #fde68a;">Líneas 110 KV</th>
+                    <th colspan="2" style="text-align: center; border-right: 1px solid #fde68a;">Líneas 33 KV</th>
+                    <th colspan="2" style="text-align: center; border-right: 1px solid #fde68a;">Primarios</th>
+                    <th colspan="2" style="text-align: center; border-right: 1px solid #fde68a;">Subest. 110</th>
+                    <th colspan="2" style="text-align: center;">Subest. Dist.</th>
+                </tr>
+                <tr>
+                    <th style="text-align: right;">Mes</th><th style="text-align: right; border-right: 1px solid #fde68a;">Acu</th>
+                    <th style="text-align: right;">Mes</th><th style="text-align: right; border-right: 1px solid #fde68a;">Acu</th>
+                    <th style="text-align: right;">Mes</th><th style="text-align: right; border-right: 1px solid #fde68a;">Acu</th>
+                    <th style="text-align: right;">Mes</th><th style="text-align: right; border-right: 1px solid #fde68a;">Acu</th>
+                    <th style="text-align: right;">Mes</th><th style="text-align: right;">Acu</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in data %}
+                <tr>
+                    <td style="font-weight: 700; color: #1e293b; border-right: 2px solid #fde68a;">TIU</td>
+                    <td style="text-align: right; font-family: 'SF Mono', monospace; font-weight: 600;">{{ row.L110Mes|floatformat:2 }}</td>
+                    <td style="text-align: right; font-family: 'SF Mono', monospace; font-weight: 600; border-right: 1px solid #fde68a;">{{ row.L110Acu|floatformat:2 }}</td>
+                    
+                    <td style="text-align: right; font-family: 'SF Mono', monospace; font-weight: 600;">{{ row.L33Mes|floatformat:2 }}</td>
+                    <td style="text-align: right; font-family: 'SF Mono', monospace; font-weight: 600; border-right: 1px solid #fde68a;">{{ row.L33Acu|floatformat:2 }}</td>
+                    
+                    <td style="text-align: right; font-family: 'SF Mono', monospace; font-weight: 600;">{{ row.PrimMes|floatformat:2 }}</td>
+                    <td style="text-align: right; font-family: 'SF Mono', monospace; font-weight: 600; border-right: 1px solid #fde68a;">{{ row.PrimAcu|floatformat:2 }}</td>
+                    
+                    <td style="text-align: right; font-family: 'SF Mono', monospace; font-weight: 600;">{{ row.S110Mes|floatformat:2 }}</td>
+                    <td style="text-align: right; font-family: 'SF Mono', monospace; font-weight: 600; border-right: 1px solid #fde68a;">{{ row.S110Acu|floatformat:2 }}</td>
+                    
+                    <td style="text-align: right; font-family: 'SF Mono', monospace; font-weight: 600;">{{ row.S33Mes|floatformat:2 }}</td>
+                    <td style="text-align: right; font-family: 'SF Mono', monospace; font-weight: 600;">{{ row.S33Acu|floatformat:2 }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="11">
+                        <div class="tiu-empty">
+                            <div class="tiu-empty-icon">📊</div>
+                            <div class="tiu-empty-title">Sin datos de distribución</div>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}

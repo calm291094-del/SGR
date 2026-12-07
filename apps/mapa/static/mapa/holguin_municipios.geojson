@@ -1,0 +1,467 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "nombre": "Holguín"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -76.35,
+              20.8
+            ],
+            [
+              -76.15,
+              20.8
+            ],
+            [
+              -76.15,
+              20.95
+            ],
+            [
+              -76.35,
+              20.95
+            ],
+            [
+              -76.35,
+              20.8
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "nombre": "Gibara"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -76.3,
+              21.1
+            ],
+            [
+              -76.1,
+              21.1
+            ],
+            [
+              -76.1,
+              21.25
+            ],
+            [
+              -76.3,
+              21.25
+            ],
+            [
+              -76.3,
+              21.1
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "nombre": "Rafael Freyre"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -76.35,
+              21.25
+            ],
+            [
+              -76.15,
+              21.25
+            ],
+            [
+              -76.15,
+              21.35
+            ],
+            [
+              -76.35,
+              21.35
+            ],
+            [
+              -76.35,
+              21.25
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "nombre": "Banes"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -76.35,
+              21.15
+            ],
+            [
+              -76.1,
+              21.15
+            ],
+            [
+              -76.1,
+              21.3
+            ],
+            [
+              -76.35,
+              21.3
+            ],
+            [
+              -76.35,
+              21.15
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "nombre": "Antilla"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -76.05,
+              20.8
+            ],
+            [
+              -75.85,
+              20.8
+            ],
+            [
+              -75.85,
+              20.9
+            ],
+            [
+              -76.05,
+              20.9
+            ],
+            [
+              -76.05,
+              20.8
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "nombre": "Báguano"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -76.25,
+              20.6
+            ],
+            [
+              -76.05,
+              20.6
+            ],
+            [
+              -76.05,
+              20.75
+            ],
+            [
+              -76.25,
+              20.75
+            ],
+            [
+              -76.25,
+              20.6
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "nombre": "Calixto García"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -76.55,
+              20.85
+            ],
+            [
+              -76.35,
+              20.85
+            ],
+            [
+              -76.35,
+              21.0
+            ],
+            [
+              -76.55,
+              21.0
+            ],
+            [
+              -76.55,
+              20.85
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "nombre": "Cacocum"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -76.7,
+              20.65
+            ],
+            [
+              -76.5,
+              20.65
+            ],
+            [
+              -76.5,
+              20.8
+            ],
+            [
+              -76.7,
+              20.8
+            ],
+            [
+              -76.7,
+              20.65
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "nombre": "Urbano Noris"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -76.55,
+              20.8
+            ],
+            [
+              -76.35,
+              20.8
+            ],
+            [
+              -76.35,
+              20.95
+            ],
+            [
+              -76.55,
+              20.95
+            ],
+            [
+              -76.55,
+              20.8
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "nombre": "Cueto"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -76.5,
+              20.6
+            ],
+            [
+              -76.3,
+              20.6
+            ],
+            [
+              -76.3,
+              20.75
+            ],
+            [
+              -76.5,
+              20.75
+            ],
+            [
+              -76.5,
+              20.6
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "nombre": "Mayarí"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -75.9,
+              20.5
+            ],
+            [
+              -75.6,
+              20.5
+            ],
+            [
+              -75.6,
+              20.75
+            ],
+            [
+              -75.9,
+              20.75
+            ],
+            [
+              -75.9,
+              20.5
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "nombre": "Frank País"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -76.25,
+              20.85
+            ],
+            [
+              -76.05,
+              20.85
+            ],
+            [
+              -76.05,
+              21.0
+            ],
+            [
+              -76.25,
+              21.0
+            ],
+            [
+              -76.25,
+              20.85
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "nombre": "Sagua"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -76.8,
+              20.65
+            ],
+            [
+              -76.6,
+              20.65
+            ],
+            [
+              -76.6,
+              20.85
+            ],
+            [
+              -76.8,
+              20.85
+            ],
+            [
+              -76.8,
+              20.65
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "nombre": "Moa"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -75.1,
+              20.5
+            ],
+            [
+              -74.8,
+              20.5
+            ],
+            [
+              -74.8,
+              20.75
+            ],
+            [
+              -75.1,
+              20.75
+            ],
+            [
+              -75.1,
+              20.5
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}

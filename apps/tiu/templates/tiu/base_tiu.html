@@ -1,0 +1,894 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ title|default:"Módulo TIU" }} - SigeDe{% endblock %}
+
+{% block extra_css %}
+{{ block.super }}
+<style>
+/* ============================================
+   TIU DASHBOARD - ESTILO PROFESIONAL
+   ============================================ */
+
+:root {
+    --tiu-primary: #f59e0b;
+    --tiu-primary-dark: #d97706;
+    --tiu-success: #10b981;
+    --tiu-warning: #f59e0b;
+    --tiu-danger: #ef4444;
+    --tiu-info: #3b82f6;
+    --tiu-dark: #0f172a;
+    --tiu-gray: #64748b;
+}
+
+/* Hero Section TIU */
+.tiu-hero {
+    background: linear-gradient(135deg, rgba(30, 10, 0, 0.95) 0%, rgba(60, 20, 0, 0.92) 50%, rgba(100, 40, 10, 0.88) 100%);
+    backdrop-filter: blur(20px);
+    border-radius: 20px;
+    padding: 32px;
+    margin-bottom: 24px;
+    position: relative;
+    overflow: hidden;
+    border: 1px solid rgba(245, 158, 11, 0.2);
+    box-shadow: 0 20px 60px -15px rgba(0,0,0,0.3), 0 0 80px rgba(245, 158, 11, 0.08);
+}
+
+.tiu-hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    opacity: 0.03;
+    background-image: radial-gradient(circle at 2px 2px, white 1px, transparent 0);
+    background-size: 50px 50px;
+}
+
+.tiu-hero-content { position: relative; z-index: 2; }
+
+.tiu-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    background: rgba(245, 158, 11, 0.15);
+    backdrop-filter: blur(12px);
+    border-radius: 50px;
+    color: #fbbf24;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    margin-bottom: 18px;
+    border: 1px solid rgba(245, 158, 11, 0.3);
+}
+
+.tiu-badge-dot {
+    width: 8px;
+    height: 8px;
+    background: linear-gradient(135deg, #fbbf24, #f59e0b);
+    border-radius: 50%;
+    animation: tiu-pulse-dot 2s infinite;
+}
+
+@keyframes tiu-pulse-dot {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.6; transform: scale(1.2); }
+}
+
+.tiu-title {
+    font-size: clamp(28px, 4vw, 40px);
+    font-weight: 900;
+    color: white;
+    line-height: 1.15;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+}
+
+.tiu-title-icon {
+    width: 50px;
+    height: 50px;
+    background: linear-gradient(135deg, #f59e0b, #ef4444);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    box-shadow: 0 8px 20px rgba(245, 158, 11, 0.3);
+}
+
+.tiu-subtitle {
+    font-size: 15px;
+    color: #fcd34d;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.tiu-subtitle strong {
+    color: #fef3c7;
+    font-weight: 600;
+}
+
+.tiu-meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 8px;
+    font-size: 12px;
+    color: #fde68a;
+}
+
+/* Stats Grid TIU */
+.tiu-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 14px;
+    padding: 22px;
+    background: rgba(255,255,255,0.04);
+    backdrop-filter: blur(12px);
+    border-radius: 16px;
+    border: 1px solid rgba(245, 158, 11, 0.15);
+    margin-top: 24px;
+}
+
+.tiu-stat {
+    text-align: center;
+    padding: 12px;
+    transition: all 0.3s;
+    border-radius: 12px;
+}
+
+.tiu-stat:hover {
+    background: rgba(255,255,255,0.05);
+    transform: translateY(-2px);
+}
+
+.tiu-stat-value {
+    font-size: 28px;
+    font-weight: 900;
+    color: white;
+    display: block;
+    line-height: 1;
+    margin-bottom: 6px;
+}
+
+.tiu-stat-label {
+    font-size: 10px;
+    color: #fcd34d;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    font-weight: 600;
+}
+
+/* ============================================
+   NAVEGACIÓN TIU - 15 ENLACES
+   ============================================ */
+
+.tiu-nav-wrapper {
+    position: relative;
+    margin-bottom: 24px;
+}
+
+.tiu-nav-container {
+    background: white;
+    border-radius: 16px;
+    padding: 16px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+    border: 1px solid #e2e8f0;
+}
+
+.tiu-nav-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.tiu-nav-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: #1e293b;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.tiu-nav-title i {
+    color: var(--tiu-primary);
+}
+
+.tiu-nav-counter {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    background: linear-gradient(135deg, #fef3c7, #fde68a);
+    border-radius: 50px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #92400e;
+}
+
+/* Scroll Container */
+.tiu-nav-scroll {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding: 4px 2px 8px 2px;
+    scroll-behavior: smooth;
+    scrollbar-width: thin;
+    scrollbar-color: #fde68a #f8fafc;
+}
+
+.tiu-nav-scroll::-webkit-scrollbar {
+    height: 6px;
+}
+
+.tiu-nav-scroll::-webkit-scrollbar-track {
+    background: #f8fafc;
+    border-radius: 10px;
+}
+
+.tiu-nav-scroll::-webkit-scrollbar-thumb {
+    background: linear-gradient(135deg, #fbbf24, #f59e0b);
+    border-radius: 10px;
+}
+
+.tiu-nav-scroll::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(135deg, #f59e0b, #d97706);
+}
+
+/* Nav Items */
+.tiu-nav-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #64748b;
+    text-decoration: none;
+    transition: all 0.3s;
+    white-space: nowrap;
+    border: 1px solid transparent;
+    background: #f8fafc;
+    flex-shrink: 0;
+}
+
+.tiu-nav-item i {
+    font-size: 13px;
+    opacity: 0.8;
+}
+
+.tiu-nav-item:hover {
+    background: white;
+    color: #1e293b;
+    border-color: #fde68a;
+    box-shadow: 0 4px 12px rgba(245, 158, 11, 0.1);
+    transform: translateY(-1px);
+}
+
+.tiu-nav-item:hover i {
+    opacity: 1;
+    color: var(--tiu-primary);
+}
+
+.tiu-nav-item.active {
+    background: linear-gradient(135deg, #f59e0b, #d97706);
+    color: white;
+    border-color: transparent;
+    box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
+}
+
+.tiu-nav-item.active i {
+    opacity: 1;
+    color: white;
+}
+
+.tiu-nav-item .tiu-nav-number {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: rgba(0,0,0,0.08);
+    font-size: 10px;
+    font-weight: 900;
+    flex-shrink: 0;
+}
+
+.tiu-nav-item.active .tiu-nav-number {
+    background: rgba(255,255,255,0.25);
+    color: white;
+}
+
+/* Scroll Arrows */
+.tiu-nav-arrow {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: white;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 10;
+    color: #64748b;
+    font-size: 14px;
+    transition: all 0.3s;
+}
+
+.tiu-nav-arrow:hover {
+    background: linear-gradient(135deg, #f59e0b, #d97706);
+    color: white;
+    border-color: transparent;
+    box-shadow: 0 8px 20px rgba(245, 158, 11, 0.3);
+}
+
+.tiu-nav-arrow-left {
+    left: -12px;
+}
+
+.tiu-nav-arrow-right {
+    right: -12px;
+}
+
+/* Card Container TIU */
+.tiu-card {
+    background: white;
+    border-radius: 20px;
+    padding: 24px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+    border: 1px solid #e2e8f0;
+    margin-bottom: 24px;
+}
+
+.tiu-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid #f1f5f9;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.tiu-card-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: #1e293b;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.tiu-card-title i {
+    color: var(--tiu-primary);
+}
+
+/* Table Styles TIU */
+.tiu-table-wrapper {
+    overflow-x: auto;
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+}
+
+.tiu-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+.tiu-table thead {
+    background: linear-gradient(135deg, #fffbeb, #fef3c7);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+.tiu-table th {
+    padding: 14px 16px;
+    text-align: left;
+    font-weight: 700;
+    color: #92400e;
+    text-transform: uppercase;
+    font-size: 11px;
+    letter-spacing: 0.5px;
+    border-bottom: 2px solid #fde68a;
+    white-space: nowrap;
+}
+
+.tiu-table td {
+    padding: 12px 16px;
+    border-bottom: 1px solid #f1f5f9;
+    color: #334155;
+}
+
+.tiu-table tbody tr {
+    transition: all 0.2s;
+}
+
+.tiu-table tbody tr:hover {
+    background: #fffbeb;
+}
+
+.tiu-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+/* Pills TIU */
+.tiu-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border-radius: 50px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.tiu-pill-success { background: #d1fae5; color: #065f46; }
+.tiu-pill-danger { background: #fee2e2; color: #991b1b; }
+.tiu-pill-warning { background: #fef3c7; color: #92400e; }
+.tiu-pill-info { background: #dbeafe; color: #1e40af; }
+.tiu-pill-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+/* Buttons TIU */
+.tiu-btn {
+    padding: 10px 20px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+    transition: all 0.3s;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+}
+
+.tiu-btn-primary {
+    background: linear-gradient(135deg, #f59e0b, #d97706);
+    color: white;
+    box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
+}
+
+.tiu-btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(245, 158, 11, 0.4);
+}
+
+.tiu-btn-outline {
+    background: white;
+    color: #475569;
+    border: 1px solid #e2e8f0;
+}
+
+.tiu-btn-outline:hover {
+    background: #f8fafc;
+    border-color: #cbd5e1;
+}
+
+/* Filters TIU */
+.tiu-filters {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 20px;
+    background: #fffbeb;
+    border-radius: 14px;
+    margin-bottom: 20px;
+    border: 1px solid #fde68a;
+    align-items: flex-end;
+}
+
+.tiu-filter-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 140px;
+}
+
+.tiu-filter-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: #92400e;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.tiu-filter-select,
+.tiu-filter-input {
+    padding: 10px 14px;
+    border: 1px solid #fde68a;
+    border-radius: 10px;
+    font-size: 13px;
+    background: white;
+    transition: all 0.3s;
+}
+
+.tiu-filter-select:focus,
+.tiu-filter-input:focus {
+    outline: none;
+    border-color: #f59e0b;
+    box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.1);
+}
+
+/* Alert TIU */
+.tiu-alert {
+    padding: 20px 24px;
+    border-radius: 16px;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    border: 1px solid;
+}
+
+.tiu-alert-info {
+    background: linear-gradient(135deg, #eff6ff, #dbeafe);
+    border-color: #bfdbfe;
+    color: #1e40af;
+}
+
+.tiu-alert-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+}
+
+.tiu-alert-info .tiu-alert-icon {
+    background: #3b82f6;
+    color: white;
+}
+
+.tiu-alert-title {
+    font-weight: 700;
+    font-size: 15px;
+    margin-bottom: 4px;
+}
+
+.tiu-alert-text {
+    font-size: 13px;
+    opacity: 0.9;
+}
+
+/* Empty State TIU */
+.tiu-empty {
+    text-align: center;
+    padding: 60px 20px;
+    background: linear-gradient(135deg, #fffbeb, #fef3c7);
+    border-radius: 16px;
+    border: 2px dashed #fde68a;
+}
+
+.tiu-empty-icon {
+    width: 80px;
+    height: 80px;
+    margin: 0 auto 20px;
+    background: white;
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 36px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.06);
+}
+
+.tiu-empty-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: #1e293b;
+    margin-bottom: 8px;
+}
+
+.tiu-empty-text {
+    font-size: 14px;
+    color: #64748b;
+    max-width: 400px;
+    margin: 0 auto;
+}
+
+/* Section Title */
+.tiu-section-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+    padding: 12px 16px;
+    background: linear-gradient(135deg, #fffbeb, #fef3c7);
+    border-radius: 12px;
+    border-left: 4px solid #f59e0b;
+}
+
+.tiu-section-title h3 {
+    font-size: 16px;
+    font-weight: 700;
+    color: #92400e;
+    margin: 0;
+}
+
+.tiu-section-title .tiu-section-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, #f59e0b, #d97706);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+}
+
+/* Animations */
+@keyframes tiu-fadeInUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.tiu-animate {
+    animation: tiu-fadeInUp 0.6s ease-out;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .tiu-hero { padding: 24px 20px; }
+    .tiu-title { font-size: 24px; }
+    .tiu-stats { grid-template-columns: repeat(2, 1fr); }
+    .tiu-card { padding: 16px; }
+    .tiu-nav-arrow { display: none; }
+    .tiu-nav-container { padding: 12px; }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="tiu-dashboard tiu-animate">
+
+    <!-- HERO SECTION -->
+    <section class="tiu-hero">
+        <div class="tiu-hero-content">
+            <div class="tiu-badge">
+                <span class="tiu-badge-dot"></span>
+                <span>Sistema TIU · Gestión de Interrupciones</span>
+            </div>
+            <h1 class="tiu-title">
+                <div class="tiu-title-icon">⚡</div>
+                <div>
+                    <div style="font-size: 14px; color: #fcd34d; font-weight: 500; margin-bottom: 4px;">Módulo de Análisis</div>
+                    <div>{{ title|default:"Tiempos de Interrupción" }}</div>
+                </div>
+            </h1>
+            <div class="tiu-subtitle">
+                <span class="tiu-meta">
+                    <i class="fas fa-bolt"></i>
+                    SIGERE — UNE Holguín
+                </span>
+                <span class="tiu-meta">
+                    <i class="fas fa-clock"></i>
+                    <strong>{% now "d/m/Y H:i" %}</strong>
+                </span>
+                <span class="tiu-meta">
+                    <i class="fas fa-th-list"></i>
+                    <strong>15</strong> indicadores disponibles
+                </span>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================
+         NAVEGACIÓN COMPLETA DEL MÓDULO TIU (15 ENLACES)
+         ============================================ -->
+    <div class="tiu-nav-wrapper">
+        <!-- Flechas de navegación (scroll) -->
+        <button class="tiu-nav-arrow tiu-nav-arrow-left" onclick="scrollNav(-300)" title="Desplazar izquierda">
+            <i class="fas fa-chevron-left"></i>
+        </button>
+        <button class="tiu-nav-arrow tiu-nav-arrow-right" onclick="scrollNav(300)" title="Desplazar derecha">
+            <i class="fas fa-chevron-right"></i>
+        </button>
+
+        <div class="tiu-nav-container">
+            <div class="tiu-nav-header">
+                <div class="tiu-nav-title">
+                    <i class="fas fa-compass"></i>
+                    Navegación del Módulo TIU
+                </div>
+                <div class="tiu-nav-counter">
+                    <i class="fas fa-layer-group"></i>
+                    15 Secciones
+                </div>
+            </div>
+
+            <div class="tiu-nav-scroll" id="tiuNavScroll">
+                
+                <!-- 01 - Causas Unidades -->
+                <a href="{% url 'tiu:causas_unidades' %}" 
+                   class="tiu-nav-item {% if request.resolver_match.url_name == 'causas_unidades' %}active{% endif %}">
+                    <span class="tiu-nav-number">01</span>
+                    <i class="fas fa-chart-pie"></i>
+                    <span>Causas Unidades</span>
+                </a>
+
+                <!-- 02 - Causas Provinciales -->
+                <a href="{% url 'tiu:causas_provincial' %}" 
+                   class="tiu-nav-item {% if request.resolver_match.url_name == 'causas_provincial' %}active{% endif %}">
+                    <span class="tiu-nav-number">02</span>
+                    <i class="fas fa-chart-pie"></i>
+                    <span>Causas Provinciales</span>
+                </a>
+
+                <!-- 03 - Circuitos -->
+                <a href="{% url 'tiu:circuitos' %}" 
+                   class="tiu-nav-item {% if request.resolver_match.url_name == 'circuitos' %}active{% endif %}">
+                    <span class="tiu-nav-number">03</span>
+                    <i class="fas fa-project-diagram"></i>
+                    <span>Circuitos</span>
+                </a>
+
+                <!-- 04 - Combustibles -->
+                <a href="{% url 'tiu:combustibles' %}" 
+                   class="tiu-nav-item {% if request.resolver_match.url_name == 'combustibles' %}active{% endif %}">
+                    <span class="tiu-nav-number">04</span>
+                    <i class="fas fa-gas-pump"></i>
+                    <span>Combustibles</span>
+                </a>
+
+                <!-- 05 - Comparativo -->
+                <a href="{% url 'tiu:comparativo' %}" 
+                   class="tiu-nav-item {% if request.resolver_match.url_name == 'comparativo' %}active{% endif %}">
+                    <span class="tiu-nav-number">05</span>
+                    <i class="fas fa-balance-scale"></i>
+                    <span>Comparativo</span>
+                </a>
+
+                <!-- 06 - Diario -->
+                <a href="{% url 'tiu:diario' %}" 
+                   class="tiu-nav-item {% if request.resolver_match.url_name == 'diario' %}active{% endif %}">
+                    <span class="tiu-nav-number">06</span>
+                    <i class="fas fa-calendar-day"></i>
+                    <span>Diario</span>
+                </a>
+
+                <!-- 07 - Diario (Listado) -->
+                <a href="{% url 'tiu:diario_listado' %}" 
+                   class="tiu-nav-item {% if request.resolver_match.url_name == 'diario_listado' %}active{% endif %}">
+                    <span class="tiu-nav-number">07</span>
+                    <i class="fas fa-list-alt"></i>
+                    <span>Diario (Listado)</span>
+                </a>
+
+                <!-- 08 - Distribución -->
+                <a href="{% url 'tiu:distribucion' %}" 
+                   class="tiu-nav-item {% if request.resolver_match.url_name == 'distribucion' %}active{% endif %}">
+                    <span class="tiu-nav-number">08</span>
+                    <i class="fas fa-chart-area"></i>
+                    <span>Distribución</span>
+                </a>
+
+                <!-- 09 - Interrupciones -->
+                <a href="{% url 'tiu:interrupciones' %}" 
+                   class="tiu-nav-item {% if request.resolver_match.url_name == 'interrupciones' %}active{% endif %}">
+                    <span class="tiu-nav-number">09</span>
+                    <i class="fas fa-calendar-check"></i>
+                    <span>Interrupciones</span>
+                </a>
+
+                <!-- 10 - Listado General -->
+                <a href="{% url 'tiu:listado' %}" 
+                   class="tiu-nav-item {% if request.resolver_match.url_name == 'listado' %}active{% endif %}">
+                    <span class="tiu-nav-number">10</span>
+                    <i class="fas fa-list"></i>
+                    <span>Listado General</span>
+                </a>
+
+                <!-- 11 - Listado SW -->
+                <a href="{% url 'tiu:listado_sw' %}" 
+                   class="tiu-nav-item {% if request.resolver_match.url_name == 'listado_sw' %}active{% endif %}">
+                    <span class="tiu-nav-number">11</span>
+                    <i class="fas fa-exchange-alt"></i>
+                    <span>Listado SW</span>
+                </a>
+
+                <!-- 12 - Mantenimiento -->
+                <a href="{% url 'tiu:mantenimiento' %}" 
+                   class="tiu-nav-item {% if request.resolver_match.url_name == 'mantenimiento' %}active{% endif %}">
+                    <span class="tiu-nav-number">12</span>
+                    <i class="fas fa-tools"></i>
+                    <span>Mantenimiento</span>
+                </a>
+
+                <!-- 13 - Mayores -->
+                <a href="{% url 'tiu:mayores' %}" 
+                   class="tiu-nav-item {% if request.resolver_match.url_name == 'mayores' %}active{% endif %}">
+                    <span class="tiu-nav-number">13</span>
+                    <i class="fas fa-exclamation-circle"></i>
+                    <span>Mayores</span>
+                </a>
+
+                <!-- 14 - Plan -->
+                <a href="{% url 'tiu:plan' %}" 
+                   class="tiu-nav-item {% if request.resolver_match.url_name == 'plan' %}active{% endif %}">
+                    <span class="tiu-nav-number">14</span>
+                    <i class="fas fa-bullseye"></i>
+                    <span>Plan</span>
+                </a>
+
+                <!-- 15 - Subsistema -->
+                <a href="{% url 'tiu:subsistema' %}" 
+                   class="tiu-nav-item {% if request.resolver_match.url_name == 'subsistema' %}active{% endif %}">
+                    <span class="tiu-nav-number">15</span>
+                    <i class="fas fa-network-wired"></i>
+                    <span>Subsistema</span>
+                </a>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <div class="tiu-content">
+        {% block tiu_content %}{% endblock %}
+    </div>
+
+</div>
+
+<script>
+    // Función para desplazar la navegación horizontalmente
+    function scrollNav(amount) {
+        const nav = document.getElementById('tiuNavScroll');
+        if (nav) {
+            nav.scrollBy({ left: amount, behavior: 'smooth' });
+        }
+    }
+
+    // Auto-scroll al elemento activo al cargar la página
+    document.addEventListener('DOMContentLoaded', function() {
+        const activeItem = document.querySelector('.tiu-nav-item.active');
+        const navScroll = document.getElementById('tiuNavScroll');
+        
+        if (activeItem && navScroll) {
+            // Calcular posición para centrar el elemento activo
+            const itemOffset = activeItem.offsetLeft;
+            const navWidth = navScroll.offsetWidth;
+            const itemWidth = activeItem.offsetWidth;
+            const scrollPosition = itemOffset - (navWidth / 2) + (itemWidth / 2);
+            
+            navScroll.scrollTo({ left: scrollPosition, behavior: 'smooth' });
+        }
+    });
+</script>
+{% endblock %}
+
+{% block extra_js %}
+{{ block.super }}
+{% endblock %}

@@ -1,0 +1,192 @@
+{% extends "switching/base_switching.html" %}
+{% load static %}
+
+{% block title %}Desconectivos Anormales - Switching{% endblock %}
+
+{% block switching_content %}
+
+{% if not data %}
+<div class="sw-alert" style="background: linear-gradient(135deg, #ecfdf5, #d1fae5); border-color: #bbf7d0; color: #065f46;">
+    <div class="sw-alert-icon" style="background: #10b981; color: white;">
+        <i class="fas fa-check-circle"></i>
+    </div>
+    <div>
+        <div class="sw-alert-title">¡Todo en orden!</div>
+        <div class="sw-alert-text">No se detectaron desconectivos fuera de su estado normal en el sistema de switching.</div>
+    </div>
+</div>
+{% else %}
+
+<!-- ALERT -->
+<div class="sw-alert sw-alert-danger">
+    <div class="sw-alert-icon">
+        <i class="fas fa-exclamation-triangle"></i>
+    </div>
+    <div>
+        <div class="sw-alert-title">⚠ Desconectivos Fuera de Estado Normal</div>
+        <div class="sw-alert-text">Se han identificado {{ data|length }} interruptores con configuración anómala que requieren atención inmediata.</div>
+    </div>
+</div>
+
+<!-- STATS -->
+<div class="sw-stats" style="background: white; border: 1px solid #e2e8f0; margin-bottom: 24px;">
+    <div class="sw-stat">
+        <span class="sw-stat-value" style="color: #ef4444;">{{ data|length }}</span>
+        <span class="sw-stat-label">Anómalos</span>
+    </div>
+    <div class="sw-stat">
+        <span class="sw-stat-value" style="color: #f59e0b;">{% now "d/m" %}</span>
+        <span class="sw-stat-label">Fecha</span>
+    </div>
+    <div class="sw-stat">
+        <span class="sw-stat-value" style="color: #8b5cf6;">{% now "H:i" %}</span>
+        <span class="sw-stat-label">Actualizado</span>
+    </div>
+</div>
+
+<!-- TABLE -->
+<div class="sw-card">
+    <div class="sw-card-header">
+        <div class="sw-card-title">
+            <i class="fas fa-plug"></i>
+            Desconectivos Anormales
+        </div>
+        <div style="display: flex; gap: 10px;">
+            <a href="{% url 'switching:bancos' %}" class="sw-btn sw-btn-outline">
+                <i class="fas fa-battery-three-quarters"></i>
+                Bancos
+            </a>
+            <a href="{% url 'switching:listado' %}" class="sw-btn sw-btn-outline">
+                <i class="fas fa-list"></i>
+                Hoja Switching
+            </a>
+            <button class="sw-btn sw-btn-primary" onclick="window.print()">
+                <i class="fas fa-print"></i>
+                Imprimir
+            </button>
+        </div>
+    </div>
+
+    <div class="sw-table-wrapper">
+        <table class="sw-table">
+            <thead>
+                <tr>
+                    <th>Instalación</th>
+                    <th>Código</th>
+                    <th>Fecha</th>
+                    <th style="text-align: center;">Estado Normal</th>
+                    <th style="text-align: center;">Fase A</th>
+                    <th style="text-align: center;">Fase B</th>
+                    <th style="text-align: center;">Fase C</th>
+                    <th style="text-align: center;">Clientes</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in data %}
+                <tr>
+                    <td>
+                        <div style="display: flex; align-items: center; gap: 12px;">
+                            <div style="width: 36px; height: 36px; border-radius: 10px; background: linear-gradient(135deg, #fee2e2, #fecaca); display: flex; align-items: center; justify-content: center; font-size: 16px;">
+                                ⚡
+                            </div>
+                            <div>
+                                <div style="font-weight: 600; color: #1e293b;">{{ row.Instalacion|default:"—" }}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <span style="font-family: 'SF Mono', Consolas, monospace; font-weight: 600; color: #3b82f6; background: #eff6ff; padding: 4px 10px; border-radius: 6px;">
+                            {{ row.Codigo|default:"—" }}
+                        </span>
+                    </td>
+                    <td>
+                        <span style="color: #64748b; font-size: 12px;">{{ row.Fecha|default:"—" }}</span>
+                    </td>
+                    <td style="text-align: center;">
+                        {% if row.Normal == "Abierto" %}
+                        <span class="sw-pill sw-pill-danger">
+                            <span class="sw-pill-dot"></span>
+                            Abierto
+                        </span>
+                        {% elif row.Normal == "Cerrado" %}
+                        <span class="sw-pill sw-pill-success">
+                            <span class="sw-pill-dot"></span>
+                            Cerrado
+                        </span>
+                        {% else %}
+                        <span class="sw-pill sw-pill-warning">
+                            <span class="sw-pill-dot"></span>
+                            {{ row.Normal|default:"—" }}
+                        </span>
+                        {% endif %}
+                    </td>
+                    <td style="text-align: center;">
+                        {% if row.FaseA == row.Normal %}
+                        <span class="sw-pill sw-pill-success">
+                            <span class="sw-pill-dot"></span>
+                            {{ row.FaseA|default:"—" }}
+                        </span>
+                        {% else %}
+                        <span class="sw-pill sw-pill-danger" style="animation: pulse 2s infinite;">
+                            <span class="sw-pill-dot"></span>
+                            ⚠ {{ row.FaseA|default:"—" }}
+                        </span>
+                        {% endif %}
+                    </td>
+                    <td style="text-align: center;">
+                        {% if row.FaseB == row.Normal %}
+                        <span class="sw-pill sw-pill-success">
+                            <span class="sw-pill-dot"></span>
+                            {{ row.FaseB|default:"—" }}
+                        </span>
+                        {% else %}
+                        <span class="sw-pill sw-pill-danger" style="animation: pulse 2s infinite;">
+                            <span class="sw-pill-dot"></span>
+                            ⚠ {{ row.FaseB|default:"—" }}
+                        </span>
+                        {% endif %}
+                    </td>
+                    <td style="text-align: center;">
+                        {% if row.FaseC == row.Normal %}
+                        <span class="sw-pill sw-pill-success">
+                            <span class="sw-pill-dot"></span>
+                            {{ row.FaseC|default:"—" }}
+                        </span>
+                        {% else %}
+                        <span class="sw-pill sw-pill-danger" style="animation: pulse 2s infinite;">
+                            <span class="sw-pill-dot"></span>
+                            ⚠ {{ row.FaseC|default:"—" }}
+                        </span>
+                        {% endif %}
+                    </td>
+                    <td style="text-align: center;">
+                        <span style="font-weight: 700; color: #8b5cf6; font-size: 16px;">{{ row.Clientes|default:"0" }}</span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- WARNING -->
+    <div class="sw-alert" style="background: linear-gradient(135deg, #fef2f2, #fee2e2); border-color: #fecaca; color: #991b1b; margin-top: 20px;">
+        <div class="sw-alert-icon" style="background: #ef4444; color: white;">
+            <i class="fas fa-exclamation-circle"></i>
+        </div>
+        <div>
+            <div class="sw-alert-title">Atención Requerida</div>
+            <div class="sw-alert-text">Los desconectivos marcados con ⚠ indican fases que no coinciden con el estado normal esperado. Verifique la configuración y realice las maniobras necesarias.</div>
+        </div>
+    </div>
+</div>
+
+{% endif %}
+
+<style>
+@keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.7; }
+}
+</style>
+
+{% endblock %}

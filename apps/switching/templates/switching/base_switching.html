@@ -1,0 +1,700 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ title|default:"Switching" }} - SigeDe{% endblock %}
+
+{% block extra_css %}
+{{ block.super }}
+<style>
+/* ============================================
+   SWITCHING DASHBOARD - ESTILO PROFESIONAL
+   ============================================ */
+
+:root {
+    --sw-primary: #3b82f6;
+    --sw-success: #10b981;
+    --sw-warning: #f59e0b;
+    --sw-danger: #ef4444;
+    --sw-dark: #0f172a;
+    --sw-gray: #64748b;
+}
+
+/* Hero Section */
+.sw-hero {
+    background: linear-gradient(135deg, rgba(15, 23, 42, 0.95) 0%, rgba(30, 41, 59, 0.92) 50%, rgba(51, 65, 85, 0.88) 100%);
+    backdrop-filter: blur(20px);
+    border-radius: 20px;
+    padding: 32px;
+    margin-bottom: 24px;
+    position: relative;
+    overflow: hidden;
+    border: 1px solid rgba(255,255,255,0.1);
+    box-shadow: 0 20px 60px -15px rgba(0,0,0,0.3), 0 0 80px rgba(59, 130, 246, 0.08);
+}
+
+.sw-hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    opacity: 0.03;
+    background-image: radial-gradient(circle at 2px 2px, white 1px, transparent 0);
+    background-size: 50px 50px;
+}
+
+.sw-hero-content { position: relative; z-index: 2; }
+
+.sw-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    background: rgba(255,255,255,0.08);
+    backdrop-filter: blur(12px);
+    border-radius: 50px;
+    color: #60a5fa;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    margin-bottom: 18px;
+    border: 1px solid rgba(255,255,255,0.1);
+}
+
+.sw-badge-dot {
+    width: 8px;
+    height: 8px;
+    background: linear-gradient(135deg, #34d399, #10b981);
+    border-radius: 50%;
+    animation: pulse-dot 2s infinite;
+}
+
+@keyframes pulse-dot {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.6; transform: scale(1.2); }
+}
+
+.sw-title {
+    font-size: clamp(28px, 4vw, 40px);
+    font-weight: 900;
+    color: white;
+    line-height: 1.15;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+}
+
+.sw-title-icon {
+    width: 50px;
+    height: 50px;
+    background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    box-shadow: 0 8px 20px rgba(59, 130, 246, 0.3);
+}
+
+.sw-subtitle {
+    font-size: 15px;
+    color: #94a3b8;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.sw-subtitle strong {
+    color: #e2e8f0;
+    font-weight: 600;
+}
+
+.sw-meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 8px;
+    font-size: 12px;
+    color: #cbd5e1;
+}
+
+/* Stats Grid */
+.sw-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 14px;
+    padding: 22px;
+    background: rgba(255,255,255,0.04);
+    backdrop-filter: blur(12px);
+    border-radius: 16px;
+    border: 1px solid rgba(255,255,255,0.07);
+    margin-top: 24px;
+}
+
+.sw-stat {
+    text-align: center;
+    padding: 12px;
+    transition: all 0.3s;
+    border-radius: 12px;
+}
+
+.sw-stat:hover {
+    background: rgba(255,255,255,0.05);
+    transform: translateY(-2px);
+}
+
+.sw-stat-value {
+    font-size: 28px;
+    font-weight: 900;
+    color: white;
+    display: block;
+    line-height: 1;
+    margin-bottom: 6px;
+}
+
+.sw-stat-label {
+    font-size: 10px;
+    color: #94a3b8;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    font-weight: 600;
+}
+
+/* Live Banner */
+.sw-live {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 16px 22px;
+    background: linear-gradient(135deg, #ecfdf5, #d1fae5);
+    border: 1px solid #bbf7d0;
+    border-radius: 16px;
+    margin-bottom: 24px;
+    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.08);
+}
+
+.sw-live-indicator {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 700;
+    color: #059669;
+    font-size: 13px;
+}
+
+.sw-live-dot {
+    width: 10px;
+    height: 10px;
+    background: #10b981;
+    border-radius: 50%;
+    animation: pulse-dot 2s infinite;
+}
+
+.sw-live-info {
+    flex: 1;
+    font-size: 13px;
+    color: #475569;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.sw-live-info code {
+    background: white;
+    padding: 5px 12px;
+    border-radius: 8px;
+    font-family: 'SF Mono', Consolas, monospace;
+    font-size: 12px;
+    color: #059669;
+    font-weight: 700;
+    border: 1px solid #a7f3d0;
+}
+
+.sw-refresh-btn {
+    width: 44px;
+    height: 44px;
+    border: none;
+    background: white;
+    border-radius: 12px;
+    color: #059669;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 17px;
+    transition: all 0.4s;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+}
+
+.sw-refresh-btn:hover {
+    transform: rotate(360deg) scale(1.1);
+    box-shadow: 0 8px 20px rgba(16, 185, 129, 0.2);
+}
+
+/* Error Alert */
+.sw-alert {
+    padding: 20px 24px;
+    border-radius: 16px;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    border: 1px solid;
+}
+
+.sw-alert-danger {
+    background: linear-gradient(135deg, #fef2f2, #fee2e2);
+    border-color: #fecaca;
+    color: #991b1b;
+}
+
+.sw-alert-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+}
+
+.sw-alert-danger .sw-alert-icon {
+    background: #ef4444;
+    color: white;
+}
+
+.sw-alert-title {
+    font-weight: 700;
+    font-size: 15px;
+    margin-bottom: 4px;
+}
+
+.sw-alert-text {
+    font-size: 13px;
+    opacity: 0.9;
+}
+
+/* Card Container */
+.sw-card {
+    background: white;
+    border-radius: 20px;
+    padding: 24px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+    border: 1px solid #e2e8f0;
+    margin-bottom: 24px;
+}
+
+.sw-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.sw-card-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: #1e293b;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.sw-card-title i {
+    color: var(--sw-primary);
+}
+
+/* Table Styles */
+.sw-table-wrapper {
+    overflow-x: auto;
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+}
+
+.sw-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+.sw-table thead {
+    background: linear-gradient(135deg, #f8fafc, #f1f5f9);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+.sw-table th {
+    padding: 14px 16px;
+    text-align: left;
+    font-weight: 700;
+    color: #475569;
+    text-transform: uppercase;
+    font-size: 11px;
+    letter-spacing: 0.5px;
+    border-bottom: 2px solid #e2e8f0;
+    white-space: nowrap;
+}
+
+.sw-table td {
+    padding: 12px 16px;
+    border-bottom: 1px solid #f1f5f9;
+    color: #334155;
+}
+
+.sw-table tbody tr {
+    transition: all 0.2s;
+}
+
+.sw-table tbody tr:hover {
+    background: #f8fafc;
+}
+
+.sw-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+/* Status Pills */
+.sw-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border-radius: 50px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.sw-pill-success {
+    background: #d1fae5;
+    color: #065f46;
+}
+
+.sw-pill-danger {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.sw-pill-warning {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.sw-pill-info {
+    background: #dbeafe;
+    color: #1e40af;
+}
+
+.sw-pill-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+/* Navigation Tabs */
+.sw-nav {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 24px;
+    padding: 6px;
+    background: #f8fafc;
+    border-radius: 14px;
+    border: 1px solid #e2e8f0;
+    flex-wrap: wrap;
+}
+
+.sw-nav-link {
+    padding: 10px 18px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #64748b;
+    text-decoration: none;
+    transition: all 0.3s;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.sw-nav-link:hover {
+    background: white;
+    color: #1e293b;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+}
+
+.sw-nav-link.active {
+    background: linear-gradient(135deg, #3b82f6, #2563eb);
+    color: white;
+    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+}
+
+/* Buttons */
+.sw-btn {
+    padding: 10px 20px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+    transition: all 0.3s;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+}
+
+.sw-btn-primary {
+    background: linear-gradient(135deg, #3b82f6, #2563eb);
+    color: white;
+    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+}
+
+.sw-btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(59, 130, 246, 0.4);
+}
+
+.sw-btn-outline {
+    background: white;
+    color: #475569;
+    border: 1px solid #e2e8f0;
+}
+
+.sw-btn-outline:hover {
+    background: #f8fafc;
+    border-color: #cbd5e1;
+}
+
+/* Empty State */
+.sw-empty {
+    text-align: center;
+    padding: 60px 20px;
+    background: linear-gradient(135deg, #f8fafc, #f1f5f9);
+    border-radius: 16px;
+    border: 2px dashed #e2e8f0;
+}
+
+.sw-empty-icon {
+    width: 80px;
+    height: 80px;
+    margin: 0 auto 20px;
+    background: white;
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 36px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.06);
+}
+
+.sw-empty-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: #1e293b;
+    margin-bottom: 8px;
+}
+
+.sw-empty-text {
+    font-size: 14px;
+    color: #64748b;
+    max-width: 400px;
+    margin: 0 auto;
+}
+
+/* Filters */
+.sw-filters {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 20px;
+    background: #f8fafc;
+    border-radius: 14px;
+    margin-bottom: 20px;
+    border: 1px solid #e2e8f0;
+}
+
+.sw-filter-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 140px;
+}
+
+.sw-filter-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.sw-filter-input,
+.sw-filter-select {
+    padding: 10px 14px;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    font-size: 13px;
+    background: white;
+    transition: all 0.3s;
+}
+
+.sw-filter-input:focus,
+.sw-filter-select:focus {
+    outline: none;
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+/* Animations */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.animate-fade-in-up {
+    animation: fadeInUp 0.6s ease-out;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .sw-hero { padding: 24px 20px; }
+    .sw-title { font-size: 24px; }
+    .sw-stats { grid-template-columns: repeat(2, 1fr); }
+    .sw-nav { flex-direction: column; }
+    .sw-card { padding: 16px; }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="sw-dashboard animate-fade-in-up">
+
+    <!-- HERO SECTION -->
+    <section class="sw-hero">
+        <div class="hero-bg-pattern"></div>
+        <div class="sw-hero-content">
+            <div class="sw-badge">
+                <span class="sw-badge-dot"></span>
+                <span>Sistema Switching · Tiempo Real</span>
+            </div>
+            <h1 class="sw-title">
+                <div class="sw-title-icon">⚡</div>
+                <div>
+                    <div style="font-size: 14px; color: #94a3b8; font-weight: 500; margin-bottom: 4px;">Panel de Control</div>
+                    <div>{{ title|default:"Switching" }}</div>
+                </div>
+            </h1>
+            <div class="sw-subtitle">
+                <span class="sw-meta">
+                    <i class="fas fa-server"></i>
+                    Servidor: <strong>titan</strong>
+                </span>
+                {% if auto_refresh %}
+                <span class="sw-meta">
+                    <i class="fas fa-sync-alt"></i>
+                    Auto-actualiza cada <strong>{{ auto_refresh }}s</strong>
+                </span>
+                {% endif %}
+                <span class="sw-meta">
+                    <i class="fas fa-clock"></i>
+                    Actualizado: <strong>{{ timestamp }}</strong>
+                </span>
+            </div>
+
+            {% if total is not None %}
+            <div class="sw-stats">
+                <div class="sw-stat">
+                    <span class="sw-stat-value">{{ total }}</span>
+                    <span class="sw-stat-label">Registros Totales</span>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </section>
+
+    <!-- ERROR ALERT -->
+    {% if error %}
+    <div class="sw-alert sw-alert-danger">
+        <div class="sw-alert-icon">
+            <i class="fas fa-exclamation-triangle"></i>
+        </div>
+        <div>
+            <div class="sw-alert-title">Error de Conexión</div>
+            <div class="sw-alert-text">{{ error }}</div>
+            <div class="sw-alert-text" style="margin-top: 8px;">
+                Verifica que el servidor 'titan' esté accesible y la BD 'switching' exista.
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- LIVE BANNER -->
+    {% if auto_refresh %}
+    <div class="sw-live">
+        <div class="sw-live-indicator">
+            <span class="sw-live-dot"></span>
+            <span>EN VIVO</span>
+        </div>
+        <div class="sw-live-info">
+            <span>Actualización automática cada</span>
+            <code>{{ auto_refresh }}s</code>
+        </div>
+        <button class="sw-refresh-btn" onclick="location.reload()" title="Actualizar ahora">
+            <i class="fas fa-sync-alt"></i>
+        </button>
+    </div>
+    {% endif %}
+
+    <!-- NAVIGATION -->
+    <nav class="sw-nav">
+        <a href="{% url 'switching:bancos' %}" class="sw-nav-link {% if request.resolver_match.url_name == 'bancos' %}active{% endif %}">
+            <i class="fas fa-battery-three-quarters"></i>
+            Bancos
+        </a>
+        <a href="{% url 'switching:desconectivos' %}" class="sw-nav-link {% if request.resolver_match.url_name == 'desconectivos' %}active{% endif %}">
+            <i class="fas fa-plug"></i>
+            Desconectivos
+        </a>
+        <a href="{% url 'switching:listado' %}" class="sw-nav-link {% if request.resolver_match.url_name == 'listado' %}active{% endif %}">
+            <i class="fas fa-list-alt"></i>
+            Hoja Switching
+        </a>
+        <a href="{% url 'switching:malla' %}" class="sw-nav-link {% if request.resolver_match.url_name == 'malla' %}active{% endif %}">
+            <i class="fas fa-project-diagram"></i>
+            Malla
+        </a>
+    </nav>
+
+    <!-- MAIN CONTENT -->
+    <div class="sw-content">
+        {% block switching_content %}{% endblock %}
+    </div>
+
+</div>
+
+{% if auto_refresh %}
+<script>
+    setTimeout(function() {
+        location.reload();
+    }, {{ auto_refresh }} * 1000);
+</script>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,145 @@
+{% extends "tiu/base_tiu.html" %}
+{% load static %}
+
+{% block title %}Plan vs Real - TIU{% endblock %}
+
+{% block tiu_content %}
+
+<!-- FILTROS -->
+<div class="tiu-card">
+    <div class="tiu-card-header">
+        <div class="tiu-card-title">
+            <i class="fas fa-calendar-alt"></i>
+            Período de Evaluación
+        </div>
+    </div>
+    
+    <form method="get" class="tiu-filters" style="background: transparent; border: none; padding: 0; margin: 0;">
+        <div class="tiu-filter-group">
+            <label class="tiu-filter-label">Mes</label>
+            <select name="mes" class="tiu-filter-select">
+                <option value="">-- Mes --</option>
+                {% for m in meses %}
+                <option value="{{ m.id }}">{{ m.nombre }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="tiu-filter-group">
+            <label class="tiu-filter-label">Año</label>
+            <select name="ano" class="tiu-filter-select">
+                <option value="">-- Año --</option>
+                {% for a in anos %}
+                <option value="{{ a }}">{{ a }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        
+        <div class="tiu-filter-group" style="justify-content: flex-end;">
+            <button type="submit" class="tiu-btn tiu-btn-primary">
+                <i class="fas fa-balance-scale"></i>
+                Consultar Plan
+            </button>
+        </div>
+    </form>
+</div>
+
+<!-- RESUMEN PROVINCIAL -->
+<div class="tiu-card">
+    <div class="tiu-card-header">
+        <div class="tiu-card-title">
+            <i class="fas fa-chart-pie"></i>
+            Resumen Provincial
+        </div>
+    </div>
+
+    <div class="tiu-table-wrapper">
+        <table class="tiu-table">
+            <thead>
+                <tr>
+                    <th>Concepto</th>
+                    <th style="text-align: right;">Mes</th>
+                    <th style="text-align: right;">Acumulado</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in data_plan %}
+                <tr>
+                    <td style="font-weight: 700; color: #1e293b;">
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <div style="width: 32px; height: 32px; border-radius: 8px; background: linear-gradient(135deg, #fef3c7, #fde68a); display: flex; align-items: center; justify-content: center; font-size: 14px;">
+                                <i class="fas fa-map-marker-alt" style="color: #d97706;"></i>
+                            </div>
+                            {{ row.Unidad|default:"Provincia" }}
+                        </div>
+                    </td>
+                    <td style="text-align: right; font-family: 'SF Mono', monospace; font-weight: 600; color: #d97706;">
+                        {{ row.RealMes|floatformat:2 }}
+                    </td>
+                    <td style="text-align: right; font-family: 'SF Mono', monospace; font-weight: 600; color: #92400e;">
+                        {{ row.RealAcu|floatformat:2 }}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- DESGLOSE POR UNIDADES -->
+<div class="tiu-card">
+    <div class="tiu-card-header">
+        <div class="tiu-card-title">
+            <i class="fas fa-sitemap"></i>
+            Desglose por Unidades
+        </div>
+        <button class="tiu-btn tiu-btn-outline" onclick="window.print()">
+            <i class="fas fa-print"></i> Imprimir
+        </button>
+    </div>
+
+    <div class="tiu-table-wrapper">
+        <table class="tiu-table">
+            <thead>
+                <tr>
+                    <th>Unidad</th>
+                    <th style="text-align: right;">Plan Mes</th>
+                    <th style="text-align: right;">Real Mes</th>
+                    <th style="text-align: center;">%</th>
+                    <th style="text-align: right;">Plan Acum</th>
+                    <th style="text-align: right;">Real Acum</th>
+                    <th style="text-align: center;">Dif</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in data_plan %}
+                <tr>
+                    <td style="font-weight: 600; color: #1e293b;">{{ row.Unidad }}</td>
+                    <td style="text-align: right; font-family: 'SF Mono', monospace; color: #3b82f6;">{{ row.PlanMes|floatformat:2 }}</td>
+                    <td style="text-align: right; font-family: 'SF Mono', monospace; font-weight: 600; color: #d97706;">{{ row.RealMes|floatformat:2 }}</td>
+                    <td style="text-align: center;">
+                        {% with porc=row.PorcMes|floatformat:1 %}
+                        <span class="tiu-pill {% if porc >= '100.0' %}tiu-pill-success{% elif porc >= '80.0' %}tiu-pill-warning{% else %}tiu-pill-danger{% endif %}" style="font-family: 'SF Mono', monospace; font-weight: 700;">
+                            {{ porc }}%
+                        </span>
+                        {% endwith %}
+                    </td>
+                    <td style="text-align: right; font-family: 'SF Mono', monospace; color: #3b82f6;">{{ row.PlanAcu|floatformat:2 }}</td>
+                    <td style="text-align: right; font-family: 'SF Mono', monospace; font-weight: 600; color: #d97706;">{{ row.RealAcu|floatformat:2 }}</td>
+                    <td style="text-align: center;">
+                        {% if row.Diferencia > 0 %}
+                        <span class="tiu-pill tiu-pill-danger" style="font-family: 'SF Mono', monospace; font-weight: 700;">+{{ row.Diferencia|floatformat:2 }}</span>
+                        {% elif row.Diferencia < 0 %}
+                        <span class="tiu-pill tiu-pill-success" style="font-family: 'SF Mono', monospace; font-weight: 700;">{{ row.Diferencia|floatformat:2 }}</span>
+                        {% else %}
+                        <span class="tiu-pill tiu-pill-info" style="font-family: 'SF Mono', monospace; font-weight: 700;">0.00</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}

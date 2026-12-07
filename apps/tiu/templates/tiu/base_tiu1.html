@@ -1,0 +1,550 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ title|default:"Módulo TIU" }} - SigeDe{% endblock %}
+
+{% block extra_css %}
+{{ block.super }}
+<style>
+/* ============================================
+   TIU DASHBOARD - ESTILO PROFESIONAL
+   ============================================ */
+
+:root {
+    --tiu-primary: #f59e0b;
+    --tiu-primary-dark: #d97706;
+    --tiu-success: #10b981;
+    --tiu-warning: #f59e0b;
+    --tiu-danger: #ef4444;
+    --tiu-info: #3b82f6;
+    --tiu-dark: #0f172a;
+    --tiu-gray: #64748b;
+}
+
+/* Hero Section TIU */
+.tiu-hero {
+    background: linear-gradient(135deg, rgba(30, 10, 0, 0.95) 0%, rgba(60, 20, 0, 0.92) 50%, rgba(100, 40, 10, 0.88) 100%);
+    backdrop-filter: blur(20px);
+    border-radius: 20px;
+    padding: 32px;
+    margin-bottom: 24px;
+    position: relative;
+    overflow: hidden;
+    border: 1px solid rgba(245, 158, 11, 0.2);
+    box-shadow: 0 20px 60px -15px rgba(0,0,0,0.3), 0 0 80px rgba(245, 158, 11, 0.08);
+}
+
+.tiu-hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    opacity: 0.03;
+    background-image: radial-gradient(circle at 2px 2px, white 1px, transparent 0);
+    background-size: 50px 50px;
+}
+
+.tiu-hero-content { position: relative; z-index: 2; }
+
+.tiu-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    background: rgba(245, 158, 11, 0.15);
+    backdrop-filter: blur(12px);
+    border-radius: 50px;
+    color: #fbbf24;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    margin-bottom: 18px;
+    border: 1px solid rgba(245, 158, 11, 0.3);
+}
+
+.tiu-badge-dot {
+    width: 8px;
+    height: 8px;
+    background: linear-gradient(135deg, #fbbf24, #f59e0b);
+    border-radius: 50%;
+    animation: tiu-pulse-dot 2s infinite;
+}
+
+@keyframes tiu-pulse-dot {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.6; transform: scale(1.2); }
+}
+
+.tiu-title {
+    font-size: clamp(28px, 4vw, 40px);
+    font-weight: 900;
+    color: white;
+    line-height: 1.15;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+}
+
+.tiu-title-icon {
+    width: 50px;
+    height: 50px;
+    background: linear-gradient(135deg, #f59e0b, #ef4444);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    box-shadow: 0 8px 20px rgba(245, 158, 11, 0.3);
+}
+
+.tiu-subtitle {
+    font-size: 15px;
+    color: #fcd34d;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.tiu-subtitle strong {
+    color: #fef3c7;
+    font-weight: 600;
+}
+
+.tiu-meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 8px;
+    font-size: 12px;
+    color: #fde68a;
+}
+
+/* Stats Grid TIU */
+.tiu-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 14px;
+    padding: 22px;
+    background: rgba(255,255,255,0.04);
+    backdrop-filter: blur(12px);
+    border-radius: 16px;
+    border: 1px solid rgba(245, 158, 11, 0.15);
+    margin-top: 24px;
+}
+
+.tiu-stat {
+    text-align: center;
+    padding: 12px;
+    transition: all 0.3s;
+    border-radius: 12px;
+}
+
+.tiu-stat:hover {
+    background: rgba(255,255,255,0.05);
+    transform: translateY(-2px);
+}
+
+.tiu-stat-value {
+    font-size: 28px;
+    font-weight: 900;
+    color: white;
+    display: block;
+    line-height: 1;
+    margin-bottom: 6px;
+}
+
+.tiu-stat-label {
+    font-size: 10px;
+    color: #fcd34d;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    font-weight: 600;
+}
+
+/* Card Container TIU */
+.tiu-card {
+    background: white;
+    border-radius: 20px;
+    padding: 24px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+    border: 1px solid #e2e8f0;
+    margin-bottom: 24px;
+}
+
+.tiu-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid #f1f5f9;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.tiu-card-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: #1e293b;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.tiu-card-title i {
+    color: var(--tiu-primary);
+}
+
+/* Table Styles TIU */
+.tiu-table-wrapper {
+    overflow-x: auto;
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+}
+
+.tiu-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+.tiu-table thead {
+    background: linear-gradient(135deg, #fffbeb, #fef3c7);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+.tiu-table th {
+    padding: 14px 16px;
+    text-align: left;
+    font-weight: 700;
+    color: #92400e;
+    text-transform: uppercase;
+    font-size: 11px;
+    letter-spacing: 0.5px;
+    border-bottom: 2px solid #fde68a;
+    white-space: nowrap;
+}
+
+.tiu-table td {
+    padding: 12px 16px;
+    border-bottom: 1px solid #f1f5f9;
+    color: #334155;
+}
+
+.tiu-table tbody tr {
+    transition: all 0.2s;
+}
+
+.tiu-table tbody tr:hover {
+    background: #fffbeb;
+}
+
+.tiu-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+/* Pills TIU */
+.tiu-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border-radius: 50px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.tiu-pill-success { background: #d1fae5; color: #065f46; }
+.tiu-pill-danger { background: #fee2e2; color: #991b1b; }
+.tiu-pill-warning { background: #fef3c7; color: #92400e; }
+.tiu-pill-info { background: #dbeafe; color: #1e40af; }
+.tiu-pill-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+/* Buttons TIU */
+.tiu-btn {
+    padding: 10px 20px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+    transition: all 0.3s;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+}
+
+.tiu-btn-primary {
+    background: linear-gradient(135deg, #f59e0b, #d97706);
+    color: white;
+    box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
+}
+
+.tiu-btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(245, 158, 11, 0.4);
+}
+
+.tiu-btn-outline {
+    background: white;
+    color: #475569;
+    border: 1px solid #e2e8f0;
+}
+
+.tiu-btn-outline:hover {
+    background: #f8fafc;
+    border-color: #cbd5e1;
+}
+
+/* Filters TIU */
+.tiu-filters {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 20px;
+    background: #fffbeb;
+    border-radius: 14px;
+    margin-bottom: 20px;
+    border: 1px solid #fde68a;
+    align-items: flex-end;
+}
+
+.tiu-filter-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 140px;
+}
+
+.tiu-filter-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: #92400e;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.tiu-filter-select,
+.tiu-filter-input {
+    padding: 10px 14px;
+    border: 1px solid #fde68a;
+    border-radius: 10px;
+    font-size: 13px;
+    background: white;
+    transition: all 0.3s;
+}
+
+.tiu-filter-select:focus,
+.tiu-filter-input:focus {
+    outline: none;
+    border-color: #f59e0b;
+    box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.1);
+}
+
+/* Alert TIU */
+.tiu-alert {
+    padding: 20px 24px;
+    border-radius: 16px;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    border: 1px solid;
+}
+
+.tiu-alert-info {
+    background: linear-gradient(135deg, #eff6ff, #dbeafe);
+    border-color: #bfdbfe;
+    color: #1e40af;
+}
+
+.tiu-alert-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+}
+
+.tiu-alert-info .tiu-alert-icon {
+    background: #3b82f6;
+    color: white;
+}
+
+.tiu-alert-title {
+    font-weight: 700;
+    font-size: 15px;
+    margin-bottom: 4px;
+}
+
+.tiu-alert-text {
+    font-size: 13px;
+    opacity: 0.9;
+}
+
+/* Empty State TIU */
+.tiu-empty {
+    text-align: center;
+    padding: 60px 20px;
+    background: linear-gradient(135deg, #fffbeb, #fef3c7);
+    border-radius: 16px;
+    border: 2px dashed #fde68a;
+}
+
+.tiu-empty-icon {
+    width: 80px;
+    height: 80px;
+    margin: 0 auto 20px;
+    background: white;
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 36px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.06);
+}
+
+.tiu-empty-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: #1e293b;
+    margin-bottom: 8px;
+}
+
+.tiu-empty-text {
+    font-size: 14px;
+    color: #64748b;
+    max-width: 400px;
+    margin: 0 auto;
+}
+
+/* Section Title */
+.tiu-section-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+    padding: 12px 16px;
+    background: linear-gradient(135deg, #fffbeb, #fef3c7);
+    border-radius: 12px;
+    border-left: 4px solid #f59e0b;
+}
+
+.tiu-section-title h3 {
+    font-size: 16px;
+    font-weight: 700;
+    color: #92400e;
+    margin: 0;
+}
+
+.tiu-section-title .tiu-section-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, #f59e0b, #d97706);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+}
+
+/* Animations */
+@keyframes tiu-fadeInUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.tiu-animate {
+    animation: tiu-fadeInUp 0.6s ease-out;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .tiu-hero { padding: 24px 20px; }
+    .tiu-title { font-size: 24px; }
+    .tiu-stats { grid-template-columns: repeat(2, 1fr); }
+    .tiu-card { padding: 16px; }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="tiu-dashboard tiu-animate">
+
+    <!-- HERO SECTION -->
+    <section class="tiu-hero">
+        <div class="tiu-hero-content">
+            <div class="tiu-badge">
+                <span class="tiu-badge-dot"></span>
+                <span>Sistema TIU · Gestión de Interrupciones</span>
+            </div>
+            <h1 class="tiu-title">
+                <div class="tiu-title-icon">⚡</div>
+                <div>
+                    <div style="font-size: 14px; color: #fcd34d; font-weight: 500; margin-bottom: 4px;">Módulo de Análisis</div>
+                    <div>{{ title|default:"Tiempos de Interrupción" }}</div>
+                </div>
+            </h1>
+            <div class="tiu-subtitle">
+                <span class="tiu-meta">
+                    <i class="fas fa-bolt"></i>
+                    SIGERE — UNE Holguín
+                </span>
+                <span class="tiu-meta">
+                    <i class="fas fa-clock"></i>
+                    <strong>{% now "d/m/Y H:i" %}</strong>
+                </span>
+            </div>
+        </div>
+    </section>
+
+    <!-- NAVIGATION -->
+    <nav style="display: flex; gap: 8px; margin-bottom: 24px; padding: 6px; background: #f8fafc; border-radius: 14px; border: 1px solid #e2e8f0; flex-wrap: wrap;">
+        <a href="{% url 'tiu:causas_unidades' %}" class="tiu-btn tiu-btn-outline" style="{% if request.resolver_match.url_name == 'causas_unidades' %}background: linear-gradient(135deg, #f59e0b, #d97706); color: white; box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);{% endif %}">
+            <i class="fas fa-industry"></i>
+            Causas por Unidad
+        </a>
+        <a href="{% url 'tiu:causas_provincial' %}" class="tiu-btn tiu-btn-outline" style="{% if request.resolver_match.url_name == 'causas_provincial' %}background: linear-gradient(135deg, #f59e0b, #d97706); color: white; box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);{% endif %}">
+            <i class="fas fa-map-marked-alt"></i>
+            Causas Provincial
+        </a>
+        <a href="{% url 'tiu:circuitos' %}" class="tiu-btn tiu-btn-outline" style="{% if request.resolver_match.url_name == 'circuitos' %}background: linear-gradient(135deg, #f59e0b, #d97706); color: white; box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);{% endif %}">
+            <i class="fas fa-project-diagram"></i>
+            Circuitos
+        </a>
+        <a href="{% url 'tiu:combustibles' %}" class="tiu-btn tiu-btn-outline" style="{% if request.resolver_match.url_name == 'combustibles' %}background: linear-gradient(135deg, #f59e0b, #d97706); color: white; box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);{% endif %}">
+            <i class="fas fa-gas-pump"></i>
+            Combustibles
+        </a>
+    </nav>
+
+    <!-- MAIN CONTENT -->
+    <div class="tiu-content">
+        {% block tiu_content %}{% endblock %}
+    </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{{ block.super }}
+{% endblock %}

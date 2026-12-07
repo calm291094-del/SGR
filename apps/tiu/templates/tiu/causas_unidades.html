@@ -1,0 +1,261 @@
+{% extends "tiu/base_tiu.html" %}
+{% load static %}
+
+{% block tiu_content %}
+
+<!-- FILTROS -->
+<div class="tiu-card">
+    <div class="tiu-card-header">
+        <div class="tiu-card-title">
+            <i class="fas fa-filter"></i>
+            Filtros de Consulta
+        </div>
+    </div>
+    
+    <form method="get" class="tiu-filters" style="background: transparent; border: none; padding: 0; margin: 0;">
+        <div class="tiu-filter-group">
+            <label class="tiu-filter-label">Unidad (OBE)</label>
+            <select name="unidad" class="tiu-filter-select">
+                <option value="">-- Seleccionar Unidad --</option>
+                {% for u in unidades %}
+                <option value="{{ u.id }}" {% if request.GET.unidad == u.id|stringformat:"s" %}selected{% endif %}>
+                    {{ u.Nombre }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+        
+        <div class="tiu-filter-group">
+            <label class="tiu-filter-label">Mes</label>
+            <select name="mes" class="tiu-filter-select">
+                <option value="">-- Seleccionar Mes --</option>
+                {% for m in meses %}
+                <option value="{{ m.id }}" {% if request.GET.mes == m.id|stringformat:"s" %}selected{% endif %}>
+                    {{ m.nombre }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+        
+        <div class="tiu-filter-group" style="justify-content: flex-end;">
+            <button type="submit" class="tiu-btn tiu-btn-primary">
+                <i class="fas fa-search"></i>
+                Consultar
+            </button>
+        </div>
+    </form>
+</div>
+
+{% if not mostrar_datos %}
+<!-- EMPTY STATE -->
+<div class="tiu-alert tiu-alert-info">
+    <div class="tiu-alert-icon">
+        <i class="fas fa-info-circle"></i>
+    </div>
+    <div>
+        <div class="tiu-alert-title">Selección Requerida</div>
+        <div class="tiu-alert-text">Por favor seleccione una <strong>Unidad</strong> y un <strong>Mes</strong> para visualizar los datos de interrupciones.</div>
+    </div>
+</div>
+{% else %}
+
+<!-- RESUMEN TOTAL -->
+<div class="tiu-card">
+    <div class="tiu-card-header">
+        <div class="tiu-card-title">
+            <i class="fas fa-chart-bar"></i>
+            Resumen Total de Interrupciones
+        </div>
+        <button class="tiu-btn tiu-btn-outline" onclick="window.print()">
+            <i class="fas fa-print"></i>
+            Imprimir
+        </button>
+    </div>
+
+    <div class="tiu-table-wrapper">
+        <table class="tiu-table">
+            <thead>
+                <tr>
+                    <th>Causa</th>
+                    <th>Subcausa</th>
+                    <th style="text-align: right;">TIU (Min)</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in data_total %}
+                <tr>
+                    <td>
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <div style="width: 32px; height: 32px; border-radius: 8px; background: linear-gradient(135deg, #fef3c7, #fde68a); display: flex; align-items: center; justify-content: center; font-size: 14px;">
+                                ⚡
+                            </div>
+                            <span style="font-weight: 600; color: #1e293b;">{{ row.Causa|default:"-" }}</span>
+                        </div>
+                    </td>
+                    <td>{{ row.SubCausa|default:"-" }}</td>
+                    <td style="text-align: right;">
+                        <span style="font-weight: 700; color: #d97706; font-size: 15px; font-family: 'SF Mono', Consolas, monospace;">
+                            {{ row.tiu|floatformat:2|default:"0.00" }}
+                        </span>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="3">
+                        <div class="tiu-empty">
+                            <div class="tiu-empty-icon">📊</div>
+                            <div class="tiu-empty-title">Sin datos totales</div>
+                            <div class="tiu-empty-text">No hay información disponible para los filtros seleccionados.</div>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- DESGLOSES -->
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px;">
+
+    <!-- 110 KV -->
+    <div class="tiu-card">
+        <div class="tiu-section-title">
+            <div class="tiu-section-icon">
+                <i class="fas fa-bolt"></i>
+            </div>
+            <h3>Desglose 110 KV</h3>
+        </div>
+        <div class="tiu-table-wrapper">
+            <table class="tiu-table">
+                <thead>
+                    <tr>
+                        <th>Causa</th>
+                        <th>Subcausa</th>
+                        <th style="text-align: right;">TIU</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in data_110 %}
+                    <tr>
+                        <td style="font-weight: 600;">{{ row.Causa }}</td>
+                        <td>{{ row.SubCausa }}</td>
+                        <td style="text-align: right;">
+                            <span style="font-weight: 700; color: #d97706; font-family: 'SF Mono', Consolas, monospace;">
+                                {{ row.tiu|floatformat:2 }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- 33 KV -->
+    <div class="tiu-card">
+        <div class="tiu-section-title">
+            <div class="tiu-section-icon">
+                <i class="fas fa-bolt"></i>
+            </div>
+            <h3>Desglose 33 KV</h3>
+        </div>
+        <div class="tiu-table-wrapper">
+            <table class="tiu-table">
+                <thead>
+                    <tr>
+                        <th>Causa</th>
+                        <th>Subcausa</th>
+                        <th style="text-align: right;">TIU</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in data_33 %}
+                    <tr>
+                        <td style="font-weight: 600;">{{ row.Causa }}</td>
+                        <td>{{ row.SubCausa }}</td>
+                        <td style="text-align: right;">
+                            <span style="font-weight: 700; color: #d97706; font-family: 'SF Mono', Consolas, monospace;">
+                                {{ row.tiu|floatformat:2 }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Primario 13 KV -->
+    <div class="tiu-card">
+        <div class="tiu-section-title">
+            <div class="tiu-section-icon">
+                <i class="fas fa-bolt"></i>
+            </div>
+            <h3>Desglose Primario (13 KV)</h3>
+        </div>
+        <div class="tiu-table-wrapper">
+            <table class="tiu-table">
+                <thead>
+                    <tr>
+                        <th>Causa</th>
+                        <th>Subcausa</th>
+                        <th style="text-align: right;">TIU</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in data_13 %}
+                    <tr>
+                        <td style="font-weight: 600;">{{ row.Causa }}</td>
+                        <td>{{ row.SubCausa }}</td>
+                        <td style="text-align: right;">
+                            <span style="font-weight: 700; color: #d97706; font-family: 'SF Mono', Consolas, monospace;">
+                                {{ row.tiu|floatformat:2 }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Subestaciones -->
+    <div class="tiu-card">
+        <div class="tiu-section-title">
+            <div class="tiu-section-icon">
+                <i class="fas fa-industry"></i>
+            </div>
+            <h3>Subestaciones</h3>
+        </div>
+        <div class="tiu-table-wrapper">
+            <table class="tiu-table">
+                <thead>
+                    <tr>
+                        <th>Causa</th>
+                        <th>Subcausa</th>
+                        <th style="text-align: right;">TIU</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in data_sub %}
+                    <tr>
+                        <td style="font-weight: 600;">{{ row.Causa }}</td>
+                        <td>{{ row.SubCausa }}</td>
+                        <td style="text-align: right;">
+                            <span style="font-weight: 700; color: #d97706; font-family: 'SF Mono', Consolas, monospace;">
+                                {{ row.tiu|floatformat:2 }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+{% endif %}
+
+{% endblock %}

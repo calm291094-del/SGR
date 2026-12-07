@@ -1,0 +1,82 @@
+{% extends "tiu/base_tiu.html" %}
+{% load static %}
+
+{% block title %}Tiempos de Mantenimiento - TIU{% endblock %}
+
+{% block tiu_content %}
+
+<!-- FILTROS -->
+<div class="tiu-card">
+    <div class="tiu-card-header">
+        <div class="tiu-card-title">
+            <i class="fas fa-tools"></i>
+            Período de Consulta
+        </div>
+    </div>
+    
+    <form method="get" class="tiu-filters" style="background: transparent; border: none; padding: 0; margin: 0;">
+        <div class="tiu-filter-group">
+            <label class="tiu-filter-label">Mes</label>
+            <select name="mes" class="tiu-filter-select">
+                <option value="">-- Mes --</option>
+                {% for m in meses %}
+                <option value="{{ m.id }}">{{ m.nombre }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        
+        <div class="tiu-filter-group" style="justify-content: flex-end;">
+            <button type="submit" class="tiu-btn tiu-btn-primary">
+                <i class="fas fa-search"></i>
+                Consultar Mtto
+            </button>
+        </div>
+    </form>
+</div>
+
+<!-- TABLA -->
+<div class="tiu-card">
+    <div class="tiu-card-header">
+        <div class="tiu-card-title">
+            <i class="fas fa-chart-bar"></i>
+            Resumen de Mantenimiento
+        </div>
+        <button class="tiu-btn tiu-btn-outline" onclick="window.print()">
+            <i class="fas fa-print"></i> Imprimir
+        </button>
+    </div>
+
+    <div class="tiu-table-wrapper">
+        <table class="tiu-table">
+            <thead>
+                <tr>
+                    <th>Unidad</th>
+                    <th style="text-align: right;">Mes</th>
+                    <th style="text-align: right;">Acumulado</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in data_tabla %}
+                <tr>
+                    <td>
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <div style="width: 32px; height: 32px; border-radius: 8px; background: linear-gradient(135deg, #fef3c7, #fde68a); display: flex; align-items: center; justify-content: center; font-size: 14px;">
+                                <i class="fas fa-tools" style="color: #d97706;"></i>
+                            </div>
+                            <span style="font-weight: 600; color: #1e293b;">{{ row.Unidad }}</span>
+                        </div>
+                    </td>
+                    <td style="text-align: right; font-family: 'SF Mono', monospace; font-weight: 600; color: #d97706;">
+                        {{ row.Mes|floatformat:2 }}
+                    </td>
+                    <td style="text-align: right; font-family: 'SF Mono', monospace; font-weight: 700; color: #92400e;">
+                        {{ row.Acumulado|floatformat:2 }}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}

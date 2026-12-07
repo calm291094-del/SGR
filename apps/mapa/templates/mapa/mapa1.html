@@ -1,0 +1,352 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Mapa Interactivo - Circuitos 13kV{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'leaflet/leaflet.css' %}" />
+<style>
+    #map-wrapper {
+        position: relative;
+        width: 100%;
+        height: calc(100vh - 100px); /* Ajuste seguro para no tapar el navbar */
+        overflow: hidden; /* NADA se sale de aquí */
+        border-radius: 12px;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        border: 1px solid #e5e7eb;
+        background: #e5e7eb;
+        margin-top: 20px; /* Separación segura del navbar de base.html */
+        margin-bottom: 20px;
+    }
+    #map-container { width: 100%; height: 100%; z-index: 1; }
+    
+    #map-loader {
+        position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+        z-index: 1000; background: rgba(255, 255, 255, 0.97);
+        padding: 25px 45px; border-radius: 50px; box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        display: flex; flex-direction: column; align-items: center;
+    }
+    .loader-spin {
+        width: 45px; height: 45px; border: 4px solid #f3f4f6;
+        border-top: 4px solid #3b82f6; border-radius: 50%;
+        animation: spin 1s linear infinite;
+    }
+    @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+    .map-control {
+        position: absolute; z-index: 500; background: white;
+        border-radius: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+    }
+    .search-container {
+        top: 15px; left: 15px;
+        display: flex; gap: 8px; align-items: center;
+        padding: 8px; max-width: calc(100% - 30px);
+    }
+    .search-box {
+        width: 280px; padding: 10px 12px; border: 2px solid #e5e7eb; border-radius: 8px;
+        font-size: 13px; outline: none; box-sizing: border-box;
+    }
+    .search-box:focus { border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15); }
+
+    .edit-controls {
+        top: 15px; right: 15px; padding: 14px 16px;
+        display: none; text-align: center; min-width: 180px;
+    }
+    .edit-controls.active { display: block; }
+    .edit-controls h5 { margin: 0 0 10px 0; font-size: 12px; font-weight: 700; color: #374151; }
+    .btn-edit {
+        width: 100%; padding: 8px 16px; border: none; border-radius: 6px;
+        font-weight: 600; cursor: pointer; font-size: 13px;
+        background: #f59e0b; color: white; transition: all 0.2s; margin-bottom: 8px;
+    }
+    .btn-edit:hover { background: #d97706; }
+    .btn-edit.active { background: #10b981; }
+    .edit-hint { font-size: 10px; color: #6b7280; margin: 0; line-height: 1.4; }
+
+    .map-legend {
+        bottom: 15px; right: 15px; padding: 14px 18px; min-width: 170px;
+    }
+    .legend-title { margin: 0 0 10px 0; font-size: 12px; font-weight: 800; color: #1f2937; text-transform: uppercase; }
+    .legend-item { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+    .legend-dot { width: 14px; height: 14px; border-radius: 50%; border: 2px solid white; box-shadow: 0 2px 4px rgba(0,0,0,0.25); flex-shrink: 0; }
+    .legend-dot.success { background: #10b981; }
+    .legend-dot.danger { background: #ef4444; }
+    .legend-text { font-size: 12px; color: #374151; font-weight: 500; }
+
+    .notification {
+        position: fixed; top: 90px; left: 50%; transform: translateX(-50%);
+        z-index: 9999; padding: 12px 24px; border-radius: 8px;
+        color: white; font-weight: 600; font-size: 14px;
+        box-shadow: 0 8px 20px rgba(0,0,0,0.2); display: none;
+    }
+    .notification.success { background: #10b981; }
+    .notification.error { background: #ef4444; }
+    .notification.info { background: #3b82f6; }
+
+    /* TARJETAS EN EL MAPA */
+    :root { --card-scale: 1; }
+    .custom-card-icon { background: transparent !important; border: none !important; }
+    .mapa-tarjeta {
+        background: white; border-radius: 6px; box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        padding: 6px 10px; min-width: 160px; max-width: 200px;
+        font-family: 'Inter', sans-serif; font-size: 11px;
+        cursor: default; pointer-events: auto; user-select: none;
+        transform-origin: bottom center;
+        transform: scale(var(--card-scale, 1)); 
+        transition: transform 0.15s ease-out;
+        border: 1px solid #e5e7eb;
+    }
+    .mapa-tarjeta.editable {
+        border: 2px dashed #f59e0b !important; background: #fffbeb !important; cursor: grab !important;
+    }
+    .mapa-tarjeta.editable:active { cursor: grabbing !important; }
+    .tarjeta-titulo {
+        font-weight: 800; color: #1f2937; margin-bottom: 4px;
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 11px;
+    }
+    .tarjeta-estado { font-weight: 700; font-size: 10px; white-space: nowrap; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div id="map-wrapper">
+    <div id="map-loader">
+        <div class="loader-spin"></div>
+        <div style="margin-top:15px; font-weight:600; color: #4b5563;">Cargando circuitos 13kV...</div>
+    </div>
+    
+    <div id="map-container"></div>
+    
+    <!-- 1. BUSCADOR (Arriba Izquierda) -->
+    <div class="map-control search-container">
+        <input type="text" id="municipio-search" class="search-box" placeholder="🔍 Buscar circuito o municipio..." autocomplete="off">
+    </div>
+    
+    {% if es_root %}
+    <!-- 2. CONTROLES DE EDICIÓN (Arriba Derecha) -->
+    <div class="map-control edit-controls active" id="edit-controls">
+        <h5>📍 Modo Edición</h5>
+        <button class="btn-edit" id="btn-toggle-edit" onclick="toggleEditMode()">✏️ Activar Edición</button>
+        <p class="edit-hint">Arrastra las tarjetas para corregir ubicación</p>
+    </div>
+    {% endif %}
+    
+    <!-- 3. LEYENDA (Abajo Derecha) -->
+    <div class="map-control map-legend">
+        <div class="legend-title">Estado Circuitos</div>
+        <div class="legend-item"><div class="legend-dot success"></div><span class="legend-text">Con Corriente</span></div>
+        <div class="legend-item"><div class="legend-dot danger"></div><span class="legend-text">Sin Corriente</span></div>
+    </div>
+</div>
+
+<div id="notification" class="notification"></div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'leaflet/leaflet.js' %}"></script>
+<script>
+const ES_ROOT = {{ es_root|yesno:"true,false" }};
+
+let map, currentTileLayer, marcadoresLayer;
+let marcadoresData = [];
+let markersMap = {};
+let editMode = false;
+
+function crearIconoTarjeta(fila) {
+    const estadoColor = fila.estado_class === 'success' ? '#10b981' : (fila.estado_class === 'danger' ? '#ef4444' : '#6b7280');
+    const iconoEstado = fila.estado === 'Con Corriente' ? '✅' : '⚠️';
+    
+    const html = `
+        <div class="mapa-tarjeta ${editMode ? 'editable' : ''}">
+            <div class="tarjeta-titulo">${fila.codigo}: ${fila.nombre}</div>
+            <div class="tarjeta-estado" style="color: ${estadoColor};">
+                ${iconoEstado} ${fila.estado}: ${fila.tiempo}
+            </div>
+        </div>
+    `;
+    
+    return L.divIcon({
+        className: 'custom-card-icon',
+        html: html,
+        iconSize: [180, 60],
+        iconAnchor: [90, 30],
+        popupAnchor: [0, -30]
+    });
+}
+
+function ajustarEscalaTarjetas() {
+    const zoom = map.getZoom();
+    let scale = 0.6 + ((zoom - 8) / (15 - 8)) * (1.2 - 0.6);
+    scale = Math.max(0.6, Math.min(1.2, scale));
+    document.documentElement.style.setProperty('--card-scale', scale);
+}
+
+function ajustarAlturaMapa() {
+    const wrapper = document.getElementById('map-wrapper');
+    if (!wrapper) return;
+    const rect = wrapper.getBoundingClientRect();
+    const alturaDisponible = window.innerHeight - rect.top - 20;
+    wrapper.style.height = Math.max(400, alturaDisponible) + 'px';
+    if (map) map.invalidateSize();
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    ajustarAlturaMapa();
+    
+    map = L.map('map-container', {
+        center: [20.80, -76.00],
+        zoom: 10,
+        minZoom: 8,
+        maxZoom: 15,
+        zoomControl: true
+    });
+
+    // CAPA TOPOGRÁFICA FIJA (Sin selector)
+    currentTileLayer = L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {
+        maxZoom: 15,
+        attribution: '&copy; OpenTopoMap',
+        subdomains: 'abc'
+    }).addTo(map);
+
+    marcadoresLayer = L.layerGroup().addTo(map);
+    cargarDatos();
+    
+    map.on('zoom', ajustarEscalaTarjetas);
+    ajustarEscalaTarjetas();
+    setInterval(cargarDatos, 60000);
+    window.addEventListener('resize', ajustarAlturaMapa);
+});
+
+function cargarDatos() {
+    document.getElementById('map-loader').style.display = 'flex';
+    
+    fetch("{% url 'mapa:api_data' %}")
+        .then(res => res.ok ? res.json() : Promise.reject('Error HTTP'))
+        .then(data => {
+            marcadoresLayer.clearLayers();
+            markersMap = {};
+            marcadoresData = data.features || [];
+            
+            marcadoresData.forEach(feature => {
+                const props = feature.properties;
+                const latlng = [feature.geometry.coordinates[1], feature.geometry.coordinates[0]];
+                
+                const marker = L.marker(latlng, {
+                    icon: crearIconoTarjeta(props),
+                    draggable: editMode,
+                    riseOnHover: true
+                });
+                
+                marker.codigo = props.codigo;
+                marker.estadoClass = props.estado_class;
+                markersMap[props.codigo] = marker;
+                
+                marker.on('dragend', function(e) {
+                    if (editMode) {
+                        const newPos = e.target.getLatLng();
+                        actualizarCoordenadas(props.codigo, newPos.lat, newPos.lng);
+                    }
+                });
+                
+                if (debeMostrarMarker(marker)) marker.addTo(marcadoresLayer);
+            });
+        })
+        .catch(err => {
+            console.error("ERROR:", err);
+            showNotification("Error al conectar con el servidor", "error");
+        })
+        .finally(() => {
+            document.getElementById('map-loader').style.display = 'none';
+        });
+}
+
+function debeMostrarMarker(marker) {
+    const query = document.getElementById('municipio-search').value.toLowerCase().trim();
+    if (query.length < 2) return true;
+    
+    const data = marcadoresData.find(d => d.properties.codigo === marker.codigo);
+    if (!data) return false;
+    
+    const nombre = data.properties.nombre.toLowerCase();
+    const municipio = data.properties.municipio.toLowerCase();
+    return marker.codigo.toLowerCase().includes(query) || nombre.includes(query) || municipio.includes(query);
+}
+
+document.getElementById('municipio-search').addEventListener('input', function() {
+    marcadoresLayer.eachLayer(marker => {
+        if (debeMostrarMarker(marker)) {
+            if (!map.hasLayer(marker)) marker.addTo(map);
+        } else {
+            if (map.hasLayer(marker)) map.removeLayer(marker);
+        }
+    });
+});
+
+function toggleEditMode() {
+    if (!ES_ROOT) return;
+    editMode = !editMode;
+    const btn = document.getElementById('btn-toggle-edit');
+    
+    if (editMode) {
+        btn.textContent = '💾 Guardar Posiciones';
+        btn.classList.add('active');
+        showNotification('Modo edición activado. Arrastra las tarjetas.', 'info');
+    } else {
+        btn.textContent = '✏️ Activar Edición';
+        btn.classList.remove('active');
+        showNotification('Modo edición desactivado', 'info');
+    }
+    
+    marcadoresLayer.eachLayer(marker => {
+        if (editMode) {
+            marker.dragging.enable();
+            marker.getElement()?.querySelector('.mapa-tarjeta')?.classList.add('editable');
+        } else {
+            marker.dragging.disable();
+            marker.getElement()?.querySelector('.mapa-tarjeta')?.classList.remove('editable');
+        }
+    });
+}
+
+function actualizarCoordenadas(codigo, lat, lng) {
+    if (!ES_ROOT) return;
+    fetch("{% url 'mapa:actualizar_coordenadas' %}", {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': getCookie('csrftoken')
+        },
+        body: JSON.stringify({ nombre: codigo, latitud: lat, longitud: lng })
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.success) showNotification(`✓ Ubicación de ${codigo} guardada`, 'success');
+        else showNotification('Error: ' + data.error, 'error');
+    })
+    .catch(() => showNotification('Error de conexión al guardar', 'error'));
+}
+
+function showNotification(message, type) {
+    const notif = document.getElementById('notification');
+    notif.textContent = message;
+    notif.className = `notification ${type}`;
+    notif.style.display = 'block';
+    setTimeout(() => { notif.style.display = 'none'; }, 3500);
+}
+
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+</script>
+{% endblock %}

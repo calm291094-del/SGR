@@ -1,0 +1,178 @@
+{% extends "tiu/base_tiu.html" %}
+{% load static %}
+
+{% block tiu_content %}
+
+<!-- FILTRO MES -->
+<div class="tiu-card">
+    <div class="tiu-card-header">
+        <div class="tiu-card-title">
+            <i class="fas fa-calendar-alt"></i>
+            Período de Análisis
+        </div>
+    </div>
+    
+    <form method="get" class="tiu-filters" style="background: transparent; border: none; padding: 0; margin: 0;">
+        <div class="tiu-filter-group">
+            <label class="tiu-filter-label">Mes de Análisis</label>
+            <select name="mes" class="tiu-filter-select">
+                <option value="">-- Seleccionar Mes --</option>
+                {% for m in meses %}
+                <option value="{{ m.id }}" {% if request.GET.mes == m.id|stringformat:"s" %}selected{% endif %}>
+                    {{ m.nombre }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+        
+        <div class="tiu-filter-group" style="justify-content: flex-end;">
+            <button type="submit" class="tiu-btn tiu-btn-primary">
+                <i class="fas fa-sync-alt"></i>
+                Actualizar
+            </button>
+        </div>
+    </form>
+</div>
+
+<!-- HEADER RANKING -->
+<div class="tiu-alert tiu-alert-info">
+    <div class="tiu-alert-icon">
+        <i class="fas fa-trophy"></i>
+    </div>
+    <div>
+        <div class="tiu-alert-title">Ranking Top 10 Circuitos con Mayor TIU (Horas)</div>
+        <div class="tiu-alert-text">Listado de los circuitos que presentan mayores tiempos de interrupción por usuario en el período seleccionado.</div>
+    </div>
+</div>
+
+<!-- RANKINGS -->
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 20px;">
+
+    <!-- LÍNEAS 33 KV -->
+    <div class="tiu-card">
+        <div class="tiu-card-header">
+            <div class="tiu-card-title">
+                <i class="fas fa-bolt"></i>
+                Líneas 33 KV
+            </div>
+            <span class="tiu-pill tiu-pill-warning">
+                <span class="tiu-pill-dot"></span>
+                Top 10
+            </span>
+        </div>
+
+        <div class="tiu-table-wrapper">
+            <table class="tiu-table">
+                <thead>
+                    <tr>
+                        <th style="width: 50px;">#</th>
+                        <th>Circuito</th>
+                        <th style="text-align: right;">TIU (Horas)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in data_33 %}
+                    <tr>
+                        <td>
+                            <div style="width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 12px;
+                                {% if forloop.counter == 1 %}background: linear-gradient(135deg, #fbbf24, #f59e0b); color: white;
+                                {% elif forloop.counter == 2 %}background: linear-gradient(135deg, #94a3b8, #64748b); color: white;
+                                {% elif forloop.counter == 3 %}background: linear-gradient(135deg, #d97706, #92400e); color: white;
+                                {% else %}background: #f1f5f9; color: #64748b;{% endif %}">
+                                {{ forloop.counter }}
+                            </div>
+                        </td>
+                        <td style="font-weight: 600; color: #1e293b;">{{ row.Cto }}</td>
+                        <td style="text-align: right;">
+                            <span style="font-weight: 900; color: #d97706; font-size: 16px; font-family: 'SF Mono', Consolas, monospace;">
+                                {{ row.Tiu|floatformat:2 }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="3">
+                            <div class="tiu-empty">
+                                <div class="tiu-empty-icon">📊</div>
+                                <div class="tiu-empty-title">Sin datos</div>
+                                <div class="tiu-empty-text">No hay información de circuitos 33 KV disponible.</div>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- CIRCUITOS PRIMARIOS -->
+    <div class="tiu-card">
+        <div class="tiu-card-header">
+            <div class="tiu-card-title">
+                <i class="fas fa-project-diagram"></i>
+                Circuitos Primarios (13 KV)
+            </div>
+            <span class="tiu-pill tiu-pill-warning">
+                <span class="tiu-pill-dot"></span>
+                Top 10
+            </span>
+        </div>
+
+        <div class="tiu-table-wrapper">
+            <table class="tiu-table">
+                <thead>
+                    <tr>
+                        <th style="width: 50px;">#</th>
+                        <th>Circuito</th>
+                        <th style="text-align: right;">TIU (Horas)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in data_13 %}
+                    <tr>
+                        <td>
+                            <div style="width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 12px;
+                                {% if forloop.counter == 1 %}background: linear-gradient(135deg, #fbbf24, #f59e0b); color: white;
+                                {% elif forloop.counter == 2 %}background: linear-gradient(135deg, #94a3b8, #64748b); color: white;
+                                {% elif forloop.counter == 3 %}background: linear-gradient(135deg, #d97706, #92400e); color: white;
+                                {% else %}background: #f1f5f9; color: #64748b;{% endif %}">
+                                {{ forloop.counter }}
+                            </div>
+                        </td>
+                        <td style="font-weight: 600; color: #1e293b;">{{ row.Cto }}</td>
+                        <td style="text-align: right;">
+                            <span style="font-weight: 900; color: #d97706; font-size: 16px; font-family: 'SF Mono', Consolas, monospace;">
+                                {{ row.Tiu|floatformat:2 }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="3">
+                            <div class="tiu-empty">
+                                <div class="tiu-empty-icon">📊</div>
+                                <div class="tiu-empty-title">Sin datos</div>
+                                <div class="tiu-empty-text">No hay información de circuitos primarios disponible.</div>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+<!-- LEYENDA -->
+<div class="tiu-alert" style="background: linear-gradient(135deg, #fffbeb, #fef3c7); border-color: #fde68a; color: #92400e; margin-top: 24px;">
+    <div class="tiu-alert-icon" style="background: #f59e0b; color: white;">
+        <i class="fas fa-info-circle"></i>
+    </div>
+    <div>
+        <div class="tiu-alert-title">Acerca del TIU</div>
+        <div class="tiu-alert-text">El <strong>Tiempo de Interrupción de Usuario (TIU)</strong> es un indicador que mide la duración promedio de las interrupciones del servicio eléctrico por usuario. Valores más altos indican mayor afectación al servicio.</div>
+    </div>
+</div>
+
+{% endblock %}

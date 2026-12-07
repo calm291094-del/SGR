@@ -1,0 +1,209 @@
+{% extends "tiu/base_tiu.html" %}
+{% load static %}
+
+{% block title %}TIU Diario - TIU{% endblock %}
+
+{% block tiu_content %}
+
+<!-- FILTROS -->
+<div class="tiu-card">
+    <div class="tiu-card-header">
+        <div class="tiu-card-title">
+            <i class="fas fa-filter"></i>
+            Parámetros de Consulta
+        </div>
+    </div>
+    
+    <form method="get" class="tiu-filters" style="background: transparent; border: none; padding: 0; margin: 0;">
+        <div class="tiu-filter-group">
+            <label class="tiu-filter-label">Unidad</label>
+            <select name="unidad" class="tiu-filter-select">
+                <option value="">Todas</option>
+                {% for u in unidades %}
+                <option value="{{ u.id }}" {% if request.GET.unidad == u.id|stringformat:"s" %}selected{% endif %}>{{ u.Nombre }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="tiu-filter-group">
+            <label class="tiu-filter-label">Provincia</label>
+            <select name="provincia" class="tiu-filter-select">
+                <option value="">Todas</option>
+                {% for p in provincias %}
+                <option value="{{ p.id }}" {% if request.GET.provincia == p.id|stringformat:"s" %}selected{% endif %}>{{ p.Nombre }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="tiu-filter-group">
+            <label class="tiu-filter-label">General</label>
+            <select name="general" class="tiu-filter-select">
+                <option value="0">No</option>
+                <option value="1" {% if request.GET.general == '1' %}selected{% endif %}>Sí</option>
+            </select>
+        </div>
+        
+        <div class="tiu-filter-group">
+            <label class="tiu-filter-label">Mes</label>
+            <select name="mes" class="tiu-filter-select">
+                <option value="">-- Mes --</option>
+                {% for m in meses %}
+                <option value="{{ m.id }}" {% if request.GET.mes == m.id|stringformat:"s" %}selected{% endif %}>{{ m.nombre }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        
+        <div class="tiu-filter-group" style="justify-content: flex-end;">
+            <button type="submit" class="tiu-btn tiu-btn-primary">
+                <i class="fas fa-calendar-alt"></i>
+                Ver Diario
+            </button>
+        </div>
+    </form>
+</div>
+
+<!-- HEADER -->
+<div class="tiu-alert tiu-alert-info">
+    <div class="tiu-alert-icon">
+        <i class="fas fa-chart-line"></i>
+    </div>
+    <div>
+        <div class="tiu-alert-title">TIU Diario (Minutos) - {{ unidad_nombre.0.Nombre|default:"General" }} - Mes {{ mes }}</div>
+        <div class="tiu-alert-text">Evolución diaria de los tiempos de interrupción desglosados por nivel de tensión.</div>
+    </div>
+</div>
+
+<!-- GRID DE TABLAS POR NIVEL -->
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px;">
+
+    <!-- 110 KV -->
+    <div class="tiu-card">
+        <div class="tiu-section-title">
+            <div class="tiu-section-icon"><i class="fas fa-bolt"></i></div>
+            <h3>110 kV</h3>
+        </div>
+        <div class="tiu-table-wrapper" style="max-height: 400px; overflow-y: auto;">
+            <table class="tiu-table">
+                <thead>
+                    <tr>
+                        <th style="width: 60px;">Día</th>
+                        <th style="text-align: right;">TIU (Min)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in data_110 %}
+                    <tr>
+                        <td><span style="font-weight: 700; color: #64748b;">{{ row.Dia }}</span></td>
+                        <td style="text-align: right;">
+                            <span style="font-weight: 700; color: #d97706; font-family: 'SF Mono', Consolas, monospace;">
+                                {{ row.tiu|floatformat:2 }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="2" style="text-align: center; color: #94a3b8;">Sin datos</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- 33 KV -->
+    <div class="tiu-card">
+        <div class="tiu-section-title">
+            <div class="tiu-section-icon"><i class="fas fa-bolt"></i></div>
+            <h3>33 kV</h3>
+        </div>
+        <div class="tiu-table-wrapper" style="max-height: 400px; overflow-y: auto;">
+            <table class="tiu-table">
+                <thead>
+                    <tr>
+                        <th style="width: 60px;">Día</th>
+                        <th style="text-align: right;">TIU (Min)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in data_33 %}
+                    <tr>
+                        <td><span style="font-weight: 700; color: #64748b;">{{ row.Dia }}</span></td>
+                        <td style="text-align: right;">
+                            <span style="font-weight: 700; color: #d97706; font-family: 'SF Mono', Consolas, monospace;">
+                                {{ row.tiu|floatformat:2 }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="2" style="text-align: center; color: #94a3b8;">Sin datos</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Primario -->
+    <div class="tiu-card">
+        <div class="tiu-section-title">
+            <div class="tiu-section-icon"><i class="fas fa-project-diagram"></i></div>
+            <h3>Primario</h3>
+        </div>
+        <div class="tiu-table-wrapper" style="max-height: 400px; overflow-y: auto;">
+            <table class="tiu-table">
+                <thead>
+                    <tr>
+                        <th style="width: 60px;">Día</th>
+                        <th style="text-align: right;">TIU (Min)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in data_13 %}
+                    <tr>
+                        <td><span style="font-weight: 700; color: #64748b;">{{ row.Dia }}</span></td>
+                        <td style="text-align: right;">
+                            <span style="font-weight: 700; color: #d97706; font-family: 'SF Mono', Consolas, monospace;">
+                                {{ row.tiu|floatformat:2 }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="2" style="text-align: center; color: #94a3b8;">Sin datos</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Subestaciones -->
+    <div class="tiu-card">
+        <div class="tiu-section-title">
+            <div class="tiu-section-icon"><i class="fas fa-industry"></i></div>
+            <h3>Subestaciones</h3>
+        </div>
+        <div class="tiu-table-wrapper" style="max-height: 400px; overflow-y: auto;">
+            <table class="tiu-table">
+                <thead>
+                    <tr>
+                        <th style="width: 60px;">Día</th>
+                        <th style="text-align: right;">TIU (Min)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in data_sub %}
+                    <tr>
+                        <td><span style="font-weight: 700; color: #64748b;">{{ row.Dia }}</span></td>
+                        <td style="text-align: right;">
+                            <span style="font-weight: 700; color: #d97706; font-family: 'SF Mono', Consolas, monospace;">
+                                {{ row.tiu|floatformat:2 }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="2" style="text-align: center; color: #94a3b8;">Sin datos</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

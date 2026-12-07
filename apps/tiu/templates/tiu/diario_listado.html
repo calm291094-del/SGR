@@ -1,0 +1,151 @@
+{% extends "tiu/base_tiu.html" %}
+{% load static %}
+
+{% block title %}Detalle Diario - TIU{% endblock %}
+
+{% block tiu_content %}
+
+<!-- FILTROS -->
+<div class="tiu-card">
+    <div class="tiu-card-header">
+        <div class="tiu-card-title">
+            <i class="fas fa-filter"></i>
+            Filtros de Consulta Diaria
+        </div>
+    </div>
+    
+    <form method="get" class="tiu-filters" style="background: transparent; border: none; padding: 0; margin: 0;">
+        <div class="tiu-filter-group">
+            <label class="tiu-filter-label">Unidad</label>
+            <select name="unidad" class="tiu-filter-select">
+                <option value="">Todas</option>
+                {% for u in unidades %}
+                <option value="{{ u.id }}" {% if request.GET.unidad == u.id|stringformat:"s" %}selected{% endif %}>{{ u.Nombre }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        
+        <div class="tiu-filter-group">
+            <label class="tiu-filter-label">Mes</label>
+            <select name="mes" class="tiu-filter-select">
+                <option value="">-- Mes --</option>
+                {% for m in meses %}
+                <option value="{{ m.id }}" {% if request.GET.mes == m.id|stringformat:"s" %}selected{% endif %}>{{ m.nombre }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="tiu-filter-group">
+            <label class="tiu-filter-label">Día</label>
+            <select name="dia" class="tiu-filter-select">
+                <option value="">-- Día --</option>
+                {% for d in dias %}
+                <option value="{{ d }}" {% if request.GET.dia == d|stringformat:"s" %}selected{% endif %}>{{ d }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="tiu-filter-group">
+            <label class="tiu-filter-label">Nivel (Voltaje)</label>
+            <select name="nivel" class="tiu-filter-select">
+                <option value="">Todos</option>
+                <option value="110" {% if request.GET.nivel == '110' %}selected{% endif %}>110 KV</option>
+                <option value="33" {% if request.GET.nivel == '33' %}selected{% endif %}>33 KV</option>
+                <option value="13" {% if request.GET.nivel == '13' %}selected{% endif %}>Primario</option>
+            </select>
+        </div>
+        
+        <div class="tiu-filter-group" style="justify-content: flex-end;">
+            <button type="submit" class="tiu-btn tiu-btn-primary">
+                <i class="fas fa-search"></i>
+                Ver Detalle
+            </button>
+        </div>
+    </form>
+</div>
+
+<!-- HEADER -->
+<div class="tiu-alert tiu-alert-info">
+    <div class="tiu-alert-icon">
+        <i class="fas fa-calendar-day"></i>
+    </div>
+    <div>
+        <div class="tiu-alert-title">Listado de Afectaciones del {{ dia }}/{{ mes }} - {{ unidad_nombre.0.Nombre|default:"Todas las unidades" }}</div>
+        <div class="tiu-alert-text">Detalle de interrupciones registradas en la fecha seleccionada.</div>
+    </div>
+</div>
+
+<!-- TABLA DE DETALLE -->
+<div class="tiu-card">
+    <div class="tiu-card-header">
+        <div class="tiu-card-title">
+            <i class="fas fa-list-ul"></i>
+            Afectaciones Registradas
+        </div>
+        <button class="tiu-btn tiu-btn-outline" onclick="window.print()">
+            <i class="fas fa-print"></i>
+            Imprimir
+        </button>
+    </div>
+
+    <div class="tiu-table-wrapper">
+        <table class="tiu-table">
+            <thead>
+                <tr>
+                    <th>Instalación</th>
+                    <th>Elemento Abierto</th>
+                    <th>Fecha y Hora</th>
+                    <th style="text-align: center;">Tiempo (Min)</th>
+                    <th style="text-align: center;">Clientes</th>
+                    <th style="text-align: right;">TIU (Min)</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in data %}
+                <tr>
+                    <td>
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <div style="width: 32px; height: 32px; border-radius: 8px; background: linear-gradient(135deg, #fef3c7, #fde68a); display: flex; align-items: center; justify-content: center; font-size: 14px;">
+                                <i class="fas fa-bolt" style="color: #d97706;"></i>
+                            </div>
+                            <span style="font-weight: 600; color: #1e293b;">{{ row.Instalacion }}</span>
+                        </div>
+                    </td>
+                    <td>{{ row.Abierto }}</td>
+                    <td>
+                        <div style="font-size: 12px;">
+                            <div style="color: #64748b;">{{ row.Fecha|date:"d/m/Y" }}</div>
+                            <div style="color: #1e293b; font-weight: 600;">{{ row.Fecha|time:"H:i" }}</div>
+                        </div>
+                    </td>
+                    <td style="text-align: center;">
+                        <span style="font-weight: 700; color: #475569; font-family: 'SF Mono', Consolas, monospace;">
+                            {{ row.Tiempo }}
+                        </span>
+                    </td>
+                    <td style="text-align: center;">
+                        <span class="tiu-pill tiu-pill-info">{{ row.Clientes }}</span>
+                    </td>
+                    <td style="text-align: right;">
+                        <span style="font-weight: 900; color: #d97706; font-size: 15px; font-family: 'SF Mono', Consolas, monospace;">
+                            {{ row.tiu|floatformat:2 }}
+                        </span>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6">
+                        <div class="tiu-empty">
+                            <div class="tiu-empty-icon">📅</div>
+                            <div class="tiu-empty-title">Sin datos para este día</div>
+                            <div class="tiu-empty-text">No se registraron afectaciones para los filtros seleccionados.</div>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}

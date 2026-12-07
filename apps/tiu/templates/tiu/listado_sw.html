@@ -1,0 +1,134 @@
+{% extends "tiu/base_tiu.html" %}
+{% load static %}
+
+{% block title %}Listado de Operaciones SW - TIU{% endblock %}
+
+{% block tiu_content %}
+
+<!-- FILTROS -->
+<div class="tiu-card">
+    <div class="tiu-card-header">
+        <div class="tiu-card-title">
+            <i class="fas fa-sliders-h"></i>
+            Parámetros de Consulta
+        </div>
+    </div>
+    
+    <form method="get" class="tiu-filters" style="background: transparent; border: none; padding: 0; margin: 0;">
+        <div class="tiu-filter-group">
+            <label class="tiu-filter-label">Nivel</label>
+            <select name="nivel" class="tiu-filter-select">
+                <option value="">Todos</option>
+                <option value="13">Primario</option>
+                <option value="33">33 KV</option>
+                <option value="110">110 KV</option>
+            </select>
+        </div>
+
+        <div class="tiu-filter-group">
+            <label class="tiu-filter-label">Instalación</label>
+            <select name="instalacion" class="tiu-filter-select">
+                <option value="">Todas</option>
+                {% for i in instalaciones %}
+                <option value="{{ i.Instalacion }}">{{ i.Instalacion }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="tiu-filter-group">
+            <label class="tiu-filter-label">Causa</label>
+            <select name="causa" class="tiu-filter-select">
+                <option value="">Todas</option>
+                {% for c in causas %}
+                <option value="{{ c.Causa }}">{{ c.Causa }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        
+        <div class="tiu-filter-group" style="justify-content: flex-end;">
+            <button type="submit" class="tiu-btn tiu-btn-primary">
+                <i class="fas fa-search"></i>
+                Filtrar
+            </button>
+        </div>
+    </form>
+</div>
+
+<!-- TABLA DE RESULTADOS -->
+<div class="tiu-card">
+    <div class="tiu-card-header">
+        <div class="tiu-card-title">
+            <i class="fas fa-exchange-alt"></i>
+            Registro de Operaciones
+        </div>
+        <button class="tiu-btn tiu-btn-outline" onclick="window.print()">
+            <i class="fas fa-print"></i> Imprimir
+        </button>
+    </div>
+
+    <div class="tiu-table-wrapper">
+        <table class="tiu-table">
+            <thead>
+                <tr>
+                    <th>Unidad</th>
+                    <th>Instalación</th>
+                    <th>Inicio</th>
+                    <th>Fin</th>
+                    <th style="text-align: center;">Tiempo</th>
+                    <th style="text-align: center;">Cli</th>
+                    <th style="text-align: right;">TIU</th>
+                    <th>Causa</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in data %}
+                <tr>
+                    <td style="font-weight: 600; color: #1e293b;">{{ row.Unidad }}</td>
+                    <td>{{ row.Instalacion }}</td>
+                    <td>
+                        <div style="font-size: 12px;">
+                            <div style="color: #64748b;">{{ row.Fecha|date:"d/m/y" }}</div>
+                            <div style="color: #1e293b; font-weight: 600;">{{ row.Fecha|time:"H:i" }}</div>
+                        </div>
+                    </td>
+                    <td>
+                        <div style="font-size: 12px;">
+                            <div style="color: #64748b;">{{ row.FechaFin|date:"d/m/y" }}</div>
+                            <div style="color: #1e293b; font-weight: 600;">{{ row.FechaFin|time:"H:i" }}</div>
+                        </div>
+                    </td>
+                    <td style="text-align: center;">
+                        <span style="font-weight: 700; color: #475569; font-family: 'SF Mono', monospace;">{{ row.Tiempo }}</span>
+                    </td>
+                    <td style="text-align: center;">
+                        <span class="tiu-pill tiu-pill-info">{{ row.Clientes }}</span>
+                    </td>
+                    <td style="text-align: right;">
+                        <span style="font-weight: 900; color: #d97706; font-size: 15px; font-family: 'SF Mono', monospace;">
+                            {{ row.tiu|floatformat:2 }}
+                        </span>
+                    </td>
+                    <td>
+                        <span class="tiu-pill tiu-pill-danger">
+                            <span class="tiu-pill-dot"></span>
+                            {{ row.Causa }}
+                        </span>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="8">
+                        <div class="tiu-empty">
+                            <div class="tiu-empty-icon">📋</div>
+                            <div class="tiu-empty-title">Sin registros encontrados</div>
+                            <div class="tiu-empty-text">No hay operaciones que coincidan con los filtros seleccionados.</div>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}
