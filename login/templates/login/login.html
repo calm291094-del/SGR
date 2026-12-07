@@ -1,0 +1,717 @@
+{% load static %}<!DOCTYPE html>
+{# ═══════════════════════════════════════════════════════════════════════════ #}
+{# SIGERE · LOGIN v4.0 — documento HTML5 completo y autónomo #}
+{# ═══════════════════════════════════════════════════════════════════════════ #}
+{# BITÁCORA v4.0 (sobre v3.3/v3.4): #}
+{# · Ahora es un documento COMPLETO: doctype, html lang=es, charset UTF-8, #}
+{#   viewport (el móvil se ve mal sin él), title, robots noindex, favicon. #}
+{#   Antes era un fragmento sin <head>: sin título ni meta viewport. #}
+{# · CSS: la hoja antigua pre-fusión (ya inexistente) → base.unified.css #}
+{#   + ?v=3.3.0 en todas las hojas (cache-busting coherente con base.html). #}
+{# · CAPTCHA REAL: se detecta django-simple-captcha (input#id_captcha_1), que #}
+{#   es lo que renderiza {{ form.captcha }}; el viejo código buscaba .g-recaptcha #}
+{#   (Google reCAPTCHA) que NUNCA existía → la v3.4 era código muerto. #}
+{# · SIN política de contraseñas en el LOGIN: minlength=8 y el bloqueo JS de #}
+{#   <8 caracteres impedían entrar a usuarios con contraseña legacy corta. #}
+{#   La política de composición pertenece al ALTA/cambio, no al acceso. #}
+{# · Accesibilidad: ojo de contraseña enfocable con aria-label/aria-pressed, #}
+{#   botón de cerrar mensajes con aria-label, sin tabindex=-1 en controles. #}
+{# · Partículas: soporte devicePixelRatio (nítido en pantallas retina), un #}
+{#   único bucle de animación (antes podía duplicarse con visibilitychange), #}
+{#   pausa real al ocultar la pestaña y respeto a prefers-reduced-motion. #}
+{# · Autocomplete correcto (username/current-password), sin autocomplete=off #}
+{#   en el form; autofocus una sola vez (atributo HTML, no JS duplicado). #}
+{# · Sin banners de consola en producción; retardo artificial de envío 800→350 ms. #}
+{# ═══════════════════════════════════════════════════════════════════════════ #}
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <meta name="theme-color" content="#0b1220">
+    <meta name="description" content="Acceso al Sistema de Gestión Eléctrica de UNE Holguín">
+    <title>{{ title|default:'SIGERE · Acceso' }}</title>
+    <link rel="icon" type="image/x-icon" href="{% static 'favicon.ico' %}">
+
+    {# Hojas de estilo: mismo orden de cascada que la v3 (unified al final) #}
+    <link rel="stylesheet" href="{% static 'css/login.css' %}?v=3.3.0">
+    <link rel="stylesheet" href="{% static 'css/all.min.css' %}?v=3.3.0">
+    <link rel="stylesheet" href="{% static 'css/bootstrap.min.css' %}?v=3.3.0">
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}?v=3.3.0">
+    <link rel="stylesheet" href="{% static 'css/base.unified.css' %}?v=3.3.0">
+</head>
+<body>
+
+<div class="login-page">
+
+    <!-- ⚡ FONDO CON PARTÍCULAS ELÉCTRICAS -->
+    <div class="login-bg" aria-hidden="true">
+        <canvas id="electric-particles-canvas" aria-hidden="true"></canvas>
+    </div>
+
+    <!-- CONTENEDOR PRINCIPAL -->
+    <main class="login-container">
+        <article class="login-card" aria-labelledby="login-heading">
+
+            <!-- ==================== HEADER CON BURBUJA ==================== -->
+            <header class="card-header">
+                <div class="logo-container">
+                    <div class="logo-glow"></div>
+                    <div class="logo-ring"></div>
+                    <img src="{% static 'img/logo.png' %}"
+                         alt="Logo UNE"
+                         class="logo-img"
+                         onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                         loading="eager">
+                    <span class="logo-icon-fallback" style="display: none;">⚡</span>
+                </div>
+
+                <h1 id="login-heading" class="main-title">EMPRESA ELÉCTRICA</h1>
+                <p class="sub-title">HOLGUÍN</p>
+                <div class="system-badge">
+                    <i class="fas fa-bolt" aria-hidden="true"></i> Sistema de Gestión Eléctrica
+                </div>
+            </header>
+
+            <!-- MENSAJES FLASH -->
+            {% if messages %}
+            <section class="messages-area" role="alert" aria-live="polite">
+                {% for msg in messages %}
+                <div class="msg msg--{{ msg.tags|default:'info' }}" role="status">
+                    <span class="msg__icon">
+                        {% if 'error' in msg.tags or 'danger' in msg.tags %}
+                            <i class="fas fa-times-circle" aria-hidden="true"></i>
+                        {% elif 'success' in msg.tags %}
+                            <i class="fas fa-check-circle" aria-hidden="true"></i>
+                        {% elif 'warning' in msg.tags %}
+                            <i class="fas fa-exclamation-triangle" aria-hidden="true"></i>
+                        {% else %}
+                            <i class="fas fa-info-circle" aria-hidden="true"></i>
+                        {% endif %}
+                    </span>
+                    <p class="msg__text">{{ msg }}</p>
+                    <button type="button" class="msg__close"
+                            aria-label="Cerrar mensaje"
+                            onclick="this.closest('.msg').remove()">×</button>
+                </div>
+                {% endfor %}
+            </section>
+            {% endif %}
+
+            <!-- FORMULARIO -->
+            <form method="post" action="{% url 'login:login' %}"
+                  class="login-form" id="loginForm"
+                  novalidate>
+
+                {% csrf_token %}
+
+                <!-- CAMPO USUARIO (sin política de composición: es un LOGIN) -->
+                <div class="field-group" data-field="username">
+                    <label for="id_username" class="field-label">
+                        <i class="fas fa-user" aria-hidden="true"></i><span class="electric-title">Usuario</span>
+                    </label>
+
+                    <div class="input-box">
+                        <span class="input-prefix"><i class="fas fa-user" aria-hidden="true"></i></span>
+                        <input type="text" id="id_username" name="username"
+                               class="field-input" placeholder="Nombre de usuario"
+                               required autofocus autocapitalize="none" spellcheck="false"
+                               autocomplete="username" maxlength="150">
+                        <span class="input-state" aria-hidden="true"></span>
+                    </div>
+                    <div class="field-error" id="error-username" role="alert"></div>
+                </div>
+
+                <!-- CAMPO CONTRASEÑA (un solo ojo, enfocable y con aria) -->
+                <div class="field-group field-group--password" data-field="password">
+                    <label for="id_password" class="field-label">
+                        <i class="fas fa-lock" aria-hidden="true"></i><span class="electric-title">Contraseña</span>
+                    </label>
+
+                    <div class="input-box input-box--password">
+                        <span class="input-prefix"><i class="fas fa-key" aria-hidden="true"></i></span>
+                        <input type="password" id="id_password" name="password"
+                               class="field-input field-input--password"
+                               placeholder="Su contraseña de intranet" required
+                               autocomplete="current-password" maxlength="128">
+
+                        <button type="button" class="btn-toggle-pwd" id="togglePwdBtn"
+                                title="Mostrar u ocultar contraseña"
+                                aria-label="Mostrar contraseña" aria-pressed="false">
+                            <i class="fas fa-eye eye-open" aria-hidden="true"></i>
+                            <i class="fas fa-eye-slash eye-closed" style="display:none;" aria-hidden="true"></i>
+                        </button>
+                    </div>
+
+                    <!-- Indicador informativo de fortaleza (no bloquea el envío) -->
+                    <div class="strength-meter" id="strengthMeter">
+                        <div class="strength-bar">
+                            <div class="strength-fill" id="strengthFill"></div>
+                        </div>
+                        <span class="strength-label" id="strengthLabel">Ingrese su contraseña</span>
+                    </div>
+
+                    <small class="pwd-hint" id="pwdHint">
+                        <i class="fas fa-info-circle" aria-hidden="true"></i>
+                        <span class="hint-text">Use su contraseña de intranet</span>
+                    </small>
+
+                    <div class="field-error" id="error-password" role="alert"></div>
+                </div>
+
+                <!-- OPCIONES -->
+                <div class="form-options">
+                    <label class="checkbox-label">
+                        <div class="checkbox-wrapper">
+                            <input type="checkbox" id="rememberMe" name="remember_me" class="chk-custom">
+                            <span class="chk-mark" aria-hidden="true">✓</span>
+                        </div>
+                        <span class="chk-text">Recordarme en este equipo</span>
+                    </label>
+                </div>
+
+                <!-- CAPTCHA (django-simple-captcha: aparece tras N fallos) -->
+                {% if show_captcha %}
+                <div class="captcha-zone mb-3" id="captchaBox">
+                    <label class="form-label" for="id_captcha_1">Verificación de seguridad</label>
+                    {{ form.captcha }}
+                    {% if form.captcha.errors %}
+                    <div class="text-danger small" role="alert">{{ form.captcha.errors }}</div>
+                    {% endif %}
+                </div>
+                {% endif %}
+
+                <!-- BOTÓN ENVIAR (activo por defecto: sin JS también funciona) -->
+                <button type="submit" class="btn-submit" id="submitBtn">
+                    <span class="btn-text">Iniciar Sesión</span>
+                    <span class="btn-loader"><i class="fas fa-spinner fa-spin" aria-hidden="true"></i></span>
+                    <span class="btn-arrow"><i class="fas fa-arrow-right" aria-hidden="true"></i></span>
+                </button>
+
+                <!-- 🛡️ Fallback sin JS: el botón nunca nace deshabilitado -->
+                <noscript>
+                    <p style="color:#ff9800;font-size:12px;text-align:center;margin-top:8px;">
+                        ⚠️ JavaScript deshabilitado: el acceso funciona, pero sin validaciones previas.
+                    </p>
+                </noscript>
+            </form>
+
+            <!-- FOOTER -->
+            <footer class="card-footer">
+                <div class="security-seal">
+                    <i class="fas fa-shield-alt" aria-hidden="true"></i> <span>Conexión Segura</span>
+                </div>
+
+                <div class="footer-info">
+                    <p class="footer-line footer-copyright">
+                        © 2026 UNE Holguín - Todos los derechos reservados
+                    </p>
+                </div>
+            </footer>
+        </article>
+
+    </main>
+</div>
+
+<!-- ============================================ -->
+<!-- ⚡ PARTÍCULAS ELÉCTRICAS (canvas) — v4.0     -->
+<!-- DPR nativo, un solo bucle, pausa real,       -->
+<!-- reduced-motion y redimensionado con debounce -->
+<!-- ============================================ -->
+<script>
+(function () {
+    'use strict';
+
+    var canvas = document.getElementById('electric-particles-canvas');
+    if (!canvas || !canvas.getContext) { return; }
+
+    var ctx = canvas.getContext('2d');
+    var particles = [];
+    var width = 0;
+    var height = 0;
+    var animando = false;
+    var prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    var config = {
+        maxDistance: 120,
+        particleSize: { min: 1.5, max: 3.5 },
+        speed: 0.4,
+        particleCount: 60,
+        colors: {
+            particle: 'rgba(0, 210, 255, 0.8)',
+            particleAlt: 'rgba(255, 255, 255, 0.9)',
+            line: 'rgba(0, 210, 255, 0.15)',
+            lineStrong: 'rgba(0, 210, 255, 0.35)',
+            glow: 'rgba(0, 210, 255, 0.3)'
+        }
+    };
+
+    function Particle() { this.reset(); }
+
+    Particle.prototype.reset = function () {
+        this.x = Math.random() * width;
+        this.y = Math.random() * height;
+        this.size = Math.random() * (config.particleSize.max - config.particleSize.min) + config.particleSize.min;
+        this.speedX = (Math.random() - 0.5) * config.speed;
+        this.speedY = (Math.random() - 0.5) * config.speed;
+        this.opacity = Math.random() * 0.5 + 0.5;
+        this.isAltColor = Math.random() > 0.7;
+        this.pulseSpeed = Math.random() * 0.02 + 0.01;
+        this.pulsePhase = Math.random() * Math.PI * 2;
+    };
+
+    Particle.prototype.update = function () {
+        this.x += this.speedX;
+        this.y += this.speedY;
+        this.pulsePhase += this.pulseSpeed;
+
+        if (this.x < 0 || this.x > width) { this.speedX *= -1; }
+        if (this.y < 0 || this.y > height) { this.speedY *= -1; }
+
+        this.x = Math.max(0, Math.min(width, this.x));
+        this.y = Math.max(0, Math.min(height, this.y));
+    };
+
+    Particle.prototype.draw = function () {
+        var pulse = Math.sin(this.pulsePhase) * 0.3 + 0.7;
+        var color = this.isAltColor ? config.colors.particleAlt : config.colors.particle;
+
+        ctx.save();
+        ctx.globalAlpha = this.opacity * pulse;
+        ctx.shadowBlur = 12;
+        ctx.shadowColor = config.colors.glow;
+
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+        ctx.fillStyle = color;
+        ctx.fill();
+
+        ctx.shadowBlur = 0;
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.size * 0.4, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+        ctx.fill();
+
+        ctx.restore();
+    };
+
+    function resizeCanvas() {
+        // devicePixelRatio: nítido en retina (tope 2 por rendimiento)
+        var dpr = Math.min(window.devicePixelRatio || 1, 2);
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        canvas.style.width = width + 'px';
+        canvas.style.height = height + 'px';
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        var area = width * height;
+        config.particleCount = Math.max(30, Math.min(100, Math.floor(area / 15000)));
+    }
+
+    function initParticles() {
+        particles = [];
+        for (var i = 0; i < config.particleCount; i++) {
+            particles.push(new Particle());
+        }
+    }
+
+    function drawConnections() {
+        for (var i = 0; i < particles.length; i++) {
+            for (var j = i + 1; j < particles.length; j++) {
+                var dx = particles[i].x - particles[j].x;
+                var dy = particles[i].y - particles[j].y;
+                var distance = Math.sqrt(dx * dx + dy * dy);
+
+                if (distance < config.maxDistance) {
+                    var opacity = (1 - distance / config.maxDistance) * 0.5;
+                    ctx.save();
+                    ctx.globalAlpha = opacity;
+                    ctx.strokeStyle = distance < config.maxDistance * 0.5 ? config.colors.lineStrong : config.colors.line;
+                    ctx.lineWidth = distance < config.maxDistance * 0.3 ? 1 : 0.5;
+                    ctx.beginPath();
+                    ctx.moveTo(particles[i].x, particles[i].y);
+                    ctx.lineTo(particles[j].x, particles[j].y);
+                    ctx.stroke();
+                    ctx.restore();
+                }
+            }
+        }
+    }
+
+    var lastFlashTime = 0;
+    var FLASH_INTERVALO = 2000;
+
+    function drawElectricFlash(currentTime) {
+        if (currentTime - lastFlashTime > FLASH_INTERVALO && Math.random() > 0.7) {
+            lastFlashTime = currentTime;
+
+            var randomParticle = particles[Math.floor(Math.random() * particles.length)];
+            if (!randomParticle) { return; }
+
+            ctx.save();
+            ctx.globalAlpha = 0.6;
+            ctx.shadowBlur = 25;
+            ctx.shadowColor = config.colors.glow;
+
+            var gradient = ctx.createRadialGradient(
+                randomParticle.x, randomParticle.y, 0,
+                randomParticle.x, randomParticle.y, 40
+            );
+            gradient.addColorStop(0, 'rgba(0, 210, 255, 0.8)');
+            gradient.addColorStop(0.5, 'rgba(0, 210, 255, 0.2)');
+            gradient.addColorStop(1, 'transparent');
+
+            ctx.fillStyle = gradient;
+            ctx.beginPath();
+            ctx.arc(randomParticle.x, randomParticle.y, 40, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.restore();
+        }
+    }
+
+    function animate(currentTime) {
+        if (document.hidden) {          // pausa REAL al ocultar la pestaña
+            animando = false;
+            return;
+        }
+
+        ctx.clearRect(0, 0, width, height);
+
+        for (var i = 0; i < particles.length; i++) {
+            particles[i].update();
+            particles[i].draw();
+        }
+
+        drawConnections();
+        drawElectricFlash(currentTime);
+        requestAnimationFrame(animate);
+    }
+
+    function iniciarAnimacion() {
+        if (!animando && !prefersReducedMotion && !document.hidden) {
+            animando = true;            // un solo bucle: nunca se duplica
+            requestAnimationFrame(animate);
+        }
+    }
+
+    function dibujarEstatico() {
+        ctx.clearRect(0, 0, width, height);
+        for (var i = 0; i < particles.length; i++) { particles[i].draw(); }
+        drawConnections();
+    }
+
+    resizeCanvas();
+    initParticles();
+
+    if (prefersReducedMotion) {
+        dibujarEstatico();
+    } else {
+        iniciarAnimacion();
+    }
+
+    // Redimensionado con debounce (reinit suave)
+    var resizeTimeout = null;
+    window.addEventListener('resize', function () {
+        clearTimeout(resizeTimeout);
+        resizeTimeout = setTimeout(function () {
+            resizeCanvas();
+            initParticles();
+            if (prefersReducedMotion) { dibujarEstatico(); }
+        }, 250);
+    }, { passive: true });
+
+    // Visibilidad: el bucle se detiene solo al ocultar y se reanuda al volver
+    document.addEventListener('visibilitychange', function () {
+        if (!document.hidden) { iniciarAnimacion(); }
+    });
+})();
+</script>
+
+<!-- ==================================================== -->
+<!-- FORMULARIO — v4.0: captcha real (simple-captcha),    -->
+<!-- sin política de contraseñas en el login, a11y        -->
+<!-- ==================================================== -->
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    'use strict';
+
+    var form = document.getElementById('loginForm');
+    var usernameInput = document.getElementById('id_username');
+    var passwordInput = document.getElementById('id_password');
+    var submitBtn = document.getElementById('submitBtn');
+    var toggleBtn = document.getElementById('togglePwdBtn');
+    var strengthMeter = document.getElementById('strengthMeter');
+    var strengthFill = document.getElementById('strengthFill');
+    var strengthLabel = document.getElementById('strengthLabel');
+    var pwdHint = document.getElementById('pwdHint');
+
+    /* ── CAPTCHA: django-simple-captcha (input captcha_1) con soporte de
+          Google reCAPTCHA por compatibilidad. Antes se buscaba '.g-recaptcha'
+          que este proyecto nunca renderizó: la detección era código muerto. */
+    var captchaBox = document.getElementById('captchaBox');
+    var hasCaptcha = !!captchaBox;
+    var SELECTORES_CAPTCHA = 'input[name="captcha_1"], input[name="captcha"], textarea[name="g-recaptcha-response"]';
+
+    function captchaRespondido() {
+        if (!hasCaptcha) { return true; }
+        var campos = captchaBox.querySelectorAll(SELECTORES_CAPTCHA);
+        for (var i = 0; i < campos.length; i++) {
+            if (campos[i].value && campos[i].value.trim().length > 0) { return true; }
+        }
+        return false;
+    }
+
+    function vigilarCaptcha() {
+        if (!hasCaptcha) { return; }
+
+        // 1) MutationObserver: reaccionar cuando el usuario escribe/resuelve
+        var observer = new MutationObserver(function () {
+            if (captchaRespondido()) { revisarValidez(); }
+        });
+        observer.observe(captchaBox, { childList: true, subtree: true, attributes: true, attributeFilter: ['value', 'style'] });
+
+        // 2) Evento input directo sobre el campo del captcha
+        var campos = captchaBox.querySelectorAll('input, textarea');
+        for (var i = 0; i < campos.length; i++) {
+            campos[i].addEventListener('input', revisarValidez);
+        }
+
+        // 3) Polling de respaldo, autolimitado a 10 min (sin fugas)
+        var intervalo = setInterval(function () {
+            if (captchaRespondido()) {
+                revisarValidez();
+                clearInterval(intervalo);
+            }
+        }, 800);
+        setTimeout(function () { clearInterval(intervalo); observer.disconnect(); }, 600000);
+    }
+
+    /* ── 1. OJO ÚNICO de contraseña (accesible y con estado aria) ── */
+    if (toggleBtn && passwordInput) {
+        toggleBtn.addEventListener('click', function () {
+            var wrapper = this.closest('.input-box--password');
+            var eyeOpen = this.querySelector('.eye-open');
+            var eyeClosed = this.querySelector('.eye-closed');
+            var mostrar = passwordInput.type === 'password';
+
+            passwordInput.type = mostrar ? 'text' : 'password';
+            if (wrapper) { wrapper.classList.toggle('pwd-visible', mostrar); }
+            if (eyeOpen) { eyeOpen.style.display = mostrar ? 'none' : 'inline-block'; }
+            if (eyeClosed) { eyeClosed.style.display = mostrar ? 'inline-block' : 'none'; }
+            this.setAttribute('aria-pressed', mostrar ? 'true' : 'false');
+            this.setAttribute('aria-label', mostrar ? 'Ocultar contraseña' : 'Mostrar contraseña');
+            passwordInput.focus();
+        });
+    }
+
+    /* ── 2. Indicador informativo de fortaleza (NO bloquea el envío) ── */
+    function checkPasswordStrength(password) {
+        var score = 0;
+        if (!password) { return { level: '', label: 'Ingrese su contraseña', score: 0 }; }
+
+        if (password.length >= 8) { score += 25; }
+        if (password.length >= 12) { score += 15; }
+        if (password.length >= 16) { score += 10; }
+        if (/[a-z]/.test(password)) { score += 15; }
+        if (/[A-Z]/.test(password)) { score += 15; }
+        if (/[0-9]/.test(password)) { score += 10; }
+        if (/[^a-zA-Z0-9]/.test(password)) { score += 20; }
+
+        if (score < 30) { return { level: 'weak', label: 'Débil', score: score }; }
+        if (score < 60) { return { level: 'medium', label: 'Regular', score: score }; }
+        if (score < 80) { return { level: 'strong', label: 'Buena', score: score }; }
+        return { level: 'strong', label: 'Excelente', score: score };
+    }
+
+    function updateStrengthMeter(fuerza) {
+        if (!strengthMeter || !strengthFill || !strengthLabel) { return; }
+        strengthMeter.classList.remove('level-weak', 'level-medium', 'level-strong');
+
+        if (fuerza.level) {
+            strengthMeter.classList.add('level-' + fuerza.level);
+            strengthFill.style.width = fuerza.score + '%';
+            strengthLabel.textContent = fuerza.label;
+        } else {
+            strengthFill.style.width = '0%';
+            strengthLabel.textContent = 'Ingrese su contraseña';
+        }
+    }
+
+    if (passwordInput && strengthMeter) {
+        passwordInput.addEventListener('input', function () {
+            if (this.value.length > 0) {
+                strengthMeter.classList.add('active');
+                updateStrengthMeter(checkPasswordStrength(this.value));
+            } else {
+                strengthMeter.classList.remove('active');
+            }
+        });
+    }
+
+    /* ── 3. Pista dinámica de longitud (solo informativa) ── */
+    if (passwordInput && pwdHint) {
+        var hintText = pwdHint.querySelector('.hint-text');
+
+        passwordInput.addEventListener('input', function () {
+            var len = this.value.length;
+            pwdHint.classList.remove('visible', 'hint-warning', 'hint-ok');
+
+            if (len === 0) {
+                if (hintText) { hintText.textContent = 'Use su contraseña de intranet'; }
+                return;
+            }
+            pwdHint.classList.add('visible');
+            if (len < 6) {
+                pwdHint.classList.add('hint-warning');
+                if (hintText) { hintText.textContent = 'Continúa escribiendo...'; }
+            } else if (len < 8) {
+                pwdHint.classList.add('hint-warning');
+                if (hintText) { hintText.textContent = 'Faltan ' + (8 - len) + ' caracteres'; }
+            } else if (len <= 12) {
+                pwdHint.classList.add('hint-ok');
+                if (hintText) { hintText.textContent = '✓ Longitud aceptable'; }
+            } else if (len <= 16) {
+                pwdHint.classList.add('hint-ok');
+                if (hintText) { hintText.textContent = '✓ Contraseña fuerte'; }
+            } else {
+                pwdHint.classList.add('hint-ok');
+                if (hintText) { hintText.textContent = '✓ Excelente seguridad'; }
+            }
+        });
+    }
+
+    /* ── 4. Validación visual por campo (sin política de composición:
+            en un LOGIN solo exige NO vacío; el servidor autentica) ── */
+    function validateField(input) {
+        if (!input) { return true; }
+
+        var group = input.closest('.field-group');
+        var box = group ? group.querySelector('.input-box') : null;
+        var stateIcon = box ? box.querySelector('.input-state') : null;
+        var errorDiv = document.getElementById('error-' + input.name);
+
+        if (group) { group.classList.remove('valid', 'invalid'); }
+        if (box) { box.classList.remove('valid', 'invalid'); }
+        if (stateIcon) { stateIcon.innerHTML = ''; }
+        if (errorDiv) { errorDiv.textContent = ''; errorDiv.classList.remove('visible'); }
+
+        var value = input.value.trim();
+
+        if (!value) {
+            if (group) { group.classList.add('invalid'); }
+            if (box) { box.classList.add('invalid'); }
+            if (stateIcon) { stateIcon.innerHTML = '<i class="fas fa-exclamation-circle" aria-hidden="true"></i>'; }
+            if (errorDiv) {
+                errorDiv.textContent = input.name === 'username'
+                    ? 'Introduzca su usuario'
+                    : 'Introduzca su contraseña';
+                errorDiv.classList.add('visible');
+            }
+            return false;
+        }
+
+        if (group) { group.classList.add('valid'); }
+        if (box) { box.classList.add('valid'); }
+        if (stateIcon) { stateIcon.innerHTML = '<i class="fas fa-check-circle" aria-hidden="true"></i>'; }
+        return true;
+    }
+
+    [usernameInput, passwordInput].forEach(function (input) {
+        if (!input) { return; }
+        input.addEventListener('blur', function () { validateField(input); });
+        input.addEventListener('input', function () {
+            var g = this.closest('.field-group');
+            if (g) { g.classList.remove('invalid'); }
+            var b = g ? g.querySelector('.input-box') : null;
+            if (b) { b.classList.remove('invalid'); }
+        });
+    });
+
+    /* ── 5. Estado del botón (usuario + contraseña + captcha) ── */
+    function revisarValidez() {
+        var userOk = usernameInput ? usernameInput.value.trim().length >= 1 : false;
+        var passOk = passwordInput ? passwordInput.value.length >= 1 : false;
+        var captchaOk = captchaRespondido();
+        var todoOk = userOk && passOk && captchaOk;
+
+        if (submitBtn) {
+            submitBtn.disabled = !todoOk;
+            if (userOk && passOk && !captchaOk) {
+                submitBtn.classList.add('captcha-pending');
+                submitBtn.title = 'Complete el CAPTCHA para continuar';
+            } else {
+                submitBtn.classList.remove('captcha-pending');
+                submitBtn.title = '';
+            }
+        }
+        return todoOk;
+    }
+
+    [usernameInput, passwordInput].forEach(function (inp) {
+        if (!inp) { return; }
+        inp.addEventListener('input', revisarValidez);
+        inp.addEventListener('change', revisarValidez);
+    });
+
+    revisarValidez();
+    vigilarCaptcha();
+
+    /* ── 6. Envío del formulario ── */
+    function sacudir(elemento) {
+        if (!elemento) { return; }
+        elemento.style.animation = 'shake 0.4s ease';
+        setTimeout(function () { elemento.style.animation = ''; }, 400);
+    }
+
+    if (form) {
+        form.addEventListener('submit', function (e) {
+            e.preventDefault();
+
+            var userValid = validateField(usernameInput);
+            var passValid = validateField(passwordInput);
+            var captchaOk = captchaRespondido();
+
+            if (userValid && passValid && captchaOk) {
+                submitBtn.classList.add('is-loading');
+                submitBtn.querySelector('.btn-text').textContent = 'Autenticando...';
+                submitBtn.disabled = true;
+                setTimeout(function () { form.submit(); }, 350);
+                return;
+            }
+
+            if (!captchaOk) {
+                sacudir(captchaBox || form);
+                if (captchaBox) {
+                    captchaBox.style.outline = '2px solid #ff4444';
+                    captchaBox.style.borderRadius = '8px';
+                    setTimeout(function () { captchaBox.style.outline = ''; }, 1200);
+                }
+                return;
+            }
+
+            if (!userValid && usernameInput) { usernameInput.focus(); }
+            else if (!passValid && passwordInput) { passwordInput.focus(); }
+            sacudir(form);
+        });
+    }
+
+    /* ── 7. Enter: envío nativo del formulario; si el botón está
+            deshabilitado se avisa sacudiendo (sin bloquear el navegador) ── */
+    [usernameInput, passwordInput].forEach(function (inp) {
+        if (!inp) { return; }
+        inp.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter' && submitBtn && submitBtn.disabled) {
+                e.preventDefault();
+                sacudir(form);
+            }
+        });
+    });
+});
+</script>
+
+</body>
+</html>

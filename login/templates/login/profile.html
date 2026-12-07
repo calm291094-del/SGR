@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+
+{% load static i18n %}
+
+{% block title %}Mi Perfil - Sistema UNE{% endblock %}
+
+{% block content %}
+<div style="max-width: 900px; margin: 0 auto;">
+    
+    <div style="background: white; border-radius: 20px; padding: 32px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); margin-bottom: 24px;">
+        <h2 style="color: #003366; margin-bottom: 24px; font-size: 1.8rem;">
+            <i class="fas fa-user-circle" style="margin-right: 12px;"></i>
+            Mi Perfil
+        </h2>
+
+        <!-- Información del usuario -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; margin-bottom: 32px;">
+            
+            <div style="background: #f8fafc; padding: 24px; border-radius: 16px; border: 1px solid #e2e8f0;">
+                <h3 style="color: #64748b; font-size: 0.85rem; text-transform: uppercase; margin-bottom: 12px;">
+                    Información Personal
+                </h3>
+                <p style="margin: 8px 0; color: #334155;">
+                    <strong>Nombre:</strong> {{ user.nombre_completo|default:"No especificado" }}
+                </p>
+                <p style="margin: 8px 0; color: #334155;">
+                    <strong>Usuario:</strong> {{ user.username }}
+                </p>
+                <p style="margin: 8px 0; color: #334155;">
+                    <strong>Email:</strong> {{ user.email|default:"No especificado" }}
+                </p>
+                <p style="margin: 8px 0; color: #334155;">
+                    <strong>Teléfono:</strong> {{ user.telefono|default:"No especificado" }}
+                </p>
+            </div>
+
+            <div style="background: #f8fafc; padding: 24px; border-radius: 16px; border: 1px solid #e2e8f0;">
+                <h3 style="color: #64748b; font-size: 0.85rem; text-transform: uppercase; margin-bottom: 12px;">
+                    Información Laboral
+                </h3>
+                <p style="margin: 8px 0; color: #334155;">
+                    <strong>Cargo:</strong> {{ user.cargo|default:"No especificado" }}
+                </p>
+                <p style="margin: 8px 0; color: #334155;">
+                    <strong>Departamento:</strong> {{ user.departamento|default:"No especificado" }}
+                </p>
+                <p style="margin: 8px 0; color: #334155;">
+                    <strong>Rol:</strong> 
+                    <span style="background: {{ user.role|yesno:'#10b981,#f59e0b' }}; color: white; padding: 4px 12px; border-radius: 20px; font-size: 0.85rem;">
+                        {{ user.get_role_display }}
+                    </span>
+                </p>
+            </div>
+        </div>
+
+        <!-- Formulario de edición -->
+        <form method="post" action="{% url 'login:profile' %}" novalidate>
+            {% csrf_token %}
+            
+            <h3 style="color: #003366; margin: 24px 0 16px; font-size: 1.3rem;">
+                <i class="fas fa-edit" style="margin-right: 10px;"></i>
+                Editar Información
+            </h3>
+
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px;">
+                <div>
+                    <label style="display: block; margin-bottom: 8px; font-weight: 500; color: #374151;">Nombre</label>
+                    {{ form.first_name }}
+                </div>
+                <div>
+                    <label style="display: block; margin-bottom: 8px; font-weight: 500; color: #374151;">Apellidos</label>
+                    {{ form.last_name }}
+                </div>
+                <div>
+                    <label style="display: block; margin-bottom: 8px; font-weight: 500; color: #374151;">Email</label>
+                    {{ form.email }}
+                </div>
+                <div>
+                    <label style="display: block; margin-bottom: 8px; font-weight: 500; color: #374151;">Nombre Completo</label>
+                    {{ form.nombre_completo }}
+                </div>
+                <div>
+                    <label style="display: block; margin-bottom: 8px; font-weight: 500; color: #374151;">Cargo</label>
+                    {{ form.cargo }}
+                </div>
+                <div>
+                    <label style="display: block; margin-bottom: 8px; font-weight: 500; color: #374151;">Departamento</label>
+                    {{ form.departamento }}
+                </div>
+                <div>
+                    <label style="display: block; margin-bottom: 8px; font-weight: 500; color: #374151;">Teléfono</label>
+                    {{ form.telefono }}
+                </div>
+            </div>
+
+            <div style="margin-top: 32px; display: flex; gap: 16px; flex-wrap: wrap;">
+                <button type="submit" 
+                        style="background: linear-gradient(135deg, #003366, #001a33); color: white; border: none; padding: 14px 32px; border-radius: 12px; font-size: 1rem; font-weight: 600; cursor: pointer; transition: all 0.3s; box-shadow: 0 4px 15px rgba(0,51,102,0.3);"
+                        onmouseover="this.style.transform='translateY(-2px)'"
+                        onmouseout="this.style.transform='translateY(0)'">
+                    <i class="fas fa-save" style="margin-right: 8px;"></i>
+                    Guardar Cambios
+                </button>
+
+                <a href="{% url 'login:change_password' %}"
+                   style="background: #f1f5f9; color: #475569; padding: 14px 32px; border-radius: 12px; text-decoration: none; font-weight: 500; display: inline-flex; align-items: center; gap: 8px; transition: all 0.3s;">
+                    <i class="fas fa-key"></i>
+                    Cambiar Contraseña
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

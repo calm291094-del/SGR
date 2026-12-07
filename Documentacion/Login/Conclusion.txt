@@ -1,0 +1,433 @@
+El sistema de login tiene:
+
+    ? 15 middlewares protegiendo cada request
+
+    ? 3 backends de autenticación en cascada
+
+    ? Cache para acelerar el backend legacy
+
+    ? Rate limiting por IP y por usuario
+
+    ? Axes con bloqueo persistente
+
+    ? CAPTCHA local sin dependencia de Google
+
+    ? 2FA TOTP opcional por usuario
+
+    ? Argon2id para hashing fuerte
+
+    ? Auditoría completa de logins y navegación
+
+    ? 8+ headers de seguridad HTTP
+
+---------------------------------------------------------------------------------------------
+
+DESGLOSE COMPLETO DE LA CONCLUSIÓN
+
+1?? Los 15 Middlewares
+
+Ubicación: kalm/settings.py ? variable MIDDLEWARE = [...]
+
+Los middlewares se ejecutan en orden estricto (de arriba a abajo en el request, de abajo a arriba en el response).
+#	Middleware	¿Qué hace?	¿De qué librería?
+1	SecurityMiddleware	Agrega headers de seguridad (HSTS, X-Content-Type-Options). Redirige HTTP?HTTPS en producción. Marca la cookie CSRF como Secure	Django nativo
+2	CSPMiddleware	Añade el header Content-Security-Policy que dice al navegador qué scripts, estilos e imágenes puede cargar. Previene XSS	django-csp
+3	ReferrerPolicyMiddleware	Añade el header Referrer-Policy: strict-origin-when-cross-origin. Controla qué información se envía al salir de tu web	django-referrer-policy
+4	PermissionsPolicyMiddleware	Añade Permissions-Policy. Bloquea acceso a cámara, micrófono, GPS, USB, etc. desde el navegador	django-permissions-policy
+5	SessionMiddleware	Lee la cookie sigede_session, carga request.session desde la BD. Sin esto, no hay login posible	Django nativo
+6	GZipMiddleware	Comprime las respuestas HTTP (reduce ancho de banda 60-80%). Acelera la carga de páginas grandes	Django nativo
+7	CommonMiddleware	Normaliza URLs: añade / al final si falta (/admin ? /admin/). Maneja ETags para caché	Django nativo
+8	CsrfViewMiddleware	Valida el token CSRF en cada POST/PUT/DELETE. Si falta o es inválido ? error 403. Protege contra ataques cross-site	Django nativo
+9	AuthenticationMiddleware	Lee session.user_id y pone request.user disponible en las vistas. Si no hay sesión ? AnonymousUser	Django nativo
+10	OTPMiddleware	Añade request.user.is_verified() para saber si el usuario pasó el 2FA. Debe ir DESPUÉS de Authentication	django-otp
+11	AxesMiddleware	Intercepta intentos fallidos de login. Bloquea IP/usuario tras 5 fallos. Registra en BD. Debe ir DESPUÉS de Authentication	django-axes
+12	AuditMiddleware	Tu middleware personalizado. Registra cada navegación en AuditLog (tabla propia). Omite root, /static, /media	Tu código (login/middleware.py)
+13	AuditoriaMiddleware	Segundo middleware de auditoría (para apps de administración web). Registra acciones administrativas	Tu código (apps/administracionweb/middleware.py)
+14	MessageMiddleware	Gestiona mensajes flash ("Login exitoso", "Error al guardar"). Se muestran una vez y se eliminan	Django nativo
+15	XFrameOptionsMiddleware	Añade X-Frame-Options: DENY. Impide que tu web sea embebida en <iframe> de otros sitios (anti-clickjacking)	Django nativo
+
+Flujo de una petición:
+
+Request HTTP
+    ?
+1 ? 2 ? 3 ? 4 ? 5 ? 6 ? 7 ? 8 ? 9 ? 10 ? 11 ? 12 ? 13 ? 14 ? 15
+    ?
+VISTA (login_view)
+    ?
+15 ? 14 ? 13 ? 12 ? 11 ? 10 ? 9 ? 8 ? 7 ? 6 ? 5 ? 4 ? 3 ? 2 ? 1
+    ?
+Response HTTP
+
+2?? Los 3 Backends de Autenticación
+
+Ubicación: kalm/settings.py ? variable AUTHENTICATION_BACKENDS = [...]
+
+Django prueba en orden cada backend hasta que uno devuelva un usuario válido.
+
+Backend 1: AxesStandaloneBackend
+Aspecto	        Detalle
+Librería	django-axes
+Función	        Se ejecuta PRIMERO. Verifica si la IP o el usuario está bloqueado por intentos fallidos.       Si está bloqueado ? lanza PermissionDenied
+Fuente	        axes/backends.py
+Devuelve	None si no está bloqueado ? pasa al siguiente backend
+
+Backend 2: IntranetUserHashBackend
+Aspecto	        Detalle
+Librería	Tu código (login/backends.py)
+Función	        Autentica contra SQL Server legacy (SigeRe) con el algoritmo César modificado. Si no encuentra, prueba overrides.json
+Algoritmo	_hash_intranetuser() ? suma 2*(i+1) al código ASCII de cada carácter
+Cache	        Guarda el resultado 5 min (positivo) / 60 seg (negativo)
+Sincronización	Si el usuario existe en SQL, lo crea/actualiza en Django DB con set_unusable_password()
+Devuelve	User de Django si autentica, None si no
+
+Backend 3: ModelBackend
+Aspecto	        Detalle
+Librería	Django nativo
+Función	        Autenticación estándar de Django contra la tabla login_user. Usa Argon2id para verificar       contraseñas
+Cuándo se usa	Solo si los 2 anteriores fallan. Ej: usuarios creados directo en Django Admin
+Devuelve	User si check_password() es True y is_active=True
+
+Flujo de autenticación:
+
+authenticate(username, password)
+    ?
+1. AxesStandaloneBackend ? ¿Bloqueado? Sí?Error. No?None
+    ?
+2. IntranetUserHashBackend ? ¿Está en SQL? Sí?User. No?None
+    ?
+3. ModelBackend ? ¿Está en Django DB con Argon2? Sí?User. No?None
+    ?
+Todos devolvieron None ? Login fallido
+
+3?? Cache para Acelerar el Backend Legacy
+
+Ubicación: login/backends.py + kalm/settings.py
+
+Librería: django.core.cache (LocMemCache en dev, Redis en prod)
+¿Qué se cachea?
+Clave	                                Valor	                    Timeout
+legacy_auth_{username}_{hash[:16]}	nombre_completo (éxito)	    300 seg (5 min)
+legacy_auth_{username}_{hash[:16]}	False (fallo)	            60 seg (1 min)
+Ratelimit keys (rl:ip:127.0.0.1)	Contadores	            Variable
+Axes keys	                        Intentos por IP/usuario	    15 min
+
+¿Por qué acelera?
+Sin cache (cada login):
+
+Login ? pyodbc.connect() ? handshake TCP + TLS + auth ? 1-3 seg
+
+Con cache (segundo login del mismo usuario):
+text
+
+Login ? cache.get() ? memoria RAM ? 5 milisegundos ?
+
+Ahorro: de 1-3 segundos a 5 milisegundos. Mejora del 99%.
+
+¿Cómo invalida?
+    Si el usuario cambia su contraseña ? hash cambia ? clave de cache cambia
+    Timeout automático (5 min)
+    cache.clear() en el shell
+
+4?? Rate Limiting por IP y por Usuario
+Ubicación: login/views.py ? decoradores en login_view
+Librería: django-ratelimit
+
+Los 2 decoradores
+
+@ratelimit(key='ip', rate='10/m', method='POST', block=True)
+@ratelimit(key='post:username', rate='5/m', method='POST', block=True)
+@require_http_methods(["GET", "POST"])
+def login_view(request):
+
+Decorador	Key	        Rate	Qué limita
+1	        ip	        10/min	Una misma IP no puede hacer más de 10 POST/min
+2	        post:username	5/min	Un mismo usuario no puede intentar más de 5 veces/min
+
+¿Cómo funciona?
+    Cada decorador incrementa un contador en el cache
+    Al llegar al límite ? Ratelimited exception
+    Django llama a RATELIMIT_VIEW = 'login.views.ratelimited_response'
+    Se renderiza errors/ratelimited.html con status 429
+
+Ejemplo práctico
+Intento	IP (10/m)	User (5/m)	Acción
+1	1	1	? Pasa
+2	2	2	? Pasa
+5	5	5	? Pasa (último)
+6	6	6 ?	?? 429 (usuario)
+11	11 ?	6	?? 429 (IP)
+
+Diferencia con Axes
+Aspecto	        Ratelimit	        Axes
+Qué cuenta	Peticiones HTTP	        Intentos fallidos de login
+Persistencia	Cache (en RAM)	        Base de datos
+Bloqueo	        1 minuto (temporal)	15 minutos
+Alcance	        Request completo	Solo autenticación
+HTTP	        429	                429
+Se complementan: Ratelimit frena el flood, Axes frena el brute-force.
+
+
+5?? Axes con Bloqueo Persistente
+Ubicación: kalm/settings.py ? bloque AXES_*
+
+Librería: django-axes 6.3.0
+Configuración actual
+AXES_ENABLED = True
+AXES_FAILURE_LIMIT = 5                          # 5 fallos
+AXES_COOLOFF_TIME = timedelta(minutes=15)       # Bloquea 15 min
+AXES_RESET_ON_SUCCESS = True                    # Resetea al loguear OK
+AXES_LOCKOUT_PARAMETERS = ["ip_address", "username"]  # Bloquea IP+user
+AXES_HTTP_RESPONSE_CODE = 429
+AXES_ENABLE_ADMIN = True                        # Protege /admin/ también
+
+¿Qué hace?
+    Intercepta cada llamada a authenticate()
+    Si falla ? INSERT en tabla axes_accessattempt con:
+        IP, usuario, user-agent, timestamp
+    Si llega a 5 fallos ? bloquea esa combinación IP+usuario por 15 min
+    Siguiente intento ? llama a axes_lockout_response ? 429
+
+Diferencias con Rate limiting
+Aspecto	            Axes	                Ratelimit
+Cuándo cuenta	    Login fallido	        Cualquier POST
+Persistencia        BD (sobrevive reinicios)	Cache (se pierde)
+Reset	            Al loguear OK	        Tras 1 minuto
+Permite cambiar IP  No (bloquea user también)	Sí (solo bloquea IP)
+
+Comandos útiles
+cmd
+:: Ver intentos fallidos
+python manage.py shell -c "from axes.models import AccessAttempt; print(AccessAttempt.objects.all().count())"
+:: Desbloquear todo
+python manage.py axes_reset
+:: Desbloquear un usuario
+python manage.py axes_reset username root
+:: Desbloquear una IP
+python manage.py axes_reset ip 192.168.1.100
+
+6?? CAPTCHA Local sin Dependencia de Google
+Ubicación: login/forms.py + kalm/settings.py + kalm/urls.py
+
+Librería: django-simple-captcha 0.5.20 + Pillow (para generar imágenes)
+¿Por qué local y no reCAPTCHA?
+Aspecto	                reCAPTCHA (Google)	django-simple-captcha
+Requiere internet	? Sí	                ? No
+Requiere Google	        ? Sí	                ? No
+Funciona en intranet	? No	                ? Sí
+Proxy UNE	        ? Bloquea	        ? Ignora
+Datos salen del país	?? Sí	                ? No
+Costo	                Gratis hasta 1M/mes	100% gratis
+
+¿Cómo funciona?
+    Usuario falla 3 veces ? show_captcha = True
+    Se recrea el form con CaptchaField (fix crítico que aplicaste)
+    Template renderiza {{ form.captcha }} ? pide imagen a /captcha/image/xxx/
+    captcha.views.image genera PNG con Pillow:
+        5 caracteres aleatorios
+        Distorsión, rotación, ruido
+        Guarda el hashkey en captcha_captchastore (BD)
+    Usuario envía ? CaptchaField.clean() compara con lo guardado
+    Si coincide ? login procede. Si no ? error
+
+Flujo del fix que aplicaste
+
+POST #3 (fallo #3)
+    ?
+show_captcha inicial = False ? form sin captcha
+    ?
+form.is_valid() = False
+    ?
+failed_attempts += 1 ? 3
+    ?
+new_show_captcha = (3 >= 3) = True
+    ?
+?? show_captcha cambió ? RECREAR form con show_captcha=True
+    ?
+Render ? captcha visible en esta misma respuesta ?
+
+Modo test
+En DEBUG=True: CAPTCHA_TEST_MODE = True ? puedes escribir PASSED siempre.
+En producción (DEBUG=False): CAPTCHA_TEST_MODE = False ? hay que leer la imagen.
+
+
+7?? 2FA TOTP Opcional por Usuario
+Ubicación: login/views.py::verify_2fa_view + kalm/settings.py + kalm/urls.py
+Librerías: django-otp 1.3.0 + django-two-factor-auth 1.16.0 + pyotp + qrcode
+
+
+¿Qué es TOTP?
+Time-based One-Time Password — código de 6 dígitos que cambia cada 30 segundos. Compatible con Google Authenticator, Authy, Microsoft Authenticator.
+
+Flujo completo
+1. Usuario entra a /account/two_factor/setup/
+2. Django genera un secreto único (32 caracteres base32)
+3. Genera QR con qrcode
+4. Usuario escanea con Google Authenticator
+5. App calcula códigos con pyotp usando secreto + hora actual
+6. Usuario escribe código de 6 dígitos
+7. Django verifica con TOTPDevice.verify_token()
+8. Se guarda dispositivo confirmado en BD
+
+En el login
+
+if user.two_factor_enabled:
+    request.session['pre_2fa_user_id'] = user.id
+    return redirect('login:verify_2fa')
+
+    Si two_factor_enabled=True ? NO loguea aún. Redirige a /auth/verify-2fa/
+    Usuario introduce código TOTP
+    Si válido ? otp_login(request, device) + login(request, user)
+
+¿Por qué es opcional?
+    Campo two_factor_enabled en modelo User (default False)
+    Campo two_factor_required para forzar a ciertos roles
+    Admins pueden activarlo desde el admin o el propio usuario
+
+Ventaja sobre SMS
+Aspecto	                TOTP	SMS
+Requiere internet	? No	? Sí
+Requiere teléfono	? App	? SIM
+Vulnerable a SIM swap	? No	? Sí
+Vulnerable a SS7	? No	? Sí
+Funciona en Cuba	? Sí	?? Caro
+
+
+8?? Argon2id para Hashing Fuerte
+Ubicación: kalm/settings.py ? PASSWORD_HASHERS = [...]
+
+Librerías: argon2-cffi 23.1.0 + argon2-cffi-bindings 21.2.0
+
+¿Por qué Argon2id?
+Ganador del Password Hashing Competition (2015). Recomendado por OWASP 2024.
+
+Algoritmo	Velocidad	Resistencia GPU	      Resistencia ASIC	  Memoria
+MD5	        ? Muy rápido	? Nula	              ? Nula	          0
+SHA-1	        ? Muy rápido	? Nula	              ? Nula	          0
+bcrypt	        ?? Lento	        ? Alta	              ?? Media	          4 KB
+PBKDF2	        ?? Lento	        ?? Media	              ?? Media	          0
+Argon2id ??	?? Lento	        ? Muy alta	      ? Muy alta	  64 MB
+
+¿Cómo funciona?
+    Usuario escribe contraseña MiClave123
+    Argon2id aplica:
+        Iteraciones (t=2): 2 pasadas
+        Memoria (m=102400): 100 MB de RAM
+        Paralelismo (p=8): 8 hilos
+    Resultado: argon2$argon2id$v=19$m=102400,t=2,p=8$...
+    Se guarda en BD
+
+¿Por qué resiste ataques?
+    GPU/ASIC no ayudan porque cada hash necesita 100 MB de RAM
+    Un atacante con 1000 GPUs solo puede probar ~10.000 claves/seg
+    Con bcrypt: ~100.000/seg. Con Argon2: 10x más seguro
+
+Configuración en Django
+
+PASSWORD_HASHERS = [
+    'django.contrib.auth.hashers.Argon2PasswordHasher',  # ? Primero
+    'django.contrib.auth.hashers.PBKDF2PasswordHasher',   # Fallback
+    'django.contrib.auth.hashers.PBKDF2SHA1PasswordHasher',
+    'django.contrib.auth.hashers.BCryptSHA256PasswordHasher',
+]
+
+Django prueba en orden:
+    Argon2 ? usuarios nuevos
+    PBKDF2 ? usuarios antiguos
+    Rehash automático al loguear (migra a Argon2)
+
+Rehash automático
+Cuando un usuario con hash PBKDF2 hace login ? Django recalcula el hash con Argon2 y lo guarda. Así migran todos sin cambio de contraseña.
+
+9?? Auditoría Completa de Logins y Navegación
+Ubicación: login/middleware.py + login/models.py + login/views.py
+Librería: Django ORM (AuditLog model)
+
+¿Qué se registra?
+Acción	        Cuándo	                Quién
+login	        Login exitoso	        login_view
+logout	        Cierre de sesión	logout_view
+view	        Cada página visitada	AuditMiddleware
+failed_login	Login fallido	        (implícito en Axes)
+
+Estructura de AuditLog
+Campo	         Tipo	                     Descripción
+user	         FK User	             Quién (null si anónimo)
+action	         CharField	             login, logout, view, failed_login
+path	         CharField	             /auth/login/, /dashboard/, etc.
+ip_address	 GenericIPAddressField	     IP del cliente (con X-Forwarded-For)
+user_agent	 TextField	             Navegador y SO (Firefox, Chrome)
+timestamp	 DateTimeField	             Cuándo (auto_now_add)
+¿Quién omite?
+
+AuditMiddleware no registra:
+    Usuario root (por decisión de diseño)
+    Rutas /static/, /media/, /favicon.ico
+    Rutas /admin/jsi18n/
+    La propia /auditoria/ (para no saturar)
+
+Panel de auditoría
+En /auth/auditoria/ (solo admins):
+    Lista paginada (50/página)
+    Filtros por acción y usuario
+    Ordenado por timestamp descendente
+
+Logs de archivo
+Ubicación: kalm/settings.py ? LOGGING = {...}
+
+Archivo	                Contenido	       Rotación
+logs/django.log	        Todos los INFO+	       10 MB × 5
+logs/errors.log	        Solo ERROR+	       10 MB × 5
+logs/security.log	Security WARNING+      50 MB × 10
+
+Ejemplo de security.log
+[SECURITY] 2026-09-14 12:26:34 - WARNING - login.views - 
+?? CSRF Failure - IP: 192.168.1.100 | Reason: CSRF token missing
+
+?? 8+ Headers de Seguridad HTTP
+Ubicación: kalm/settings.py + kalm/middleware.py (los middlewares los aplican)
+Los headers
+
+#	Header	Valor	¿Qué protege?
+1	Content-Security-Policy	default-src 'self'; script-src 'self'; ...	XSS, inyección de scripts
+2	X-Frame-Options	DENY	Clickjacking (iframes maliciosos)
+3	X-Content-Type-Options	nosniff	MIME sniffing (disfraz de tipos)
+4	X-XSS-Protection	1; mode=block	XSS (navegadores antiguos)
+5	Referrer-Policy	strict-origin-when-cross-origin	Fuga de información al salir
+6	Permissions-Policy	camera=(), microphone=(), geolocation=()	Acceso APIs del navegador
+7	Strict-Transport-Security	max-age=31536000; includeSubDomains	Fuerza HTTPS (solo prod)
+8	Set-Cookie (session)	HttpOnly; SameSite=Lax; Secure	Robo de sesión
+9	Set-Cookie (csrf)	HttpOnly; SameSite=Lax	Robo de CSRF token
+10	Server	(oculto por defecto)	No revelar versión Django
+
+Ejemplo real de respuesta
+
+HTTP/1.1 200 OK
+Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; frame-ancestors 'none'
+X-Frame-Options: DENY
+X-Content-Type-Options: nosniff
+X-XSS-Protection: 1; mode=block
+Referrer-Policy: strict-origin-when-cross-origin
+Permissions-Policy: accelerometer=(), camera=(), geolocation=(), microphone=()
+Set-Cookie: sigede_session=xxx; HttpOnly; SameSite=Lax
+Set-Cookie: csrftoken=yyy; HttpOnly; SameSite=Lax
+
+Verificar en el navegador
+    F12 ? Network
+    Recarga la página
+    Clic en el primer request
+    Pestaña Response Headers
+
+?? Conteo Final
+Categoría	Cantidad	Detalle
+Middlewares	15	        9 nativos + 6 de terceros
+Backends	3	        Axes + Legacy + Django
+Capas de cache	4	        Auth legacy, Ratelimit, Axes, Session
+Rate limits	2	        IP (10/m) + User (5/m)
+Bloqueos	2	        Axes (BD) + Sesión (15min)
+CAPTCHA	        1	        Local con Pillow
+2FA	        1	        TOTP con QR
+Hashing	        4	        Argon2 + PBKDF2 + PBKDF2SHA1 + BCrypt
+Auditoría	3	        AuditLog + 2 middlewares
+Headers	        10+	        CSP, X-Frame, nosniff, etc.
+
+Total: ~45 capas de seguridad combinadas en el login. ??

@@ -1,0 +1,16 @@
+Un par de cosas útiles que conviene saber
+
+    Para ver dónde está instalado cada Python:
+    cmd
+
+py -0p
+
+Para instalar una librería en 3.13:
+cmd
+
+python -m pip install nombre_paquete
+
+Para instalar en 3.8 (rara vez lo necesitarás):
+cmd
+
+py -3.8 -m pip install nombre_paquete

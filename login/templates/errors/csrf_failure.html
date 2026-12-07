@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Error de Seguridad - CSRF{% endblock %}
+
+{% block content %}
+<div class="error-container" style="
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #0a1a2b 0%, #1a3a5a 100%);
+">
+    <div class="error-card" style="
+        background: rgba(255, 255, 255, 0.95);
+        border-radius: 24px;
+        padding: 3rem 2.5rem;
+        max-width: 500px;
+        width: 90%;
+        text-align: center;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+    ">
+        
+        <!-- Icono de escudo -->
+        <div style="
+            width: 100px;
+            height: 100px;
+            background: linear-gradient(135deg, #CC0000, #990000);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1.5rem;
+            font-size: 3rem;
+        ">
+            &#128737;
+        </div>
+        
+        <!-- Título -->
+        <h1 style="
+            color: #CC0000;
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+        ">
+            Error de Seguridad Detectado
+        </h1>
+        
+        <!-- Mensaje -->
+        <p style="
+            color: #4a5568;
+            font-size: 1rem;
+            line-height: 1.6;
+            margin-bottom: 1.5rem;
+        ">
+            Se detectó un problema de seguridad con tu solicitud.
+            Esto puede deberse a:
+        </p>
+        
+        <!-- Lista de causas -->
+        <ul style="
+            text-align: left;
+            color: #64748b;
+            margin-bottom: 2rem;
+            padding-left: 1.5rem;
+        ">
+            <li>La sesion expiro por inactividad</li>
+            <li>Las cookies estan deshabilitadas</li>
+            <li>Se intento una operacion no autorizada</li>
+        </ul>
+        
+        <!-- Boton de accion -->
+        <a href="{% url 'login:login' %}" style="
+            display: inline-block;
+            background: linear-gradient(135deg, #003366, #001a33);
+            color: white;
+            padding: 12px 32px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s;
+            box-shadow: 0 8px 20px rgba(0, 51, 102, 0.3);
+        ">
+            &larr; Volver al Inicio de Sesion
+        </a>
+        
+        <!-- Informacion tecnica (opcional) -->
+        {% if DEBUG and reason %}
+        <details style="
+            margin-top: 2rem;
+            text-align: left;
+            color: #94a3b8;
+            font-size: 0.85rem;
+        ">
+            <summary style="cursor: pointer; color: #003366;">
+                Informacion tecnica (solo desarrollo)
+            </summary>
+            <pre style="
+                background: #f1f5f9;
+                padding: 1rem;
+                border-radius: 8px;
+                margin-top: 0.5rem;
+                overflow-x: auto;
+                font-size: 0.8rem;
+            ">{{ reason }}</pre>
+        </details>
+        {% endif %}
+        
+    </div>
+</div>
+
+<style>
+body {
+    background: transparent !important;
+}
+</style>
+{% endblock %}
