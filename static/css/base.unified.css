@@ -1,0 +1,4203 @@
+/* ══════════════════════════════════════════════════════════════════════════════
+   ⚡ SIGEDE - SISTEMA DE GESTIÓN ELÉCTRICA UNE HOLGUÍN
+   HOJA DE ESTILOS UNIFICADA v3.2.0  (static/css/base.unified.css)
+   ══════════════════════════════════════════════════════════════════════════════
+   Este archivo reemplaza a base.style.all.css + baseHTML.css (mismo orden de
+   cascada: primero A, después B), por lo que el render es idéntico con un solo
+   <link>. Recuerda subir la versión ?v= de la plantilla en cada despliegue.
+
+   Contenido:
+   PARTE A: base.style.all.css v3.0 (estilos principales)
+   PARTE B: baseHTML.css (parches de menú, drawer, z-index y alertas críticas)
+
+   Reglas del proyecto:
+   · Los parches nuevos van AL FINAL (ganarán por orden de cascada).
+   · Evita !important salvo para vencer hojas de terceros (bootstrap).
+   · MODO OSCURO: body.dark-mode-active sobreescribe las variables de :root.
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+/* ════════════════ PARTE A: base.style.all.css v3.0 (estilos principales) ════════════════ */
+
+/**
+ * ══════════════════════════════════════════════════════════════════════════════
+ * ⚡ SIGEDE - SISTEMA DE GESTIÓN ELÉCTRICA UNE HOLGUÍN
+ * ESTILOS PRINCIPALES - BASE STYLE ALL v3.0
+ * Archivo: static/css/base.style.all.css
+ * Con: Django 3.2 LTS | Python 3.8+ | Bootstrap 5.3
+ * 
+ * Estructura:
+ * ─────────────────────────────────────────────────────────────────────────────
+ * 1. FUENTES (WebFonts locales)
+ * 2. VARIABLES CSS (Custom Properties)
+ * 3. RESET & BASE (Normalize)
+ * 4. LAYOUT PRINCIPAL (App Container)
+ * 5. SIDEBAR NAVEGACIÓN (Claro/Oscuro)
+ * 6. TOP BAR (Header)
+ * 7. CONTENIDO PRINCIPAL (Content Area)
+ * 8. COMPONENTES UI (Cards, Alerts, Buttons, Forms, Tables)
+ * 9. MODAL DE CARGA (Loader)
+ * 10. FOOTER ELÉCTRICO
+ * 11. TOAST NOTIFICATIONS
+ * 12. SCROLL TO TOP
+ * 13. MODO OSCURO (Dark Mode Complete)
+ * 14. RESPONSIVE / MEDIA QUERIES
+ * 15. ANIMACIONES KEYFRAMES
+ * 16. SEGURIDAD (Anti-print, Protected Content)
+ * 17. ACCESIBILIDAD (Reduced Motion, Focus)
+ * 18. UTILIDADES (Helper Classes)
+ * 19. PERFIL DE USUARIO DROPDOWN
+ * 20. SIDEBAR HEADER "HERO ELECTRIC"
+ * 21. BADGES PARA MENÚ LEGACY
+ * Seguridad Implementada:
+ * ─────────────────────────────────────────────────────────────────────────────
+ * ✅ Anti-print / Anti-screenshot (parcial)
+ * ✅ User-select controlado
+ * ✅ Focus-visible para navegación por teclado
+ * ✅ Prefers-reduced-motion para accesibilidad
+ * ✅ Variables CSS para theming consistente
+ * 
+ * Autor: Kalm
+ * Versión: 3.0.0-Secure
+ * Última actualización: 2026
+ * ══════════════════════════════════════════════════════════════════════════════
+ */
+
+
+/* =============================================================================
+   1️⃣ FUENTES - WEBFONTS LOCALES (Sin dependencias externas)
+   ============================================================================= */
+
+@font-face {
+    font-family: 'Inter';
+    src: url('../webfont/Inter/Inter-Regular.ttf') format('truetype');
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+
+@font-face {
+    font-family: 'Inter';
+    src: url('../webfont/Inter/Inter-Bold.ttf') format('truetype');
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+}
+
+
+@font-face {
+    font-family: 'Fira Code';
+    src: url('../webfont/FiraCode/FiraCode-Regular.ttf') format('truetype');
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+
+
+/* =============================================================================
+   2️⃣ VARIABLES CSS - CUSTOM PROPERTIES (Design Tokens)
+   ============================================================================= */
+
+:root {
+    /* ── Colores Principales ── */
+    --bg-body: #f5f7fa;
+    --bg-card: #ffffff;
+    --text-main: #2c3e50;
+    --text-muted: #6c757d;
+    --border-color: #e2e8f0;
+    
+    /* ── Colores UNE (Branding) ── */
+    --primary: #003366;
+    --primary-dark: #001a33;
+    --primary-light: #00509e;
+    --secondary: #CC0000;
+    --secondary-dark: #990000;
+    
+    /* ── Colores Semánticos ── */
+    --accent: #3b82f6;
+    --success: #10b981;
+    --warning: #f59e0b;
+    --danger: #ef4444;
+    --info: #06b6d4;
+    
+    /* ── Colores Específicos UNE ── */
+    --une-azul: #003366;
+    --une-rojo: #CC0000;
+    --sidebar-bg: #1e2b3c;
+    --sidebar-hover: #2c3e50;
+    
+    /* ── Tipografía ── */
+    --font-family-base: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --font-family-mono: 'Fira Code', 'Consolas', 'Monaco', monospace;
+    --font-size-base: 1rem;
+    --line-height-base: 1.6;
+    
+    /* ── Espaciado ── */
+    --spacing-xs: 0.5rem;
+    --spacing-sm: 1rem;
+    --spacing-md: 1.5rem;
+    --spacing-lg: 2rem;
+    --spacing-xl: 3rem;
+    
+    /* ── Bordes ── */
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+    --radius-xl: 24px;
+    --radius-full: 50%;
+    
+    /* ── Sombras ── */
+    --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.06);
+    --shadow-md: 0 4px 15px rgba(0, 0, 0, 0.08);
+    --shadow-lg: 0 8px 25px rgba(0, 0, 0, 0.12);
+    --shadow-xl: 0 20px 60px rgba(0, 0, 0, 0.15);
+    --shadow-glow-blue: 0 0 20px rgba(0, 51, 102, 0.3);
+    --shadow-glow-red: 0 0 20px rgba(204, 0, 0, 0.3);
+    
+    /* ── Transiciones ── */
+    --transition-fast: 0.2s ease;
+    --transition-normal: 0.3s ease;
+    --transition-slow: 0.5s ease;
+    --transition-bounce: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    
+    /* ── Z-index ── */
+    --z-dropdown: 100;
+    --z-sticky: 200;
+    --z-fixed: 300;
+    --z-modal-backdrop: 1000;
+    --z-modal: 1010;
+    --z-popover: 1020;
+    --z-tooltip: 1030;
+    --z-toast: 9999;
+    --z-loader: 10000;
+}
+
+
+
+/* =============================================================================
+   3️⃣ RESET & BASE - NORMALIZE MEJORADO
+   ============================================================================= */
+
+*,
+*::before,
+*::after {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+
+html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+    -moz-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+}
+
+
+body {
+    font-family: var(--font-family-base);
+    font-size: var(--font-size-base);
+    line-height: var(--line-height-base);
+    background-color: var(--bg-body);
+    color: var(--text-main);
+    overflow-x: hidden;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+
+/* Enlaces base */
+a {
+    color: var(--primary);
+    text-decoration: none;
+    transition: color var(--transition-fast);
+}
+
+
+a:hover {
+    color: var(--accent);
+}
+
+
+/* Imágenes responsive */
+img {
+    max-width: 100%;
+    height: auto;
+    display: block;
+}
+
+
+/* Listas sin estilos */
+ul, ol {
+    list-style: none;
+}
+
+
+/* Botones reset */
+button {
+    font-family: inherit;
+    cursor: pointer;
+    border: none;
+    background: none;
+}
+
+
+/* Inputs base */
+input, textarea, select {
+    font-family: inherit;
+    font-size: inherit;
+}
+
+
+
+/* =============================================================================
+   4️⃣ LAYOUT PRINCIPAL - APP CONTAINER
+   ============================================================================= */
+
+.app-container {
+    display: flex;
+    min-height: 100vh;
+    position: relative;
+}
+
+
+.main-content {
+    flex: 1;
+    margin-left: 0;
+    transition: margin-left var(--transition-normal);
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    min-height: 100vh;
+}
+
+
+.content-area {
+    flex: 1;
+    padding: var(--spacing-lg);
+    overflow-y: auto;
+}
+
+
+
+/* =============================================================================
+   5️⃣ SIDEBAR NAVEGACIÓN - TEMA CLARO (Por Defecto)
+   ============================================================================= */
+
+.sidebar {
+    width: 300px;
+    background: linear-gradient(180deg, #ffffff 0%, #f8fafc 50%, #eef2f7 100%);
+    color: #2c3e50;
+    height: 100vh;
+    position: fixed;
+    left: -300px;
+    top: 0;
+    transition: 
+        left var(--transition-bounce),
+        background var(--transition-normal), 
+        color var(--transition-normal);
+    z-index: var(--z-modal-backdrop);
+    display: flex;
+    flex-direction: column;
+    box-shadow: 4px 0 20px rgba(0, 0, 0, 0.15);
+    overflow: hidden;
+    border-right: 1px solid var(--border-color);
+}
+
+
+.sidebar.open {
+    left: 0;
+}
+
+
+/* ── Header del Sidebar ── */
+.sidebar-header {
+    padding: var(--spacing-md) !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    border-bottom: 1px solid var(--border-color) !important;
+    min-height: 70px !important;
+    background: rgba(255, 255, 255, 0.95) !important;
+    backdrop-filter: blur(10px) !important;
+    -webkit-backdrop-filter: blur(10px) !important;
+}
+
+
+.logo-container {
+    display: flex !important;
+    align-items: center !important;
+    gap: 14px !important;  /* Espacio entre logo y texto */
+    cursor: pointer !important;
+    text-decoration: none !important;
+    color: var(--une-azul) !important;
+    transition: all 0.3s ease !important;
+    flex: 1 !important;  /* Ocupa espacio disponible */
+}
+
+
+.logo-container:hover {
+    opacity: 0.9 !important;
+    transform: translateX(-3px);  /* Sutil movimiento al hover */
+}
+
+
+/* ════════════════════════════════
+   🖼️ IMAGEN DEL LOGO
+   ════════════════════════════════ */
+
+.logo-img {
+    /* Dimensiones */
+    width: 44px !important;
+    height: 44px !important;
+    
+    /* Contenido */
+    object-fit: contain !important;  /* Mantiene proporciones */
+    object-position: center !important;
+    
+    /* Forma y borde */
+    border-radius: var(--radius-md) !important;  /* Bordes redondeados */
+    
+    /* Fondo (por si la imagen es transparente) */
+    background: white !important;
+    padding: 4px !important;
+    
+    /* Sombra */
+    box-shadow: 
+        0 2px 8px rgba(0, 51, 102, 0.15),
+        0 0 0 1px rgba(0, 51, 102, 0.08) !important;
+    
+    /* Transiciones */
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+    flex-shrink: 0 !important;  /* No se encoge */
+}
+
+
+/* Hover del logo */
+.logo-container:hover .logo-img {
+    transform: rotate(-5deg) scale(1.08) !important;
+    box-shadow: 
+        0 4px 16px rgba(0, 51, 102, 0.25),
+        0 0 20px rgba(0, 210, 255, 0.15) !important;
+    background: linear-gradient(135deg, #eff6ff, #dbeafe) !important;
+}
+
+
+/* Click/Active */
+.logo-container:active .logo-img {
+    transform: scale(0.95) !important;
+    transition: transform 0.1s ease !important;
+}
+
+
+/* Focus para accesibilidad */
+.logo-img:focus-visible {
+    outline: 2px solid var(--accent) !important;
+    outline-offset: 2px !important;
+}
+
+
+/* ── Texto "SigeDe" ── */
+.logo-text {
+    font-size: 1.35rem !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.8px !important;
+    color: var(--une-azul) !important;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.05) !important;
+    /* Evita que el texto se corte */
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+}
+
+
+/* ── Botón Cerrar Sidebar ── */
+.close-sidebar-btn {
+    background: none !important;
+    border: none !important;
+    color: #64748b !important;
+    font-size: 1.4rem !important;
+    cursor: pointer !important;
+    width: 36px !important;
+    height: 36px !important;
+    border-radius: var(--radius-sm) !important;
+    transition: all 0.25s ease !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex-shrink: 0 !important;  /* No se encoge */
+}
+
+
+.close-sidebar-btn:hover {
+    background: #f1f5f9 !important;
+    color: #1e293b !important;
+    transform: rotate(90deg);
+}
+
+
+.close-sidebar-btn:focus-visible {
+    outline: 2px solid var(--accent) !important;
+    outline-offset: 2px !important;
+}
+
+
+/* ── Menú del Sidebar ── */
+.sidebar-menu {
+    flex: 1;
+    padding: var(--spacing-sm) 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
+
+/* Scrollbar personalizado del sidebar */
+.sidebar-menu::-webkit-scrollbar {
+    width: 4px;
+}
+
+
+.sidebar-menu::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+
+.sidebar-menu::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 4px;
+}
+
+
+.sidebar-menu::-webkit-scrollbar-thumb:hover {
+    background: #94a3b8;
+}
+
+
+/* Secciones del menú */
+.menu-section {
+    border-bottom: 1px solid var(--border-color);
+}
+
+
+.menu-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0.85rem var(--spacing-md);
+    color: #475569;
+    cursor: pointer;
+    transition: all var(--transition-fast);
+    user-select: none;
+}
+
+
+.menu-header:hover {
+    background: #f8fafc;
+    color: #1e293b;
+}
+
+
+.menu-header.active {
+    color: var(--une-azul);
+    background: #eff6ff;
+}
+
+
+.menu-header i:first-child {
+    width: 22px;
+    font-size: 1.1rem;
+    text-align: center;
+    color: #64748b;
+    transition: color var(--transition-fast);
+}
+
+
+.menu-header.active i:first-child {
+    color: var(--une-azul);
+}
+
+
+.menu-header .arrow {
+    margin-left: auto;
+    font-size: 0.7rem;
+    transition: transform var(--transition-normal);
+    color: #94a3b8;
+}
+
+
+.menu-header.active .arrow {
+    transform: rotate(180deg);
+    color: var(--une-azul);
+}
+
+
+/* Submenús desplegables */
+.submenu {
+    max-height: 0;
+    overflow: hidden;
+    background: #f8fafc;
+    transition: max-height var(--transition-slow) ease-out;
+}
+
+
+.submenu.open {
+    max-height: 500px;
+}
+
+
+.submenu,
+.submenu li {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+
+.submenu-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0.7rem var(--spacing-md) 0.7rem 3.8rem;
+    color: #64748b;
+    text-decoration: none;
+    font-size: 0.9rem;
+    transition: all var(--transition-fast);
+    border-left: 3px solid transparent;
+}
+
+
+.submenu-item:hover {
+    background: #eff6ff;
+    color: var(--une-azul);
+    border-left-color: var(--une-rojo);
+}
+
+
+.submenu-item.active {
+    color: var(--une-azul);
+    background: #dbeafe;
+    border-left-color: var(--une-rojo);
+    font-weight: 500;
+}
+
+
+.submenu-item i {
+    width: 18px;
+    font-size: 0.85rem;
+    color: #94a3b8;
+    transition: color var(--transition-fast);
+}
+
+
+.submenu-item:hover i,
+.submenu-item.active i {
+    color: var(--une-azul);
+}
+
+
+/* Items principales del menú */
+.menu-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 0.85rem var(--spacing-md);
+    color: #475569;
+    text-decoration: none;
+    transition: all var(--transition-fast);
+    border-left: 3px solid transparent;
+    margin: 2px 0;
+}
+
+
+.menu-item:hover {
+    background: #f8fafc;
+    color: var(--une-azul);
+}
+
+
+.menu-item.active {
+    background: #eff6ff;
+    color: var(--une-azul);
+    border-left-color: var(--une-rojo);
+    font-weight: 600;
+}
+
+
+.menu-item i {
+    width: 22px;
+    font-size: 1.1rem;
+    text-align: center;
+    color: #64748b;
+    transition: color var(--transition-fast);
+}
+
+
+.menu-item.active i,
+.menu-item:hover i {
+    color: var(--une-azul);
+}
+
+
+/* ── Footer Usuario del Sidebar ── */
+.sidebar-user {
+    padding: 1.2rem var(--spacing-md);
+    border-top: 1px solid var(--border-color);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: rgba(248, 250, 252, 0.95);
+    flex-shrink: 0;
+}
+
+
+.user-avatar {
+    width: 45px;
+    height: 45px;
+    background: linear-gradient(135deg, var(--une-azul), var(--primary-light)) !important;
+    border-radius: var(--radius-full) !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    font-size: 1.2rem !important;
+    font-weight: 700 !important;
+    color: white !important;
+    border: 3px solid var(--une-rojo) !important;
+    box-shadow: 0 4px 12px rgba(204, 0, 0, 0.25) !important;
+    position: relative !important;
+    flex-shrink: 0 !important;
+    overflow: visible !important; /* Cambiado para que se vea el robot */
+}
+
+
+/* ── Letra Inicial (detrás del robot) ── */
+.avatar-letter {
+    position: relative;
+    z-index: 1;
+    font-size: inherit;
+    font-weight: inherit;
+    color: inherit;
+}
+
+
+/* ── 🤖 ROBOTSITO GRANDE (Sidebar y Dropdown Header) ── */
+.avatar-robot {
+    position: absolute;
+    font-size: 1.4rem;
+    z-index: 2;
+    animation: robotBlink 3s infinite;
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
+}
+
+
+/* ── 🤖 ROBOTSITO PEQUEÑO (Botón del Perfil en Top Bar) ── */
+.avatar-robot-small {
+    position: absolute;
+    font-size: 1rem;
+    z-index: 2;
+    animation: robotBlink 3s infinite;
+    filter: drop-shadow(0 1px 2px rgba(0,0,0,0.3));
+}
+
+
+/* Avatar robot animation */
+.user-avatar::before {
+    content: '🤖';
+    font-size: 1.4rem;
+    position: absolute;
+    animation: robotBlink 3s infinite;
+}
+
+
+/* ── Animación del Robot (Parpadeo) ── */
+@keyframes robotBlink {
+    0%, 90%, 100% { 
+        opacity: 1; 
+        transform: scaleY(1); 
+    }
+    95% { 
+        opacity: 0.7; 
+        transform: scaleY(0.92); 
+    }
+}
+
+
+/* Efecto hover: Robot saluda */
+.user-avatar:hover .avatar-robot,
+.user-avatar:hover .avatar-robot-small {
+    animation: robotWave 0.5s ease;
+}
+
+
+@keyframes robotWave {
+    0%, 100% { transform: rotate(0deg); }
+    25% { transform: rotate(15deg); }
+    75% { transform: rotate(-10deg); }
+}
+
+
+.user-info-sidebar {
+    flex: 1;
+    min-width: 0;
+}
+
+
+.user-info-sidebar .name {
+    font-weight: 600;
+    font-size: 0.95rem;
+    color: #1e293b;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+
+.user-info-sidebar .role {
+    font-size: 0.78rem;
+    color: #64748b;
+    margin-top: 2px;
+}
+
+
+.logout-sidebar {
+    color: #64748b;
+    font-size: 1.2rem;
+    padding: 8px;
+    border-radius: var(--radius-full);
+    transition: all var(--transition-fast);
+    width: 38px;
+    height: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+}
+
+
+.logout-sidebar:hover {
+    background: #fee2e2;
+    color: var(--une-rojo);
+    transform: rotate(90deg);
+}
+
+
+.logout-sidebar:focus-visible {
+    outline: 2px solid var(--une-rojo);
+    outline-offset: 2px;
+}
+
+
+/* Overlay del sidebar (para móvil) */
+.sidebar-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: calc(var(--z-modal-backdrop) - 1);
+    opacity: 0;
+    visibility: hidden;
+    transition: all var(--transition-normal);
+}
+
+
+.sidebar-overlay.active {
+    opacity: 1;
+    visibility: visible;
+}
+
+
+
+/* =============================================================================
+   6️⃣ TOP BAR - BARRA SUPERIOR CON TÍTULO ELÉCTRICO
+   ============================================================================= */
+
+.top-bar {
+    background: var(--bg-card);
+    padding: 0.9rem var(--spacing-lg);
+    display: flex;
+    align-items: center;
+    box-shadow: var(--shadow-sm);
+    min-height: 70px;
+    position: sticky;
+    top: 0;
+    z-index: var(--z-sticky);
+    border-bottom: 1px solid var(--border-color);
+}
+
+
+.top-bar-col {
+    display: flex;
+    align-items: center;
+}
+
+
+.top-bar-col.left {
+    flex: 1;
+    justify-content: flex-start;
+    gap: 12px;
+}
+
+
+.top-bar-col.center {
+    flex: 2;
+    justify-content: center;
+}
+
+
+.top-bar-col.right {
+    flex: 1;
+    justify-content: flex-end;
+}
+
+
+/* Logo en top bar */
+.top-logo {
+    width: 40px !important;
+    height: 40px !important;
+    object-fit: contain !important;
+    cursor: pointer;
+    border-radius: 10px;
+    transition: all var(--transition-bounce);
+    padding: 4px;
+}
+
+
+.top-logo:hover {
+    transform: scale(1.08) rotate(-5deg);
+    box-shadow: 0 4px 12px rgba(0, 51, 102, 0.25);
+    background: linear-gradient(135deg, #eff6ff, #dbeafe);
+    border-radius: 12px;
+}
+
+
+.top-logo:active {
+    transform: scale(0.95);
+    transition: transform 0.1s ease;
+}
+
+
+.top-logo:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+
+/* Botón toggle menú */
+.menu-toggle {
+    background: none;
+    border: none;
+    color: var(--une-azul);
+    font-size: 1.6rem;
+    cursor: pointer;
+    width: 42px;
+    height: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    transition: all var(--transition-fast);
+}
+
+
+.menu-toggle:hover {
+    background: rgba(0, 51, 102, 0.08);
+    transform: scale(1.05);
+}
+
+
+.menu-toggle:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+
+/* 🔥 Título Eléctrico Animado */
+.electric-title {
+    font-size: clamp(0.65rem, 2vw, 1.15rem);
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    
+    background: linear-gradient(90deg, 
+        var(--une-azul) 0%, 
+        var(--primary-light) 35%, 
+        #00d2ff 50%, 
+        var(--primary-light) 65%, 
+        var(--une-azul) 100%
+    );
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: electricFlow 3s linear infinite;
+}
+
+
+@keyframes electricFlow {
+    0% { background-position: 0% center; }
+    100% { background-position: 200% center; }
+}
+
+
+/* Botón modo oscuro */
+.dark-mode-btn {
+    background: linear-gradient(135deg, #f1f5f9, #e2e8f0);
+    border: 2px solid #cbd5e1;
+    color: #475569;
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    font-size: 1.15rem;
+    position: relative;
+    overflow: hidden;
+}
+
+
+.dark-mode-btn::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    background: radial-gradient(circle, rgba(99, 102, 241, 0.3) 0%, transparent 70%);
+    transform: translate(-50%, -50%);
+    transition: width 0.4s ease, height 0.4s ease;
+    border-radius: 50%;
+}
+
+
+.dark-mode-btn:hover::before {
+    width: 120%;
+    height: 120%;
+}
+
+
+.dark-mode-btn:hover {
+    transform: rotate(20deg) scale(1.08);
+    border-color: #94a3b8;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+}
+
+
+.dark-mode-btn:active {
+    transform: scale(0.95);
+}
+
+
+.dark-mode-btn:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+
+/* Iconos del botón dark mode */
+.dark-mode-btn .fas {
+    transition: all var(--transition-normal);
+}
+
+
+.dark-mode-btn .fa-moon {
+    color: #f59e0b;
+    filter: drop-shadow(0 0 4px rgba(245, 158, 11, 0.4));
+}
+
+
+
+/* =============================================================================
+   7️⃣ COMPONENTES UI - TARJETAS, ALERTAS, BOTONES, FORMULARIOS, TABLAS
+   ============================================================================= */
+
+/* ── Cards Genéricas ── */
+.card {
+    background: var(--bg-card);
+    border-radius: var(--radius-lg);
+    padding: 24px;
+    box-shadow: var(--shadow-sm);
+    margin-bottom: 24px;
+    border: 1px solid var(--border-color);
+    transition: all var(--transition-normal);
+}
+
+
+.card:hover {
+    box-shadow: var(--shadow-md);
+    transform: translateY(-2px);
+}
+
+
+/* ── Alertas ── */
+.alert {
+    padding: 16px 20px;
+    border-radius: var(--radius-md);
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    animation: slideIn 0.3s ease;
+}
+
+
+@keyframes slideIn {
+    from { 
+        opacity: 0; 
+        transform: translateY(-10px); 
+    }
+    to { 
+        opacity: 1; 
+        transform: translateY(0); 
+    }
+}
+
+
+.alert-success {
+    background: #d4edda;
+    color: #155724;
+    border: 1px solid #c3e6cb;
+}
+
+
+.alert-danger,
+.alert-error {
+    background: #f8d7da;
+    color: #721c24;
+    border: 1px solid #f5c6cb;
+}
+
+
+.alert-warning {
+    background: #fff3cd;
+    color: #856404;
+    border: 1px solid #ffeeba;
+}
+
+
+.alert-info {
+    background: #d1ecf1;
+    color: #0c5460;
+    border: 1px solid #bee5eb;
+}
+
+
+/* ── Botones ── */
+.btn {
+    padding: 10px 20px;
+    border-radius: var(--radius-sm);
+    border: none;
+    font-size: 0.95rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all var(--transition-fast);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+}
+
+
+.btn-primary {
+    background: var(--primary);
+    color: white;
+}
+
+
+.btn-primary:hover {
+    background: #002244;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(0, 51, 102, 0.3);
+}
+
+
+.btn-danger {
+    background: var(--secondary);
+    color: white;
+}
+
+
+.btn-success {
+    background: var(--success);
+    color: white;
+}
+
+
+.btn:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+
+/* ── Formularios ── */
+.form-control {
+    width: 100%;
+    padding: 12px 16px;
+    border: 2px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    font-size: 1rem;
+    transition: all var(--transition-fast);
+    font-family: var(--font-family-base);
+    background: var(--bg-card);
+    color: var(--text-main);
+}
+
+
+.form-control:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+
+.form-control::placeholder {
+    color: #94a3b8;
+}
+
+
+/* ── Tablas ── */
+.table-responsive {
+    overflow-x: auto;
+    border-radius: var(--radius-md);
+}
+
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+
+th, td {
+    padding: 14px;
+    text-align: left;
+    border-bottom: 1px solid var(--border-color);
+}
+
+
+th {
+    background: var(--bg-body);
+    font-weight: 600;
+    color: var(--text-main);
+}
+
+
+tr:hover {
+    background: rgba(0, 51, 102, 0.02);
+}
+
+
+/* =============================================================================
+   8️⃣ MODAL DE CARGA PROFESIONAL
+   ============================================================================= */
+/* ===== MODAL DE CARGA ELÉCTRICO (Tema Oscuro Neon) ===== */
+
+/* Overlay de fondo */
+.loader-overlay {
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(15, 23, 42, 0.7); /* Fondo oscuro profundo */
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    z-index: 9999;
+    
+    /* Transiciones */
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.4s ease, visibility 0.4s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+
+.loader-overlay.active {
+    opacity: 1;
+    visibility: visible;
+}
+
+
+/* Tarjeta Principal (Estilo Panel Industrial) */
+.loader-card {
+    background: #1e293b; /* Azul pizarra oscuro */
+    border: 1px solid rgba(56, 189, 248, 0.2); /* Borde cyan sutil */
+    box-shadow: 
+        0 0 0 1px rgba(0,0,0,0.5),
+        0 20px 40px rgba(0,0,0,0.6),
+        0 0 60px rgba(56, 189, 248, 0.1); /* Resplandor externo cyan */
+    padding: 45px 30px;
+    border-radius: 16px;
+    text-align: center;
+    width: 90%;
+    max-width: 360px;
+    
+    /* Animación de entrada */
+    transform: scale(0.9) translateY(10px);
+    transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+
+.loader-overlay.active .loader-card {
+    transform: scale(1) translateY(0);
+}
+
+
+/* --- ANIMACIÓN DEL NÚCLEO ENERGÉTICO --- */
+.energy-core {
+    position: relative;
+    width: 100px;
+    height: 100px;
+    margin: 0 auto 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+
+/* Anillos Magnéticos */
+.ring {
+    position: absolute;
+    border-radius: 50%;
+    border: 2px solid transparent;
+    border-top-color: #38bdf8; /* Cyan brillante */
+    border-bottom-color: #38bdf8;
+    box-shadow: 0 0 15px rgba(56, 189, 248, 0.3);
+}
+
+
+.ring-1 {
+    width: 100%; height: 100%;
+    animation: spin-glow 2s linear infinite;
+}
+
+
+.ring-2 {
+    width: 70%; height: 70%;
+    border-left-color: #facc15; /* Amarillo eléctrico */
+    border-right-color: #facc15;
+    border-top-color: transparent;
+    border-bottom-color: transparent;
+    animation: spin-reverse 1.5s linear infinite;
+}
+
+
+/* Núcleo Central (Bolt) */
+.core-center {
+    width: 45px;
+    height: 45px;
+    background: linear-gradient(135deg, #0ea5e9, #2563eb);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 2;
+    box-shadow: 
+        0 0 20px rgba(14, 165, 233, 0.6),
+        inset 0 0 10px rgba(255,255,255,0.3);
+    animation: pulse-core 2s ease-in-out infinite;
+}
+
+
+.lightning-icon {
+    color: #fff;
+    font-size: 22px;
+    filter: drop-shadow(0 0 5px rgba(255,255,255,0.8));
+}
+
+
+/* Partículas orbitando */
+.particle {
+    position: absolute;
+    width: 6px; height: 6px;
+    background: #facc15;
+    border-radius: 50%;
+    box-shadow: 0 0 8px #facc15;
+}
+
+
+.p1 { top: 0; animation: orbit 2s linear infinite; }
+
+.p2 { bottom: 0; animation: orbit 3s linear infinite reverse; }
+
+
+/* --- TEXTO --- */
+.loader-status {
+    margin-bottom: 25px;
+}
+
+
+.status-title {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #f8fafc; /* Blanco sucio */
+    margin: 0 0 8px 0;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+
+.status-text {
+    font-size: 0.9rem;
+    color: #94a3b8; /* Gris azulado */
+    margin: 0;
+    min-height: 1.2em;
+}
+
+
+/* --- BARRA DE PROGRESO (Línea de tensión) --- */
+.power-line {
+    width: 100%;
+    height: 3px;
+    background: #334155; /* Gris oscuro */
+    border-radius: 2px;
+    overflow: hidden;
+    position: relative;
+}
+
+
+.power-pulse {
+    position: absolute;
+    top: 0; left: 0;
+    height: 100%;
+    width: 40%;
+    background: linear-gradient(90deg, transparent, #38bdf8, transparent);
+    animation: surge 1.5s infinite linear;
+}
+
+
+/* --- KEYFRAMES --- */
+@keyframes spin-glow {
+    0% { transform: rotate(0deg); opacity: 1; }
+    50% { opacity: 0.8; }
+    100% { transform: rotate(360deg); opacity: 1; }
+}
+
+
+@keyframes spin-reverse {
+    0% { transform: rotate(360deg); }
+    100% { transform: rotate(0deg); }
+}
+
+
+@keyframes pulse-core {
+    0%, 100% { transform: scale(1); box-shadow: 0 0 20px rgba(14, 165, 233, 0.6); }
+    50% { transform: scale(1.1); box-shadow: 0 0 35px rgba(14, 165, 233, 0.9); }
+}
+
+
+@keyframes surge {
+    0% { left: -40%; }
+    100% { left: 100%; }
+}
+
+
+@keyframes orbit {
+    from { transform: rotate(0deg) translateX(55px) rotate(0deg); }
+    to   { transform: rotate(360deg) translateX(55px) rotate(-360deg); }
+}
+
+
+/* Ajuste para Modo Oscuro (para que no choque si tu web está clara) */
+/* Si tu web está en modo oscuro, este loader se ve genial tal cual. 
+   Si tu web está clara, el contraste oscuro del loader indica claramente "Cargando". */
+
+/* =============================================================================
+   9️⃣ FOOTER ELÉCTRICO ANIMADO
+   ============================================================================= */
+
+.footer-electric {
+    background: linear-gradient(90deg, #ffffff 0%, #f8fafc 50%, #ffffff 100%);
+    border-top: 2px solid var(--border-color);
+    padding: 28px var(--spacing-lg);
+    text-align: center;
+    margin-top: auto;
+    position: relative;
+    overflow: hidden;
+}
+
+
+/* Línea eléctrica animada */
+.footer-electric::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, 
+        transparent 0%, 
+        var(--une-azul) 20%, 
+        #00d2ff 50%, 
+        var(--une-rojo) 80%, 
+        transparent 100%
+    );
+    background-size: 200% 100%;
+    animation: electricLine 4s linear infinite;
+}
+
+
+@keyframes electricLine {
+    0% { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+}
+
+
+.footer-text-electric {
+    font-size: clamp(0.8rem, 2vw, 1.1rem);
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 3px;
+    background: linear-gradient(90deg, 
+        var(--une-azul) 0%, 
+        var(--primary-light) 30%, 
+        #00d2ff 50%, 
+        var(--primary-light) 70%, 
+        var(--une-azul) 100%
+    );
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: electricFlow 4s linear infinite;
+    position: relative;
+    z-index: 1;
+}
+
+
+.footer-subtitle {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin-top: 8px;
+    letter-spacing: 1px;
+    position: relative;
+    z-index: 1;
+}
+
+
+/* =============================================================================
+   🔟 TOAST NOTIFICATIONS
+   ============================================================================= */
+
+#toast-container {
+    position: fixed;
+    top: 24px;
+    right: 24px;
+    z-index: var(--z-toast);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-width: 380px;
+}
+
+
+.toast-notification {
+    background: white;
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-lg);
+    padding: 16px 20px;
+    border-left: 5px solid #ccc;
+    animation: toastSlideIn 0.4s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+
+.toast-notification.success {
+    border-left-color: #28a745;
+}
+
+
+.toast-notification.error,
+.toast-notification.danger {
+    border-left-color: #dc3545;
+}
+
+
+.toast-notification.info {
+    border-left-color: #17a2b8;
+}
+
+
+.toast-notification.warning {
+    border-left-color: #ffc107;
+}
+
+
+.toast-icon {
+    font-size: 1.3rem;
+    width: 24px;
+    text-align: center;
+    flex-shrink: 0;
+}
+
+
+.toast-success .toast-icon { color: #28a745; }
+
+.toast-error .toast-icon,
+.toast-danger .toast-icon { color: #dc3545; }
+
+.toast-info .toast-icon { color: #17a2b8; }
+
+
+.toast-content {
+    flex: 1;
+    font-size: 0.95rem;
+    color: #333;
+    font-weight: 500;
+}
+
+
+.toast-close {
+    background: none;
+    border: none;
+    color: #aaa;
+    cursor: pointer;
+    font-size: 1.1rem;
+    padding: 4px;
+    transition: color var(--transition-fast);
+}
+
+
+.toast-close:hover {
+    color: #333;
+}
+
+
+@keyframes toastSlideIn {
+    from { 
+        transform: translateX(120%); 
+        opacity: 0; 
+    }
+    to { 
+        transform: translateX(0); 
+        opacity: 1; 
+    }
+}
+
+
+@keyframes toastSlideOut {
+    from { 
+        transform: translateX(0); 
+        opacity: 1; 
+    }
+    to { 
+        transform: translateX(120%); 
+        opacity: 0; 
+    }
+}
+
+
+.toast-notification.hide {
+    animation: toastSlideOut 0.3s ease-in forwards;
+}
+
+
+/* =============================================================================
+   1️⃣1️⃣ SCROLL TO TOP BUTTON
+   ============================================================================= */
+
+#scrollToTopBtn {
+    display: none;
+    position: fixed;
+    bottom: 28px;
+    right: 28px;
+    z-index: var(--z-fixed);
+    border: none;
+    outline: none;
+    background: linear-gradient(135deg, var(--une-azul), var(--primary-dark));
+    color: white;
+    cursor: pointer;
+    padding: 14px;
+    border-radius: var(--radius-full);
+    box-shadow: 0 6px 20px rgba(0, 51, 102, 0.4);
+    transition: all var(--transition-normal);
+    font-size: 1.1rem;
+    width: 48px;
+    height: 48px;
+    align-items: center;
+    justify-content: center;
+}
+
+
+#scrollToTopBtn:hover {
+    background: linear-gradient(135deg, var(--une-rojo), var(--secondary-dark));
+    transform: translateY(-5px) scale(1.1);
+    box-shadow: 0 10px 30px rgba(204, 0, 0, 0.4);
+}
+
+
+#scrollToTopBtn:focus-visible {
+    outline: 2px solid white;
+    outline-offset: 2px;
+}
+
+
+/* =============================================================================
+   1️⃣2️⃣ MODO OSCURO COMPLETO - DARK MODE PROFESSIONAL
+   Se activa cuando body tiene clase 'dark-mode-active'
+   ============================================================================= */
+
+body.dark-mode-active {
+    --bg-body: #121212;
+    --bg-card: #1e1e1e;
+    --text-main: #e0e0e0;
+    --text-muted: #a0a0a0;
+    --border-color: #333;
+    
+    background-color: var(--bg-body);
+    color: var(--text-main);
+}
+
+
+/* Sidebar en modo oscuro */
+body.dark-mode-active .sidebar {
+    background: linear-gradient(180deg, #0f172a 0%, #1e293b 100%);
+    color: #e2e8f0;
+    border-right: 1px solid #334155;
+    box-shadow: 4px 0 20px rgba(0, 0, 0, 0.5);
+}
+
+
+body.dark-mode-active .sidebar-header {
+    background: rgba(15, 23, 42, 0.97) !important;
+    border-bottom-color: #334155 !important;
+}
+
+
+body.dark-mode-active .logo-text,
+body.dark-mode-active .logo-container {
+    color: #60a5fa !important;
+}
+
+
+body.dark-mode-active .logo-text {
+    color: #60a5fa !important;
+    text-shadow: 0 1px 4px rgba(77,166,255,0.2) !important;
+}
+
+
+body.dark-mode-active .logo-img {
+    background: #1e293b !important;
+    box-shadow: 
+        0 2px 10px rgba(0,0,0,0.4),
+        0 0 0 1px rgba(77,166,255,0.15) !important;
+}
+
+
+body.dark-mode-active .logo-container:hover .logo-img {
+    background: linear-gradient(135deg, #1e293b, #334155) !important;
+    box-shadow: 
+        0 4px 20px rgba(77,166,255,0.3),
+        0 0 25px rgba(77,166,255,0.15) !important;
+}
+
+
+body.dark-mode-active .close-sidebar-btn {
+    color: #94a3b8 !important;
+}
+
+
+body.dark-mode-active .close-sidebar-btn:hover {
+    background: #334155 !important;
+    color: #e2e8f0 !important;
+}
+
+
+/* Menú sidebar oscuro */
+body.dark-mode-active .menu-section {
+    border-bottom-color: #1e293b;
+}
+
+
+body.dark-mode-active .menu-header {
+    color: #94a3b8;
+}
+
+
+body.dark-mode-active .menu-header:hover {
+    background: #1e293b;
+    color: #e2e8f0;
+}
+
+
+body.dark-mode-active .menu-header.active {
+    color: #60a5fa;
+    background: rgba(59, 130, 246, 0.1);
+}
+
+
+body.dark-mode-active .menu-header i:first-child {
+    color: #64748b;
+}
+
+
+body.dark-mode-active .menu-header.active i:first-child {
+    color: #60a5fa;
+}
+
+
+body.dark-mode-active .menu-header .arrow {
+    color: #475569;
+}
+
+
+body.dark-mode-active .menu-header.active .arrow {
+    color: #60a5fa;
+}
+
+
+/* Submenús oscuros */
+body.dark-mode-active .submenu {
+    background: rgba(15, 23, 42, 0.5);
+}
+
+
+body.dark-mode-active .submenu-item {
+    color: #94a3b8;
+    border-left-color: transparent;
+}
+
+
+body.dark-mode-active .submenu-item:hover {
+    background: rgba(59, 130, 246, 0.1);
+    color: #e2e8f0;
+    border-left-color: #ef4444;
+}
+
+
+body.dark-mode-active .submenu-item.active {
+    color: #60a5fa;
+    background: rgba(59, 130, 246, 0.15);
+    border-left-color: #ef4444;
+}
+
+
+body.dark-mode-active .submenu-item i {
+    color: #475569;
+}
+
+
+body.dark-mode-active .submenu-item:hover i,
+body.dark-mode-active .submenu-item.active i {
+    color: #60a5fa;
+}
+
+
+/* Items principales oscuros */
+body.dark-mode-active .menu-item {
+    color: #94a3b8;
+}
+
+
+body.dark-mode-active .menu-item:hover {
+    background: #1e293b;
+    color: #e2e8f0;
+}
+
+
+body.dark-mode-active .menu-item.active {
+    background: rgba(59, 130, 246, 0.15);
+    color: #60a5fa;
+    border-left-color: #ef4444;
+}
+
+
+body.dark-mode-active .menu-item i {
+    color: #64748b;
+}
+
+
+body.dark-mode-active .menu-item.active i,
+body.dark-mode-active .menu-item:hover i {
+    color: #60a5fa;
+}
+
+
+/* Footer usuario oscuro */
+body.dark-mode-active .sidebar-user {
+    background: rgba(15, 23, 42, 0.8);
+    border-top-color: #334155;
+}
+
+
+body.dark-mode-active .user-info-sidebar .name {
+    color: #e2e8f0;
+}
+
+
+body.dark-mode-active .user-info-sidebar .role {
+    color: #64748b;
+}
+
+
+body.dark-mode-active .logout-sidebar {
+    color: #64748b;
+}
+
+
+body.dark-mode-active .logout-sidebar:hover {
+    background: rgba(239, 68, 68, 0.15);
+    color: #ef4444;
+}
+
+
+/* Avatar oscuro */
+body.dark-mode-active .user-avatar {
+    background: linear-gradient(135deg, #0077cc, #0099ff) !important;
+    border-color: #ef4444 !important;
+    box-shadow: 0 4px 16px rgba(0,102,204,0.5), 0 0 20px rgba(77,166,255,0.3) !important;
+}
+
+
+body.dark-mode-active .dropdown-avatar-large {
+    background: linear-gradient(135deg, #00509e, #0077cc) !important;
+    box-shadow: 0 6px 25px rgba(77,166,255,0.5), 0 0 30px rgba(77,166,255,0.2) !important;
+}
+
+
+/* Robot brilla en modo oscuro */
+body.dark-mode-active .avatar-robot,
+body.dark-mode-active .avatar-robot-small {
+    filter: drop-shadow(0 0 8px rgba(77,166,255,0.8)) drop-shadow(0 2px 4px rgba(0,0,0,0.5));
+}
+
+
+/* Scrollbar oscuro */
+body.dark-mode-active .sidebar-menu::-webkit-scrollbar-thumb {
+    background: #475569;
+}
+
+
+/* Top bar oscuro */
+body.dark-mode-active .top-bar {
+    background: var(--bg-card);
+    border-bottom: 1px solid #333;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+}
+
+
+/* Título eléctrico oscuro - Brillo neón */
+body.dark-mode-active .electric-title {
+    background: linear-gradient(90deg, 
+        #4da6ff 0%, 
+        #8cd4ff 35%, 
+        #ffffff 50%, 
+        #8cd4ff 65%, 
+        #4da6ff 100%
+    );
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    filter: drop-shadow(0 0 8px rgba(77, 166, 255, 0.7));
+}
+
+
+/* Botón dark mode en estado oscuro */
+body.dark-mode-active .dark-mode-btn {
+    background: linear-gradient(135deg, #1e293b, #0f172a);
+    border-color: #3b82f6;
+    box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+
+body.dark-mode-active .dark-mode-btn:hover {
+    border-color: #60a5fa;
+    box-shadow: 0 6px 25px rgba(59, 130, 246, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    transform: rotate(-20deg) scale(1.08);
+}
+
+
+body.dark-mode-active .dark-mode-btn .fa-sun {
+    color: #fbbf24;
+    filter: drop-shadow(0 0 8px rgba(251, 191, 36, 0.6));
+    animation: sunPulse 2s infinite;
+}
+
+
+@keyframes sunPulse {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.1); opacity: 0.9; }
+}
+
+
+/* Cards oscuros */
+body.dark-mode-active .card,
+body.dark-mode-active .data-card,
+body.dark-mode-active .stat-card {
+    background-color: var(--bg-card) !important;
+    color: var(--text-main);
+    border-color: var(--border-color);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+}
+
+
+/* Formularios oscuros */
+body.dark-mode-active input,
+body.dark-mode-active select,
+body.dark-mode-active textarea {
+    background-color: #2a2a2a !important;
+    color: #eee !important;
+    border-color: #444 !important;
+}
+
+
+/* Tablas oscuras */
+body.dark-mode-active table thead th {
+    background-color: #252525 !important;
+    color: #fff !important;
+}
+
+
+body.dark-mode-active table tbody td {
+    border-color: #333;
+    color: #ccc;
+}
+
+
+body.dark-mode-active table tbody tr:hover td {
+    background-color: #2a2a2a !important;
+}
+
+
+/* Loader oscuro */
+body.dark-mode-active .loader-card {
+    background: rgba(30, 30, 30, 0.95);
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+}
+
+
+body.dark-mode-active .loader-title {
+    color: #fff;
+}
+
+
+body.dark-mode-active .loader-text {
+    color: #aaa;
+}
+
+
+body.dark-mode-active .power-icon {
+    color: #4da6ff;
+    filter: drop-shadow(0 0 15px rgba(77, 166, 255, 0.8));
+}
+
+
+/* Footer oscuro */
+body.dark-mode-active .footer-electric {
+    background: linear-gradient(90deg, #0a0a0a 0%, #1a1a1a 50%, #0a0a0a 100%);
+    border-top: 1px solid #333;
+}
+
+
+body.dark-mode-active .footer-text-electric {
+    background: linear-gradient(90deg, 
+        #4da6ff 0%, 
+        #8cd4ff 30%, 
+        #ffffff 50%, 
+        #8cd4ff 70%, 
+        #4da6ff 100%
+    );
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    filter: drop-shadow(0 0 10px rgba(77, 166, 255, 0.5));
+}
+
+
+/* Toast oscuro */
+body.dark-mode-active .toast-notification {
+    background: #2a2a2a;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
+}
+
+
+body.dark-mode-active .toast-content {
+    color: #eee;
+}
+
+
+/* =============================================================================
+   1️⃣3️⃣ RESPONSIVE / MEDIA QUERIES
+   ============================================================================= */
+
+@media (max-width: 1200px) {
+    .electric-title {
+        font-size: clamp(0.6rem, 1.8vw, 1rem);
+    }
+}
+
+
+@media (max-width: 992px) {
+    .content-area {
+        padding: var(--spacing-md);
+    }
+}
+
+
+@media (max-width: 768px) {
+    .sidebar-header {
+        padding: var(--spacing-sm) !important;
+        min-height: 60px !important;
+    }
+    
+    .logo-img {
+        width: 38px !important;
+        height: 38px !important;
+    }
+    
+    .logo-text {
+        font-size: 1.2rem !important;
+    }
+    
+    .close-sidebar-btn {
+        width: 32px !important;
+        height: 32px !important;
+    }
+
+    .top-bar {
+        padding: 0.8rem var(--spacing-sm);
+    }
+    
+    .content-area {
+        padding: var(--spacing-sm);
+    }
+    
+    .card {
+        padding: 16px;
+        border-radius: var(--radius-md);
+    }
+    
+    .loader-card {
+        padding: 2rem;
+        margin: 0 var(--spacing-sm);
+    }
+    
+    .footer-electric {
+        padding: 20px var(--spacing-sm);
+    }
+    
+    #scrollToTopBtn {
+        bottom: 20px;
+        right: 20px;
+        width: 42px;
+        height: 42px;
+    }
+    
+    #toast-container {
+        top: 12px;
+        right: 12px;
+        left: 12px;
+        max-width: 100%;
+    }
+}
+
+
+@media (max-width: 600px) {
+    .electric-title {
+        display: none;
+    }
+    
+    .top-bar-col.center {
+        display: none;
+    }
+    
+    .sidebar {
+        width: 280px;
+        left: -280px;
+    }
+    
+    .menu-item,
+    .menu-header {
+        padding: 0.75rem var(--spacing-md);
+    }
+    
+    .submenu-item {
+        padding: 0.65rem var(--spacing-md) 0.65rem 3.2rem;
+    }
+}
+
+
+@media (max-width: 480px) {
+    .user-dropdown-menu { 
+        min-width: 220px; 
+        right: -20px; 
+    }
+
+    .logo-container {
+        gap: 10px !important;
+    }
+    
+    .logo-img {
+        width: 34px !important;
+        height: 34px !important;
+        padding: 3px !important;
+    }
+    
+    .logo-text {
+        font-size: 1.1rem !important;
+    }
+
+    .card {
+        padding: 12px;
+        border-radius: var(--radius-sm);
+    }
+    
+    .alert {
+        padding: 12px 16px;
+        font-size: 0.9rem;
+    }
+    
+    .btn {
+        padding: 8px 16px;
+        font-size: 0.9rem;
+    }
+}
+
+
+/* =============================================================================
+   1️⃣4️⃣ ACCESIBILIDAD - REDUCED MOTION Y FOCUS VISIBLE
+   ============================================================================= */
+
+/* Respetar preferencia de movimiento reducido del usuario */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+    
+    .electric-title {
+        animation: none;
+        background-size: 100% auto;
+    }
+    
+    .energy-ring {
+        animation: none;
+    }
+    
+    .power-icon {
+        animation: none;
+    }
+}
+
+
+/* Focus visible para navegación por teclado */
+*:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+
+/* Ocultar focus visible para mouse users (solo teclado) */
+*:focus:not(:focus-visible) {
+    outline: none;
+}
+
+
+/* =============================================================================
+   1️⃣5️⃣ IMPRESIÓN UNIVERSAL - APLICA A TODOS LOS INFORMES
+   Siempre en blanco y negro, sin depender del navegador ni de "Imprimir fondos".
+   ═════════════════════════════════════════════════════════════════════════════ */
+
+@media print {
+    /* ═══════════════════════════════════════════════════════════ */
+    /* 1. RESET GLOBAL                                             */
+    /* ═══════════════════════════════════════════════════════════ */
+    html, body {
+        background: #fff !important;
+        color: #000 !important;
+        width: 100% !important;
+        height: auto !important;
+        min-height: 0 !important;
+        overflow: visible !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    body:not(.pagina-protegida)::before,
+    body:not(.pagina-protegida)::after {
+        content: none !important;
+        display: none !important;
+    }
+
+    /* 2. PÁGINAS PROTEGIDAS */
+    body.pagina-protegida {
+        display: none !important;
+    }
+    body.pagina-protegida::before {
+        content: '\1F512 Documento confidencial - No imprimir';
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        font-size: 24px;
+        color: red;
+        text-align: center;
+        z-index: 99999;
+    }
+
+    /* ═══════════════════════════════════════════════════════════ */
+    /* 3. OCULTAR TODO EL CHROME DEL LAYOUT + CONTROLES            */
+    /* ═══════════════════════════════════════════════════════════ */
+    #electricNav,
+    .sidebar,
+    .sidebar-overlay,
+    .sidebar-header-wave,
+    .sidebar-menu,
+    .sidebar-user,
+    .top-bar,
+    .footer-electric,
+    #scrollToTopBtn,
+    #toast-container,
+    .loader-overlay,
+    .critical-alerts-container,
+    .menu-toggle,
+    .user-profile-container,
+    #nav-toggle,
+    .dark-mode-btn,
+
+    /* Botones y acciones de los informes */
+    .btn,
+    button,
+    .pd-btn,
+    .ta-btn,
+    .tc-btn,
+    .pd-toolbar,
+    .ta-filters,
+    .tc-toolbar,
+    .pd-toolbar-actions,
+    .ta-card-header + div,
+
+    /* Modales */
+    .modal,
+    .modal-backdrop,
+    .modal-custom,
+    .modal-backdrop-custom,
+    .modal-email,
+    #modalEmail,
+    #pdEmailOverlay,
+    #taEmailOverlay,
+    #tcEmailOverlay,
+    #modalCorreoResumen,
+
+    /* Ocultar utilidades */
+    .no-print,
+    .d-print-none,
+
+    /* Inputs de fecha sueltos */
+    input[type="date"] {
+        display: none !important;
+        visibility: hidden !important;
+    }
+
+    /* ═══════════════════════════════════════════════════════════ */
+    /* 4. RESET DEL LAYOUT (FLEX + ALTURAS FIJAS ROMPEN IMPRESIÓN) */
+    /* ═══════════════════════════════════════════════════════════ */
+    .app-container,
+    .main-content,
+    .content-area,
+    .container,
+    .container-fluid,
+    .container-report,
+    .pd-page,
+    .ta-page,
+    .tc-page {
+        display: block !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        height: auto !important;
+        min-height: 0 !important;
+        max-height: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow: visible !important;
+        position: static !important;
+        float: none !important;
+        flex: none !important;
+    }
+
+    /* ═══════════════════════════════════════════════════════════ */
+    /* 5. RESET DE OVERFLOW Y PAGE-BREAK EN CONTENEDORES           */
+    /*    (CLAVE: sin esto, Firefox deja la hoja en blanco)         */
+    /* ═══════════════════════════════════════════════════════════ */
+    .card,
+    .section,
+    [class*="-section"],
+    [class*="-card"],
+    [class*="-hero"],
+    [class*="-header"],
+    [class*="-body"],
+    [class*="-wrap"],
+    .pd-section,
+    .pd-section-body,
+    .pd-table-wrap,
+    .ta-card,
+    .tc-table-card,
+    .table-responsive {
+        overflow: visible !important;
+        height: auto !important;
+        max-height: none !important;
+        page-break-inside: auto !important;
+        break-inside: auto !important;
+    }
+
+    /* Solo filas de tabla y bloques KPI pequeños se protegen */
+    tr,
+    .kpi-card,
+    .pd-stat-card,
+    .ta-stat-card,
+    .tc-kpi,
+    .pd-empty {
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+    }
+
+    /* Headers no deben quedar huérfanos */
+    h1, h2, h3, h4, h5, h6,
+    .card-header,
+    .pd-section-header,
+    .ta-card-header,
+    .section h2 {
+        page-break-after: avoid !important;
+        break-after: avoid !important;
+    }
+
+    /* Repetir cabecera de tabla en cada página */
+    thead {
+        display: table-header-group;
+    }
+    tfoot {
+        display: table-footer-group;
+    }
+
+    /* ═══════════════════════════════════════════════════════════ */
+    /* 6. QUITAR SOMBRAS, RADIOS Y GRADIENTES                      */
+    /* ═══════════════════════════════════════════════════════════ */
+    .card,
+    .section,
+    [class*="-card"],
+    [class*="-section"],
+    .kpi-card,
+    .pd-stat-card,
+    .ta-stat-card,
+    .tc-kpi,
+    .pd-section {
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        background: #fff !important;
+        border: 1px solid #999 !important;
+    }
+
+    /* Headers de card / sección: fondo gris, borde negro */
+    .card-header,
+    .pd-section-header,
+    .ta-card-header,
+    .section h2 {
+        background: #e5e5e5 !important;
+        background-color: #e5e5e5 !important;
+        color: #000 !important;
+        border: 1px solid #000 !important;
+        padding: 6px 10px !important;
+        border-radius: 0 !important;
+    }
+    .card-header *,
+    .pd-section-header *,
+    .ta-card-header *,
+    .section h2 * {
+        color: #000 !important;
+    }
+
+    /* Hero / page-header / pd-hero / ta-hero: borde negro, sin gradiente */
+    .page-header,
+    .pd-hero,
+    .ta-hero,
+    .tc-header {
+        background: #fff !important;
+        background-color: #fff !important;
+        color: #000 !important;
+        border: 2px solid #000 !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        padding: 10px 14px !important;
+        margin-bottom: 10px !important;
+    }
+    .page-header::before, .page-header::after,
+    .pd-hero::before, .pd-hero::after,
+    .ta-hero::before, .ta-hero::after {
+        content: none !important;
+        display: none !important;
+    }
+    .page-header *,
+    .pd-hero *,
+    .ta-hero *,
+    .tc-header * {
+        color: #000 !important;
+        text-shadow: none !important;
+    }
+
+    /* Ocultar el ícono decorativo del hero y el badge pulsante */
+    .pd-hero-icon,
+    .ta-title-icon,
+    .pd-hero-badge,
+    .pd-hero-badge-dot {
+        display: none !important;
+    }
+
+    /* ═══════════════════════════════════════════════════════════ */
+    /* 7. TABLAS: cabecera oscura + texto blanco                   */
+    /* ═══════════════════════════════════════════════════════════ */
+    table {
+        width: 100% !important;
+        border-collapse: collapse !important;
+        font-size: 8pt !important;
+    }
+    table thead th {
+        background: #333 !important;
+        background-color: #333 !important;
+        color: #fff !important;
+        border: 1px solid #000 !important;
+        padding: 4px 6px !important;
+        font-size: 8pt !important;
+        text-transform: none !important;
+    }
+    table thead th * {
+        color: #fff !important;
+    }
+    table td {
+        border: 1px solid #999 !important;
+        padding: 3px 6px !important;
+        font-size: 8pt !important;
+        color: #000 !important;
+    }
+    table tfoot td {
+        background: #e5e5e5 !important;
+        color: #000 !important;
+        font-weight: 700 !important;
+        border: 1px solid #000 !important;
+    }
+    tbody tr:nth-child(even) td {
+        background: #f5f5f5 !important;
+    }
+
+    /* ═══════════════════════════════════════════════════════════ */
+    /* 8. PILLS / BADGES                                           */
+    /* ═══════════════════════════════════════════════════════════ */
+    .badge,
+    .pd-pill,
+    .ta-pill,
+    .tc-badge {
+        background: #fff !important;
+        color: #000 !important;
+        border: 1px solid #000 !important;
+        padding: 1px 6px !important;
+        font-size: 7pt !important;
+    }
+
+    /* ═══════════════════════════════════════════════════════════ */
+    /* 9. TEXTAREAS VISIBLES                                       */
+    /* ═══════════════════════════════════════════════════════════ */
+    textarea {
+        border: 1px solid #000 !important;
+        background: #fff !important;
+        color: #000 !important;
+        padding: 6px !important;
+        min-height: 60px !important;
+    }
+
+    /* ═══════════════════════════════════════════════════════════ */
+    /* 10. QUITAR ANIMACIONES, TRANSFORMS Y FILTERS                */
+    /*     (filter: grayscale rompe Firefox en impresión)          */
+    /* ═══════════════════════════════════════════════════════════ */
+    *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+        transform: none !important;
+        filter: none !important;
+    }
+
+    /* ═══════════════════════════════════════════════════════════ */
+    /* 11. CONFIGURACIÓN DE PÁGINA                                 */
+    /* ═══════════════════════════════════════════════════════════ */
+    @page {
+        size: A4 portrait;
+        margin: 1cm 1.2cm;
+    }
+}
+
+
+/* =============================================================================
+   1️⃣6️⃣ UTILIDADES - HELPER CLASSES
+   ============================================================================= */
+
+/* Visibilidad */
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+
+.sr-only {
+    /* Alias de visually-hidden para compatibilidad Bootstrap */
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+
+/* Texto truncado */
+.text-truncate {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+
+/* Alineación */
+.text-center { text-align: center; }
+
+.text-left { text-align: left; }
+
+.text-right { text-align: right; }
+
+
+/* Flexbox helpers */
+.d-flex { display: flex; }
+
+.flex-column { flex-direction: column; }
+
+.align-center { align-items: center; }
+
+.justify-center { justify-content: center; }
+
+.gap-sm { gap: var(--spacing-xs); }
+
+.gap-md { gap: var(--spacing-sm); }
+
+.gap-lg { gap: var(--spacing-md); }
+
+
+/* Espaciado */
+.mt-0 { margin-top: 0; }
+
+.mb-0 { margin-bottom: 0; }
+
+.mt-1 { margin-top: var(--spacing-xs); }
+
+.mb-1 { margin-bottom: var(--spacing-xs); }
+
+.mt-2 { margin-top: var(--spacing-sm); }
+
+.mb-2 { margin-bottom: var(--spacing-sm); }
+
+.mt-3 { margin-top: var(--spacing-md); }
+
+.mb-3 { margin-bottom: var(--spacing-md); }
+
+
+.p-0 { padding: 0; }
+
+.p-1 { padding: var(--spacing-xs); }
+
+.p-2 { padding: var(--spacing-sm); }
+
+.p-3 { padding: var(--spacing-md); }
+
+
+/* Bordes */
+.border { border: 1px solid var(--border-color); }
+
+.border-top { border-top: 1px solid var(--border-color); }
+
+.border-bottom { border-bottom: 1px solid var(--border-color); }
+
+
+/* Sombras */
+.shadow-sm { box-shadow: var(--shadow-sm); }
+
+.shadow-md { box-shadow: var(--shadow-md); }
+
+.shadow-lg { box-shadow: var(--shadow-lg); }
+
+
+/* Colores de texto */
+.text-primary { color: var(--primary); }
+
+.text-secondary { color: var(--secondary); }
+
+.text-success { color: var(--success); }
+
+.text-warning { color: var(--warning); }
+
+.text-danger { color: var(--danger); }
+
+.text-muted { color: var(--text-muted); }
+
+
+/* Fondos */
+.bg-white { background: white; }
+
+.bg-light { background: var(--bg-body); }
+
+
+/* Cursor */
+.cursor-pointer { cursor: pointer; }
+
+.cursor-not-allowed { cursor: not-allowed; }
+
+
+/* =============================================================================
+   🆕 PERFIL DE USUARIO DROPDOWN
+   ============================================================================= */
+
+/* ── Contenedor Principal ── */
+.user-profile-container {
+    position: relative;
+    display: inline-block;
+}
+
+
+/* ── Botón del Perfil (Pill Shape Moderno) ── */
+.user-profile-modern {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 18px;
+    background: linear-gradient(135deg, rgba(0, 51, 102, 0.06), rgba(0, 210, 255, 0.04));
+    border: 1px solid rgba(0, 51, 102, 0.12);
+    border-radius: 50px;
+    cursor: pointer;
+    transition: all var(--transition-bounce);
+    box-shadow: 0 2px 10px rgba(0, 51, 102, 0.08);
+    z-index: var(--z-dropdown);
+}
+
+
+.user-profile-modern:hover {
+    background: linear-gradient(135deg, rgba(0, 51, 102, 0.12), rgba(0, 210, 255, 0.08));
+    border-color: rgba(0, 51, 102, 0.25);
+    box-shadow: 0 4px 20px rgba(0, 51, 102, 0.15);
+    transform: translateY(-2px);
+}
+
+
+.user-profile-modern.active {
+    border-color: var(--une-azul);
+    box-shadow: 0 6px 25px rgba(0, 51, 102, 0.2);
+}
+
+
+/* ── Avatar Circular ── */
+.user-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: var(--radius-full);
+    background: linear-gradient(135deg, var(--une-azul), var(--primary-light));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: 700;
+    font-size: 16px;
+    text-transform: uppercase;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 3px 12px rgba(0, 51, 102, 0.3);
+    transition: all var(--transition-normal);
+    flex-shrink: 0;
+}
+
+
+/* Efecto shine en hover */
+.user-avatar::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle, rgba(255,255,255,0.25) 0%, transparent 70%);
+    opacity: 0;
+    transition: opacity var(--transition-normal);
+}
+
+
+.user-profile-modern:hover .user-avatar::before {
+    opacity: 1;
+}
+
+
+/* Indicador de estado verde */
+.status-indicator {
+    position: absolute;
+    bottom: 2px;
+    right: 2px;
+    width: 10px;
+    height: 10px;
+    background: #28a745;
+    border: 2px solid white;
+    border-radius: 50%;
+    animation: pulse-status 2s infinite;
+}
+
+
+@keyframes pulse-status {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.7; transform: scale(1.15); }
+}
+
+
+/* ── Info del Usuario ── */
+.user-info {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.3;
+}
+
+
+.user-name {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--une-azul);
+    transition: color var(--transition-fast);
+}
+
+
+.user-role {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+
+.user-profile-modern:hover .user-name {
+    color: var(--primary-light);
+}
+
+
+/* ── Flecha del Dropdown ── */
+.dropdown-arrow {
+    color: var(--une-azul);
+    font-size: 11px;
+    transition: transform var(--transition-normal);
+    flex-shrink: 0;
+}
+
+
+.user-profile-modern.active .dropdown-arrow {
+    transform: rotate(180deg);
+}
+
+
+/* ════════════════════════════════════════════════════════
+   MENU DROPDOWN DESPLEGABLE
+   ════════════════════════════════════════════════════════ */
+
+.user-dropdown-menu {
+    position: absolute;
+    top: calc(100% + 10px);
+    right: 0;
+    min-width: 280px;
+    background: var(--bg-card);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-xl);
+    border: 1px solid var(--border-color);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-10px) scale(0.96);
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    z-index: var(--z-popover);
+    overflow: hidden;
+}
+
+
+.user-dropdown-menu.show {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0) scale(1);
+}
+
+
+/* ── Header del Dropdown (Gradiente UNE) ── */
+.dropdown-header {
+    padding: 24px 20px;
+    background: linear-gradient(135deg, var(--une-azul), var(--primary-light));
+    color: white;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+}
+
+
+/* Patrón decorativo sutil */
+.dropdown-header::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 60%);
+}
+
+
+/* ══════════════════════════════════════
+   DROPDOWN HEADER - AVATAR GRANDE CON ROBOT
+   ══════════════════════════════════════ */
+.dropdown-avatar-large {
+    width: 70px !important;
+    height: 70px !important;
+    border-radius: 50% !important;
+    background: linear-gradient(135deg, #003366, #00509e) !important;
+    margin: 0 auto 14px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    font-size: 28px !important;
+    font-weight: 700 !important;
+    color: white !important;
+    border: 4px solid rgba(255,255,255,0.4) !important;
+    position: relative !important;
+    overflow: visible !important;
+    box-shadow: 0 6px 20px rgba(0,51,102,0.4) !important;
+}
+
+
+.dropdown-avatar-large .avatar-letter {
+    font-size: 28px;
+}
+
+
+.dropdown-avatar-large .avatar-robot {
+    font-size: 2rem;
+}
+
+
+.dropdown-user-name {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 4px;
+    position: relative;
+    z-index: 1;
+}
+
+
+.dropdown-user-email {
+    font-size: 12px;
+    opacity: 0.9;
+    position: relative;
+    z-index: 1;
+}
+
+
+/* ── Items del Menú ── */
+.dropdown-items {
+    padding: 10px 0;
+}
+
+
+.dropdown-item-custom {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 13px 20px;
+    color: var(--text-main);
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 500;
+    transition: all var(--transition-fast);
+    border-left: 3px solid transparent;
+    position: relative;
+}
+
+
+.dropdown-item-custom:hover {
+    background: rgba(0, 51, 102, 0.05);
+    color: var(--une-azul);
+    border-left-color: var(--une-rojo);
+    padding-left: 24px;
+}
+
+
+.dropdown-item-custom i {
+    width: 20px;
+    text-align: center;
+    font-size: 16px;
+    color: var(--une-azul);
+    transition: transform var(--transition-fast);
+}
+
+
+.dropdown-item-custom:hover i {
+    transform: scale(1.2);
+}
+
+
+/* Badge pequeño en cada item */
+.dropdown-badge {
+    margin-left: auto;
+    opacity: 0.5;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+}
+
+
+/* ── Toggle Switch para Dark Mode ── */
+.toggle-switch {
+    position: relative;
+    width: 44px;
+    height: 24px;
+    margin-left: auto;
+}
+
+
+.toggle-switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+
+.toggle-slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: #cbd5e1;
+    transition: var(--transition-normal);
+    border-radius: 24px;
+}
+
+
+.toggle-slider:before {
+    position: absolute;
+    content: "";
+    height: 18px;
+    width: 18px;
+    left: 3px;
+    bottom: 3px;
+    background-color: white;
+    transition: var(--transition-normal);
+    border-radius: 50%;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+}
+
+
+.toggle-switch input:checked + .toggle-slider {
+    background: linear-gradient(135deg, var(--une-azul), var(--primary-light));
+}
+
+
+.toggle-switch input:checked + .toggle-slider:before {
+    transform: translateX(20px);
+}
+
+
+/* ── Separador ── */
+.dropdown-divider {
+    height: 1px;
+    background: linear-gradient(to right, transparent, var(--border-color), transparent);
+    margin: 8px 16px;
+}
+
+
+/* ── Item de Logout (Rojo) ── */
+.dropdown-item-logout {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 13px 20px;
+    color: var(--danger);
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+    transition: all var(--transition-fast);
+    border-left: 3px solid transparent;
+}
+
+
+.dropdown-item-logout:hover {
+    background: rgba(239, 68, 68, 0.06);
+    border-left-color: var(--danger);
+    padding-left: 24px;
+}
+
+
+.dropdown-item-logout i {
+    width: 20px;
+    text-align: center;
+    font-size: 16px;
+}
+
+
+/* ════════════════════════════════════════════════════════
+   DARK MODE PARA EL DROPDOWN
+   ════════════════════════════════════════════════════════ */
+
+body.dark-mode-active .user-profile-modern {
+    background: linear-gradient(135deg, rgba(77, 166, 255, 0.1), rgba(255, 255, 255, 0.04));
+    border-color: rgba(77, 166, 255, 0.2);
+}
+
+
+body.dark-mode-active .user-name { 
+    color: #60a5fa; 
+}
+
+
+body.dark-mode-active .user-role { 
+    color: #94a3b8; 
+}
+
+
+body.dark-mode-active .user-dropdown-menu {
+    background: #1e1e1e;
+    border-color: rgba(77, 166, 255, 0.15);
+    box-shadow: 0 15px 50px rgba(0, 0, 0, 0.5);
+}
+
+
+body.dark-mode-active .dropdown-header {
+    background: linear-gradient(135deg, #00509e, #0077cc);
+}
+
+
+body.dark-mode-active .dropdown-item-custom { 
+    color: #e0e0e0; 
+}
+
+
+body.dark-mode-active .dropdown-item-custom:hover {
+    background: rgba(77, 166, 255, 0.1);
+    color: #60a5fa;
+    border-left-color: #ef4444;
+}
+
+
+body.dark-mode-active .dropdown-item-custom i {
+    color: #60a5fa;
+}
+
+
+body.dark-mode-active .dropdown-item-logout { 
+    color: #ff6b6b; 
+}
+
+
+body.dark-mode-active .dropdown-item-logout:hover {
+    background: rgba(255, 107, 107, 0.1);
+    border-left-color: #ff6b6b;
+}
+
+
+body.dark-mode-active .dropdown-divider {
+    background: linear-gradient(to right, transparent, #333, transparent);
+}
+
+
+body.dark-mode-active .toggle-slider {
+    background: #475569;
+}
+
+
+/* ════════════════════════════════════════════════════════
+   RESPONSIVE (Móvil oculta info, muestra solo avatar)
+   ════════════════════════════════════════════════════════ */
+
+@media (max-width: 768px) {
+    .user-info { 
+        display: none; 
+    }
+    
+    .user-profile-modern { 
+        padding: 8px 12px; 
+    }
+    
+    .user-dropdown-menu { 
+        min-width: 240px; 
+        right: -10px; 
+    }
+    
+    .dropdown-badge {
+        display: none;
+    }
+}
+
+
+/* =============================================================================
+   🆕 SIDEBAR HEADER "WAVE BRANDING" - CORREGIDO v2.0
+   ============================================================================= */
+
+.sidebar-header-wave {
+    position: relative;
+    padding: 28px 20px 42px !important;  /* Más padding inferior para las ondas */
+    display: flex !important;
+    align-items: flex-end !important;
+    justify-content: space-between !important;
+    
+    /* Gradiente más intenso para mejor contraste */
+    background: linear-gradient(
+        175deg, 
+        #001a33 0%,      /* Azul muy oscuro arriba */
+        #003366 30%,     /* Azul UNE */
+        #004d8a 60%,     /* Azul medio */
+        #0066b3 85%,     /* Azul claro */
+        #003366 100%     /* Vuelve a oscuro */
+    ) !important;
+    
+    overflow: hidden !important;
+    min-height: 145px !important;
+}
+
+
+/* ── Ondas decorativas ── */
+.wave-bg {
+    position: absolute;
+    bottom: -22px;
+    left: -10%;
+    width: 120%;
+    height: 58px;
+    background: linear-gradient(180deg, #ffffff 0%, #f0f4f8 100%);
+    border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+    opacity: 0.18;
+    box-shadow: 0 -4px 20px rgba(255,255,255,0.1);
+}
+
+
+.wave-bg-2 {
+    position: absolute;
+    bottom: -28px;
+    left: -5%;
+    width: 110%;
+    height: 68px;
+    background: linear-gradient(180deg, rgba(248,250,252,0.9) 0%, rgba(240,244,248,0.7) 100%);
+    border-radius: 45% 55% 0 0 / 100% 100% 0 0;
+    opacity: 0.12;
+    animation: waveMove 7s ease-in-out infinite;
+}
+
+
+@keyframes waveMove {
+    0%, 100% { transform: translateX(0) scaleY(1); }
+    25% { transform: translateX(15px) scaleY(0.95); }
+    50% { transform: translateX(30px) scaleY(1.02); }
+    75% { transform: translateX(15px) scaleY(0.98); }
+}
+
+
+/* ── Contenido (Logo + Texto) ── */
+.wave-content {
+    display: flex !important;
+    align-items: center !important;
+    gap: 16px !important;
+    text-decoration: none !important;
+    color: white !important;
+    position: relative !important;
+    z-index: 5 !important;
+    transition: all 0.3s ease !important;
+    width: 100%;  /* Ocupa todo el ancho disponible */
+    padding-right: 40px;  /* Espacio para botón cerrar */
+}
+
+
+.wave-content:hover {
+    transform: translateY(-2px);
+}
+
+
+.wave-content:hover .wave-logo {
+    transform: scale(1.06) rotate(-3deg);
+    box-shadow: 0 8px 28px rgba(0,210,255,0.35);
+}
+
+
+/* ── Logo ── */
+.wave-logo {
+    width: 56px !important;
+    height: 56px !important;
+    object-fit: contain !important;
+    object-position: center !important;
+    
+    /* Fondo blanco sólido */
+    background: linear-gradient(145deg, #ffffff, #f8fafc) !important;
+    padding: 7px !important;
+    border-radius: 14px !important;
+    
+    /* Sombra fuerte para destacar */
+    box-shadow: 
+        0 4px 16px rgba(0,0,0,0.25),
+        0 0 0 2px rgba(255,255,255,0.9),
+        0 0 30px rgba(0,150,220,0.15) !important;
+    
+    transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1) !important;
+    flex-shrink: 0 !important;
+}
+
+
+/* ════════════════════════════════
+   🔥 TEXTO CON ALTO CONTRASTE
+   ════════════════════════════════ */
+
+.wave-text {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 3px !important;
+}
+
+
+.wave-text h2 {
+    font-size: 1.55rem !important;
+    font-weight: 900 !important;  /* Extra bold */
+    margin: 0 !important;
+    letter-spacing: 1.5px !important;
+    line-height: 1.1 !important;
+    
+    /* Color blanco puro + sombra oscura para contraste */
+    color: #ffffff !important;
+    text-shadow: 
+        0 2px 8px rgba(0,0,0,0.4),       /* Sombra principal */
+        0 0 20px rgba(0,0,0,0.2),         /* Glow difuso */
+        0 0 40px rgba(0,51,102,0.3),      /* Tinte azul */
+        0 1px 0 rgba(255,255,255,0.3) !important;  /* Highlight superior */
+}
+
+
+.wave-text p {
+    font-size: 0.72rem !important;
+    font-weight: 600 !important;
+    margin: 0 !important;
+    letter-spacing: 0.8px !important;
+    line-height: 1.2 !important;
+    
+    /* Color casi blanco + sombra */
+    color: rgba(255,255,255,0.92) !important;
+    text-shadow: 
+        0 1px 4px rgba(0,0,0,0.35),
+        0 0 12px rgba(0,0,0,0.15) !important;
+    
+    /* Mayúsculas opcionales (más legible) */
+    text-transform: uppercase !important;
+}
+
+
+/* ── Botón Cerrar ── */
+.wave-close {
+    position: absolute !important;
+    top: 10px !important;
+    right: 10px !important;
+    width: 32px !important;
+    height: 32px !important;
+    
+    background: rgba(255,255,255,0.12) !important;
+    border: 1.5px solid rgba(255,255,255,0.25) !important;
+    color: white !important;
+    border-radius: 10px !important;
+    
+    z-index: 10 !important;
+    backdrop-filter: blur(4px);
+    transition: all 0.25s ease !important;
+}
+
+
+.wave-close:hover {
+    background: rgba(220,53,69,0.75) !important;
+    border-color: white !important;
+    transform: rotate(90deg) scale(1.08);
+    box-shadow: 0 4px 14px rgba(220,53,69,0.4);
+}
+
+
+/* ══════════════════════════════════════
+   DARK MODE - WAVE HEADER
+   ══════════════════════════════════════ */
+
+body.dark-mode-active .sidebar-header-wave {
+    background: linear-gradient(
+        175deg,
+        #000d1a 0%,
+        #001a33 25%,
+        #002d5e 50%,
+        #004080 80%,
+        #002d5e 100%
+    ) !important;
+}
+
+
+body.dark-mode-active .wave-bg {
+    background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+    opacity: 0.2;
+}
+
+
+body.dark-mode-active .wave-bg-2 {
+    background: linear-gradient(180deg, rgba(30,41,59,0.95) 0%, rgba(15,23,42,0.8) 100%);
+    opacity: 0.15;
+}
+
+
+body.dark-mode-active .wave-logo {
+    background: linear-gradient(145deg, #1e293b, #0f172a) !important;
+    box-shadow: 
+        0 4px 20px rgba(0,0,0,0.5),
+        0 0 0 2px rgba(77,166,255,0.2),
+        0 0 30px rgba(77,166,255,0.15) !important;
+}
+
+
+body.dark-mode-active .wave-text h2 {
+    color: #60a5fa !important;
+    text-shadow: 
+        0 2px 12px rgba(0,0,0,0.6),
+        0 0 25px rgba(77,166,255,0.4),
+        0 0 50px rgba(77,166,255,0.2) !important;
+}
+
+
+body.dark-mode-active .wave-text p {
+    color: rgba(148,163,184,0.9) !important;
+    text-shadow: 0 1px 6px rgba(0,0,0,0.5) !important;
+}
+
+
+/* Responsive */
+@media (max-width: 768px) {
+    .sidebar-header-wave {
+        min-height: 125px !important;
+        padding: 22px 16px 36px !important;
+    }
+    
+    .wave-logo {
+        width: 48px !important;
+        height: 48px !important;
+        padding: 6px !important;
+    }
+    
+    .wave-text h2 {
+        font-size: 1.3rem !important;
+    }
+    
+    .wave-text p {
+        font-size: 0.65rem !important;
+    }
+    
+    .wave-close {
+        top: 8px !important;
+        right: 8px !important;
+        width: 28px !important;
+        height: 28px !important;
+    }
+}
+
+
+/* ==========================================================================
+   21 BADGES PARA MENÚ LEGACY (base.style.all.css o styles.css)
+   ========================================================================== */
+
+/* Badges de estado en submenú */
+.submenu-item small {
+    display: inline-block;
+    margin-left: auto;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 0.7rem;
+    font-weight: 600;
+}
+
+
+/* Badge verde - Disponible/Conectado */
+.badge-success {
+    background-color: #28a745;
+    color: white;
+}
+
+
+/* Badge amarillo - Advertencia */
+.badge-warning {
+    background-color: #ffc107;
+    color: #212529;
+}
+
+
+/* Badge rojo - Error/No accesible */
+.badge-danger {
+    background-color: #dc3545;
+    color: white;
+}
+
+
+/* Texto gris secundario */
+.text-muted {
+    color: #6c757d !important;
+    font-size: 0.75rem;
+    opacity: 0.8;
+}
+
+
+/* Separadores de sección en submenú */
+.submenu-divider {
+    display: flex;
+    align-items: center;
+    padding: 8px 15px 5px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--une-azul, #003366);
+    background: rgba(0, 51, 102, 0.05);
+    border-bottom: 1px solid rgba(0, 51, 102, 0.1);
+    margin-top: 5px;
+}
+
+
+.submenu-divider i {
+    margin-right: 6px;
+    font-size: 0.7rem;
+}
+
+
+.submenu-divider small {
+    margin-left: auto;
+    padding: 1px 6px;
+    font-size: 0.65rem;
+}
+
+
+/* Enlaces deshabilitados visualmente */
+.submenu-item.disabled {
+    opacity: 0.6;
+    pointer-events: auto; /* Permitir clic para mostrar mensaje */
+    cursor: not-allowed;
+}
+
+
+.submenu-item.disabled:hover {
+    background-color: transparent;
+}
+
+
+/* Icono de enlace externo */
+.legacy-link i.fa-external-link-alt {
+    font-size: 0.8rem;
+    margin-left: 4px;
+}
+
+
+/* =============================================================================
+   FIN DEL ARCHIVO - BASE STYLE ALL v3.0
+   Sistema de Gestión Eléctrica UNE Holguín
+   ══════════════════════════════════════════════════════════════════════════════
+ */
+
+/* ════════════════ PARTE B: baseHTML.css (parches de menú, drawer, z-index y alertas críticas) ════════════════ */
+
+/*   ============================================
+     🔧 Menú desplegable + Modo oscuro + Submenús visibles
+     ============================================ */
+
+/* ============================================
+   SIDEBAR - SCROLL CORREGIDO DEFINITIVO
+   ============================================ */
+.sidebar-menu {
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    flex: 1 1 auto;              /* ocupa el espacio real entre cabecera y pie */
+    min-height: 0;               /* habilita el scroll interno del drawer */
+    max-height: none;            /* sin recortes fijos: el flexbox reparte la altura */
+    padding: 10px 0 14px !important;  /* antes 300px abajo: causaba el hueco feo */
+    position: relative !important;
+    scroll-behavior: smooth !important;
+}
+
+
+.sidebar-menu::-webkit-scrollbar {
+    width: 8px;
+}
+
+.sidebar-menu::-webkit-scrollbar-track {
+    background: rgba(0,0,0,0.05);
+}
+
+.sidebar-menu::-webkit-scrollbar-thumb {
+    background: rgba(0,80,158,0.4);
+    border-radius: 4px;
+}
+
+
+.menu-section {
+    position: relative;
+    margin-bottom: 2px;
+}
+
+
+/* Submenú - CRECE SIN LÍMITES */
+.menu-section .submenu {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    list-style: none;
+    padding: 0;
+    margin: 2px 6px;
+    background: rgba(0, 0, 0, 0.03);
+    border-radius: 6px;
+}
+
+
+.menu-section .submenu.open {
+    /* SIN max-height fijo - crece según contenido */
+    overflow: visible !important;
+}
+
+
+.menu-section .submenu li {
+    display: block;
+    opacity: 0;
+    transform: translateX(-8px);
+    transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+
+.menu-section .submenu.open li {
+    opacity: 1;
+    transform: translateX(0);
+}
+
+
+.menu-section .submenu.open li:nth-child(1) { transition-delay: 0.03s; }
+
+.menu-section .submenu.open li:nth-child(2) { transition-delay: 0.06s; }
+
+.menu-section .submenu.open li:nth-child(3) { transition-delay: 0.09s; }
+
+.menu-section .submenu.open li:nth-child(4) { transition-delay: 0.12s; }
+
+.menu-section .submenu.open li:nth-child(5) { transition-delay: 0.15s; }
+
+.menu-section .submenu.open li:nth-child(n+6) { transition-delay: 0.18s; }
+
+
+.menu-header.active {
+    background: rgba(0,51,102,0.15);
+    border-left: 3px solid #00509e;
+}
+
+
+.menu-header.active .arrow {
+    transform: rotate(180deg);
+}
+
+
+    /* ===== MODO OSCURO GLOBAL ===== */
+    body.dark-mode-active {
+        --bg-primary: #1a1d29;
+        --bg-secondary: #252936;
+        --text-primary: #e4e6eb;
+        --text-secondary: #b0b3b8;
+        --border-color: #3a3f4b;
+        
+        background-color: var(--bg-primary) !important;
+        color: var(--text-primary) !important;
+    }
+
+    
+    body.dark-mode-active .sidebar {
+        background: linear-gradient(180deg, #0f1729 0%, #1a2332 100%) !important;
+        border-right: 1px solid var(--border-color) !important;
+    }
+
+    
+    body.dark-mode-active .main-content {
+        background-color: var(--bg-primary) !important;
+    }
+
+    
+    body.dark-mode-active .top-bar {
+        background: var(--bg-secondary) !important;
+        border-bottom: 1px solid var(--border-color) !important;
+        color: var(--text-primary) !important;
+    }
+
+    
+    body.dark-mode-active .content-area {
+        background-color: var(--bg-primary) !important;
+        color: var(--text-primary) !important;
+    }
+
+    
+    body.dark-mode-active .menu-item,
+    body.dark-mode-active .submenu-item {
+        color: var(--text-secondary) !important;
+    }
+
+    
+    body.dark-mode-active .menu-item:hover,
+    body.dark-mode-active .submenu-item:hover {
+        background: rgba(0,80,158,0.2) !important;
+        color: #fff !important;
+    }
+
+    
+    body.dark-mode-active .submenu-divider {
+        background: rgba(255,255,255,0.05) !important;
+        color: var(--text-primary) !important;
+    }
+
+    
+    body.dark-mode-active .footer-electric {
+        background: var(--bg-secondary) !important;
+        border-top: 1px solid var(--border-color) !important;
+        color: var(--text-secondary) !important;
+    }
+
+    
+    body.dark-mode-active .user-dropdown-menu {
+        background: var(--bg-secondary) !important;
+        border: 1px solid var(--border-color) !important;
+        color: var(--text-primary) !important;
+    }
+
+    
+    body.dark-mode-active .dropdown-item-custom {
+        color: var(--text-secondary) !important;
+    }
+
+    
+    body.dark-mode-active .dropdown-item-custom:hover {
+        background: rgba(0,80,158,0.2) !important;
+        color: #fff !important;
+    }
+
+
+    /* Transiciones suaves para modo oscuro */
+    body, .sidebar, .main-content, .top-bar, .content-area, 
+    .footer-electric, .user-dropdown-menu {
+        transition: background-color 0.3s ease, 
+                    color 0.3s ease, 
+                    border-color 0.3s ease;
+    }
+
+
+/* ===== MODAL DE CARGA ELÉCTRICO (Tema Oscuro Neon) ===== */
+
+/* Overlay de fondo */
+.loader-overlay {
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(15, 23, 42, 0.7); /* Fondo oscuro profundo */
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    z-index: 10010;
+    
+    /* Transiciones */
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.4s ease, visibility 0.4s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+
+   
+
+/* ==========================================================================
+   CORRECCIÓN DE SUPERPOSICIÓN (Z-INDEX)
+   ========================================================================== */
+
+/* 1. Forzamos al Menú Desplegable a estar por encima de TODO */
+.user-dropdown-menu {
+    z-index: 9999 !important; /* Nivel máximo para que nada lo tape */
+    position: absolute; /* Asegurar posicionamiento absoluto */
+}
+
+
+/* 2. Bajamos el Z-Index de las cabeceras pegajosas de las tablas */
+/* Esto evita que rompan el diseño o tapeen el menú */
+.table thead th.sticky-top {
+    z-index: 1 !important; /* Nivel bajo, suficiente para ser pegajosa dentro de su tabla */
+}
+
+
+/* 3. Aseguramos que el contenedor principal no interfiera */
+.content-area {
+    z-index: 1;
+    position: relative;
+}
+
+
+
+
+
+/* ===== ALERTAS CRÍTICAS PERSISTENTES (TOP RIGHT) ===== */
+.critical-alerts-container {
+    position: fixed;
+    top: 80px; /* Debajo de la top-bar */
+    right: 20px;
+    width: 380px;
+    z-index: 10500; /* Por encima de TODO (Sidebar, Loader, Dropdowns) */
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    pointer-events: none; /* Dejar pasar clicks si está vacío */
+}
+
+
+.critical-alert-card {
+    background: #2a0a0a; /* Rojo muy oscuro */
+    border: 1px solid #ff4d4d; /* Rojo neón */
+    border-left: 5px solid #ff0000;
+    border-radius: 8px;
+    box-shadow: 0 5px 20px rgba(255, 0, 0, 0.3), inset 0 0 10px rgba(255, 0, 0, 0.1);
+    padding: 15px;
+    color: #fff;
+    pointer-events: auto; /* Reactivar clicks en la tarjeta */
+    animation: slideInRight 0.5s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+    position: relative;
+    overflow: hidden;
+}
+
+
+.critical-alert-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: -100%;
+    width: 100%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+    animation: shimmer 3s infinite;
+}
+
+
+.alert-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    border-bottom: 1px solid rgba(255, 77, 77, 0.3);
+    padding-bottom: 5px;
+}
+
+
+.alert-title {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #ffcccc;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+
+.alert-icon-pulse {
+    color: #ff0000;
+    animation: pulse-red 1.5s infinite;
+}
+
+
+.alert-close-btn {
+    background: transparent;
+    border: none;
+    color: #ff9999;
+    font-size: 1.2rem;
+    cursor: pointer;
+    transition: color 0.2s, transform 0.2s;
+    line-height: 1;
+}
+
+
+.alert-close-btn:hover {
+    color: #fff;
+    transform: scale(1.1);
+}
+
+
+.alert-content {
+    font-size: 0.9rem;
+    color: #e0e0e0;
+}
+
+
+.alert-duplicate-list {
+    margin-top: 8px;
+    max-height: 120px;
+    overflow-y: auto;
+    background: rgba(0,0,0,0.3);
+    border-radius: 4px;
+    padding: 5px;
+    font-family: monospace;
+    font-size: 0.85rem;
+}
+
+
+.alert-duplicate-item {
+    padding: 2px 5px;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+    display: flex;
+    justify-content: space-between;
+}
+
+.alert-duplicate-item:last-child { border-bottom: none; }
+
+.alert-duplicate-item span { color: #ff9999; }
+
+
+/* Animaciones */
+@keyframes slideInRight {
+    from { transform: translateX(120%); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+}
+
+@keyframes shimmer {
+    0% { left: -100%; }
+    100% { left: 100%; }
+}
+
+@keyframes pulse-red {
+    0% { text-shadow: 0 0 5px #ff0000; }
+    50% { text-shadow: 0 0 20px #ff0000, 0 0 10px #ff4d4d; }
+    100% { text-shadow: 0 0 5px #ff0000; }
+}
+
+
+/* Scrollbar personalizado para la lista */
+.alert-duplicate-list::-webkit-scrollbar { width: 6px; }
+
+.alert-duplicate-list::-webkit-scrollbar-track { background: #1a0505; }
+
+.alert-duplicate-list::-webkit-scrollbar-thumb { background: #ff4d4d; border-radius: 3px; }
+
+
+
+/* ==========================================================================
+   🎧 ESTILO AIMP: OCULTAR/MOSTRAR Y TRANSICIONES
+   ========================================================================== */
+
+/* --- ANIMACIONES SUAVES --- */
+#electricNav, .sidebar, #nav-toggle {
+    transition: top 0.4s cubic-bezier(0.25, 0.8, 0.25, 1),
+                height 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+
+/* --- 1. EL MENÚ ELÉCTRICO (#electricNav) --- */
+#electricNav {
+    position: fixed !important; 
+    top: 75px !important; /* Pegado debajo de la top-bar */
+    left: 0 !important;
+    width: 100% !important;
+    height: 65px !important;
+    background: linear-gradient(90deg, #0f172a 0%, #1e293b 100%) !important;
+    border-bottom: 2px solid #38bdf8 !important;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.5) !important;
+    z-index: 9998 !important;
+    display: flex !important;
+    align-items: center !important;
+    padding: 0 20px !important;
+    font-family: sans-serif !important;
+}
+
+
+/* Cuando está oculto, sube fuera de pantalla */
+body.menu-hidden #electricNav {
+    top: -65px !important;
+}
+
+
+/* --- 2. BOTÓN FLECHA (TOGGLE) - AL LADO DE LAS 3 RAYITAS --- */
+#nav-toggle {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 38px !important;
+    height: 38px !important;
+    background: linear-gradient(135deg, #38bdf8, #0ea5e9) !important;
+    border-radius: 8px !important;
+    cursor: pointer !important;
+    margin-left: 8px !important; /* Espacio entre rayitas y flechita */
+    box-shadow: 0 2px 8px rgba(56, 189, 248, 0.4) !important;
+    transition: all 0.3s ease !important;
+    position: relative !important;
+    top: auto !important;
+    left: auto !important;
+    transform: none !important;
+    z-index: 10 !important;
+}
+
+
+#nav-toggle:hover {
+    background: linear-gradient(135deg, #0ea5e9, #0284c7) !important;
+    transform: translateY(-2px) !important;
+    box-shadow: 0 4px 12px rgba(56, 189, 248, 0.6) !important;
+}
+
+
+#nav-toggle:active {
+    transform: translateY(0) !important;
+}
+
+
+#nav-toggle i {
+    color: #fff !important;
+    font-size: 14px !important;
+    transition: transform 0.3s ease !important;
+    filter: drop-shadow(0 1px 2px rgba(0,0,0,0.3)) !important;
+}
+
+
+/* Rotar flecha cuando menú está oculto */
+body.menu-hidden #nav-toggle i {
+    transform: rotate(180deg) !important;
+}
+
+
+/* Efecto "pulso" sutil para indicar que es interactivo */
+#nav-toggle::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    border-radius: 8px;
+    background: rgba(56, 189, 248, 0.3);
+    opacity: 0;
+    animation: pulse-btn 2.5s infinite;
+    pointer-events: none;
+}
+
+
+@keyframes pulse-btn {
+    0% { opacity: 0.6; transform: scale(1); }
+    100% { opacity: 0; transform: scale(1.3); }
+}
+
+
+/* --- 3. LÓGICA DEL SIDEBAR Y MENÚ (ESTADO INICIAL OCULTO) --- */
+
+/* ⭐ ESTADO POR DEFECTO: Menú OCULTO (clase .menu-hidden en el body) */
+body.menu-hidden #electricNav {
+    top: -70px !important; /* Escondido fuera de pantalla */
+}
+
+
+body.menu-hidden .sidebar {
+    top: 75px !important; /* Sidebar pegado a la top-bar */
+    height: calc(100vh - 75px) !important;
+}
+
+
+/* ⭐ ESTADO VISIBLE: Cuando se QUITA .menu-hidden */
+body:not(.menu-hidden) #electricNav {
+    top: 75px !important; /* Menú visible debajo de la top-bar */
+}
+
+
+body:not(.menu-hidden) .sidebar {
+    top: 140px !important; /* Sidebar baja debajo del menú */
+    height: calc(100vh - 140px) !important;
+}
+
+
+/* Transiciones suaves */
+#electricNav, .sidebar {
+    transition: top 0.4s cubic-bezier(0.25, 0.8, 0.25, 1),
+                height 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+
+/* --- 4. ESTILOS INTERNOS DEL MENÚ (MEGA MENÚ) --- */
+#electricNav .dropdown {
+    position: absolute !important;
+    top: 100% !important;
+    left: 0 !important;
+    min-width: 280px !important;
+    width: max-content !important;
+    background: #1e293b !important;
+    border: 1px solid #38bdf8 !important;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.7) !important;
+    padding: 5px 0 !important;
+    display: none !important;
+    z-index: 10001 !important;
+    border-radius: 0 0 8px 8px !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow: hidden !important;
+}
+
+
+#electricNav li.open .dropdown {
+    display: block !important;
+}
+
+
+/* Forzar ocultar dropdowns cuando el menú está oculto */
+body.menu-hidden #electricNav li.open .dropdown {
+    display: none !important;
+}
+
+
+#electricNav *::-webkit-scrollbar { 
+    display: none !important; 
+    width: 0 !important; 
+}
+
+
+/* Items y Enlaces */
+#electricNav li {
+    display: inline-flex !important;
+    align-items: center !important;
+    height: 100% !important;
+    margin-right: 5px !important;
+    position: relative !important;
+}
+
+
+#electricNav button, #electricNav a.main-link {
+    background: transparent !important; 
+    border: none !important; 
+    color: #cbd5e1 !important;
+    padding: 0 15px !important; 
+    height: 100% !important; 
+    display: inline-flex !important;
+    align-items: center !important; 
+    gap: 10px !important; 
+    font-size: 0.9rem !important;
+    font-weight: 600 !important; 
+    cursor: pointer !important; 
+    text-decoration: none !important;
+    border-radius: 0 !important;
+}
+
+
+#electricNav button:hover, #electricNav a.main-link:hover {
+    background: rgba(56, 189, 248, 0.1) !important; 
+    color: #38bdf8 !important;
+    border-bottom: 2px solid #38bdf8 !important;
+}
+
+
+#electricNav .icon-box {
+    width: 32px; 
+    height: 32px; 
+    display: flex; 
+    align-items: center; 
+    justify-content: center;
+    background: rgba(255,255,255,0.05); 
+    border-radius: 4px; 
+    color: #38bdf8;
+}
+
+
+#electricNav button:hover .icon-box { 
+    background: #38bdf8; 
+    color: #fff; 
+    box-shadow: 0 0 10px #38bdf8; 
+}
+
+
+#electricNav .dropdown a {
+    display: flex !important; 
+    align-items: center !important; 
+    gap: 12px !important;
+    padding: 12px 15px !important; 
+    color: #cbd5e1 !important; 
+    text-decoration: none !important;
+    border-bottom: 1px solid rgba(255,255,255,0.05) !important; 
+    transition: 0.2s !important;
+    width: 100% !important; 
+    box-sizing: border-box !important; 
+    white-space: nowrap !important;
+}
+
+
+#electricNav .dropdown a:hover {
+    background: rgba(56, 189, 248, 0.15) !important; 
+    color: #fff !important; 
+    padding-left: 20px !important;
+}
+
+
+/* Tipografía */
+.nav-brand-title { 
+    font-size: 1rem; 
+    font-weight: 800; 
+    color: #fff; 
+    display: block; 
+    letter-spacing: 1px; 
+}
+
+
+.nav-brand-subtitle { 
+    font-size: 0.65rem; 
+    color: #94a3b8; 
+    text-transform: uppercase; 
+    letter-spacing: 2px; 
+    margin-top: -2px; 
+    display: block; 
+}
+
+
+.dd-title { 
+    font-weight: 700; 
+    color: #fff; 
+    font-size: 0.9rem; 
+    display: block; 
+}
+
+
+.dd-desc { 
+    font-size: 0.75rem; 
+    color: #94a3b8; 
+    display: block; 
+    margin-top: 2px; 
+}
+
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   v3.3.0 · LOGOUT POR POST (Django 5: LogoutView solo acepta POST)
+   Los formularios .form-logout usan display:contents para que el <button>
+   ocupe EXACTAMENTE el lugar del antiguo <a> (cero cambio de layout) y
+   herede íntegras sus clases (.logout-sidebar / .dropdown-item-logout).
+   ═══════════════════════════════════════════════════════════════════════════ */
+.form-logout {
+    display: contents;
+}
+
+.form-logout > button {
+    /* Reset del estilo nativo de <button> para verse idéntico al enlace que sustituye */
+    background: none;
+    border: 0;
+    margin: 0;
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+    text-align: inherit;
+}

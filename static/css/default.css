@@ -1,0 +1,571 @@
+/*
+Template Name: Color Admin - Responsive Admin Dashboard Template build with Twitter Bootstrap 3.3.7
+Version: 2.1.0
+Author: Sean Ngu
+Website: http://www.seantheme.com/color-admin-v2.1/admin/html/
+*/
+.navbar-logo,
+.coming-soon .brand .logo,
+.login .login-header .brand .logo {
+    border-color: #4DCACA #31A3A3 #1D8888;
+}
+
+.navbar.navbar-inverse .navbar-brand,
+.sidebar .nav > li.active > a,
+.sidebar .nav > li.active > a:focus,
+.sidebar .nav > li.active > a:hover,
+.page-sidebar-minified .sidebar .nav > li.has-sub.active:focus > a,
+.page-sidebar-minified .sidebar .nav > li.has-sub.active:hover > a,
+.page-sidebar-minified .sidebar .nav > li.has-sub.active > a,
+.label.label-theme,
+.btn.btn-scroll-to-top {
+    background: #00acac;
+}
+
+.navbar-brand.logo {
+    background: #2d353c !important;
+}
+
+.navbar.navbar-inverse .navbar-brand {
+    color: #fff !important;
+}
+
+.text-theme,
+.sidebar .sub-menu > li.active > a:before {
+    color: #00acac;
+}
+
+@media (max-width: 100px) {
+    .navbar-inverse .navbar-header {
+        background: #00acac;
+    }
+}
+
+/* Added in v1.5 */
+
+.gradient-enabled .navbar.navbar-inverse .navbar-brand,
+.gradient-enabled .sidebar .nav > li.active > a,
+.gradient-enabled .sidebar .nav > li.active > a:focus,
+.gradient-enabled .sidebar .nav > li.active > a:hover,
+.gradient-enabled.page-sidebar-minified .sidebar .nav > li.has-sub.active:focus > a,
+.gradient-enabled.page-sidebar-minified .sidebar .nav > li.has-sub.active:hover > a,
+.gradient-enabled.page-sidebar-minified .sidebar .nav > li.has-sub.active > a,
+.gradient-enabled .label.label-theme,
+.gradient-enabled .btn.btn-scroll-to-top,
+.gradient-enabled .top-menu .nav > li.active > a,
+.gradient-enabled .top-menu .nav > li.active > a:focus,
+.gradient-enabled .top-menu .nav > li.active > a:hover {
+    background: rgb(0,210,210); /* Old browsers */
+    /* IE9 SVG, needs conditional override of 'filter' to 'none' */
+    /*background: url(data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiA/Pgo8c3ZnIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgd2lkdGg9IjEwMCUiIGhlaWdodD0iMTAwJSIgdmlld0JveD0iMCAwIDEgMSIgcHJlc2VydmVBc3BlY3RSYXRpbz0ibm9uZSI+CiAgPGxpbmVhckdyYWRpZW50IGlkPSJncmFkLXVjZ2ctZ2VuZXJhdGVkIiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSIgeDE9IjAlIiB5MT0iMCUiIHgyPSIwJSIgeTI9IjEwMCUiPgogICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzAwZDJkMiIgc3RvcC1vcGFjaXR5PSIxIi8+CiAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiMwMGFjYWMiIHN0b3Atb3BhY2l0eT0iMSIvPgogIDwvbGluZWFyR3JhZGllbnQ+CiAgPHJlY3QgeD0iMCIgeT0iMCIgd2lkdGg9IjEiIGhlaWdodD0iMSIgZmlsbD0idXJsKCNncmFkLXVjZ2ctZ2VuZXJhdGVkKSIgLz4KPC9zdmc+);*/
+    background: -moz-linear-gradient(top, rgba(0,210,210,1) 0%, rgba(0,172,172,1) 100%); /* FF3.6+ */
+    background: -webkit-gradient(linear, left top, left bottom, color-stop(0%,rgba(0,210,210,1)), color-stop(100%,rgba(0,172,172,1))); /* Chrome,Safari4+ */
+    background: -webkit-linear-gradient(top, rgba(0,210,210,1) 0%,rgba(0,172,172,1) 100%); /* Chrome10+,Safari5.1+ */
+    background: -o-linear-gradient(top, rgba(0,210,210,1) 0%,rgba(0,172,172,1) 100%); /* Opera 11.10+ */
+    /*background: -ms-linear-gradient(top, rgba(0,210,210,1) 0%,rgba(0,172,172,1) 100%);*/ /* IE10+ */
+    background: linear-gradient(to bottom, rgba(0,210,210,1) 0%,rgba(0,172,172,1) 100%); /* W3C */
+    /*filter: progid:DXImageTransform.Microsoft.gradient( startColorstr='#00d2d2', endColorstr='#00acac',GradientType=0 );*/ /* IE6-8 */
+}
+
+.pace-progress {
+    background: #00acac;
+}
+
+.pace .pace-activity {
+    border-top-color: #00acac;
+    border-left-color: #00acac;
+}
+
+/* Added in v1.7 */
+
+.page-with-light-sidebar .sidebar .nav > li.active > a > i {
+    color: #00acac;
+}
+
+.page-with-light-sidebar .sidebar .nav > li.active > a .badge,
+.page-with-light-sidebar .sidebar .nav > li.active > a .label.label-theme {
+    background: #00acac;
+}
+
+/* Added in v1.9 */
+
+.top-menu .nav > li.active > a,
+.top-menu .nav > li.active > a:focus,
+.top-menu .nav > li.active > a:hover {
+    background: #00acac;
+}
+
+#pagina-list > li > div > a.media-heading, #media-list > li > div > a {
+    color: #ffffff;
+}
+
+#pagina-list > li {
+    padding: 5px;
+    margin-top: 0 !important;
+}
+
+    #pagina-list > li > div > a.media-heading:hover,
+    #pagina-list > li > div > a.media-heading:active,
+    #pagina-list > li > div > a.media-heading.active {
+        color: #a8acb1;
+        background-color: #2a72b5;
+    }
+
+    #pagina-list > li:hover,
+    #pagina-list > li:active,
+    #pagina-list > li.active {
+        color: #a8acb1;
+        background-color: #2a72b5;
+        padding: 5px;
+        border-radius: 5px;
+    }
+
+h2 {
+    color: #fff;
+}
+
+.menu-scroll {
+    max-height: 500px;
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
+.padding {
+    padding-left: 15px;
+    padding-right: 15px;
+}
+
+#detalles_vinculos_paginas {
+    display: none;
+}
+
+#Seleccionar {
+    width: 20% !important;
+    margin: 0px auto;
+}
+
+.table {
+    width: auto !important;
+    margin: 0px auto !important;
+}
+
+#marco {
+    background: #d9e0e7 !important;
+    border-color: #d9e0e7 !important;
+    padding: 0px 0px !important;
+}
+
+#marcoa {
+    background: #49b6d6 !important;
+    border-color: #49b6d6 !important;
+    padding: 0px 0px !important;
+}
+
+#menuT {
+    background-color: #00acac;
+}
+
+.dataTables_wrapper table.dataTable {
+    margin: 0px auto !important;
+}
+
+/* Estilo para filas impares */
+.odd {
+    background-color: #39c9c2 !important;
+}
+
+/* Estilo para filas pares */
+.even {
+    background-color: #ffffff !important;
+}
+
+tbody {
+    color: black
+}
+
+.page-detail {
+    padding: 15px 15px;
+    color: #ffffff !important;
+}
+
+.btn-success {
+    background: #008a8a !important;
+    border-color: #008a8a !important;
+}
+
+.btn.btn-success:hover {
+    background: black !important;
+    border-color: black !important;
+}
+
+.text-danger {
+    color: red !important;
+}
+
+.tab-content {
+    background-color: #00acac;
+}
+
+.nav-tabs > li.active > a, .nav-tabs > li.active > a:focus, .nav-tabs > li.active > a:hover {
+    background-color: #00acac;
+}
+
+#gritter-notice-wrapper {
+    margin-top: 75px !important;
+}
+
+#RBoton {
+    float: right;
+    padding: 0px;
+}
+
+#LBoton {
+    float: left;
+    padding: 0px;
+}
+
+.popover {
+    max-width: 450px !important;
+    background-color: lightblue !important;
+}
+
+.popover-title {
+    background-color: lightgrey !important;
+}
+
+.table-hover > tbody > tr:hover {
+    background-color: dodgerblue !important;
+}
+
+.panel-heading .btn-group .form-control {
+    height: 0 !important;
+}
+
+.bootstrap-select.btn-group {
+    margin-bottom: 30px !important;
+}
+
+.panel-heading .btn-group .btn {
+    margin-top: 0px !important;
+}
+
+#table-td > tbody > tr > td {
+    padding: 10px 5px !important;
+}
+
+#Recup {
+    color: #d8abab !important;
+    background-color: #f3f3f3 !important;
+}
+
+#table-Qmes {
+    font-size: 10px !important;
+}
+
+#total-Qmes {
+    background: #18f2ea !important;
+}
+
+#QCancel {
+    color: brown !important;
+}
+
+#QProces {
+    color: darkblue !important;
+}
+
+#QProVol {
+    color: darkcyan !important;
+}
+
+#QPendS {
+    color: green !important;
+}
+
+#QPendSP {
+    color: darkgreen !important;
+}
+
+#QPendP {
+    color: steelblue !important;
+}
+
+#QProceso {
+    color: black !important;
+}
+
+#QSinV {
+    color: gray !important;
+}
+
+#input-folio {
+    color: black !important;
+    background: #fff !important;
+}
+
+#input-codcli {
+    color: black !important;
+    background: #fff !important;
+}
+
+#input-nombrecli {
+    color: black !important;
+    background: #fff !important;
+}
+
+#perd-total {
+    color: darkblue !important;
+}
+
+#perd-dist {
+    background: rgba(114, 124, 182, 0.6) !important;
+}
+
+#perd-altat {
+    background: #fff !important;
+}
+
+#perd-xdist {
+    color: yellow !important;
+    background: #6dc5de !important;
+}
+
+#perd-bco {
+    background: rgba(114, 124, 182, 0.6) !important;
+}
+
+#NTIntf {
+    color: #6BADDE !important;
+    background: #6BADDE !important;
+}
+
+#NTIntt {
+    color: darkblue !important;
+    background: #6BADDE !important;
+}
+
+#NTElef {
+    color: #9CC6EF !important;
+    background: #9CC6EF !important;
+}
+
+#NTElet {
+    color: darkblue !important;
+    background: #9CC6EF !important;
+}
+
+#NTMatf {
+    color: #CEE7F7 !important;
+    background: #CEE7F7 !important;
+}
+
+#NTMatt {
+    color: darkblue !important;
+    background: #CEE7F7 !important;
+}
+
+#AccNo {
+    background: black !important;
+}
+
+#AccPlan {
+    color: #fff !important;
+    background: #2a72b5 !important;
+}
+
+#AccReal {
+    color: #fff !important;
+    background: #00acac !important;
+}
+
+#Abierto {
+    color: red !important;
+    font-weight: 600 !important;
+}
+
+#ZbvP {
+    background: rgb(0,210,210) !important;
+}
+
+#Neutro {
+    color: #dbf0f7 !important;
+}
+
+#Fria {
+    color: #fff !important;
+    background: #84c7ff !important;
+}
+
+#Graf1 {
+    color: #fff !important;
+    background: rgba(182, 194, 201, 0.8) !important;
+}
+
+#Graf2 {
+    color: #fff !important;
+    background: #6dc5de !important;
+}
+
+#Graf3 {
+    color: #fff !important;
+    background: rgba(0, 172, 172, 0.8) !important;
+}
+
+#Graf4 {
+    color: #fff !important;
+    background: rgba(52, 143, 226, 0.8) !important;
+}
+
+#Graf5 {
+    color: #fff !important;
+    background: rgba(114, 124, 182, 0.8) !important;
+}
+
+#Graf6 {
+    color: #fff !important;
+    background: rgba(45, 53, 60, 0.8) !important;
+}
+
+#Estado {
+    color: yellow !important;
+    background: red !important;
+}
+
+#Bco {
+    color: yellow !important;
+}
+
+#GDisp {
+    color: black !important;
+    background: palegreen !important;
+}
+
+#GSinc {
+    color: black !important;
+    background: paleturquoise !important;
+}
+
+#GAver {
+    color: white !important;
+    background: orangered !important;
+}
+
+#GMtto {
+    color: black !important;
+    background: yellow !important;
+}
+
+#GOtra {
+    color: black !important;
+    background: fuchsia !important;
+}
+
+#GRema {
+c    background: grey !important;
+}
+
+#SWApagon {
+    background: grey !important;
+}
+
+#SWAveria {
+    background: brown !important;
+}
+
+#SWCerrado {
+    background: green !important;
+}
+
+#SWtotal {
+    color: #2a72b5 !important;
+    background: #2a72b5 !important;
+}
+
+.dataTables_processing {
+    z-index: 1000;
+    background-color: #999;
+    width: 85px !important;
+    height: 60px;
+}
+
+.float-table {
+    position: absolute;
+    left: 20px;
+    top: 0px;
+}
+
+.transparen_table {
+    background: url(../img/transparent/black-0.2.png);
+    background: rgba(0,0,0,.5);
+}
+
+#PlanTotal {
+    color: black !important;
+    background: #b7e9f7 !important;
+}
+
+#RealTotal {
+    color: black !important;
+    background: #f8f9e1 !important;
+}
+
+#PlanUni {
+    color: rgb(11, 112, 236) !important;
+    background: rgb(11, 112, 236) !important;
+}
+
+#RealUni {
+    color: yellow !important;
+    background: yellow !important;
+}
+
+#RealUniT {
+    color: #0bbd12 !important;
+    background: #0bbd12 !important;
+}
+
+.slide-in-left {
+    opacity: 0;
+    transform: translateX(-500px);
+    animation: slideInLeft 3s forwards;
+}
+
+@keyframes slideInLeft {
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+/*.fade-in-on-scroll {
+    opacity: 0;
+    transform: translateX(-500px);
+    transition: transform 3s ease, opacity 3s ease;
+}
+
+.fade-in-on-scroll.in-view {
+    opacity: 1;
+    transform: translateX(0);
+}
+*/
+
+.fade-in-on-scroll {
+    opacity: 0;
+    transition: transform 3s ease, opacity 3s ease;
+}
+
+    .fade-in-on-scroll.left {
+        transform: translateX(-900px);
+    }
+
+    .fade-in-on-scroll.right {
+        transform: translateX(900px);
+    }
+
+    .fade-in-on-scroll.in-view {
+        opacity: 1;
+        transform: translateX(0);
+    }
+
+
+
