@@ -1,0 +1,3409 @@
+{# ══════════════════════════════════════════════════════════════════════════════ #}
+{# ███ SIGERE · SISTEMA INTEGRADO DE GESTIÓN ELÉCTRICA — UNE HOLGUÍN ███ #}
+{# Plantilla base : static/templates/base.html #}
+{# Versión        : 3.3.0 (logout por POST, Chart.js condicional, onChartJsReady) #}
+{# Compatibilidad : Django 3.2 LTS+ | Bootstrap 5.3 | Font Awesome 5/6 | jQuery #}
+{# ────────────────────────────────────────────────────────────────────────── #}
+{# ESTRUCTURA DEL DOCUMENTO (buscar los encabezados numerados) #}
+{# ────────────────────────────────────────────────────────────────────────── #}
+{# 1. Carga de librerías de plantillas y variables de control de acceso #}
+{# 2. <head> — metadatos, favicon y política de referidos #}
+{# 3. <head> — stubs JS tempranos (compatibilidad con onclick) #}
+{# 4. <head> — CSS crítico de seguridad (scoped a pantalla) #}
+{# 5. <head> — hojas de estilo (carga no bloqueante + fallback noscript) #}
+{# 6. <head> — bloque extra_css (fuentes Lato por defecto) #}
+{# 7. <head> — utilidades de plantilla (skip-link) #}
+{# 8. <body> — tema temprano (anti-FOUC) y skip-link de accesibilidad #}
+{# 9. Menú eléctrico superior (#electricNav) #}
+{# 10. App container: sidebar, overlay, top-bar, contenido y footer #}
+{# 11. Componentes globales: toasts, loader, scroll-top, alertas críticas #}
+{# 12. Scripts: vendor → núcleo unificado → {% block extra_js %} #}
+{# ────────────────────────────────────────────────────────────────────────── #}
+{# CONVENCIONES DE SEGURIDAD (OWASP ASVS / Django) #}
+{# ────────────────────────────────────────────────────────────────────────── #}
+{# · CSRF: window.fetch envía X-CSRFToken automáticamente (ver núcleo JS). #}
+{# · XSS: Django auto-escapa; showToast() usa textContent (nunca innerHTML #}
+{# con datos de usuario). sanitizeInput() queda disponible como utilidad. #}
+{# · Clickjacking: capa_seguridad.js rompe frames cross-origin. Refuerce en #}
+{# el servidor con X-Frame-Options: DENY / CSP frame-ancestors 'none'. #}
+{# · En settings.py se recomienda además: SECURE_SSL_REDIRECT, #}
+{# SESSION_COOKIE_SECURE, CSRF_COOKIE_SECURE, SECURE_HSTS_SECONDS, #}
+{# SECURE_CONTENT_TYPE_NOSNIFF y SECURE_REFERRER_POLICY. #}
+{# · Enlaces externos/pestaña nueva siempre con rel="noopener noreferrer". #}
+{# · Sin URL "javascript:" (CSP-friendly). Sin hacks de blacklist que #}
+{# eliminen scripts propios (causa histórica de pantallas en blanco). #}
+{# ────────────────────────────────────────────────────────────────────────── #}
+{# BITÁCORA v3.3.0 #}
+{# ────────────────────────────────────────────────────────────────────────── #}
+{# · Logout por POST en los 2 puntos (sidebar y dropdown): Django 5 solo #}
+{# acepta POST en LogoutView; el form lleva {% csrf_token %} y los botones #}
+{# heredan el aspecto del enlace original (.form-logout con display:contents). #}
+{# · Chart.js CONDICIONAL (~200 KB menos): solo se descarga si la página #}
+{# tiene <canvas> o si window.SIGERE_CHARTJS = true; false lo prohíbe. #}
+{# · window.onChartJsReady(cb) coordina la espera; DOMContentLoaded y jQuery #}
+{# ready esperan automáticamente a Chart.js (cero cambios en páginas hijas). #}
+{# · Corregido: chart.umd.min.js ya no se carga como type="module" (el UMD #}
+{# es script clásico: window.Chart garantizado vía cargador condicional). #}
+{# ────────────────────────────────────────────────────────────────────────── #}
+{# BITÁCORA v3.1.0 #}
+{# ────────────────────────────────────────────────────────────────────────── #}
+{# · Eliminado el "neutralizador de scripts" que borraba capa_seguridad.js #}
+{# y chart.js (impedía que la seguridad y las gráficas funcionaran). #}
+{# · Eliminado el "forzador de visibilidad" agresivo (setInterval 500 ms): #}
+{# la nueva capa de seguridad ya no oculta el DOM. #}
+{# · Corregido: llamada a updateDarkModeIcon() inexistente (ReferenceError). #}
+{# · Corregido: arguments.callee en modo estricto (TypeError silencioso). #}
+{# · Corregido: favicon con type incorrecto; enlaces _blank sin rel noopener. #}
+{# · Toasts y alertas críticas construidos por DOM (anti-XSS). #}
+{# · Prefetch excluye logout/admin (evitaba cerrar sesión al pasar el ratón). #}
+{# · Auto-recarga pausada si hay formularios con datos sin guardar. #}
+{# · Accesibilidad: skip-link, roles ARIA, aria-expanded, teclado (Enter/Esp). #}
+{# · Título duplicado en menú superior ("Reporte Comparativo") corregido. #}
+{# ════════════════════════════════════════════════════════════════════════ #}
+
+{% load static %}
+{% load grupos_tags %}
+
+{# ── 1. CONTROL DE ACCESO ──────────────────────────────────────────────────── #}
+{# Las etiquetas de permisos se evalúan UNA sola vez y se reutilizan en todo #}
+{# el documento (antes se repetían hasta 5 veces por módulo). #}
+{% puede_ver_modulo user "informes" as ver_informes %}
+{% puede_ver_modulo user "apagon" as ver_apagon %}
+{% puede_ver_modulo user "legacy" as ver_legacy %}
+{% puede_ver_modulo user "afectaciones" as ver_afectaciones %}
+{% puede_ver_modulo user "bancos" as ver_bancos %}
+{% puede_ver_modulo user "demanda" as ver_demanda %}
+{% puede_ver_modulo user "desconectivos" as ver_desconectivos %}
+{% puede_ver_modulo user "funcionamiento" as ver_funcionamiento %}
+{% puede_ver_modulo user "generacion" as ver_generacion %}
+{% puede_ver_modulo user "clientes" as ver_clientes %}
+{% puede_ver_modulo user "tiu" as ver_tiu %}
+{% puede_ver_modulo user "mapa" as ver_mapa %}
+{% puede_ver_modulo user "switching" as ver_switching %}
+{% puede_ver_modulo user "administracion" as ver_administracion %}
+{% es_solo_visualizador user as solo_ver %}
+
+{# Nota de gobernanza: los chequeos repetidos con nombres de usuario #}
+{# (parrainfante / root / carlosl) se mantienen por compatibilidad, pero la #}
+{# recomendación oficial es migrarlos a un permiso o grupo de Django y usar #}
+{# {% if user.groups... %} o una etiqueta propia `es_usuario_critico`. #}
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    {# ── 2. METADATOS ──────────────────────────────────────────────────────── #}
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="SIGERE — Sistema Integrado de Gestión Eléctrica de la Empresa Eléctrica Holguín (UNE). Monitoreo de interrupciones, informes operativos e indicadores en tiempo real.">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    {# Sistema de uso interno: prohíbe el indexado en buscadores #}
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="theme-color" content="#003366">
+    <title>{% block title %}ElectroVisión Holguín{% endblock %} | SIGERE</title>
+
+    <link rel="icon" href="{% static 'img/favicon.ico' %}">
+
+    {# ── 3. STUBS JS TEMPRANOS ─────────────────────────────────────────────── #}
+    {# Los menús usan atributos onclick; estos stubs garantizan que ningún #}
+    {# clic antes de la carga del núcleo provoque un ReferenceError. El #}
+    {# núcleo JS (final del body) los reemplaza por las versiones completas. #}
+    <script>
+    (function () {
+        'use strict';
+        var pendiente = function (nombre) {
+            return function () {
+                console.warn('[SIGERE] ' + nombre + '() aún no está disponible.');
+            };
+        };
+        var vacio = function () {};
+        window.toggleMenu                = window.toggleMenu                || pendiente('toggleMenu');
+        window.toggleElectricMenu        = window.toggleElectricMenu        || function () { document.body.classList.toggle('menu-hidden'); };
+        window.toggleSidebar             = window.toggleSidebar             || pendiente('toggleSidebar');
+        window.toggleSubmenu             = window.toggleSubmenu             || pendiente('toggleSubmenu');
+        window.toggleUserDropdown        = window.toggleUserDropdown        || function (e) { if (e) e.stopPropagation(); };
+        window.closeUserDropdown         = window.closeUserDropdown         || vacio;
+        window.handleUserDropdownKeydown = window.handleUserDropdownKeydown || vacio;
+        window.openMenuFromDropdown      = window.openMenuFromDropdown      || vacio;
+        window.toggleGlobalDarkMode      = window.toggleGlobalDarkMode      || vacio;
+        window.updateDarkModeIcon        = window.updateDarkModeIcon        || vacio;
+        window.showLoader                = window.showLoader                || vacio;
+        window.hideLoader                = window.hideLoader                || vacio;
+        window.showToast                 = window.showToast                 || function (m) { console.log('[toast]', m); };
+        window.topFunction               = window.topFunction               || function () { window.scrollTo({ top: 0, behavior: 'smooth' }); };
+        window.sanitizeInput             = window.sanitizeInput             || function (x) { return x; };
+        window.checkCriticalAlerts       = window.checkCriticalAlerts       || vacio;
+    }());
+    </script>
+
+    {# ── 4. CSS CRÍTICO DE SEGURIDAD ───────────────────────────────────────── #}
+    {# Red de seguridad mínima: garantiza la visibilidad de los contenedores #}
+    {# principales. Limitado a @media screen para NO interferir nunca con la #}
+    {# protección anti-impresión de páginas marcadas (body.pagina-protegida). #}
+    <style id="critical-safety-css">
+        @media screen {
+            html, body {
+                display: block !important;
+                visibility: visible !important;
+                opacity: 1 !important;
+            }
+            .app-container,
+            .main-content,
+            .content-area {
+                display: block !important;
+                visibility: visible !important;
+            }
+        }
+    </style>
+
+    {# ── 5. HOJAS DE ESTILO ────────────────────────────────────────────────── #}
+    {# Patrón no bloqueante (media="print" → "all" al cargar) para acelerar el #}
+    {# primer render. El <noscript> garantiza estilos completos si JS está #}
+    {# desactivado. El parámetro ?v= rompe la caché del navegador en cada #}
+    {# despliegue: SUBIR el número de versión al cambiar CSS/JS. #}
+    <link rel="stylesheet" href="{% static 'css/bootstrap.min.css' %}?v=3.3.0" media="print" onload="this.media='all'">
+    <link rel="stylesheet" href="{% static 'css/all.min.css' %}?v=3.3.0" media="print" onload="this.media='all'">
+    <link rel="stylesheet" href="{% static 'css/base.unified.css' %}?v=3.3.0" media="print" onload="this.media='all'">
+    <link rel="stylesheet" href="{% static 'css/login.css' %}?v=3.3.0" media="print" onload="this.media='all'">
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}?v=3.3.0" media="print" onload="this.media='all'">
+    <noscript>
+        <link rel="stylesheet" href="{% static 'css/bootstrap.min.css' %}?v=3.3.0">
+        <link rel="stylesheet" href="{% static 'css/all.min.css' %}?v=3.3.0">
+        <link rel="stylesheet" href="{% static 'css/base.unified.css' %}?v=3.3.0">
+        <link rel="stylesheet" href="{% static 'css/login.css' %}?v=3.3.0">
+        <link rel="stylesheet" href="{% static 'css/styles.css' %}?v=3.3.0">
+    </noscript>
+
+    {# ── 6. FUENTES (contenido por defecto del bloque extra_css) ──────────── #}
+    {% block extra_css %}
+    <style>
+        @font-face {
+            font-family: 'Lato';
+            src: url('{% static "fonts/lato/Lato-Regular.ttf" %}') format('truetype');
+            font-weight: 400;
+            font-style: normal;
+            font-display: swap;
+        }
+        @font-face {
+            font-family: 'Lato';
+            src: url('{% static "fonts/lato/Lato-Bold.ttf" %}') format('truetype');
+            font-weight: 700;
+            font-style: normal;
+            font-display: swap;
+        }
+        @font-face {
+            font-family: 'Lato';
+            src: url('{% static "fonts/lato/Lato-Italic.ttf" %}') format('truetype');
+            font-weight: 400;
+            font-style: italic;
+            font-display: swap;
+        }
+        @font-face {
+            font-family: 'Lato';
+            src: url('{% static "fonts/lato/Lato-BoldItalic.ttf" %}') format('truetype');
+            font-weight: 700;
+            font-style: italic;
+            font-display: swap;
+        }
+    </style>
+    {% endblock %}
+
+    {# ── 7. UTILIDADES DE PLANTILLA ────────────────────────────────────────── #}
+    <style id="template-utils-css">
+        /* Skip-link: visible solo al enfocar con teclado (accesibilidad WCAG 2.1) */
+        .skip-link {
+            position: absolute;
+            left: -9999px;
+            top: 0;
+            z-index: 20000;
+            background: #003366;
+            color: #fff;
+            padding: 10px 18px;
+            border-radius: 0 0 8px 0;
+            font-weight: 600;
+        }
+        .skip-link:focus {
+            left: 0;
+        }
+    </style>
+
+    {# 7b. PARCHE DE LAYOUT: drawer lateral íntegro de arriba a abajo #}
+    <style id="sigere-layout-patch">
+        /* El menú del drawer (3 rayitas) ocupa exactamente el espacio libre
+           entre la cabecera y el pie del sidebar: flex:1 + min-height:0.
+           Así el scroll interno termina justo tras el último ítem ("Mi
+           Cuenta"), sin el hueco de ~300px que fijaba baseHTML.css, y el pie
+           (avatar + cerrar sesión) nunca se recorta aunque el menú eléctrico
+           esté visible. Especificidad 0-2-0 + !important vence a la regla
+           ".sidebar-menu" del CSS externo aunque cargue después. */
+        .sidebar .sidebar-menu {
+            flex: 1 1 auto !important;
+            min-height: 0 !important;
+            max-height: none !important;
+            padding: 10px 0 14px !important;
+            overflow-y: auto !important;
+            overflow-x: hidden !important;
+        }
+    </style>
+</head>
+
+<body class="menu-hidden"
+      data-username="{{ user.username|default:'anon' }}"
+      data-display-name="{{ user.display_name|default:'Invitado' }}"
+      data-authenticated="{% if user.is_authenticated %}true{% else %}false{% endif %}">
+
+    {# ── 8. TEMA TEMPRANO (anti-FOUC) ──────────────────────────────────────── #}
+    {# Aplica el modo oscuro ANTES del primer pintado usando el valor del #}
+    {# servidor (user_dark_mode) o la preferencia local. El núcleo JS #}
+    {# sincronizará iconos después de forma idempotente. #}
+    <script>
+    (function () {
+        'use strict';
+        try {
+            var servidor = "{{ user_dark_mode|default_if_none:'False'|lower }}" === 'true';
+            var local = false;
+            try { local = localStorage.getItem('sigede-dark-mode') === 'true'; } catch (e) { /* almacenamiento no disponible */ }
+            if (servidor || local) document.body.classList.add('dark-mode-active');
+        } catch (e) { /* nunca bloquear el render */ }
+    }());
+    </script>
+
+    {# Skip-link: primera acción tabulable de la página #}
+    <a class="skip-link" href="#contenido-principal">Saltar al contenido principal</a>
+
+{# ═════════════════════════════════════════════════════════════════════════════ #}
+{# 9. MENÚ ELÉCTRICO SUPERIOR (#electricNav) #}
+{# Barra horizontal de acceso rápido. Solo visible bajo la top-bar cuando el #}
+{# body NO tiene la clase .menu-hidden (comportamiento gestionado por el CSS #}
+{# de baseHTML.css y por toggleElectricMenu()). #}
+{# ═════════════════════════════════════════════════════════════════════════ #}
+{% if user.is_authenticated or user.is_staff or user.is_superuser %}
+{% if ver_informes %}
+<nav id="electricNav" aria-label="Navegación rápida">
+    <ul>
+
+        {# ── BRANDING (izquierda) ── #}
+        <li style="margin-right: 30px; padding-right: 20px; border-right: 1px solid #334155;">
+            <a href="{% url 'dashboard:home' %}" class="main-link" style="padding-left: 0 !important;">
+                <div>
+                    <span class="nav-brand-title">Sistema <span style="color:#38bdf8">Integrado</span></span>
+                </div>
+            </a>
+        </li>
+
+        {# ── INFORMES ── #}
+        <li>
+            <button type="button" onclick="toggleMenu(this)" aria-haspopup="true" aria-expanded="false">
+                <div class="icon-box"><i class="fas fa-file-invoice" aria-hidden="true"></i></div>
+                <span>Informes</span>
+                <i class="fas fa-chevron-down" style="font-size: 0.7rem; margin-left: 5px; opacity: 0.7;" aria-hidden="true"></i>
+            </button>
+            <div class="dropdown">
+
+                <a href="{% url 'informes:cuadro_mando' %}">
+                    <i class="fas fa-tachometer-alt" style="width:20px;" aria-hidden="true"></i>
+                    <div>
+                        <span class="dd-title">Cuadro de Mando</span>
+                        <span class="dd-desc">Indicadores clave KPI</span>
+                    </div>
+                </a>
+
+                <a href="{% url 'informes:parte_cd' %}">
+                    <i class="fas fa-users" style="width:20px;" aria-hidden="true"></i>
+                    <div>
+                        <span class="dd-title">Parte CD</span>
+                        <span class="dd-desc">Consejo de Dirección</span>
+                    </div>
+                </a>
+
+                <a href="{% url 'informes:tiempo_continua_13' %}">
+                    <i class="fas fa-tachometer-alt" style="width:20px;" aria-hidden="true"></i>
+                    <div>
+                        <span class="dd-title">Tiempo Continuo Ctos 13</span>
+                        <span class="dd-desc">Indicador Apertura/Cierre</span>
+                    </div>
+                </a>
+
+                <a href="{% url 'informes:tiempo_afectacion_servicio' %}">
+                    <i class="fas fa-tachometer-alt" style="width:20px;" aria-hidden="true"></i>
+                    <div>
+                        <span class="dd-title">Tiempo de afectación y servicio</span>
+                        <span class="dd-desc">Parte diario</span>
+                    </div>
+                </a>
+
+                <a href="{% url 'informes:parte_diario' %}">
+                    <i class="fas fa-tachometer-alt" style="width:20px;" aria-hidden="true"></i>
+                    <div>
+                        <span class="dd-title">Parte diario</span>
+                        <span class="dd-desc">Parte diario</span>
+                    </div>
+                </a>
+
+                <a href="{% url 'informes:circuitos13' %}">
+                    <i class="fas fa-tachometer-alt" style="width:20px;" aria-hidden="true"></i>
+                    <div>
+                        <span class="dd-title">Circuitos 13</span>
+                        <span class="dd-desc">Informe de Circuitos 13</span>
+                    </div>
+                </a>
+
+            </div>
+        </li>
+
+        {# ── NOTAS ── #}
+        <li>
+            <button type="button" onclick="toggleMenu(this)" aria-haspopup="true" aria-expanded="false">
+                <div class="icon-box"><i class="fas fa-file-invoice" aria-hidden="true"></i></div>
+                <span>Notas</span>
+                <i class="fas fa-chevron-down" style="font-size: 0.7rem; margin-left: 5px; opacity: 0.7;" aria-hidden="true"></i>
+            </button>
+            <div class="dropdown">
+
+                <a href="{% url 'informes:nota_resumen_deficit' %}">
+                    <i class="fas fa-tachometer-alt" style="width:20px;" aria-hidden="true"></i>
+                    <div>
+                        <span class="dd-title">Nota Resumen</span>
+                        <span class="dd-desc">Nota</span>
+                    </div>
+                </a>
+
+                <a href="{% url 'informes:nota_resumen_deficit_tc' %}">
+                    <i class="fas fa-tachometer-alt" style="width:20px;" aria-hidden="true"></i>
+                    <div>
+                        <span class="dd-title">Nota Resumen Tiempo Continuo</span>
+                        <span class="dd-desc">Nota</span>
+                    </div>
+                </a>
+
+            </div>
+        </li>
+
+        {# ── REPORTES ── #}
+        <li>
+            <button type="button" onclick="toggleMenu(this)" aria-haspopup="true" aria-expanded="false">
+                <div class="icon-box"><i class="fas fa-file-invoice" aria-hidden="true"></i></div>
+                <span>Reportes</span>
+                <i class="fas fa-chevron-down" style="font-size: 0.7rem; margin-left: 5px; opacity: 0.7;" aria-hidden="true"></i>
+            </button>
+            <div class="dropdown">
+
+                <a href="{% url 'apagon:reporte_comparativo' %}">
+                    <i class="fas fa-tachometer-alt" style="width:20px;" aria-hidden="true"></i>
+                    <div>
+                        <span class="dd-title">Reporte Comparativo</span>
+                        <span class="dd-desc">Abierto/Cerrados</span>
+                    </div>
+                </a>
+
+                <a href="{% url 'apagon:reporte_ubicacion' %}">
+                    <i class="fas fa-users" style="width:20px;" aria-hidden="true"></i>
+                    <div>
+                        <span class="dd-title">Reporte por Ubicación</span>
+                        <span class="dd-desc">Ciudad/Fuera Ciudad</span>
+                    </div>
+                </a>
+
+                <a href="{% url 'informes:resumen_apagon' %}">
+                    <i class="fas fa-tachometer-alt" style="width:20px;" aria-hidden="true"></i>
+                    <div>
+                        <span class="dd-title">Reporte Apagón</span>
+                        <span class="dd-desc">Ctos con y sin servicio</span>
+                    </div>
+                </a>
+
+                <a href="{% url 'generacion:consumo_desc' %}">
+                    <i class="fas fa-bolt" style="width:20px;" aria-hidden="true"></i>
+                    <div>
+                        <span class="dd-title">Consumo por Desc</span>
+                        <span class="dd-desc">Circuitos 13kV/33kV</span>
+                    </div>
+                </a>
+
+            </div>
+        </li>
+
+        {# ── SWITCHING ── #}
+        <li>
+            <button type="button" onclick="toggleMenu(this)" aria-haspopup="true" aria-expanded="false">
+                <div class="icon-box"><i class="fas fa-file-invoice" aria-hidden="true"></i></div>
+                <span>Switching</span>
+                <i class="fas fa-chevron-down" style="font-size: 0.7rem; margin-left: 5px; opacity: 0.7;" aria-hidden="true"></i>
+            </button>
+            <div class="dropdown">
+
+                <a href="{% url 'switching:malla' %}">
+                    <i class="fas fa-tachometer-alt" style="width:20px;" aria-hidden="true"></i>
+                    <div>
+                        <span class="dd-title">Problemas de Malla</span>
+                        <span class="dd-desc">Operaciones</span>
+                    </div>
+                </a>
+
+            </div>
+        </li>
+
+    </ul>
+</nav>
+{% endif %}
+{% endif %}
+
+
+{# ═════════════════════════════════════════════════════════════════════════════ #}
+{# 10. CONTENEDOR PRINCIPAL (app-container) #}
+{# ═════════════════════════════════════════════════════════════════════════ #}
+{% if user.is_authenticated or user.is_staff or user.is_superuser %}
+<div class="app-container">
+
+    {# ── SIDEBAR (drawer lateral) ────────────────────────────────────────── #}
+    <aside class="sidebar" id="sidebar" aria-label="Menú principal">
+
+        {# ── HEADER "HERO ELECTRIC" ── #}
+        <div class="sidebar-header-wave">
+            <div class="wave-bg"></div>
+            <div class="wave-bg wave-bg-2"></div>
+
+            <a href="{% url 'dashboard:home' %}" class="wave-content">
+                <img src="{% static 'img/logo.png' %}" alt="UNE" class="wave-logo" width="44" height="44">
+                <div class="wave-text">
+                    <h2>Holguín</h2>
+                    <small style="font-size: 0.7rem; opacity: 0.8;"> Empresa Eléctrica</small>
+                </div>
+            </a>
+
+            <button class="close-sidebar-btn wave-close" type="button" onclick="toggleSidebar()"
+                    aria-label="Cerrar menú lateral">
+                <i class="fas fa-times" aria-hidden="true"></i>
+            </button>
+        </div>
+
+        {# Línea decorativa inferior del hero #}
+        <div class="hero-bottom-line"></div>
+
+        <nav class="sidebar-menu">
+
+            {# ── PÁGINA PRINCIPAL / DASHBOARD ── #}
+            <a href="{% url 'dashboard:home' %}"
+               onclick="showLoader('Accediendo a la Página Principal...')"
+               class="menu-item {% if request.resolver_match.url_name == 'home' %}active{% endif %}">
+                <i class="fas fa-home" aria-hidden="true"></i>
+                <span>Página Principal</span>
+            </a>
+
+            {# Aviso para cuentas de solo lectura #}
+            {% if solo_ver %}
+            <div class="menu-info-visualizador"
+                 style="margin: 10px 16px; padding: 12px 14px;
+                        background: linear-gradient(135deg, #eff6ff, #dbeafe);
+                        border-left: 4px solid #2563eb; border-radius: 10px;
+                        font-size: 12px; color: #1e40af;">
+                <i class="fas fa-eye" aria-hidden="true"></i>
+                <strong style="display:block; margin-top:4px;">Modo Visualizador</strong>
+                <span style="opacity: .8; font-size: 11px;">
+                    Solo tienes acceso al Dashboard. Contacta al administrador si necesitas más permisos.
+                </span>
+            </div>
+            {% endif %}
+
+            {# ── ENLACE AL SISTEMA HEREDADO ASP (iframe del wrapper legacy) ── #}
+            <a href="{% url 'legacy:legacy_iframe_wrapper' %}?target=/legacy_asp/index.asp"
+               class="menu-item"
+               onclick="showLoader('Cargando sistema heredado ASP...')">
+                <i class="fas fa-file-code" aria-hidden="true"></i>
+                <span>Sistema Clásico ASP</span>
+                <small class="badge badge-warning ms-1" style="font-size:9px;">Legacy</small>
+            </a>
+
+
+            {% if ver_apagon %}
+            {# ════════════════════════════════════════════════════════════════ #}
+            {# MÓDULO: GESTIÓN DE INTERRUPCIONES (APAGÓN) #}
+            {# ════════════════════════════════════════════════════════════════ #}
+            <div class="menu-section">
+                <div class="menu-header" onclick="toggleSubmenu(this, event)" role="button" tabindex="0"
+                     aria-expanded="false">
+                    <i class="fas fa-power-off" style="color: #dc2626;" aria-hidden="true"></i>
+                    <span>Gestión de Interrupciones</span>
+                    <small class="badge badge-danger ms-1 animate-pulse" style="font-size:9px;">En Proceso</small>
+                    <i class="fas fa-chevron-down arrow" aria-hidden="true"></i>
+                </div>
+
+                <ul class="submenu">
+
+                    {# Monitor principal #}
+                    <li>
+                        <a href="{% url 'apagon:home' %}"
+                           class="submenu-item {% if request.resolver_match.namespace == 'apagon' and request.resolver_match.url_name == 'home' %}active{% endif %}"
+                           onclick="showLoader('Accediendo al Monitor de Apagones...')">
+                            <i class="fas fa-chart-line" aria-hidden="true"></i>
+                            <span>Modulo Apagon</span>
+                            <small class="text-muted">Dashboard Principal</small>
+                        </a>
+                    </li>
+
+                    {# Tabla detallada #}
+                    <li>
+                        <a href="{% url 'apagon:tabla' %}"
+                           class="submenu-item {% if request.resolver_match.namespace == 'apagon' and request.resolver_match.url_name == 'tabla' %}active{% endif %}"
+                           onclick="showLoader('Cargando tabla de afectaciones...')">
+                            <i class="fas fa-list-alt" aria-hidden="true"></i>
+                            <span>Ver Tabla Completa</span>
+                            <small class="text-muted">Listado de Afectaciones</small>
+                        </a>
+                    </li>
+
+                    <li class="submenu-divider"><i class="fas fa-database" aria-hidden="true"></i>Manipulaciones</li>
+
+                    {# Bloques de manipulación #}
+                    <li>
+                        <a href="{% url 'apagon:bloques' %}"
+                           class="submenu-item {% if request.resolver_match.url_name == 'bloques' %}active{% endif %}"
+                           onclick="showLoader('Cargando Bloques...')">
+                            <i class="fas fa-cubes" aria-hidden="true"></i>
+                            <span>Bloques de Manipulación</span>
+                        </a>
+                    </li>
+
+                    {# Manipulaciones #}
+                    <li>
+                        <a href="{% url 'apagon:manipulaciones' %}"
+                           class="submenu-item {% if request.resolver_match.url_name == 'manipulaciones' %}active{% endif %}"
+                           onclick="showLoader('Cargando Manipulaciones...')">
+                            <i class="fas fa-tools" aria-hidden="true"></i>
+                            <span>Manipulaciones</span>
+                        </a>
+                    </li>
+
+                    <li class="submenu-divider"><i class="fas fa-database" aria-hidden="true"></i>Afectaciones</li>
+
+                    {# Vista vinculada #}
+                    <li>
+                        <a href="{% url 'apagon:vinculados' %}"
+                           class="submenu-item {% if request.resolver_match.url_name == 'vinculados' %}active{% endif %}"
+                           onclick="showLoader('Cargando datos vinculados...')">
+                            <i class="fas fa-link" aria-hidden="true"></i>
+                            <span>Circuitos General</span>
+                            <small class="text-muted">Tiempo Real</small>
+                        </a>
+                    </li>
+
+                    {% if user.is_authenticated %}
+                    {% if user.username == 'parrainfante' or user.username == 'root' or user.username == 'carlosl' %}
+                    {# Reportes específicos: restringido por nombre de usuario #}
+                    {# (TODO: migrar a permiso/grupo de Django) #}
+                    <li class="submenu-divider"><i class="fas fa-list-ol" aria-hidden="true"></i>Reportes Específicos</li>
+
+                    <li>
+                        <a href="{% url 'apagon:circuitos_abiertos' %}"
+                           class="submenu-item"
+                           onclick="showLoader('Cargando Circuitos Abiertos...')">
+                            <i class="fas fa-exclamation-circle" style="color:#dc3545;" aria-hidden="true"></i>
+                            <span>Circuitos Abiertos</span>
+                            <small class="text-muted">Tiempo Continuo</small>
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="{% url 'apagon:circuitos_cerrados' %}"
+                           class="submenu-item"
+                           onclick="showLoader('Cargando Circuitos Cerrados...')">
+                            <i class="fas fa-check-circle" style="color:#28a745;" aria-hidden="true"></i>
+                            <span>Circuitos Cerrados</span>
+                            <small class="text-muted">Cierres por DESC</small>
+                        </a>
+                    </li>
+                    {% endif %}
+                    {% endif %}
+
+                </ul>
+            </div>
+            {% endif %}
+
+
+            {% if ver_informes %}
+            {# ════════════════════════════════════════════════════════════════ #}
+            {# MÓDULO: INFORMES OPERATIVOS #}
+            {# ════════════════════════════════════════════════════════════════ #}
+            <div class="menu-section">
+                <div class="menu-header" onclick="toggleSubmenu(this, event)" role="button" tabindex="0"
+                     aria-expanded="false">
+                    <i class="fas fa-file-invoice" aria-hidden="true"></i> <span>Informes Operativos</span>
+                    <i class="fas fa-chevron-down arrow" aria-hidden="true"></i>
+                </div>
+                <ul class="submenu">
+
+                    {# Cuadro de mando #}
+                    <li>
+                        <a href="{% url 'informes:cuadro_mando' %}"
+                           class="submenu-item"
+                           onclick="showLoader('Cargando Cuadro de Mando...')">
+                            <i class="fas fa-bolt" aria-hidden="true"></i>
+                            <span>Cuadro de mando</span>
+                            <small class="text-muted">Informe</small>
+                        </a>
+                    </li>
+
+                    {# Tiempo continuo circuitos 13 #}
+                    <li>
+                        <a href="{% url 'informes:tiempo_continua_13' %}"
+                           class="submenu-item"
+                           onclick="showLoader('Cargando Tiempo Continua...')">
+                            <i class="fas fa-history" aria-hidden="true"></i>
+                            <span>Tiempo Continuo Ctos 13</span>
+                            <small class="text-muted">Apertura/Cierre</small>
+                        </a>
+                    </li>
+
+                    {# Parte Consejo de Dirección #}
+                    <li>
+                        <a href="{% url 'informes:parte_cd' %}"
+                           class="submenu-item"
+                           onclick="showLoader('Cargando Parte CD...')">
+                            <i class="fas fa-history" aria-hidden="true"></i>
+                            <span>Parte Consejo Dirección</span>
+                            <small class="text-muted">Parte diario</small>
+                        </a>
+                    </li>
+
+                    {# Tiempo de afectación y servicio #}
+                    <li>
+                        <a href="{% url 'informes:tiempo_afectacion_servicio' %}"
+                           class="submenu-item"
+                           onclick="showLoader('Cargando Parte CD...')">
+                            <i class="fas fa-history" aria-hidden="true"></i>
+                            <span>Tiempo de afectacion y servicio</span>
+                            <small class="text-muted">Parte diario</small>
+                        </a>
+                    </li>
+
+                    {% if user.is_authenticated %}
+                    {% if user.username == 'parrainfante' or user.username == 'root' or user.username == 'carlosl' %}
+                    {# Circuitos por bloques (restringido) #}
+                    <li>
+                        <a href="{% url 'apagon:ctos_por_bloques' %}"
+                           class="submenu-item"
+                           onclick="showLoader('Cargando Circuitos Por Bloques...')">
+                            <i class="fas fa-check-circle" style="color:#28a745;" aria-hidden="true"></i>
+                            <span>Ctos por Bloques</span>
+                            <small class="text-muted">Cierres por DESC</small>
+                        </a>
+                    </li>
+
+                    {# Circuitos 13 (restringido) #}
+                    <li>
+                        <a href="{% url 'informes:circuitos13' %}"
+                           class="submenu-item"
+                           onclick="showLoader('Cargando Informe Circuitos 13...')">
+                            <i class="fas fa-bolt" aria-hidden="true"></i>
+                            <span>Circuitos 13</span>
+                            <small class="text-muted">Lista Maestra</small>
+                        </a>
+                    </li>
+                    {% endif %}
+                    {% endif %}
+
+                </ul>
+            </div>
+            {% endif %}
+
+
+            {% if ver_informes %}
+            {# ════════════════════════════════════════════════════════════════ #}
+            {# MÓDULO: REPORTES ANALÍTICOS #}
+            {# ════════════════════════════════════════════════════════════════ #}
+            <div class="menu-section">
+                <div class="menu-header" onclick="toggleSubmenu(this, event)" role="button" tabindex="0"
+                     aria-expanded="false">
+                    <i class="fas fa-file-invoice" aria-hidden="true"></i> <span>Reportes Analíticos</span>
+                    <i class="fas fa-chevron-down arrow" aria-hidden="true"></i>
+                </div>
+                <ul class="submenu">
+
+                    {# Abiertos vs cerrados #}
+                    <li>
+                        <a href="{% url 'apagon:reporte_comparativo' %}"
+                           class="submenu-item"
+                           onclick="showLoader('Cargando Reporte Comparativo...')">
+                            <i class="fas fa-columns" aria-hidden="true"></i>
+                            <span>Reporte Comparativo</span>
+                            <small class="text-muted">Ctos (Abiertos vs Cerrados)</small>
+                        </a>
+                    </li>
+
+                    {# Por ubicación #}
+                    <li>
+                        <a href="{% url 'apagon:reporte_ubicacion' %}"
+                           class="submenu-item"
+                           onclick="showLoader('Cargando Reporte por Ubicación...')">
+                            <i class="fas fa-city" aria-hidden="true"></i>
+                            <span>Reporte Comparativo</span>
+                            <small class="text-muted">Ctos (Ciudad VS Fuera Ciudad)</small>
+                        </a>
+                    </li>
+
+                    {# Resumen apagón #}
+                    <li>
+                        <a href="{% url 'informes:resumen_apagon' %}"
+                           class="submenu-item"
+                           onclick="showLoader('Cargando Resumen Apagon...')">
+                            <i class="fas fa-bolt" aria-hidden="true"></i>
+                            <span>Reporte Apagon</span>
+                            <small class="text-muted">Ctos con y sin servicio</small>
+                        </a>
+                    </li>
+
+                </ul>
+            </div>
+            {% endif %}
+
+
+            {% if ver_legacy %}
+            {% if user.can_edit %}
+            {# ════════════════════════════════════════════════════════════════ #}
+            {# MÓDULO: SISTEMAS ANTERIORES (LEGACY) #}
+            {# Datos de SIGEDE/WebSigere (titan) y diagnósticos de conexión. #}
+            {# ════════════════════════════════════════════════════════════════ #}
+            <div class="menu-section">
+                <div class="menu-header" onclick="toggleSubmenu(this, event)" role="button" tabindex="0"
+                     aria-expanded="false">
+                    <i class="fas fa-history" aria-hidden="true"></i> <span>Sistemas Anteriores (Legacy)</span>
+                    <i class="fas fa-chevron-down arrow" aria-hidden="true"></i>
+                </div>
+                <ul class="submenu">
+
+                    {# Panel principal #}
+                    <li class="submenu-divider">
+                        <i class="fas fa-info-circle" aria-hidden="true"></i> Panel Principal
+                    </li>
+                    <li>
+                        <a href="{% url 'legacy:home' %}"
+                           class="submenu-item legacy-link"
+                           onclick="showLoader('Cargando módulo heredado...')">
+                            <i class="fas fa-tachometer-alt" aria-hidden="true"></i>
+                            <span>Dashboard Legacy</span>
+                            <small class="badge-success">Disponible</small>
+                        </a>
+                    </li>
+
+                    {# Base sigere (titan) #}
+                    <li class="submenu-divider">
+                        <i class="fas fa-database" aria-hidden="true"></i> SIGEDE (titan)
+                        <small class="badge-success">✓ Conectado</small>
+                    </li>
+
+                    {# Causas y subcausas #}
+                    <li>
+                        <a href="{% url 'legacy:causas_110' %}"
+                           class="submenu-item legacy-link"
+                           onclick="showLoader('Cargando Causas y SubCausas...')">
+                            <i class="fas fa-exclamation-triangle" aria-hidden="true"></i>
+                            <span>Causas / SubCausas</span>
+                            <small class="text-muted">Tabla: Causas + SubCausas</small>
+                        </a>
+                    </li>
+
+                    {# TIU (tiempo de interrupción) #}
+                    <li>
+                        <a href="{% url 'dashboard:detalle-tiu-mensual' %}?mes={{ info_dia.mes }}"
+                           class="submenu-item legacy-link"
+                           onclick="showLoader('Cargando datos TIU...')">
+                            <i class="fas fa-clock" aria-hidden="true"></i>
+                            <span>TIU (Tiempos Interrupción)</span>
+                            <small class="text-muted">Tabla: TResumenTIU</small>
+                        </a>
+                    </li>
+
+                    {# Datos CMG #}
+                    <li>
+                        <a href="{% url 'legacy:cmg_datos' %}"
+                           class="submenu-item legacy-link"
+                           onclick="showLoader('Cargando datos CMG...')">
+                            <i class="fas fa-chart-line" aria-hidden="true"></i>
+                            <span>Datos CMG</span>
+                            <small class="text-muted">Tabla: FuncionamientoLinea_cmg</small>
+                        </a>
+                    </li>
+
+                    {# Base websigere (titan) #}
+                    <li class="submenu-divider">
+                        <i class="fas fa-globe" aria-hidden="true"></i> WebSigere (titan)
+                        <small class="badge-success">✓ Conectado</small>
+                    </li>
+
+                    {# Estado de generación #}
+                    <li>
+                        <a href="{% url 'legacy:gen_estado' %}"
+                           class="submenu-item legacy-link"
+                           onclick="showLoader('Cargando estado de generación...')">
+                            <i class="fas fa-bolt" aria-hidden="true"></i>
+                            <span>Estado Generación</span>
+                            <small class="text-muted">Vista: HO_MetrosParaGeneracion</small>
+                        </a>
+                    </li>
+
+                    {# Servidores externos no accesibles (informativo) #}
+                    <li class="submenu-divider">
+                        <i class="fas fa-unlink" aria-hidden="true"></i> Servidores Externos
+                        <small class="badge-warning">Sin acceso desde esta red</small>
+                    </li>
+
+                    {# Despacho (no accesible) #}
+                    <li>
+                        <a href="{% url 'legacy:despacho' %}"
+                           class="submenu-item legacy-link disabled"
+                           onclick="showLoader('Verificando conexión a Despacho...')">
+                            <i class="fas fa-broadcast-tower" aria-hidden="true"></i>
+                            <span>Despacho (pegaso)</span>
+                            <small class="badge-danger">No accesible</small>
+                        </a>
+                    </li>
+
+                    {# SIGERH RRHH (no accesible) #}
+                    <li>
+                        <a href="{% url 'legacy:sigerh' %}"
+                           class="submenu-item legacy-link disabled"
+                           onclick="showLoader('Verificando conexión a SIGERH...')">
+                            <i class="fas fa-users" aria-hidden="true"></i>
+                            <span>Recursos Humanos</span>
+                            <small class="badge-danger">No accesible</small>
+                        </a>
+                    </li>
+
+                    {# Herramientas de diagnóstico #}
+                    <li class="submenu-divider">
+                        <i class="fas fa-tools" aria-hidden="true"></i> Herramientas
+                    </li>
+
+                    {# Estado de conexiones #}
+                    <li>
+                        <a href="{% url 'legacy:db_status' %}"
+                           class="submenu-item legacy-link"
+                           onclick="showLoader('Verificando conexiones a bases de datos...')">
+                            <i class="fas fa-network-wired" aria-hidden="true"></i>
+                            <span>Estado de Conexiones BD</span>
+                            <small class="text-muted">Diagnóstico de redes</small>
+                        </a>
+                    </li>
+
+                    {# Código ASP original (solo lectura, pestaña nueva) #}
+                    <li>
+                        <a href="{% url 'legacy:asp_redirect' path='index.asp' %}"
+                           class="submenu-item legacy-link"
+                           onclick="showLoader('Abriendo archivo ASP original...')"
+                           target="_blank" rel="noopener noreferrer">
+                            <i class="fas fa-file-code" aria-hidden="true"></i>
+                            <span>Código ASP Original</span>
+                            <small class="text-muted">Solo lectura</small>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+            {% endif %}
+            {% endif %}
+
+
+            {% if ver_informes %}
+            {# ════════════════════════════════════════════════════════════════ #}
+            {# MÓDULO: ACCIONES SIGERE #}
+            {# ════════════════════════════════════════════════════════════════ #}
+            <div class="menu-section">
+                <div class="menu-header" onclick="toggleSubmenu(this, event)" role="button" tabindex="0"
+                     aria-expanded="false">
+                    <i class="fas fa-random" aria-hidden="true"></i>
+                    <span>Acciones SIGERE</span>
+                    <i class="fas fa-chevron-down arrow" aria-hidden="true"></i>
+                </div>
+                <ul class="submenu">
+
+                    <li>
+                        <a href="{% url 'accionesigere:mensuales' %}" class="submenu-item">
+                            <i class="fas fa-server" aria-hidden="true"></i>
+                            <span>01- Acciones Mensuales</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'accionesigere:diarias' %}" class="submenu-item">
+                            <i class="fas fa-server" aria-hidden="true"></i>
+                            <span>02- Acciones Diarias</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'accionesigere:anuales' %}" class="submenu-item">
+                            <i class="fas fa-server" aria-hidden="true"></i>
+                            <span>03- Acciones Anuales</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'accionesigere:anuales_modulo' %}" class="submenu-item">
+                            <i class="fas fa-server" aria-hidden="true"></i>
+                            <span>04- Acciones Anuales por Modulo</span>
+                        </a>
+                    </li>
+
+                </ul>
+            </div>
+            {% endif %}
+
+
+            {% if ver_afectaciones %}
+            {# ════════════════════════════════════════════════════════════════ #}
+            {# MÓDULO: AFECTACIONES ELÉCTRICAS #}
+            {# ════════════════════════════════════════════════════════════════ #}
+            <div class="menu-section">
+                <div class="menu-header" onclick="toggleSubmenu(this, event)" role="button" tabindex="0"
+                     aria-expanded="false">
+                    <i class="fas fa-bolt" style="color: #f59e0b;" aria-hidden="true"></i>
+                    <span>Afectaciones Eléctricas</span>
+                    <i class="fas fa-chevron-down arrow" aria-hidden="true"></i>
+                </div>
+                <ul class="submenu">
+
+                    {# Alumbrado público #}
+                    <li class="submenu-divider"><i class="fas fa-lightbulb" aria-hidden="true"></i>Alumbrado</li>
+                    <li>
+                        <a href="{% url 'afectaciones:alumbrado_publico' %}"
+                           class="submenu-item {% if request.resolver_match.url_name == 'alumbrado_publico' %}active{% endif %}"
+                           onclick="showLoader('Cargando Alumbrado Público...')">
+                            <i class="fas fa-lightbulb" aria-hidden="true"></i>
+                            <span>Alumbrado Público</span>
+                            <small class="text-muted">Resumen.</small>
+                        </a>
+                    </li>
+
+                    {# Planificadas #}
+                    <li class="submenu-divider"><i class="fas fa-calendar-alt" aria-hidden="true"></i>Planificadas</li>
+                    <li>
+                        <a href="{% url 'afectaciones:planificadas' %}"
+                           class="submenu-item {% if request.resolver_match.url_name == 'planificadas' %}active{% endif %}"
+                           onclick="showLoader('Cargando Afectaciones Planificadas...')">
+                            <i class="fas fa-calendar-check" aria-hidden="true"></i>
+                            <span>Afectaciones Planificadas</span>
+                            <small class="text-muted">Cortes programados</small>
+                        </a>
+                    </li>
+
+                    {# Transformadores dañados #}
+                    <li class="submenu-divider"><i class="fas fa-exclamation-triangle" aria-hidden="true"></i>Dañados</li>
+                    <li>
+                        <a href="{% url 'afectaciones:transformadores_danados' %}"
+                           class="submenu-item {% if request.resolver_match.url_name == 'transformadores_danados' %}active{% endif %}"
+                           onclick="showLoader('Cargando Transformadores Dañados...')">
+                            <i class="fas fa-exclamation-triangle" aria-hidden="true"></i>
+                            <span>Transformadores Dañados</span>
+                            <small class="text-muted">Estado.</small>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+            {% endif %}
+
+
+            {% if ver_informes %}
+            {# ════════════════════════════════════════════════════════════════ #}
+            {# MÓDULO: ANÁLISIS ENERGÉTICO Y CAPACITORES #}
+            {# Balances provinciales, plan vs real y bancos de capacitores. #}
+            {# ════════════════════════════════════════════════════════════════ #}
+            <div class="menu-section">
+                <div class="menu-header" onclick="toggleSubmenu(this, event)" role="button" tabindex="0"
+                     aria-expanded="false">
+                    <i class="fas fa-chart-bar" aria-hidden="true"></i> <span>Análisis Energético</span>
+                    <i class="fas fa-chevron-down arrow" aria-hidden="true"></i>
+                </div>
+                <ul class="submenu">
+
+                    {# Resumen provincial: acumulado #}
+                    <li class="submenu-divider">
+                        <i class="fas fa-table" aria-hidden="true"></i> Resumen Provincial
+                    </li>
+                    <li>
+                        <a href="{% url 'dashboard:detalle-balances-acumulado' %}"
+                           class="submenu-item"
+                           onclick="showLoader('Cargando Acumulado...')">
+                            <i class="fas fa-chart-line" aria-hidden="true"></i>
+                            <span>Acumulado del Año</span>
+                            <small class="text-muted">Resumen Anual por Unidades</small>
+                        </a>
+                    </li>
+
+                    {# Año móvil #}
+                    <li class="submenu-divider">
+                        <i class="fas fa-calendar-alt" aria-hidden="true"></i> Año Móvil
+                    </li>
+                    <li>
+                        <a href="{% url 'dashboard:detalle-balances-movil' %}"
+                           class="submenu-item">
+                            <i class="fas fa-car" aria-hidden="true"></i>
+                            <span>Año Móvil</span>
+                            <small class="text-muted">Resumen por Unidades</small>
+                        </a>
+                    </li>
+
+                    {# Energía mensual #}
+                    <li class="submenu-divider">
+                        <i class="fas fa-chart-pie" aria-hidden="true"></i> Energía Mensual
+                    </li>
+                    <li>
+                        <a href="{% url 'dashboard:detalle-balances-energia' %}"
+                           class="submenu-item"
+                           onclick="showLoader('Cargando Energía Mensual...')">
+                            <i class="fas fa-bolt" aria-hidden="true"></i>
+                            <span>Energía Mensual</span>
+                            <small class="text-muted">Objetivos Mensuales</small>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'dashboard:detalle-balances-energia-resumen' %}"
+                           class="submenu-item">
+                            <i class="fas fa-table" aria-hidden="true"></i>
+                            <span>Desglose Energía</span>
+                            <small class="text-muted">Desglose Provincial</small>
+                        </a>
+                    </li>
+
+                    {# Comparativo #}
+                    <li class="submenu-divider">
+                        <i class="fas fa-exchange-alt" aria-hidden="true"></i> Comparativo
+                    </li>
+                    <li>
+                        <a href="{% url 'dashboard:detalle-balances-mensual' %}"
+                           class="submenu-item">
+                            <i class="fas fa-chart-bar" aria-hidden="true"></i>
+                            <span>Balance Comparativo</span>
+                            <small class="text-muted">5 Años por Unidades</small>
+                        </a>
+                    </li>
+
+                    {# Plan vs real #}
+                    <li class="submenu-divider">
+                        <i class="fas fa-percentage" aria-hidden="true"></i> Plan vs Real
+                    </li>
+                    <li>
+                        <a href="{% url 'dashboard:detalle-balance-plan' %}"
+                           class="submenu-item"
+                           onclick="showLoader('Cargando Plan...')">
+                            <i class="fas fa-chart-line" aria-hidden="true"></i>
+                            <span>Cumplimiento Plan</span>
+                            <small class="text-muted">Plan vs Real de Pérdidas</small>
+                        </a>
+                    </li>
+
+                    {# Fronteras de transferencia #}
+                    <li class="submenu-divider">
+                        <i class="fas fa-exchange-alt" aria-hidden="true"></i> Por Fuentes
+                    </li>
+                    <li>
+                        <a href="{% url 'dashboard:detalle-balances-fronteras' %}"
+                           class="submenu-item"
+                           onclick="showLoader('Cargando Fronteras...')">
+                            <i class="fas fa-exchange-alt" aria-hidden="true"></i>
+                            <span>Fronteras de Transferencia</span>
+                            <small class="text-muted">Puntos Fronteras de Transferencia</small>
+                        </a>
+                    </li>
+
+                    {# Capacitores #}
+                    <li class="submenu-divider">
+                        <i class="fas fa-battery-full" aria-hidden="true"></i> Capacitores
+                    </li>
+                    <li>
+                        <a href="{% url 'dashboard:detalle-capacitores-buscar' %}"
+                           class="submenu-item"
+                           onclick="showLoader('Buscando Capacitores...')">
+                            <i class="fas fa-search" aria-hidden="true"></i>
+                            <span>Buscar Capacitores</span>
+                            <small class="text-muted">Busca bancos de capacitores</small>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'dashboard:detalle-capacitores-resumen' %}"
+                           class="submenu-item"
+                           onclick="showLoader('Cargando Resumen...')">
+                            <i class="fas fa-list-alt" aria-hidden="true"></i>
+                            <span>Resumen Provincial</span>
+                            <small class="text-muted">Total Bancos Instalados</small>
+                        </a>
+                    </li>
+
+                </ul>
+            </div>
+            {% endif %}
+
+
+            {% if ver_bancos %}
+            {# ════════════════════════════════════════════════════════════════ #}
+            {# MÓDULO: BANCOS DE TRANSFORMADORES #}
+            {# ════════════════════════════════════════════════════════════════ #}
+            <div class="menu-section">
+                <div class="menu-header" onclick="toggleSubmenu(this, event)" role="button" tabindex="0"
+                     aria-expanded="false">
+                    <i class="fas fa-bolt" style="color: #f59e0b;" aria-hidden="true"></i>
+                    <span>Bancos de Transformadores</span>
+                    <i class="fas fa-chevron-down arrow" aria-hidden="true"></i>
+                </div>
+                <ul class="submenu">
+
+                    {# ── INICIO ── #}
+                    <li class="submenu-divider"><i class="fas fa-home" aria-hidden="true"></i> Inicio</li>
+                    <li>
+                        <a href="{% url 'bancos:home' %}" class="submenu-item {% if request.resolver_match.url_name == 'home' %}active{% endif %}" onclick="showLoader('Cargando Dashboard...')">
+                            <i class="fas fa-tachometer-alt" aria-hidden="true"></i>
+                            <span>Dashboard</span>
+                            <small class="text-muted">Panel Principal</small>
+                        </a>
+                    </li>
+
+                    {# ── BÚSQUEDA E INVENTARIO ── #}
+                    <li class="submenu-divider"><i class="fas fa-search" aria-hidden="true"></i> Búsqueda e Inventario</li>
+                    <li>
+                        <a href="{% url 'bancos:buscar' %}" class="submenu-item {% if request.resolver_match.url_name == 'buscar' %}active{% endif %}" onclick="showLoader('Cargando Búsqueda...')">
+                            <i class="fas fa-search" aria-hidden="true"></i>
+                            <span>Buscar Bancos</span>
+                            <small class="text-muted">Búsqueda Avanzada</small>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'bancos:inventario' %}" class="submenu-item {% if request.resolver_match.url_name == 'inventario' %}active{% endif %}" onclick="showLoader('Cargando Inventario...')">
+                            <i class="fas fa-list" aria-hidden="true"></i>
+                            <span>Inventario Transformadores</span>
+                            <small class="text-muted">Listado Maestro</small>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'bancos:inventario_voltaje' %}" class="submenu-item {% if request.resolver_match.url_name == 'inventario_voltaje' %}active{% endif %}" onclick="showLoader('Cargando Inventario Voltaje...')">
+                            <i class="fas fa-bolt" aria-hidden="true"></i>
+                            <span>Inventario por Voltaje</span>
+                            <small class="text-muted">4kV / 13kV / 33kV</small>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'bancos:resumen_bancos' %}" class="submenu-item {% if request.resolver_match.url_name == 'resumen_bancos' %}active{% endif %}" onclick="showLoader('Cargando Resumen...')">
+                            <i class="fas fa-chart-bar" aria-hidden="true"></i>
+                            <span>Resumen KVA</span>
+                            <small class="text-muted">Totales por Banco</small>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'bancos:resumen_voltaje' %}" class="submenu-item {% if request.resolver_match.url_name == 'resumen_voltaje' %}active{% endif %}" onclick="showLoader('Cargando Resumen Voltaje...')">
+                            <i class="fas fa-chart-pie" aria-hidden="true"></i>
+                            <span>Resumen por Voltaje</span>
+                            <small class="text-muted">Desglose por Tensión</small>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'bancos:detalle_banco' %}" class="submenu-item {% if request.resolver_match.url_name == 'detalle_banco' %}active{% endif %}" onclick="showLoader('Cargando Detalle...')">
+                            <i class="fas fa-search-plus" aria-hidden="true"></i>
+                            <span>Detalle Banco</span>
+                            <small class="text-muted">Ficha Técnica</small>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'bancos:bajantes' %}" class="submenu-item {% if request.resolver_match.url_name == 'bajantes' %}active{% endif %}" onclick="showLoader('Cargando Bajantes...')">
+                            <i class="fas fa-arrow-down" aria-hidden="true"></i>
+                            <span>Bajantes Primarios</span>
+                            <small class="text-muted">Pararrayos/Drop Out</small>
+                        </a>
+                    </li>
+
+                    {# ── MANTENIMIENTOS ── #}
+                    <li class="submenu-divider"><i class="fas fa-tools" aria-hidden="true"></i> Mantenimientos</li>
+                    <li>
+                        <a href="{% url 'bancos:resumen_mtto' %}" class="submenu-item {% if request.resolver_match.url_name == 'resumen_mtto' %}active{% endif %}" onclick="showLoader('Cargando Resumen Mtto...')">
+                            <i class="fas fa-chart-line" aria-hidden="true"></i>
+                            <span>Resumen Mantenimientos</span>
+                            <small class="text-muted">Plan vs Real</small>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'bancos:listado_mtto' %}" class="submenu-item {% if request.resolver_match.url_name == 'listado_mtto' %}active{% endif %}" onclick="showLoader('Cargando Listado Mtto...')">
+                            <i class="fas fa-list-alt" aria-hidden="true"></i>
+                            <span>Listado Mantenimientos</span>
+                            <small class="text-muted">Por Banco</small>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'bancos:mtto_circuitos' %}" class="submenu-item {% if request.resolver_match.url_name == 'mtto_circuitos' %}active{% endif %}" onclick="showLoader('Cargando Mtto Circuitos...')">
+                            <i class="fas fa-project-diagram" aria-hidden="true"></i>
+                            <span>Mtto por Circuitos</span>
+                            <small class="text-muted">Histórico Anual</small>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'bancos:mtto_bancos' %}" class="submenu-item {% if request.resolver_match.url_name == 'mtto_bancos' %}active{% endif %}" onclick="showLoader('Cargando Mtto Bancos...')">
+                            <i class="fas fa-car-battery" aria-hidden="true"></i>
+                            <span>Mtto por Bancos</span>
+                            <small class="text-muted">Histórico Anual</small>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'bancos:mtto_averias' %}" class="submenu-item {% if request.resolver_match.url_name == 'mtto_averias' %}active{% endif %}" onclick="showLoader('Cargando Mtto Averías...')">
+                            <i class="fas fa-wrench" aria-hidden="true"></i>
+                            <span>Mtto con Averías</span>
+                            <small class="text-muted">Interrupciones</small>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'bancos:ingreso_revision' %}" class="submenu-item {% if request.resolver_match.url_name == 'ingreso_revision' %}active{% endif %}" onclick="showLoader('Cargando Formulario...')">
+                            <i class="fas fa-edit" aria-hidden="true"></i>
+                            <span>Ingreso Revisión</span>
+                            <small class="text-muted">Formulario</small>
+                        </a>
+                    </li>
+
+                    {# ── DISPAROS Y AVERÍAS ── #}
+                    <li class="submenu-divider"><i class="fas fa-bolt" aria-hidden="true"></i> Disparos y Averías</li>
+                    <li>
+                        <a href="{% url 'bancos:resumen_disparos' %}" class="submenu-item {% if request.resolver_match.url_name == 'resumen_disparos' %}active{% endif %}" onclick="showLoader('Cargando Resumen Disparos...')">
+                            <i class="fas fa-chart-line" aria-hidden="true"></i>
+                            <span>Resumen Disparos</span>
+                            <small class="text-muted">Estadísticas</small>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'bancos:listado_disparos' %}" class="submenu-item {% if request.resolver_match.url_name == 'listado_disparos' %}active{% endif %}" onclick="showLoader('Cargando Listado Disparos...')">
+                            <i class="fas fa-list" aria-hidden="true"></i>
+                            <span>Listado Disparos</span>
+                            <small class="text-muted">Detalle Completo</small>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'bancos:listado_remodelados' %}" class="submenu-item {% if request.resolver_match.url_name == 'listado_remodelados' %}active{% endif %}" onclick="showLoader('Cargando Remodelados...')">
+                            <i class="fas fa-sync" aria-hidden="true"></i>
+                            <span>Bancos Remodelados</span>
+                            <small class="text-muted">Certificados</small>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'bancos:interrupciones_anuales' %}" class="submenu-item {% if request.resolver_match.url_name == 'interrupciones_anuales' %}active{% endif %}" onclick="showLoader('Cargando Interrupciones Anuales...')">
+                            <i class="fas fa-calendar-alt" aria-hidden="true"></i>
+                            <span>Interrupciones Anuales</span>
+                            <small class="text-muted">Histórico Mensual</small>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'bancos:interrupciones_anuales_listado' %}" class="submenu-item {% if request.resolver_match.url_name == 'interrupciones_anuales_listado' %}active{% endif %}" onclick="showLoader('Cargando Listado Anual...')">
+                            <i class="fas fa-list-ol" aria-hidden="true"></i>
+                            <span>Listado Anual</span>
+                            <small class="text-muted">Detalle Completo</small>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'bancos:informe_diario' %}" class="submenu-item {% if request.resolver_match.url_name == 'informe_diario' %}active{% endif %}" onclick="showLoader('Cargando Informe Diario...')">
+                            <i class="fas fa-file-alt" aria-hidden="true"></i>
+                            <span>Informe Diario</span>
+                            <small class="text-muted">Averías del Día</small>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'bancos:desconectivos' %}" class="submenu-item {% if request.resolver_match.url_name == 'desconectivos' %}active{% endif %}" onclick="showLoader('Cargando Desconectivos...')">
+                            <i class="fas fa-plug" aria-hidden="true"></i>
+                            <span>Desconectivos</span>
+                            <small class="text-muted">Interruptores/Reclosers</small>
+                        </a>
+                    </li>
+
+                    {# ── CLIENTES Y SIGECO ── #}
+                    <li class="submenu-divider"><i class="fas fa-users" aria-hidden="true"></i> Clientes y SIGECO</li>
+                    <li>
+                        <a href="{% url 'bancos:resumen_sigeco' %}" class="submenu-item {% if request.resolver_match.url_name == 'resumen_sigeco' %}active{% endif %}" onclick="showLoader('Cargando Resumen SIGECO...')">
+                            <i class="fas fa-chart-pie" aria-hidden="true"></i>
+                            <span>Resumen SIGECO</span>
+                            <small class="text-muted">Bancos Declarados</small>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'bancos:bancos_clientes' %}" class="submenu-item {% if request.resolver_match.url_name == 'bancos_clientes' %}active{% endif %}" onclick="showLoader('Cargando Clientes Banco...')">
+                            <i class="fas fa-users" aria-hidden="true"></i>
+                            <span>Clientes por Banco</span>
+                            <small class="text-muted">Capacidad Instalada</small>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'bancos:bancos_mal_sigeco' %}" class="submenu-item {% if request.resolver_match.url_name == 'bancos_mal_sigeco' %}active{% endif %}" onclick="showLoader('Cargando Mal SIGECO...')">
+                            <i class="fas fa-exclamation-triangle" aria-hidden="true"></i>
+                            <span>Clientes Mal SIGECO</span>
+                            <small class="text-muted">Inconsistencias</small>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'bancos:bancos_obe' %}" class="submenu-item {% if request.resolver_match.url_name == 'bancos_obe' %}active{% endif %}" onclick="showLoader('Cargando OBE...')">
+                            <i class="fas fa-exchange-alt" aria-hidden="true"></i>
+                            <span>Clientes OBE Diferente</span>
+                            <small class="text-muted">OBE vs Banco</small>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'bancos:bancos_falta_clientes' %}" class="submenu-item {% if request.resolver_match.url_name == 'bancos_falta_clientes' %}active{% endif %}" onclick="showLoader('Cargando Falta Clientes...')">
+                            <i class="fas fa-user-minus" aria-hidden="true"></i>
+                            <span>Bancos sin Clientes</span>
+                            <small class="text-muted">Falta Asignación</small>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'bancos:bancos_nuevos' %}" class="submenu-item {% if request.resolver_match.url_name == 'bancos_nuevos' %}active{% endif %}" onclick="showLoader('Cargando Bancos Nuevos...')">
+                            <i class="fas fa-plus-circle" aria-hidden="true"></i>
+                            <span>Bancos Nuevos</span>
+                            <small class="text-muted">Recién Instalados</small>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'bancos:clientes_cambiados' %}" class="submenu-item {% if request.resolver_match.url_name == 'clientes_cambiados' %}active{% endif %}" onclick="showLoader('Cargando Clientes Cambiados...')">
+                            <i class="fas fa-exchange-alt" aria-hidden="true"></i>
+                            <span>Clientes Cambiados</span>
+                            <small class="text-muted">Por OBE</small>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'bancos:clientes_cambiados_personal' %}" class="submenu-item {% if request.resolver_match.url_name == 'clientes_cambiados_personal' %}active{% endif %}" onclick="showLoader('Cargando Personal...')">
+                            <i class="fas fa-user-edit" aria-hidden="true"></i>
+                            <span>Cambio por Usuario</span>
+                            <small class="text-muted">Histórico Mensual</small>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'bancos:clientes_cambiados_listado' %}" class="submenu-item {% if request.resolver_match.url_name == 'clientes_cambiados_listado' %}active{% endif %}" onclick="showLoader('Cargando Listado...')">
+                            <i class="fas fa-list" aria-hidden="true"></i>
+                            <span>Listado Cambios</span>
+                            <small class="text-muted">Detalle Completo</small>
+                        </a>
+                    </li>
+
+                    {# ── PROBLEMAS ── #}
+                    <li class="submenu-divider"><i class="fas fa-exclamation-triangle" aria-hidden="true"></i> Problemas</li>
+                    <li>
+                        <a href="{% url 'bancos:problemas_bancos' %}" class="submenu-item {% if request.resolver_match.url_name == 'problemas_bancos' %}active{% endif %}" onclick="showLoader('Cargando Problemas Bancos...')">
+                            <i class="fas fa-car-battery" aria-hidden="true"></i>
+                            <span>Problemas en Bancos</span>
+                            <small class="text-muted">Inconsistencias</small>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'bancos:problemas_transf' %}" class="submenu-item {% if request.resolver_match.url_name == 'problemas_transf' %}active{% endif %}" onclick="showLoader('Cargando Problemas Transf...')">
+                            <i class="fas fa-microchip" aria-hidden="true"></i>
+                            <span>Problemas Transformadores</span>
+                            <small class="text-muted">Datos Erróneos</small>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'bancos:problemas_drop' %}" class="submenu-item {% if request.resolver_match.url_name == 'problemas_drop' %}active{% endif %}" onclick="showLoader('Cargando Problemas Drop...')">
+                            <i class="fas fa-plug" aria-hidden="true"></i>
+                            <span>Problemas Drop Out</span>
+                            <small class="text-muted">Portafusibles</small>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'bancos:problemas_pararrayo' %}" class="submenu-item {% if request.resolver_match.url_name == 'problemas_pararrayo' %}active{% endif %}" onclick="showLoader('Cargando Problemas Pararrayo...')">
+                            <i class="fas fa-bolt" aria-hidden="true"></i>
+                            <span>Problemas Pararrayos</span>
+                            <small class="text-muted">Datos Erróneos</small>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'bancos:inconformidades' %}" class="submenu-item {% if request.resolver_match.url_name == 'inconformidades' %}active{% endif %}" onclick="showLoader('Cargando Inconformidades...')">
+                            <i class="fas fa-exclamation-triangle" aria-hidden="true"></i>
+                            <span>Inconformidades</span>
+                            <small class="text-muted">Quejas Alumbrado</small>
+                        </a>
+                    </li>
+
+                </ul>
+            </div>
+            {% endif %}
+
+
+            {% if ver_demanda %}
+            {# ════════════════════════════════════════════════════════════════ #}
+            {# MÓDULO: DEMANDA #}
+            {# ════════════════════════════════════════════════════════════════ #}
+            <div class="menu-section">
+                <div class="menu-header" onclick="toggleSubmenu(this, event)" role="button" tabindex="0"
+                     aria-expanded="false">
+                    <i class="fas fa-random" aria-hidden="true"></i>
+                    <span>Demanda</span>
+                    <i class="fas fa-chevron-down arrow" aria-hidden="true"></i>
+                </div>
+                <ul class="submenu">
+
+                    <li>
+                        <a href="{% url 'demanda:horaria' %}" class="submenu-item">
+                            <i class="fas fa-server" aria-hidden="true"></i>
+                            <span>01- Demanda Horaria</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'demanda:municipios' %}" class="submenu-item">
+                            <i class="fas fa-server" aria-hidden="true"></i>
+                            <span>02- Demanda por Municipios</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'demanda:pronos' %}" class="submenu-item">
+                            <i class="fas fa-server" aria-hidden="true"></i>
+                            <span>03- Demanda Pronos</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'demanda:real' %}" class="submenu-item">
+                            <i class="fas fa-server" aria-hidden="true"></i>
+                            <span>04- Demanda Real</span>
+                        </a>
+                    </li>
+
+                </ul>
+            </div>
+            {% endif %}
+
+
+            {% if ver_desconectivos %}
+            {# ════════════════════════════════════════════════════════════════ #}
+            {# MÓDULO: DESCONECTIVOS #}
+            {# ════════════════════════════════════════════════════════════════ #}
+            <div class="menu-section">
+                <div class="menu-header" onclick="toggleSubmenu(this, event)" role="button" tabindex="0"
+                     aria-expanded="false">
+                    <i class="fas fa-toggle-on" style="color: #7c3aed;" aria-hidden="true"></i>
+                    <span>Desconectivos</span>
+                    <small class="badge badge-success ms-1" style="font-size:9px;">Nuevo</small>
+                    <i class="fas fa-chevron-down arrow" aria-hidden="true"></i>
+                </div>
+                <ul class="submenu">
+
+                    {# ── DASHBOARD ── #}
+                    <li class="submenu-divider"><i class="fas fa-home" aria-hidden="true"></i> Inicio</li>
+                    <li>
+                        <a href="{% url 'desconectivos:home' %}"
+                           class="submenu-item {% if request.resolver_match.namespace == 'desconectivos' and request.resolver_match.url_name == 'home' %}active{% endif %}"
+                           onclick="showLoader('Cargando Desconectivos...')">
+                            <i class="fas fa-tachometer-alt" aria-hidden="true"></i>
+                            <span>Dashboard</span>
+                            <small class="text-muted">Panel Principal</small>
+                        </a>
+                    </li>
+
+                    {# ── REPORTES Y RESÚMENES ── #}
+                    <li class="submenu-divider"><i class="fas fa-chart-pie" aria-hidden="true"></i> Reportes</li>
+                    <li>
+                        <a href="{% url 'desconectivos:resumen' %}"
+                           class="submenu-item {% if request.resolver_match.url_name == 'resumen' %}active{% endif %}"
+                           onclick="showLoader('Cargando Resumen de Desconectivos...')">
+                            <i class="fas fa-chart-bar" aria-hidden="true"></i>
+                            <span>Resumen</span>
+                            <small class="text-muted">Por tipo de instalación</small>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'desconectivos:reporte_disparos' %}"
+                           class="submenu-item {% if request.resolver_match.url_name == 'reporte_disparos' %}active{% endif %}"
+                           onclick="showLoader('Cargando Reporte de Disparos...')">
+                            <i class="fas fa-bolt" style="color: #dc2626;" aria-hidden="true"></i>
+                            <span>Reporte de Disparos</span>
+                            <small class="text-muted">Índice y lecturas</small>
+                        </a>
+                    </li>
+
+                    {# ── BÚSQUEDA Y LISTADOS ── #}
+                    <li class="submenu-divider"><i class="fas fa-search" aria-hidden="true"></i> Búsqueda</li>
+                    <li>
+                        <a href="{% url 'desconectivos:buscar' %}"
+                           class="submenu-item {% if request.resolver_match.url_name == 'buscar' %}active{% endif %}"
+                           onclick="showLoader('Cargando Búsqueda de Desconectivos...')">
+                            <i class="fas fa-search" aria-hidden="true"></i>
+                            <span>Buscar Desconectivos</span>
+                            <small class="text-muted">Con múltiples filtros</small>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'desconectivos:ho_buscar' %}"
+                           class="submenu-item {% if request.resolver_match.url_name == 'ho_buscar' %}active{% endif %}"
+                           onclick="showLoader('Cargando Búsqueda HO...')">
+                            <i class="fas fa-search-plus" aria-hidden="true"></i>
+                            <span>Buscar (HO)</span>
+                            <small class="text-muted">Versión alternativa</small>
+                        </a>
+                    </li>
+
+                    {# ── MEDICIONES DE TIERRA ── #}
+                    <li class="submenu-divider"><i class="fas fa-wave-square" aria-hidden="true"></i> Mediciones</li>
+                    <li>
+                        <a href="{% url 'desconectivos:mediciones_tierra' %}"
+                           class="submenu-item {% if request.resolver_match.url_name == 'mediciones_tierra' %}active{% endif %}"
+                           onclick="showLoader('Cargando Mediciones de Tierra...')">
+                            <i class="fas fa-wave-square" style="color: #f59e0b;" aria-hidden="true"></i>
+                            <span>Mediciones de Tierra</span>
+                            <small class="text-muted">Caducidad</small>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'desconectivos:entrada_medicion_tierra' %}"
+                           class="submenu-item {% if request.resolver_match.url_name == 'entrada_medicion_tierra' %}active{% endif %}"
+                           onclick="showLoader('Cargando Entrada de Medición...')">
+                            <i class="fas fa-plus-circle" aria-hidden="true"></i>
+                            <span>Entrar Medición</span>
+                            <small class="text-muted">Nueva medición</small>
+                        </a>
+                    </li>
+
+                    {# ── HISTÓRICO Y LECTURAS (solo autorizados) ── #}
+                    {% if user.is_admin or user.username == 'parrainfante' or user.username == 'root' or user.username == 'carlosl' %}
+                    <li class="submenu-divider"><i class="fas fa-history" aria-hidden="true"></i> Históricos</li>
+                    <li>
+                        <a href="{% url 'desconectivos:entrada_lectura' %}"
+                           class="submenu-item {% if request.resolver_match.url_name == 'entrada_lectura' %}active{% endif %}"
+                           onclick="showLoader('Cargando Entrada de Lectura...')">
+                            <i class="fas fa-edit" aria-hidden="true"></i>
+                            <span>Entrada de Lectura</span>
+                            <small class="text-muted">Nueva lectura interruptor</small>
+                        </a>
+                    </li>
+                    {% endif %}
+
+                </ul>
+            </div>
+            {% endif %}
+
+
+            {% if ver_funcionamiento %}
+            {# ════════════════════════════════════════════════════════════════ #}
+            {# MÓDULO: FUNCIONAMIENTO DE LÍNEA #}
+            {# ════════════════════════════════════════════════════════════════ #}
+            <div class="menu-section">
+                <div class="menu-header" onclick="toggleSubmenu(this, event)" role="button" tabindex="0"
+                     aria-expanded="false">
+                    <i class="fas fa-wave-square" style="color: #7c3aed;" aria-hidden="true"></i>
+                    <span>Funcionamiento de Línea</span>
+                    <small class="badge badge-success ms-1" style="font-size:9px;">Nuevo</small>
+                    <i class="fas fa-chevron-down arrow" aria-hidden="true"></i>
+                </div>
+                <ul class="submenu">
+
+                    {# ── DASHBOARD ── #}
+                    <li class="submenu-divider"><i class="fas fa-home" aria-hidden="true"></i> Inicio</li>
+                    <li>
+                        <a href="{% url 'funcionamientolinea:home' %}"
+                           class="submenu-item {% if request.resolver_match.namespace == 'funcionamientolinea' and request.resolver_match.url_name == 'home' %}active{% endif %}"
+                           onclick="showLoader('Cargando Funcionamiento de Línea...')">
+                            <i class="fas fa-tachometer-alt" aria-hidden="true"></i>
+                            <span>Dashboard</span>
+                            <small class="text-muted">Panel Principal</small>
+                        </a>
+                    </li>
+
+                    {# ── REPORTES POR CAUSAS ── #}
+                    <li class="submenu-divider"><i class="fas fa-chart-pie" aria-hidden="true"></i> Reportes por Causas</li>
+                    <li>
+                        <a href="{% url 'funcionamientolinea:causas' %}"
+                           class="submenu-item {% if request.resolver_match.url_name == 'causas' %}active{% endif %}"
+                           onclick="showLoader('Cargando Interrupciones por Causas...')">
+                            <i class="fas fa-exclamation-triangle" aria-hidden="true"></i>
+                            <span>Interrupciones por Causas</span>
+                            <small class="text-muted">220/110/33 KV + Subest.</small>
+                        </a>
+                    </li>
+
+                    {# ── REPORTES TEMPORALES ── #}
+                    <li class="submenu-divider"><i class="fas fa-calendar-alt" aria-hidden="true"></i> Reportes Temporales</li>
+                    <li>
+                        <a href="{% url 'funcionamientolinea:mensual' %}"
+                           class="submenu-item {% if request.resolver_match.url_name == 'mensual' %}active{% endif %}"
+                           onclick="showLoader('Cargando Interrupciones Mensuales...')">
+                            <i class="fas fa-calendar" aria-hidden="true"></i>
+                            <span>Interrupciones Mensuales</span>
+                            <small class="text-muted">Por Instalaciones</small>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'funcionamientolinea:acumulado' %}"
+                           class="submenu-item {% if request.resolver_match.url_name == 'acumulado' %}active{% endif %}"
+                           onclick="showLoader('Cargando Interrupciones Acumuladas...')">
+                            <i class="fas fa-chart-line" aria-hidden="true"></i>
+                            <span>Interrupciones Acumuladas</span>
+                            <small class="text-muted">Acumulado hasta el mes</small>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'funcionamientolinea:diario' %}"
+                           class="submenu-item {% if request.resolver_match.url_name == 'diario' %}active{% endif %}"
+                           onclick="showLoader('Cargando Interrupciones Diarias...')">
+                            <i class="fas fa-calendar-day" aria-hidden="true"></i>
+                            <span>Interrupciones Diarias</span>
+                            <small class="text-muted">Detalle día por día</small>
+                        </a>
+                    </li>
+
+                    {# ── LISTADOS Y CONSULTAS ── #}
+                    <li class="submenu-divider"><i class="fas fa-list" aria-hidden="true"></i> Listados y Consultas</li>
+                    <li>
+                        <a href="{% url 'funcionamientolinea:listado_averias' %}"
+                           class="submenu-item {% if request.resolver_match.url_name == 'listado_averias' %}active{% endif %}"
+                           onclick="showLoader('Cargando Listado de Averías...')">
+                            <i class="fas fa-search" aria-hidden="true"></i>
+                            <span>Listado de Averías</span>
+                            <small class="text-muted">Búsqueda con filtros</small>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'funcionamientolinea:informacion' %}"
+                           class="submenu-item {% if request.resolver_match.url_name == 'informacion' %}active{% endif %}"
+                           onclick="showLoader('Cargando Información FL...')">
+                            <i class="fas fa-info-circle" aria-hidden="true"></i>
+                            <span>Información del FL</span>
+                            <small class="text-muted">Detalle completo</small>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'funcionamientolinea:por_municipio' %}"
+                           class="submenu-item {% if request.resolver_match.url_name == 'por_municipio' %}active{% endif %}"
+                           onclick="showLoader('Cargando por Municipios...')">
+                            <i class="fas fa-city" aria-hidden="true"></i>
+                            <span>Por Municipios</span>
+                            <small class="text-muted">Subtrans/Transmisión</small>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'funcionamientolinea:por_circuito' %}"
+                           class="submenu-item {% if request.resolver_match.url_name == 'por_circuito' %}active{% endif %}"
+                           onclick="showLoader('Cargando por Circuitos...')">
+                            <i class="fas fa-project-diagram" aria-hidden="true"></i>
+                            <span>Por Circuitos</span>
+                            <small class="text-muted">220/110/33 KV</small>
+                        </a>
+                    </li>
+
+                    {# ── HO TRANSMISIÓN ── #}
+                    <li class="submenu-divider"><i class="fas fa-broadcast-tower" aria-hidden="true"></i> HO Transmisión</li>
+                    <li>
+                        <a href="{% url 'funcionamientolinea:ho_transmision' %}"
+                           class="submenu-item {% if request.resolver_match.url_name == 'ho_transmision' %}active{% endif %}"
+                           onclick="showLoader('Cargando HO Transmisión...')">
+                            <i class="fas fa-tower-broadcast" aria-hidden="true"></i>
+                            <span>HO Transmisión</span>
+                            <small class="text-muted">Desde Switching</small>
+                        </a>
+                    </li>
+
+                    {# ── GESTIÓN DE DATOS (solo administradores) ── #}
+                    {% if user.is_admin or user.username == 'parrainfante' or user.username == 'root' or user.username == 'carlosl' %}
+                    <li class="submenu-divider"><i class="fas fa-edit" aria-hidden="true"></i> Gestión de Datos</li>
+                    <li>
+                        <a href="{% url 'funcionamientolinea:entrada_datos' %}"
+                           class="submenu-item {% if request.resolver_match.url_name == 'entrada_datos' %}active{% endif %}"
+                           onclick="showLoader('Cargando Entrada de Datos...')">
+                            <i class="fas fa-plus-circle" aria-hidden="true"></i>
+                            <span>Entrada de Datos</span>
+                            <small class="text-muted">Registrar eventos</small>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'funcionamientolinea:arreglar_datos' %}"
+                           class="submenu-item {% if request.resolver_match.url_name == 'arreglar_datos' %}active{% endif %}"
+                           onclick="showLoader('Cargando Arreglar Datos...')">
+                            <i class="fas fa-tools" aria-hidden="true"></i>
+                            <span>Arreglar Datos</span>
+                            <small class="text-muted">Modificar registros</small>
+                        </a>
+                    </li>
+                    {% endif %}
+
+                </ul>
+            </div>
+            {% endif %}
+
+
+            {% if ver_generacion %}
+            {# ════════════════════════════════════════════════════════════════ #}
+            {# MÓDULO: GENERACIÓN #}
+            {# ════════════════════════════════════════════════════════════════ #}
+            <div class="menu-section">
+                <div class="menu-header" onclick="toggleSubmenu(this, event)" role="button" tabindex="0"
+                     aria-expanded="false">
+                    <i class="fas fa-bolt" style="color: #f59e0b;" aria-hidden="true"></i>
+                    <span>Generación</span>
+                    <small class="badge badge-success ms-1" style="font-size:9px;">Nuevo</small>
+                    <i class="fas fa-chevron-down arrow" aria-hidden="true"></i>
+                </div>
+                <ul class="submenu">
+
+                    {# ── INICIO ── #}
+                    <li class="submenu-divider"><i class="fas fa-chart-area" aria-hidden="true"></i> Home</li>
+                    <li>
+                        <a href="{% url 'generacion:home' %}"
+                           class="submenu-item {% if request.resolver_match.url_name == 'home' %}active{% endif %}"
+                           onclick="showLoader('Cargando Consumo de Desconectivos...')">
+                            <i class="fas fa-bolt" aria-hidden="true"></i>
+                            <span>Generación</span>
+                            <small class="text-muted">Dashboard</small>
+                        </a>
+                    </li>
+
+                    {# ── CONSUMO ── #}
+                    <li class="submenu-divider"><i class="fas fa-chart-area" aria-hidden="true"></i> Consumo</li>
+                    <li>
+                        <a href="{% url 'generacion:consumo_desc' %}"
+                           class="submenu-item {% if request.resolver_match.url_name == 'consumo_desc' %}active{% endif %}"
+                           onclick="showLoader('Cargando Consumo de Desconectivos...')">
+                            <i class="fas fa-bolt" aria-hidden="true"></i>
+                            <span>Consumo de Desc</span>
+                            <small class="text-muted">Circuitos 13kV/33kV</small>
+                        </a>
+                    </li>
+
+                    {# ── ESTADO EN TIEMPO REAL ── #}
+                    <li class="submenu-divider"><i class="fas fa-chart-line" aria-hidden="true"></i> Estado en Tiempo Real</li>
+                    <li>
+                        <a href="{% url 'generacion:estado' %}"
+                           class="submenu-item {% if request.resolver_match.url_name == 'estado' %}active{% endif %}"
+                           onclick="showLoader('Cargando Estado Generación...')">
+                            <i class="fas fa-bolt" aria-hidden="true"></i>
+                            <span>Estado Generación</span>
+                            <small class="text-muted">MW por Emplazamiento</small>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'generacion:estado_gee' %}"
+                           class="submenu-item {% if request.resolver_match.url_name == 'estado_gee' %}active{% endif %}"
+                           onclick="showLoader('Cargando Estado GEE...')">
+                            <i class="fas fa-solar-panel" aria-hidden="true"></i>
+                            <span>Generación GEE</span>
+                            <small class="text-muted">Emergente</small>
+                        </a>
+                    </li>
+
+                    {# ── ESTADO DE MÁQUINAS ── #}
+                    <li class="submenu-divider"><i class="fas fa-cogs" aria-hidden="true"></i> Estado de Máquinas</li>
+                    <li>
+                        <a href="{% url 'generacion:maquinas' %}"
+                           class="submenu-item {% if request.resolver_match.url_name == 'maquinas' %}active{% endif %}"
+                           onclick="showLoader('Cargando Estado Máquinas...')">
+                            <i class="fas fa-cogs" aria-hidden="true"></i>
+                            <span>Estado Máquinas</span>
+                            <small class="text-muted">Detalle por filtro</small>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'generacion:maquinas_gee' %}"
+                           class="submenu-item {% if request.resolver_match.url_name == 'maquinas_gee' %}active{% endif %}"
+                           onclick="showLoader('Cargando Estado Máquinas GEE...')">
+                            <i class="fas fa-fan" aria-hidden="true"></i>
+                            <span>Máquinas GEE</span>
+                            <small class="text-muted">Emergentes</small>
+                        </a>
+                    </li>
+
+                    {# ── EVENTOS HISTÓRICOS ── #}
+                    <li class="submenu-divider"><i class="fas fa-list-alt" aria-hidden="true"></i> Eventos Históricos</li>
+                    <li>
+                        <a href="{% url 'generacion:eventos' %}"
+                           class="submenu-item {% if request.resolver_match.url_name == 'eventos' %}active{% endif %}"
+                           onclick="showLoader('Cargando Eventos...')">
+                            <i class="fas fa-list-alt" aria-hidden="true"></i>
+                            <span>Eventos Máquinas</span>
+                            <small class="text-muted">Averías y Mtto</small>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'generacion:eventos_gee' %}"
+                           class="submenu-item {% if request.resolver_match.url_name == 'eventos_gee' %}active{% endif %}"
+                           onclick="showLoader('Cargando Eventos GEE...')">
+                            <i class="fas fa-clipboard-list" aria-hidden="true"></i>
+                            <span>Eventos GEE</span>
+                            <small class="text-muted">Emergentes</small>
+                        </a>
+                    </li>
+
+                    {# ── INFORMES HISTÓRICOS ── #}
+                    <li class="submenu-divider"><i class="fas fa-history" aria-hidden="true"></i> Informes Históricos</li>
+                    <li>
+                        <a href="{% url 'generacion:historica' %}"
+                           class="submenu-item {% if request.resolver_match.url_name == 'historica' %}active{% endif %}"
+                           onclick="showLoader('Cargando Generación Histórica...')">
+                            <i class="fas fa-history" aria-hidden="true"></i>
+                            <span>Generación Histórica</span>
+                            <small class="text-muted">MW Sincronizados</small>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'generacion:historica_eventos' %}"
+                           class="submenu-item {% if request.resolver_match.url_name == 'historica_eventos' %}active{% endif %}"
+                           onclick="showLoader('Cargando Órdenes de Recorrido...')">
+                            <i class="fas fa-route" aria-hidden="true"></i>
+                            <span>Órdenes de Recorrido</span>
+                            <small class="text-muted">Historia Eventos</small>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+            {% endif %}
+
+
+            {% if ver_clientes %}
+            {# ════════════════════════════════════════════════════════════════ #}
+            {# MÓDULO: GESTIÓN DE CLIENTES #}
+            {# ════════════════════════════════════════════════════════════════ #}
+            <div class="menu-section">
+                <div class="menu-header" onclick="toggleSubmenu(this, event)" role="button" tabindex="0"
+                     aria-expanded="false">
+                    <i class="fas fa-users" style="color: #059669;" aria-hidden="true"></i>
+                    <span>Gestión de Clientes</span>
+                    <i class="fas fa-chevron-down arrow" aria-hidden="true"></i>
+                </div>
+                <ul class="submenu">
+
+                    {# Interruptores con clientes #}
+                    <li>
+                        <a href="{% url 'clientes:interruptores_clientes' %}"
+                           class="submenu-item {% if request.resolver_match.url_name == 'interruptores_clientes' %}active{% endif %}"
+                           onclick="showLoader('Cargando Interruptores...')">
+                            <i class="fas fa-plug" aria-hidden="true"></i>
+                            <span>Interruptores con Clientes</span>
+                            <small class="text-muted">13kV y 33kV con clientes reales</small>
+                        </a>
+                    </li>
+
+                    {# Búsqueda #}
+                    <li>
+                        <a href="{% url 'clientes:buscar' %}"
+                           class="submenu-item {% if request.resolver_match.url_name == 'buscar' %}active{% endif %}"
+                           onclick="showLoader('Cargando Búsqueda de Clientes...')">
+                            <i class="fas fa-search" aria-hidden="true"></i>
+                            <span>Búsqueda de Clientes</span>
+                            <small class="text-muted">Búsqueda detallada por filtros</small>
+                        </a>
+                    </li>
+
+                    {# Comparación #}
+                    <li>
+                        <a href="{% url 'clientes:tiu_sigeco' %}"
+                           class="submenu-item {% if request.resolver_match.url_name == 'tiu_sigeco' %}active{% endif %}"
+                           onclick="showLoader('Cargando Comparación TIU vs SIGECO...')">
+                            <i class="fas fa-exchange-alt" aria-hidden="true"></i>
+                            <span>Comparación TIU vs SIGECO</span>
+                            <small class="text-muted">Conciliación de datos</small>
+                        </a>
+                    </li>
+
+                    {# Inicio #}
+                    <li>
+                        <a href="{% url 'clientes:home' %}"
+                           class="submenu-item {% if request.resolver_match.url_name == 'home' %}active{% endif %}"
+                           onclick="showLoader('Cargando Inicio de Clientes...')">
+                            <i class="fas fa-home" aria-hidden="true"></i>
+                            <span>Inicio del Módulo</span>
+                            <small class="text-muted">Dashboard principal</small>
+                        </a>
+                    </li>
+
+                    {# Por circuito #}
+                    <li>
+                        <a href="{% url 'clientes:circuito_banco' %}"
+                           class="submenu-item {% if request.resolver_match.url_name == 'circuito_banco' %}active{% endif %}"
+                           onclick="showLoader('Cargando por Circuito y Banco...')">
+                            <i class="fas fa-map-marked-alt" aria-hidden="true"></i>
+                            <span>Por Circuito y Banco</span>
+                            <small class="text-muted">Agrupación geográfica</small>
+                        </a>
+                    </li>
+
+                    {# Por lugar habitado #}
+                    <li>
+                        <a href="{% url 'clientes:lugar_habitado' %}"
+                           class="submenu-item {% if request.resolver_match.url_name == 'lugar_habitado' %}active{% endif %}"
+                           onclick="showLoader('Cargando por Lugar Habitado...')">
+                            <i class="fas fa-city" aria-hidden="true"></i>
+                            <span>Por Lugar Habitado</span>
+                            <small class="text-muted">Agrupación por barrio/pueblo</small>
+                        </a>
+                    </li>
+
+                    {# Resumen municipio #}
+                    <li>
+                        <a href="{% url 'clientes:resumen_municipio' %}"
+                           class="submenu-item {% if request.resolver_match.url_name == 'resumen_municipio' %}active{% endif %}"
+                           onclick="showLoader('Cargando Resumen por Municipio...')">
+                            <i class="fas fa-chart-bar" aria-hidden="true"></i>
+                            <span>Resumen por Municipio</span>
+                            <small class="text-muted">Comparativa SIGECO vs SIGERE</small>
+                        </a>
+                    </li>
+
+                    {# Resumen provincial #}
+                    <li>
+                        <a href="{% url 'clientes:resumen_provincial' %}"
+                           class="submenu-item {% if request.resolver_match.url_name == 'resumen_provincial' %}active{% endif %}"
+                           onclick="showLoader('Cargando Resumen Provincial...')">
+                            <i class="fas fa-globe" aria-hidden="true"></i>
+                            <span>Resumen Provincial</span>
+                            <small class="text-muted">Totales y diferencias provinciales</small>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+            {% endif %}
+
+
+            {% if ver_tiu %}
+            {# ════════════════════════════════════════════════════════════════ #}
+            {# MÓDULO: INDICADORES TIU #}
+            {# ════════════════════════════════════════════════════════════════ #}
+            <div class="menu-section">
+                <div class="menu-header" onclick="toggleSubmenu(this, event)" role="button" tabindex="0"
+                     aria-expanded="false">
+                    <i class="fas fa-bolt" aria-hidden="true"></i> <span>Indicadores TIU</span>
+                    <i class="fas fa-chevron-down arrow" aria-hidden="true"></i>
+                </div>
+                <ul class="submenu">
+
+                    <li>
+                        <a href="{% url 'tiu:causas_unidades' %}" class="submenu-item">
+                            <i class="fas fa-chart-pie" aria-hidden="true"></i> <span>01- Causas Unidades</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'tiu:causas_provincial' %}" class="submenu-item">
+                            <i class="fas fa-chart-pie" aria-hidden="true"></i> <span>02- Causas Provinciales</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'tiu:circuitos' %}" class="submenu-item">
+                            <i class="fas fa-calendar-day" aria-hidden="true"></i> <span>03- Circuitos</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'tiu:combustibles' %}" class="submenu-item">
+                            <i class="fas fa-calendar-day" aria-hidden="true"></i> <span>04- Combustibles</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'tiu:comparativo' %}" class="submenu-item">
+                            <i class="fas fa-calendar-day" aria-hidden="true"></i> <span>05- Comparativo</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'tiu:diario' %}" class="submenu-item">
+                            <i class="fas fa-calendar-day" aria-hidden="true"></i> <span>06- Diario</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'tiu:diario_listado' %}" class="submenu-item">
+                            <i class="fas fa-calendar-day" aria-hidden="true"></i> <span>07- Diario (Listado)</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'tiu:distribucion' %}" class="submenu-item">
+                            <i class="fas fa-calendar-day" aria-hidden="true"></i> <span>08- Distribucion</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'tiu:interrupciones' %}" class="submenu-item">
+                            <i class="fas fa-calendar-day" aria-hidden="true"></i> <span>09- Interrupciones</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'tiu:listado' %}" class="submenu-item">
+                            <i class="fas fa-calendar-day" aria-hidden="true"></i> <span>10- Listado General</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'tiu:listado_sw' %}" class="submenu-item">
+                            <i class="fas fa-calendar-day" aria-hidden="true"></i> <span>11- Listado SW</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'tiu:mantenimiento' %}" class="submenu-item">
+                            <i class="fas fa-calendar-day" aria-hidden="true"></i> <span>12- Mantenimiento</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'tiu:mayores' %}" class="submenu-item">
+                            <i class="fas fa-calendar-day" aria-hidden="true"></i> <span>13- Mayores</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'tiu:plan' %}" class="submenu-item">
+                            <i class="fas fa-list" aria-hidden="true"></i> <span>14- Plan</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'tiu:subsistema' %}" class="submenu-item">
+                            <i class="fas fa-list" aria-hidden="true"></i> <span>15- Subsistema</span>
+                        </a>
+                    </li>
+
+                </ul>
+            </div>
+            {% endif %}
+
+
+            {% if ver_mapa %}
+            {# ════════════════════════════════════════════════════════════════ #}
+            {# MÓDULO: MAPA SIGERE (GIS) #}
+            {# ════════════════════════════════════════════════════════════════ #}
+            <div class="menu-section">
+                <div class="menu-header" onclick="toggleSubmenu(this, event)" role="button" tabindex="0"
+                     aria-expanded="false">
+                    <i class="fas fa-map-marked-alt" aria-hidden="true"></i>
+                    <span>Mapa SIGERE (GIS)</span>
+                    <i class="fas fa-chevron-down arrow" aria-hidden="true"></i>
+                </div>
+                <ul class="submenu">
+                    <li>
+                        <a href="{% url 'mapa:home' %}"
+                           onclick="showLoader('Cargando Mapa Interactivo...')"
+                           class="submenu-item">
+                            <i class="fas fa-map" aria-hidden="true"></i>
+                            <span>Visión Provincial</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+            {% endif %}
+
+
+            {% if ver_informes %}
+            {# ════════════════════════════════════════════════════════════════ #}
+            {# MÓDULO: RED DE DISTRIBUCIÓN #}
+            {# ════════════════════════════════════════════════════════════════ #}
+            <div class="menu-section">
+                <div class="menu-header" onclick="toggleSubmenu(this, event)" role="button" tabindex="0"
+                     aria-expanded="false">
+                    <i class="fas fa-bolt" aria-hidden="true"></i> <span>Red de Distribución</span>
+                    <i class="fas fa-chevron-down arrow" aria-hidden="true"></i>
+                </div>
+                <ul class="submenu">
+
+                    {# Resumen provincial #}
+                    <li>
+                        <a href="{% url 'dashboard:detalle-circuitos' %}"
+                           class="submenu-item"
+                           onclick="showLoader('Cargando Resumen de Circuitos...')">
+                            <i class="fas fa-chart-pie" aria-hidden="true"></i>
+                            <span>Resumen Provincial</span>
+                            <small class="text-muted">Totales Generales</small>
+                        </a>
+                    </li>
+
+                    {# ── CIRCUITOS PRIORIZADOS (VIP) ── #}
+                    <li class="submenu-divider">
+                        <i class="fas fa-star" aria-hidden="true"></i> Priorizados (VIP)
+                    </li>
+                    <li>
+                        <a href="{% url 'dashboard:detalle-circuitos-priorizados' %}"
+                           class="submenu-item"
+                           onclick="showLoader('Cargando Circuitos Priorizados...')">
+                            <i class="fas fa-list-ol" aria-hidden="true"></i>
+                            <span>Listado Priorizados</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'dashboard:detalle-circuitos-priorizados-clientes' %}"
+                           class="submenu-item"
+                           onclick="showLoader('Cargando Clientes Priorizados...')">
+                            <i class="fas fa-users" aria-hidden="true"></i>
+                            <span>Clientes Priorizados</span>
+                        </a>
+                    </li>
+
+                    {# ── PÉRDIDAS ── #}
+                    <li class="submenu-divider">
+                        <i class="fas fa-chart-line" aria-hidden="true"></i> Pérdidas
+                    </li>
+                    <li>
+                        <a href="{% url 'dashboard:detalle-circuitos-perdidas' %}"
+                           class="submenu-item"
+                           onclick="showLoader('Cargando Pérdidas por Circuitos...')">
+                            <i class="fas fa-percentage" aria-hidden="true"></i>
+                            <span>Resumen Pérdidas</span>
+                            <small class="text-muted">Por Circuito Primario</small>
+                        </a>
+                    </li>
+
+                    {# ── DESGLOSE POR TENSIÓN ── #}
+                    <li class="submenu-divider">
+                        <i class="fas fa-bolt" aria-hidden="true"></i> Desglose por Tensión
+                    </li>
+
+                    {# 110 KV #}
+                    <li>
+                        <a href="{% url 'dashboard:detalle-circuitos-110kv' %}"
+                           class="submenu-item"
+                           onclick="showLoader('Cargando Circuitos 110KV...')">
+                            <i class="fas fa-bolt" aria-hidden="true"></i>
+                            <span>Transmisión (110 KV)</span>
+                        </a>
+                    </li>
+
+                    {# 33 KV #}
+                    <li>
+                        <a href="{% url 'dashboard:detalle-circuitos-33kv' %}"
+                           class="submenu-item"
+                           onclick="showLoader('Cargando Circuitos 33KV...')">
+                            <i class="fas fa-broadcast-tower" aria-hidden="true"></i>
+                            <span>Sub-Transmisión (33 KV)</span>
+                        </a>
+                    </li>
+
+                    {# Primarios #}
+                    <li>
+                        <a href="{% url 'dashboard:detalle-circuitos-primarios' %}"
+                           class="submenu-item"
+                           onclick="showLoader('Cargando Circuitos Primarios...')">
+                            <i class="fas fa-project-diagram" aria-hidden="true"></i>
+                            <span>Distribución Primaria</span>
+                        </a>
+                    </li>
+
+                    {# Secundarios #}
+                    <li>
+                        <a href="{% url 'dashboard:detalle-circuitos-secundarios' %}"
+                           class="submenu-item"
+                           onclick="showLoader('Cargando Circuitos Secundarios...')">
+                            <i class="fas fa-plug" aria-hidden="true"></i>
+                            <span>Distribución Secundaria</span>
+                        </a>
+                    </li>
+
+                </ul>
+            </div>
+            {% endif %}
+
+
+            {% if ver_switching %}
+            {# ════════════════════════════════════════════════════════════════ #}
+            {# MÓDULO: SWITCHING (OPERACIONES) #}
+            {# ════════════════════════════════════════════════════════════════ #}
+            <div class="menu-section">
+                <div class="menu-header" onclick="toggleSubmenu(this, event)" role="button" tabindex="0"
+                     aria-expanded="false">
+                    <i class="fas fa-random" aria-hidden="true"></i>
+                    <span>Switching (Operaciones)</span>
+                    <i class="fas fa-chevron-down arrow" aria-hidden="true"></i>
+                </div>
+                <ul class="submenu">
+                    <li>
+                        <a href="{% url 'switching:bancos' %}" class="submenu-item">
+                            <i class="fas fa-server" aria-hidden="true"></i>
+                            <span>Bancos Abiertos</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'switching:desconectivos' %}" class="submenu-item">
+                            <i class="fas fa-toggle-on" aria-hidden="true"></i>
+                            <span>Desconectivos Anormales</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'switching:listado' %}" class="submenu-item">
+                            <i class="fas fa-list" aria-hidden="true"></i>
+                            <span>Hoja Switching</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'switching:malla' %}" class="submenu-item">
+                            <i class="fas fa-project-diagram" aria-hidden="true"></i>
+                            <span>Problemas de Malla</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+            {% endif %}
+
+
+            {% if ver_administracion %}
+            {% if user.is_staff or user.is_admin or user.is_superuser %}
+            {# ════════════════════════════════════════════════════════════════ #}
+            {# MÓDULO: ADMINISTRACIÓN DEL SISTEMA (solo administradores) #}
+            {# ════════════════════════════════════════════════════════════════ #}
+            <div class="menu-section">
+                <div class="menu-header" onclick="toggleSubmenu(this, event)" role="button" tabindex="0"
+                     aria-expanded="false">
+                    <i class="fas fa-cogs" aria-hidden="true"></i> <span>Administración del Sistema</span>
+                    <i class="fas fa-chevron-down arrow" aria-hidden="true"></i>
+                </div>
+                <ul class="submenu">
+
+                    {# ── ADMINISTRACIÓN DE DATOS ── #}
+                    <li class="submenu-divider">
+                        <i class="fas fa-bolt" aria-hidden="true"></i> Administración de Datos
+                    </li>
+                    <li>
+                        <a href="{% url 'administracionweb:dashboard' %}" class="submenu-item">
+                            <i class="fas fa-tachometer-alt" aria-hidden="true"></i> Panel de Administración
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'administracionweb:bloques' %}" class="submenu-item">
+                            <i class="fas fa-cubes" aria-hidden="true"></i> Asignaciones de Bloques
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'administracionweb:circuitos' %}" class="submenu-item">
+                            <i class="fas fa-bolt" aria-hidden="true"></i> Circuitos
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'administracionweb:herencias' %}" class="submenu-item">
+                            <i class="fas fa-sitemap" aria-hidden="true"></i> Herencias de Circuitos
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'administracionweb:igualar_datos' %}" class="submenu-item">
+                            <i class="fas fa-sitemap" aria-hidden="true"></i> Igualar datos
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'administracionweb:municipios' %}" class="submenu-item">
+                            <i class="fas fa-map-marked-alt" aria-hidden="true"></i> Municipios
+                        </a>
+                    </li>
+
+                    {# ── ADMINISTRACIÓN DJANGO ── #}
+                    <li class="submenu-divider">
+                        <i class="fas fa-bolt" aria-hidden="true"></i> Administracion Django
+                    </li>
+                    <li class="dropdown-divider"></li>
+                    <li>
+                        <a href="{% url 'admin:index' %}" target="_blank" rel="noopener noreferrer" class="submenu-item">
+                            <i class="fas fa-users-cog" aria-hidden="true"></i> Admin Django (Usuarios)
+                        </a>
+                    </li>
+
+                    {# Gestión de usuarios y permisos #}
+                    <li>
+                        <a href="{% url 'administracionweb:usuarios_lista' %}" class="submenu-item">
+                            <i class="fas fa-user-shield" aria-hidden="true"></i> Usuarios y Permisos
+                        </a>
+                    </li>
+
+                    {# ── AUDITORÍA ── #}
+                    <li class="submenu-divider">
+                        <i class="fas fa-bolt" aria-hidden="true"></i> Auditoría
+                    </li>
+                    <li>
+                        <a href="{% url 'login:auditoria' %}" class="submenu-item">
+                            <i class="fas fa-history" aria-hidden="true"></i> Auditoría de Accesos
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'administracionweb:bloqueos' %}" class="submenu-item">
+                            <i class="fas fa-history" aria-hidden="true"></i> Usuarios y IPs Bloqueados
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'administracionweb:historial_auditoria' %}" class="submenu-item">
+                            <i class="fas fa-history" aria-hidden="true"></i> Control de cambios (BD)
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'administracionweb:eventos_seguridad' %}"
+                           class="submenu-item {% if request.resolver_match.url_name == 'eventos_seguridad' %}active{% endif %}">
+                            <i class="fas fa-shield-alt" aria-hidden="true"></i> Seguridad Frontal (Eventos)
+                            <small class="text-muted">Copia / DevTools / Impresión</small>
+                        </a>
+                    </li>
+
+                </ul>
+            </div>
+            {% endif %}
+            {% endif %}
+
+            {# ── MI CUENTA (siempre al final del menú) ── #}
+            <a href="{% url 'login:profile' %}" class="menu-item">
+                <i class="fas fa-user-circle" aria-hidden="true"></i> <span>Mi Cuenta</span>
+            </a>
+        </nav>
+
+        {# ── FOOTER DEL SIDEBAR (avatar con inicial + robot) ── #}
+        <div class="sidebar-user">
+            <div class="user-avatar">
+                <span class="avatar-letter">{{ user.nombre_completo.0|upper|default:user.username.0|upper }}</span>
+                <span class="avatar-robot" aria-hidden="true">🤖</span>
+            </div>
+            <div class="user-info-sidebar">
+                <div class="name">{{ user.display_name }}</div>
+                <div class="role">{{ user.cargo|default:user.get_role_display }}</div>
+            </div>
+            {# Cerrar sesión por POST: en Django 5 LogoutView solo acepta POST (GET eliminado). #}
+            <form method="post" action="{% url 'login:logout' %}" class="form-logout">
+                {% csrf_token %}
+                <button type="submit" class="logout-sidebar" title="Cerrar sesión"
+                        aria-label="Cerrar sesión"
+                        onclick="showLoader('Cerrando sesión...')">
+                    <i class="fas fa-sign-out-alt" aria-hidden="true"></i>
+                </button>
+            </form>
+        </div>
+    </aside>
+
+    {# ── OVERLAY: clic fuera cierra el sidebar ── #}
+    <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()" role="presentation"></div>
+
+    {# ── CONTENIDO PRINCIPAL ─────────────────────────────────────────────── #}
+    <div class="main-content">
+
+        {# ── TOP-BAR ─────────────────────────────────────────────────────── #}
+        <header class="top-bar">
+            <div class="top-bar-col left">
+
+                {# Logo → Página Principal #}
+                <a href="{% url 'dashboard:home' %}"
+                   onclick="showLoader('Accediendo a la Página Principal...')"
+                   title="Ir a la Página Principal"
+                   style="text-decoration: none; display: flex; align-items: center;">
+                    <img src="{% static 'img/logo.png' %}"
+                         alt="UNE - Ir a la Página Principal"
+                         class="top-logo" width="40" height="40">
+                </a>
+
+                {# Botón hamburguesa: abre/cierra el menú lateral #}
+                <button class="menu-toggle" type="button"
+                        onclick="toggleSidebar()"
+                        title="Abrir menú principal"
+                        aria-label="Menú de navegación">
+                    <i class="fas fa-bars" aria-hidden="true"></i>
+                </button>
+
+                {# Flecha: muestra/oculta el menú eléctrico superior #}
+                {% if ver_informes or user.is_staff or user.is_superuser %}
+                <div id="nav-toggle" onclick="toggleElectricMenu()" title="Mostrar/Ocultar menú rápido"
+                     role="button" tabindex="0" aria-label="Mostrar u ocultar el menú rápido">
+                    <i class="fas fa-chevron-down" aria-hidden="true"></i>
+                </div>
+                {% endif %}
+            </div>
+
+            {# ── COLUMNA DERECHA: PERFIL DE USUARIO ──────────────────────── #}
+            <div class="top-bar-col right">
+                <div class="user-profile-container">
+
+                    {# Botón que abre el dropdown #}
+                    <div class="user-profile-modern"
+                         id="userProfileBtn"
+                         onclick="toggleUserDropdown(event)"
+                         role="button"
+                         tabindex="0"
+                         aria-label="Menú de usuario"
+                         aria-haspopup="true"
+                         aria-expanded="false"
+                         onkeydown="handleUserDropdownKeydown(event)">
+
+                        {# Avatar con inicial + robot #}
+                        <div class="user-avatar" aria-hidden="true">
+                            <span class="avatar-letter">{{ user.nombre_completo.0|upper|default:user.username.0|upper }}</span>
+                            <span class="avatar-robot-small">🤖</span>
+                            <span class="status-indicator"
+                                  title="Usuario activo"
+                                  aria-label="Estado: Activo"></span>
+                        </div>
+
+                        {# Info del usuario (oculto en móvil) #}
+                        <div class="user-info">
+                            <span class="user-name">{{ user.display_name }}</span>
+                            <span class="user-role">{{ user.cargo|default:user.get_role_display }}</span>
+                        </div>
+
+                        <i class="fas fa-chevron-down dropdown-arrow" aria-hidden="true"></i>
+                    </div>
+
+                    {# ── DROPDOWN DE USUARIO ── #}
+                    <div class="user-dropdown-menu"
+                         id="userDropdownMenu"
+                         role="menu"
+                         aria-label="Opciones de usuario">
+
+                        {# Header con avatar grande #}
+                        <div class="dropdown-header">
+                            <div class="dropdown-avatar-large" aria-hidden="true">
+                                <span class="avatar-letter">{{ user.nombre_completo.0|upper|default:user.username.0|upper }}</span>
+                                <span class="avatar-robot">🤖</span>
+                            </div>
+                            <div class="dropdown-user-name">{{ user.display_name }}</div>
+                            <div class="dropdown-user-email">{{ user.email|default:"Sin correo" }}</div>
+                        </div>
+
+                        {# Opciones del menú #}
+                        <div class="dropdown-items">
+
+                            {# Abrir menú principal #}
+                            <a href="#"
+                               class="dropdown-item-custom"
+                               onclick="event.stopPropagation(); event.preventDefault(); openMenuFromDropdown();"
+                               role="menuitem"
+                               id="menuPrincipalBtn">
+                                <i class="fas fa-bars" aria-hidden="true"></i>
+                                <span>Menú Principal</span>
+                                <small class="dropdown-badge">NAVEGACIÓN</small>
+                            </a>
+
+                            {# Modo oscuro #}
+                            <a href="#"
+                               class="dropdown-item-custom"
+                               onclick="event.stopPropagation(); toggleGlobalDarkMode(); closeUserDropdown();"
+                               role="menuitem"
+                               id="darkModeMenuItem">
+                                <i class="fas fa-moon" id="icon-dark-mode-dropdown" aria-hidden="true"></i>
+                                <span>Modo Oscuro</span>
+                                <small class="dropdown-badge">VISUAL</small>
+                                <label class="toggle-switch" onclick="event.stopPropagation();">
+                                    <input type="checkbox" id="darkModeToggle" onchange="toggleGlobalDarkMode()">
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </a>
+
+                            <div class="dropdown-divider" role="separator"></div>
+
+                            {# Mi cuenta #}
+                            <a href="{% url 'login:profile' %}"
+                               class="dropdown-item-custom"
+                               onclick="closeUserDropdown();"
+                               role="menuitem">
+                                <i class="fas fa-user-circle" aria-hidden="true"></i>
+                                <span>Mi Cuenta</span>
+                                <small class="dropdown-badge">CUENTA</small>
+                            </a>
+
+                            {% if user.is_admin %}
+                            {# Administración (solo administradores) #}
+                            <a href="{% url 'admin:index' %}"
+                               class="dropdown-item-custom"
+                               target="_blank"
+                               rel="noopener noreferrer"
+                               onclick="closeUserDropdown()"
+                               role="menuitem">
+                                <i class="fas fa-users-cog" aria-hidden="true"></i>
+                                <span>Administración</span>
+                                <small class="dropdown-badge">ADMIN</small>
+                            </a>
+                            {% endif %}
+
+                            <div class="dropdown-divider" role="separator"></div>
+
+                            {# Cerrar sesión por POST (Django 5: LogoutView solo acepta POST). #}
+                            <form method="post" action="{% url 'login:logout' %}" class="form-logout">
+                                {% csrf_token %}
+                                <button type="submit" class="dropdown-item-logout"
+                                        onclick="showLoader('Cerrando sesión...'); closeUserDropdown();"
+                                        role="menuitem">
+                                    <i class="fas fa-sign-out-alt" aria-hidden="true"></i>
+                                    <span>Cerrar Sesión</span>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        {# ── ÁREA DE CONTENIDO ───────────────────────────────────────────── #}
+        <main class="content-area" id="contenido-principal">
+            {# Marcador de diagnóstico (invisible): datos de sesión para scripts #}
+            <div id="content-loaded" style="display:none;"
+                 data-user="{{ user.username }}"
+                 data-auth="{{ user.is_authenticated }}"
+                 data-groups="{{ user.groups.all|length }}">
+            </div>
+
+            {# Mensajes flash de Django (render server-side, sin dependencia de JS) #}
+            {% if messages %}
+                {% for message in messages %}
+                <div class="alert alert-{{ message.tags|default:'info' }}" role="alert">
+                    <i class="fas {% if message.tags == 'success' %}fa-check-circle{% elif message.tags == 'error' or message.tags == 'danger' %}fa-times-circle{% else %}fa-info-circle{% endif %}" aria-hidden="true"></i>
+                    {{ message }}
+                </div>
+                {% endfor %}
+            {% endif %}
+
+            {% block content %}{% endblock %}
+        </main>
+
+        {# ── FOOTER ELÉCTRICO ANIMADO ────────────────────────────────────── #}
+        <footer class="footer-electric">
+            <div class="footer-text-electric">⚡ Empresa Eléctrica Holguín - Sistema de Monitoreo SIGERE ⚡</div>
+            <div class="footer-subtitle">
+                © {% now "Y" %} UNE Holguín • Todos los derechos reservados ⚡
+                <span style="opacity: 0.6; margin-left: 10px;">| Versión 3.1.0</span>
+            </div>
+        </footer>
+    </div>
+</div>
+{% else %}
+
+{# ═════════════════════════════════════════════════════════════════════════════ #}
+{# CONTENIDO PARA USUARIOS NO AUTENTICADOS (login, etc.) #}
+{# ═════════════════════════════════════════════════════════════════════════ #}
+{% block auth_content %}{% endblock %}
+{% endif %}
+
+
+{# ═════════════════════════════════════════════════════════════════════════════ #}
+{# 11. COMPONENTES GLOBALES #}
+{# ═════════════════════════════════════════════════════════════════════════ #}
+
+{# Contenedor de toasts (las notificaciones se inyectan por JS de forma segura) #}
+<div id="toast-container" aria-live="polite" role="status"></div>
+
+{# Modal de carga "Core Energy" #}
+<div id="loading-modal" class="loader-overlay" aria-hidden="true" {% if email_mode %}style="display: none;"{% endif %}>
+    <div class="loader-card">
+
+        {# Animación central: núcleo energético #}
+        <div class="energy-core" aria-hidden="true">
+            <div class="ring ring-1"></div>
+            <div class="ring ring-2"></div>
+            <div class="core-center">
+                <i class="fas fa-bolt lightning-icon"></i>
+            </div>
+            <div class="particle p1"></div>
+            <div class="particle p2"></div>
+        </div>
+
+        {# Información de estado #}
+        <div class="loader-status">
+            <h3 class="status-title">Empresa Eléctrica Holguín</h3>
+            <p class="status-text" id="loader-text" role="status" aria-live="polite">Iniciando conexión segura...</p>
+        </div>
+
+        {# Indicador de progreso estilo "línea de tensión" #}
+        <div class="power-line" aria-hidden="true">
+            <div class="power-pulse"></div>
+        </div>
+    </div>
+</div>
+
+{# Botón volver arriba #}
+<button id="scrollToTopBtn" type="button" onclick="topFunction()" title="Ir arriba" aria-label="Volver arriba">
+    <i class="fas fa-arrow-up" aria-hidden="true"></i>
+</button>
+
+{# Contenedor de alertas críticas (se inyectan por JS, usuarios autorizados) #}
+<div id="critical-alerts-container" class="critical-alerts-container"
+     role="region" aria-live="assertive" aria-label="Alertas críticas del sistema"></div>
+
+
+{# ═════════════════════════════════════════════════════════════════════════════ #}
+{# 12. SCRIPTS VENDOR #}
+{# Cargarlos al final del body evita bloquear el render. Mantener el orden: #}
+{# jQuery → Bootstrap → main.js → Chart.js (CONDICIONAL) → utilidades → seguridad. #}
+{# Chart.js (~200 KB) SOLO se descarga si la página tiene <canvas>, o si una #}
+{# página hija fuerza la carga con window.SIGERE_CHARTJS = true (false la prohíbe). #}
+{# NOTA: jquery-2.2.4 tiene advisories conocidos (CVE-2020-11023, entre otros); #}
+{# se recomienda planificar la migración a jQuery 3.7.x. #}
+{# ═════════════════════════════════════════════════════════════════════════ #}
+<script src="{% static 'js/vendor/jquery-2.2.4.min.js' %}?v=3.3.0"></script>
+<script src="{% static 'js/bootstrap.bundle.min.js' %}?v=3.3.0"></script>
+<script src="{% static 'js/main.js' %}?v=3.3.0"></script>
+{% block chartjs %}{# Bloque sobreescribible: una página puede poner aquí su propio Chart.js si lo necesita. #}
+<script id="sigere-cargador-chartjs">
+/* ══════════════════════════════════════════════════════════════════════════
+   CARGA CONDICIONAL DE CHART.JS (v3.3.0) — ~200 KB ahorrados en páginas
+   sin gráficos. Señales, por orden de prioridad:
+     1. window.SIGERE_CHARTJS = true  → cargar siempre (canvas creado por JS).
+     2. window.SIGERE_CHARTJS = false → no cargar nunca (página sin gráficos).
+     3. Sin bandera → autodetección: cargar solo si la página tiene <canvas>.
+   COMPATIBILIDAD: DOMContentLoaded y jQuery ready quedan coordinados con la
+   descarga (window.onChartJsReady), de modo que el código de las páginas
+   hijas (new Chart(...)) sigue funcionando SIN ningún cambio aunque Chart.js
+   llegue más tarde. NOTA: el antiguo type="module" ya aplazaba Chart.js
+   hasta después del parseo, por lo que las páginas que hoy funcionan ya
+   inicializan sus gráficos en DOMContentLoaded/ready: cero regresiones.
+   ══════════════════════════════════════════════════════════════════════════ */
+(function () {
+    'use strict';
+
+    var bandera   = window.SIGERE_CHARTJS;
+    var hayLienzo = !!document.querySelector('canvas');
+    var cargar    = (bandera === true) || (bandera !== false && hayLienzo);
+
+    /* Estado público: 'cargando' | true | false | 'error' */
+    window.SIGERE_CHARTJS_CARGADO = cargar ? 'cargando' : false;
+
+    var cola = [];
+
+    /* API pública: ejecuta cb cuando Chart.js está listo (o avisa si no se carga). */
+    window.onChartJsReady = function (cb) {
+        if (typeof cb !== 'function') { return; }
+        if (window.SIGERE_CHARTJS_CARGADO === true) { cb(); }
+        else if (cargar) { cola.push(cb); }
+        else {
+            console.warn('[SIGERE] onChartJsReady ignorado: Chart.js no se carga en esta página. ' +
+                         'Fuerce la carga con window.SIGERE_CHARTJS = true.');
+        }
+    };
+
+    if (!cargar) { return; }
+
+    /* 1) Los DOMContentLoaded registrados a partir de ahora esperan a Chart.js. */
+    var addEventListenerOriginal = document.addEventListener.bind(document);
+    document.addEventListener = function (tipo, fn, opciones) {
+        if (tipo === 'DOMContentLoaded' && typeof fn === 'function') {
+            return addEventListenerOriginal(tipo, function () {
+                window.onChartJsReady(fn);
+            }, opciones);
+        }
+        return addEventListenerOriginal(tipo, fn, opciones);
+    };
+
+    /* 2) jQuery ready ($(fn) / $(document).ready) también espera a Chart.js. */
+    if (window.jQuery) {
+        var jqReadyOriginal = window.jQuery.ready;
+        var jqReadyEnEspera = function () {
+            var argumentos = arguments;
+            window.onChartJsReady(function () {
+                jqReadyOriginal.apply(window, argumentos);
+            });
+        };
+        jqReadyEnEspera.promise = jqReadyOriginal.promise;
+        window.jQuery.ready = jqReadyEnEspera;
+    }
+
+    /* 3) Vaciar la cola de callbacks cuando Chart.js esté disponible. */
+    function vaciarCola() {
+        var pendientes = cola.slice();
+        cola.length = 0;
+        pendientes.forEach(function (cb) {
+            try { cb(); } catch (e) { console.error('[SIGERE] callback tras Chart.js falló:', e); }
+        });
+    }
+
+    /* 4) Inyección del UMD clásico (expone window.Chart). */
+    var script = document.createElement('script');
+    script.src = "{% static 'js/chart.umd.min.js' %}?v=3.3.0";
+    script.async = true;
+    script.onload = function () {
+        window.SIGERE_CHARTJS_CARGADO = true;
+        vaciarCola();
+        document.dispatchEvent(new CustomEvent('sigere:chartjs-listo'));
+    };
+    script.onerror = function () {
+        window.SIGERE_CHARTJS_CARGADO = 'error';
+        console.error('[SIGERE] No se pudo cargar Chart.js desde: ' + script.src);
+        vaciarCola();
+    };
+    (document.currentScript && document.currentScript.parentNode || document.body).appendChild(script);
+})();
+</script>
+{% endblock %}
+<script src="{% static 'Kjs/cuban-efemerides.js' %}?v=3.3.0"></script>
+
+{# Capa de seguridad frontal (v4: no destructiva, auditable y configurable). #}
+{# Si el archivo en el servidor aún se llama 1capa_seguridad.js, reemplace su #}
+{# contenido por la nueva capa o actualice la ruta aquí. #}
+<script>
+    window.SigereSecurityConfig = {
+        auditoria: { endpoint: '{% url "administracionweb:registrar_eventos_seguridad" %}' }
+    };
+</script>
+<script src="{% static 'Kjs/1capa_seguridad.js' %}?v=3.3.0"></script>
+
+{% block extra_js %}{% endblock %}
+
+{# ═════════════════════════════════════════════════════════════════════════════ #}
+{# NÚCLEO JS UNIFICADO SIGERE (v3.1.0) #}
+{# ═════════════════════════════════════════════════════════════════════════ #}
+{# Índice: #}
+{# 0. Utilidades comunes (selectores, cookies, escape HTML) #}
+{# 1. Menú eléctrico superior #}
+{# 2. Sidebar drawer #}
+{# 3. Submenús acordeón (+ soporte de teclado) #}
+{# 4. Dropdown de perfil de usuario #}
+{# 5. Modo oscuro global #}
+{# 6. Loader con mensajes rotativos #}
+{# 7. Sistema de toasts (seguro contra XSS) #}
+{# 8. Botón "volver arriba" #}
+{# 9. Listeners globales (clic fuera, Escape) #}
+{# 10. Seguridad frontend (imágenes protegidas, CSRF en fetch, sanitizado) #}
+{# 11. Prefetch inteligente (con exclusiones críticas) #}
+{# 12. Optimización del sidebar (aparición diferida) #}
+{# 13. Auto-refresco global (pausa en pestaña oculta y formularios sucios) #}
+{# 14. Sistema de alertas críticas (construcción segura por DOM) #}
+{# 15. Inicialización y eventos de ciclo de vida #}
+{# ═════════════════════════════════════════════════════════════════════════ #}
+<script>
+(function () {
+    'use strict';
+
+    /* ══════════════════════════════════════════════════════════════════════
+       0. UTILIDADES COMUNES
+       ══════════════════════════════════════════════════════════════════════ */
+    function qs(sel, ctx) { return (ctx || document).querySelector(sel); }
+    function qsa(sel, ctx) { return Array.prototype.slice.call((ctx || document).querySelectorAll(sel)); }
+
+    function getCookie(name) {
+        if (!document.cookie) return null;
+        var cookie = document.cookie.split(';').find(function (c) { return c.trim().indexOf(name + '=') === 0; });
+        return cookie ? decodeURIComponent(cookie.trim().substring(name.length + 1)) : null;
+    }
+
+    /** Escapa HTML: única vía segura para inyectar texto en innerHTML. */
+    function escapeHtml(value) {
+        var div = document.createElement('div');
+        div.textContent = value == null ? '' : String(value);
+        return div.innerHTML;
+    }
+
+    /* ══════════════════════════════════════════════════════════════════════
+       1. MENÚ ELÉCTRICO SUPERIOR
+       ══════════════════════════════════════════════════════════════════════ */
+    function toggleMenu(button) {
+        if (!button) return;
+        qsa('#electricNav li').forEach(function (item) {
+            if (item !== button.parentElement) {
+                item.classList.remove('open');
+                var btn = item.querySelector('button');
+                if (btn) btn.setAttribute('aria-expanded', 'false');
+            }
+        });
+        var abierto = button.parentElement.classList.toggle('open');
+        button.setAttribute('aria-expanded', abierto ? 'true' : 'false');
+    }
+    window.toggleMenu = toggleMenu;
+
+    function toggleElectricMenu() {
+        document.body.classList.toggle('menu-hidden');
+    }
+    window.toggleElectricMenu = toggleElectricMenu;
+
+    /* ══════════════════════════════════════════════════════════════════════
+       2. SIDEBAR DRAWER
+       ══════════════════════════════════════════════════════════════════════ */
+    function toggleSidebar() {
+        var sidebar = document.getElementById('sidebar');
+        var overlay = document.getElementById('sidebarOverlay');
+        if (!sidebar) return;
+
+        var abierto = sidebar.classList.contains('open');
+        if (abierto) {
+            sidebar.classList.remove('open');
+            if (overlay) overlay.classList.remove('active');
+            document.body.style.overflow = '';
+            // WCAG 2.4.3: si el foco estaba dentro del drawer (usuario de
+            // teclado), devolverlo al botón que lo abrió. Con ratón no se
+            // roba el foco para no provocar saltos de scroll.
+            var menuToggle = qs('.menu-toggle');
+            if (menuToggle && sidebar.contains(document.activeElement)) {
+                menuToggle.focus();
+            }
+        } else {
+            sidebar.classList.add('open');
+            if (overlay) overlay.classList.add('active');
+            document.body.style.overflow = 'hidden';
+            // WCAG 2.1.2: al abrir, llevar el foco al primer control del
+            // drawer (botón cerrar) para navegar el menú con Tab desde ahí.
+            var primerControl = sidebar.querySelector('a[href], button, [tabindex]:not([tabindex="-1"])');
+            if (primerControl) primerControl.focus();
+        }
+    }
+    window.toggleSidebar = toggleSidebar;
+
+    /* ══════════════════════════════════════════════════════════════════════
+       3. SUBMENÚS ACORDEÓN
+       ══════════════════════════════════════════════════════════════════════ */
+    function toggleSubmenu(headerElement, event) {
+        if (event) { event.stopPropagation(); event.preventDefault(); }
+        if (!headerElement) return;
+
+        var submenu = headerElement.nextElementSibling;
+        if (!submenu || !submenu.classList.contains('submenu')) return;
+
+        var abierto = submenu.classList.contains('open');
+
+        // Acordeón: cierra el resto de submenús abiertos
+        qsa('.submenu.open').forEach(function (s) {
+            if (s !== submenu) {
+                s.style.maxHeight = '0px';
+                s.classList.remove('open');
+                if (s.previousElementSibling) {
+                    s.previousElementSibling.classList.remove('active');
+                    s.previousElementSibling.setAttribute('aria-expanded', 'false');
+                }
+            }
+        });
+
+        if (abierto) {
+            submenu.style.maxHeight = '0px';
+            submenu.classList.remove('open');
+            headerElement.classList.remove('active');
+            headerElement.setAttribute('aria-expanded', 'false');
+        } else {
+            submenu.classList.add('open');
+            headerElement.classList.add('active');
+            headerElement.setAttribute('aria-expanded', 'true');
+            submenu.style.maxHeight = submenu.scrollHeight + 'px';
+
+            // Si el encabezado queda oculto bajo el borde superior, hacer scroll
+            setTimeout(function () {
+                var sidebarMenu = qs('.sidebar-menu');
+                if (sidebarMenu && headerElement) {
+                    var headerRect = headerElement.getBoundingClientRect();
+                    var sidebarRect = sidebarMenu.getBoundingClientRect();
+                    if (headerRect.top < sidebarRect.top + 20) {
+                        headerElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }
+                }
+            }, 200);
+        }
+    }
+    window.toggleSubmenu = toggleSubmenu;
+
+    // Evitar que un clic dentro del sidebar lo cierre
+    var sidebarEl = document.getElementById('sidebar');
+    if (sidebarEl) sidebarEl.addEventListener('click', function (e) { e.stopPropagation(); });
+
+    // Accesibilidad: Enter/Espacio activa los encabezados con role="button"
+    document.addEventListener('keydown', function (e) {
+        var target = e.target;
+        if (!target || !target.classList) return;
+        if ((e.key === 'Enter' || e.key === ' ') && target.classList.contains('menu-header')) {
+            e.preventDefault();
+            toggleSubmenu(target, e);
+        }
+    });
+
+    // Accesibilidad: activar #nav-toggle con teclado
+    var navToggle = qs('#nav-toggle');
+    if (navToggle) {
+        navToggle.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleElectricMenu(); }
+        });
+    }
+
+    /* ══════════════════════════════════════════════════════════════════════
+       4. DROPDOWN DE PERFIL DE USUARIO
+       ══════════════════════════════════════════════════════════════════════ */
+    var userDropdownOpen = false;
+
+    function toggleUserDropdown(event) {
+        if (event) { event.stopPropagation(); event.preventDefault(); }
+        var btn = document.getElementById('userProfileBtn');
+        var menu = document.getElementById('userDropdownMenu');
+        if (!btn || !menu) return;
+
+        if (userDropdownOpen) { closeUserDropdown(); }
+        else {
+            menu.classList.add('show');
+            btn.classList.add('active');
+            btn.setAttribute('aria-expanded', 'true');
+            userDropdownOpen = true;
+            syncDarkModeToggle();
+        }
+    }
+    window.toggleUserDropdown = toggleUserDropdown;
+
+    function closeUserDropdown() {
+        var btn = document.getElementById('userProfileBtn');
+        var menu = document.getElementById('userDropdownMenu');
+        if (menu) menu.classList.remove('show');
+        if (btn) { btn.classList.remove('active'); btn.setAttribute('aria-expanded', 'false'); }
+        userDropdownOpen = false;
+    }
+    window.closeUserDropdown = closeUserDropdown;
+
+    function handleUserDropdownKeydown(event) {
+        if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); toggleUserDropdown(event); }
+        else if (event.key === 'Escape') closeUserDropdown();
+    }
+    window.handleUserDropdownKeydown = handleUserDropdownKeydown;
+
+    function openMenuFromDropdown() {
+        closeUserDropdown();
+        setTimeout(function () {
+            toggleSidebar();
+            showToast('Menú principal abierto', 'success', 2000);
+        }, 150);
+    }
+    window.openMenuFromDropdown = openMenuFromDropdown;
+
+    /* ══════════════════════════════════════════════════════════════════════
+       5. MODO OSCURO GLOBAL
+       ══════════════════════════════════════════════════════════════════════ */
+    function pintarIconosDarkMode(isActive) {
+        ['icon-dark-mode', 'icon-dark-mode-dropdown'].forEach(function (id) {
+            var el = document.getElementById(id);
+            if (el) {
+                el.className = isActive ? 'fas fa-sun' : 'fas fa-moon';
+                el.style.color = isActive ? '#fbbf24' : 'var(--une-azul)';
+            }
+        });
+        var toggle = document.getElementById('darkModeToggle');
+        if (toggle) toggle.checked = isActive;
+    }
+
+    function toggleGlobalDarkMode() {
+        var isActive = document.body.classList.toggle('dark-mode-active');
+        try { localStorage.setItem('sigede-dark-mode', isActive); } catch (e) { /* sin almacenamiento */ }
+        pintarIconosDarkMode(isActive);
+
+        // Animación de rotación en el icono de la top-bar
+        var iconTopBar = document.getElementById('icon-dark-mode');
+        if (iconTopBar) {
+            iconTopBar.style.transform = 'rotate(360deg) scale(1.2)';
+            setTimeout(function () { iconTopBar.style.transform = ''; }, 300);
+        }
+    }
+    window.toggleGlobalDarkMode = toggleGlobalDarkMode;
+
+    /** Compatibilidad: algunos onclick heredados llaman a esta función. */
+    function updateDarkModeIcon() {
+        pintarIconosDarkMode(document.body.classList.contains('dark-mode-active'));
+    }
+    window.updateDarkModeIcon = updateDarkModeIcon;
+
+    function syncDarkModeToggle() {
+        var isDark = false;
+        try { isDark = localStorage.getItem('sigede-dark-mode') === 'true'; } catch (e) { /* noop */ }
+        pintarIconosDarkMode(isDark || document.body.classList.contains('dark-mode-active'));
+    }
+
+    /* ══════════════════════════════════════════════════════════════════════
+       6. LOADER (con mensajes rotativos)
+       ══════════════════════════════════════════════════════════════════════ */
+    var loaderOverlay = document.getElementById('loading-modal');
+    var loaderText = document.getElementById('loader-text');
+    var loaderTimeout = null, messageInterval = null, currentMessageIndex = 0;
+
+    var loadingMessages = [
+        'Conectando con base de datos SIGERE...', 'Sincronizando datos en tiempo real...',
+        'Verificando integridad de circuitos...', 'Cargando indicadores de gestión...',
+        'Actualizando métricas de servicio...', 'Consultando estado de la red...'
+    ];
+
+    function showLoader(text) {
+        if (!loaderOverlay) return;
+        if (loaderOverlay.classList.contains('active')) {
+            if (text) { actualizarTextoLoader(text); detenerRotacion(); }
+            return;
+        }
+        if (text) { if (loaderText) loaderText.innerText = text; detenerRotacion(); }
+        else { iniciarRotacion(); }
+
+        loaderOverlay.classList.add('active');
+        loaderOverlay.setAttribute('aria-hidden', 'false');
+        clearTimeout(loaderTimeout);
+        loaderTimeout = setTimeout(hideLoader, 30000); // failsafe: nunca colgar la UI
+    }
+    window.showLoader = showLoader;
+
+    function iniciarRotacion() {
+        detenerRotacion();
+        messageInterval = setInterval(function () {
+            currentMessageIndex = (currentMessageIndex + 1) % loadingMessages.length;
+            actualizarTextoLoader(loadingMessages[currentMessageIndex]);
+        }, 2000);
+    }
+
+    function detenerRotacion() {
+        if (messageInterval) { clearInterval(messageInterval); messageInterval = null; }
+    }
+
+    function actualizarTextoLoader(text) {
+        if (!loaderText) return;
+        loaderText.style.opacity = '0';
+        loaderText.style.transform = 'translateY(-5px)';
+        setTimeout(function () {
+            loaderText.innerText = text;
+            loaderText.style.opacity = '1';
+            loaderText.style.transform = 'translateY(0)';
+        }, 150);
+    }
+
+    function hideLoader() {
+        if (!loaderOverlay) return;
+        clearTimeout(loaderTimeout);
+        detenerRotacion();
+        loaderOverlay.classList.remove('active');
+        loaderOverlay.setAttribute('aria-hidden', 'true');
+        setTimeout(function () {
+            if (!loaderOverlay.classList.contains('active') && loaderText) {
+                loaderText.innerText = 'Conectando con base de datos SIGERE...';
+                currentMessageIndex = 0;
+            }
+        }, 400);
+    }
+    window.hideLoader = hideLoader;
+
+    /* ══════════════════════════════════════════════════════════════════════
+       7. SISTEMA DE TOASTS (construcción por DOM: sin riesgo de XSS)
+       showToast(mensaje, tipo, duracion, opciones)
+       tipo: 'success' | 'error' | 'warning' | 'info'
+       opciones.html = true permite HTML de confianza (usar con cuidado)
+       ══════════════════════════════════════════════════════════════════════ */
+    function showToast(message, type, duration, opts) {
+        type = type || 'info';
+        duration = duration || 4500;
+        opts = opts || {};
+        var container = document.getElementById('toast-container');
+        if (!container) { console.warn('Toast container no encontrado.'); return; }
+
+        var icons = { success: 'fa-check-circle', error: 'fa-times-circle', warning: 'fa-exclamation-triangle', info: 'fa-info-circle' };
+
+        var toast = document.createElement('div');
+        toast.className = 'toast-notification ' + type;
+
+        var icon = document.createElement('i');
+        icon.className = 'fas ' + (icons[type] || icons.info) + ' toast-icon';
+        icon.setAttribute('aria-hidden', 'true');
+
+        var content = document.createElement('div');
+        content.className = 'toast-content';
+        if (opts.html) { content.innerHTML = message; } else { content.textContent = message; }
+
+        var close = document.createElement('button');
+        close.className = 'toast-close';
+        close.type = 'button';
+        close.setAttribute('aria-label', 'Cerrar notificación');
+        close.textContent = '×';
+        close.addEventListener('click', function () { toast.remove(); });
+
+        toast.appendChild(icon);
+        toast.appendChild(content);
+        toast.appendChild(close);
+        container.appendChild(toast);
+
+        setTimeout(function () {
+            toast.classList.add('hide');
+            setTimeout(function () { toast.remove(); }, 350);
+        }, duration);
+    }
+    window.showToast = showToast;
+
+    /* ══════════════════════════════════════════════════════════════════════
+       8. BOTÓN "VOLVER ARRIBA"
+       ══════════════════════════════════════════════════════════════════════ */
+    var scrollToTopBtn = document.getElementById('scrollToTopBtn');
+    var scrollTick = null;
+    window.addEventListener('scroll', function () {
+        // { passive: true }: el listener no llama a preventDefault, así que el
+        // navegador puede desplazar la página sin esperar este handler.
+        // requestAnimationFrame agrupa los repintados: máximo 1 por frame.
+        if (scrollTick) return;
+        scrollTick = window.requestAnimationFrame(function () {
+            scrollTick = null;
+            if (!scrollToTopBtn) return;
+            var y = window.scrollY || document.documentElement.scrollTop || 0;
+            scrollToTopBtn.style.display = (y > 150) ? 'flex' : 'none';
+        });
+    }, { passive: true });
+
+    function topFunction() { window.scrollTo({ top: 0, behavior: 'smooth' }); }
+    window.topFunction = topFunction;
+
+    /* ══════════════════════════════════════════════════════════════════════
+       9. LISTENERS GLOBALES (clic fuera y Escape)
+       ══════════════════════════════════════════════════════════════════════ */
+    document.addEventListener('click', function (e) {
+        // Cerrar menú eléctrico al hacer clic fuera
+        if (!document.body.classList.contains('menu-hidden') &&
+            !e.target.closest('#electricNav') && !e.target.closest('#nav-toggle')) {
+            document.body.classList.add('menu-hidden');
+        }
+        // Cerrar dropdown de usuario
+        if (userDropdownOpen) {
+            var container = qs('.user-profile-container');
+            if (container && !container.contains(e.target)) closeUserDropdown();
+        }
+        // Cerrar sidebar al hacer clic fuera
+        var sb = document.getElementById('sidebar');
+        var menuToggle = qs('.menu-toggle');
+        if (sb && sb.classList.contains('open') && !sb.contains(e.target) &&
+            menuToggle && !menuToggle.contains(e.target)) {
+            toggleSidebar();
+        }
+    });
+
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+            var sb = document.getElementById('sidebar');
+            if (sb && sb.classList.contains('open')) toggleSidebar();
+            if (userDropdownOpen) closeUserDropdown();
+        }
+    });
+
+    /* ══════════════════════════════════════════════════════════════════════
+       10. SEGURIDAD FRONTEND
+       ══════════════════════════════════════════════════════════════════════ */
+
+    // Imágenes protegidas: sin menú contextual ni arrastre (delegación de eventos)
+    document.addEventListener('contextmenu', function (e) {
+        if (e.target.tagName === 'IMG' && e.target.classList.contains('protected-image')) {
+            e.preventDefault();
+            showToast('Imagen protegida', 'warning');
+        }
+    });
+    document.addEventListener('dragstart', function (e) {
+        if (e.target.tagName === 'IMG') e.preventDefault();
+    });
+
+    // CSRF automático para window.fetch (protección CSRF de Django)
+    var originalFetch = window.fetch;
+    var ultimaRecarga403 = 0;
+
+    window.fetch = function (url, options) {
+        options = options || {};
+        var csrftoken = (qs('[name=csrfmiddlewaretoken]') || {}).value || getCookie('csrftoken');
+        var metodo = (options.method || 'GET').toUpperCase();
+        if (!/^(GET|HEAD|OPTIONS|TRACE)$/.test(metodo) && csrftoken) {
+            options.headers = Object.assign({}, options.headers, { 'X-CSRFToken': csrftoken });
+            if (!options.credentials) options.credentials = 'same-origin';
+        }
+        return originalFetch(url, options).then(function (response) {
+            if (response.status === 403) {
+                showToast('Error de seguridad. Recargue la página.', 'error');
+                // Guarda anti-bucle: máximo una recarga automática cada 5 minutos
+                var ahora = Date.now();
+                if (ahora - ultimaRecarga403 > 5 * 60 * 1000) {
+                    ultimaRecarga403 = ahora;
+                    setTimeout(function () { location.reload(); }, 2000);
+                }
+            }
+            return response;
+        });
+    };
+
+    /** Sanitiza texto plano a HTML seguro (anti-XSS utilitario). */
+    function sanitizeInput(input) {
+        if (typeof input !== 'string') return input;
+        var div = document.createElement('div');
+        div.textContent = input;
+        return div.innerHTML;
+    }
+    window.sanitizeInput = sanitizeInput;
+
+    /* ══════════════════════════════════════════════════════════════════════
+       11. PREFETCH INTELIGENTE
+       Precarga enlaces al pasar el ratón. EXCLUYE: logout, admin y cualquier
+       URL sensible (un prefetch de logout cerraría la sesión del usuario).
+       ══════════════════════════════════════════════════════════════════════ */
+    (function initPrefetch() {
+        var conexion = navigator.connection || {};
+        if (conexion.saveData) return;
+
+        var EXCLUIR = /logout|admin\/|eliminar|delete|bloque/i;
+        var prefetched = new Set();
+        var hoverTimer = null;
+
+        document.addEventListener('mouseover', function (e) {
+            var link = e.target.closest ? e.target.closest('a[href]') : null;
+            if (!link || link.target === '_blank' || link.href.indexOf('javascript') === 0) return;
+            if (EXCLUIR.test(link.href)) return;
+
+            clearTimeout(hoverTimer);
+            hoverTimer = setTimeout(function () {
+                if (prefetched.has(link.href) || link.href === window.location.href) return;
+                try {
+                    if (new URL(link.href).origin !== window.location.origin) return;
+                } catch (err) { return; }
+                var prefetch = document.createElement('link');
+                prefetch.rel = 'prefetch';
+                prefetch.href = link.href;
+                document.head.appendChild(prefetch);
+                prefetched.add(link.href);
+            }, 60);
+        });
+
+        document.addEventListener('mouseout', function (e) {
+            if (e.target.closest && e.target.closest('a')) clearTimeout(hoverTimer);
+        });
+    })();
+
+    /* ══════════════════════════════════════════════════════════════════════
+       12. OPTIMIZACIÓN DEL SIDEBAR (aparición diferida anti-FOUC)
+       ══════════════════════════════════════════════════════════════════════ */
+    (function initSidebarLazy() {
+        var sb = document.getElementById('sidebar');
+        if (!sb) return;
+        sb.style.visibility = 'hidden';
+        var mostrarSidebar = function () {
+            setTimeout(function () { sb.style.visibility = 'visible'; }, 50);
+        };
+        if (document.readyState === 'complete') mostrarSidebar();
+        else window.addEventListener('load', mostrarSidebar);
+    })();
+
+    /* ══════════════════════════════════════════════════════════════════════
+       13. AUTO-REFRESH GLOBAL
+       Cada 120 s recarga la página SIEMPRE QUE: la pestaña esté visible y no
+       exista ningún formulario con datos sin guardar. Las páginas pueden
+       desactivarlo definiendo window.dashboardRefresh antes de la carga.
+       ══════════════════════════════════════════════════════════════════════ */
+    function hayFormularioSucio() {
+        var campos = document.querySelectorAll('form input, form select, form textarea');
+        for (var i = 0; i < campos.length; i++) {
+            var el = campos[i];
+            if (el.type === 'hidden' || el.disabled || el.readOnly) continue;
+            if (el.type === 'checkbox' || el.type === 'radio') {
+                if (el.checked !== el.defaultChecked) return true;
+            } else if (el.value !== el.defaultValue) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    function initAutoRefresh() {
+        if (typeof window.dashboardRefresh !== 'undefined') return; // opt-out por página
+
+        var SEGUNDOS = 120;
+        var timer = null;
+
+        function ejecutarRecarga() {
+            if (document.visibilityState === 'visible' && !hayFormularioSucio()) {
+                window.location.reload();
+            }
+        }
+        timer = setInterval(ejecutarRecarga, SEGUNDOS * 1000);
+
+        document.addEventListener('visibilitychange', function () {
+            if (document.hidden) { clearInterval(timer); }
+            else { timer = setInterval(ejecutarRecarga, SEGUNDOS * 1000); }
+        });
+    }
+
+    /* ══════════════════════════════════════════════════════════════════════
+       14. SISTEMA DE ALERTAS CRÍTICAS (construcción segura por DOM)
+       Los datos provienen de checkCriticalAlerts(); todo texto se escapa.
+       ══════════════════════════════════════════════════════════════════════ */
+    var AUTHORIZED_CRITICAL_USERS = ['root', 'parrainfante', 'carlosl'];
+    var currentUser = "{{ user.username }}".trim();
+
+    function renderCriticalAlert(title, message, duplicates) {
+        var container = document.getElementById('critical-alerts-container');
+        if (!container) return;
+
+        var card = document.createElement('div');
+        card.className = 'critical-alert-card';
+        card.id = 'crit-alert-' + Date.now();
+
+        // Cabecera
+        var header = document.createElement('div');
+        header.className = 'alert-header';
+
+        var titleEl = document.createElement('div');
+        titleEl.className = 'alert-title';
+        var icon = document.createElement('i');
+        icon.className = 'fas fa-radiation-alt alert-icon-pulse';
+        icon.setAttribute('aria-hidden', 'true');
+        titleEl.appendChild(icon);
+        titleEl.appendChild(document.createTextNode(title));
+
+        var closeBtn = document.createElement('button');
+        closeBtn.className = 'alert-close-btn';
+        closeBtn.type = 'button';
+        closeBtn.setAttribute('aria-label', 'Cerrar alerta');
+        var closeIcon = document.createElement('i');
+        closeIcon.className = 'fas fa-times';
+        closeBtn.appendChild(closeIcon);
+        closeBtn.addEventListener('click', function () { card.remove(); });
+
+        header.appendChild(titleEl);
+        header.appendChild(closeBtn);
+
+        // Contenido
+        var content = document.createElement('div');
+        content.className = 'alert-content';
+
+        var p = document.createElement('p');
+        p.innerHTML = message; // HTML de confianza interna (no de usuario)
+        content.appendChild(p);
+
+        if (duplicates && duplicates.length > 0) {
+            var list = document.createElement('div');
+            list.className = 'alert-duplicate-list';
+            var strong = document.createElement('strong');
+            strong.textContent = 'Códigos Detectados:';
+            list.appendChild(strong);
+            list.appendChild(document.createElement('br'));
+            duplicates.forEach(function (dup) {
+                var item = document.createElement('div');
+                item.className = 'alert-duplicate-item';
+                var span = document.createElement('span');
+                span.textContent = dup; // texto escapado
+                var warn = document.createElement('i');
+                warn.className = 'fas fa-exclamation-triangle text-warning';
+                item.appendChild(span);
+                item.appendChild(warn);
+                list.appendChild(item);
+            });
+            content.appendChild(list);
+        }
+
+        var footer = document.createElement('div');
+        footer.style.cssText = 'margin-top:8px; font-size:0.8rem; opacity:0.7;';
+        var dbIcon = document.createElement('i');
+        dbIcon.className = 'fas fa-database';
+        footer.appendChild(dbIcon);
+        footer.appendChild(document.createTextNode(' Verificar integridad en SIGERE.'));
+        content.appendChild(footer);
+
+        card.appendChild(header);
+        card.appendChild(content);
+        container.appendChild(card);
+    }
+
+    function checkCriticalAlerts(duplicatesData) {
+        if (!AUTHORIZED_CRITICAL_USERS.includes(currentUser)) return;
+        if (duplicatesData && duplicatesData.length > 0) {
+            renderCriticalAlert(
+                'ERROR DE BASE DE DATOS',
+                'Se han detectado <strong>' + duplicatesData.length + '</strong> Desconectivos con registros duplicados o inconsistentes.',
+                duplicatesData
+            );
+        }
+    }
+    window.checkCriticalAlerts = checkCriticalAlerts;
+
+    /* ══════════════════════════════════════════════════════════════════════
+       15. INICIALIZACIÓN Y EVENTOS DE CICLO DE VIDA
+       ══════════════════════════════════════════════════════════════════════ */
+    document.addEventListener('DOMContentLoaded', function () {
+        // 1) Modo oscuro: preferencia del servidor o localStorage (idempotente;
+        //    el script temprano del body ya pudo aplicarlo)
+        var servidorDark = "{{ user_dark_mode|default_if_none:'False'|lower }}" === 'true';
+        var localDark = false;
+        try { localDark = localStorage.getItem('sigede-dark-mode') === 'true'; } catch (e) { /* noop */ }
+        if (servidorDark || localDark) document.body.classList.add('dark-mode-active');
+        syncDarkModeToggle();
+
+        // 2) Puente de mensajes Django → toast para plantillas que usen
+        //    data-django-message (los mensajes estándar se renderizan como .alert)
+        qsa('[data-django-message]').forEach(function (el) {
+            var msg = el.textContent.trim();
+            if (msg) { showToast(msg, el.dataset.djangoMessage); el.remove(); }
+        });
+
+        // 3) Branding en consola
+        console.log('%c Empresa Eléctrica Holguín · SIGERE v3.1.0',
+            'background: linear-gradient(135deg, #00509e, #003366); color: white; padding: 15px 25px; border-radius: 8px; font-weight: bold; font-size: 16px;');
+        console.log('%cSistema de Monitoreo en Tiempo Real — Uso interno autorizado',
+            'color: #38bdf8; font-size: 12px;');
+    });
+
+    window.addEventListener('load', function () {
+        hideLoader();
+        initAutoRefresh();
+
+        // Monitor de rendimiento (medición de carga total, sin errores)
+        function medirRendimiento() {
+            try {
+                var timing = performance.getEntriesByType('navigation')[0];
+                if (!timing || !timing.loadEventEnd || timing.loadEventEnd <= 0) {
+                    setTimeout(medirRendimiento, 200); // reintento hasta que haya datos
+                    return;
+                }
+                var ms = Math.round(timing.loadEventEnd - timing.navigationStart);
+                if (ms > 0) {
+                    console.log(
+                        '%c Carga total: ' + ms + 'ms ',
+                        ms < 1000 ? 'color: #00c853; font-weight:bold;' : 'color: #ff9100; font-weight:bold;'
+                    );
+                }
+            } catch (e) { /* métricas no disponibles: ignorar */ }
+        }
+        setTimeout(medirRendimiento, 0);
+    });
+
+    // BFCache (flecha atrás): ocultar el loader si la página se restaura
+    window.addEventListener('pageshow', function (e) { if (e.persisted) hideLoader(); });
+
+})();
+</script>
+
+
+
+</body>
+</html>

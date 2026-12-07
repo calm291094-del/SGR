@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+
+{% block title %}Módulo Heredado - SIGEDE{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <div class="row">
+        <!-- Encabezado -->
+        <div class="col-12 mb-4">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-history"></i>
+                        Módulo Heredado (Legacy) - SIGEDE
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle"></i>
+                        Este módulo integra datos de sistemas heredados (ASP Classic) 
+                        en bases de datos SQL Server. Las páginas originales .asp están 
+                        siendo migradas progresivamente a Django.
+                    </div>
+                    
+                    <!-- Bases de datos conectadas -->
+                    <h5 class="mt-4"><i class="fas fa-database"></i> Bases de Datos Conectadas:</h5>
+                    <div class="row">
+                        {% for db in databases %}
+                        <div class="col-md-3 mb-3">
+                            <div class="card text-center border-primary">
+                                <div class="card-body">
+                                    <i class="fas fa-server fa-2x text-primary mb-2"></i>
+                                    <h6>{{ db.name }}</h6>
+                                    <small class="text-muted">{{ db.desc }}</small>
+                                    <br>
+                                    <small><code>{{ db.server }}</code></small>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Vistas disponibles -->
+        <div class="col-12">
+            <h5 class="mb-3"><i class="fas fa-th-large"></i> Vistas Disponibles:</h5>
+            <div class="row">
+                {% for view in available_views %}
+                <div class="col-md-4 mb-4">
+                    <div class="card h-100 shadow-sm hover-card">
+                        <div class="card-body text-center">
+                            <i class="fas {{ view.icon }} fa-3x text-success mb-3"></i>
+                            <h6>{{ view.name }}</h6>
+                            <a href="{% url view.url %}" class="btn btn-outline-primary btn-sm mt-2">
+                                <i class="fas fa-eye"></i> Ver Datos
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.hover-card:hover {
+    transform: translateY(-5px);
+    transition: transform 0.3s ease;
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15) !important;
+}
+</style>
+{% endblock %}

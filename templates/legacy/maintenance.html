@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow border-warning">
+                <div class="card-header bg-warning text-dark">
+                    <h4 class="mb-0">
+                        <i class="fas fa-tools"></i>
+                        {{ title }}
+                    </h4>
+                </div>
+                <div class="card-body text-center">
+                    <i class="fas fa-file-code fa-4x text-warning mb-4"></i>
+                    
+                    <h5>Página Heredada ASP</h5>
+                    
+                    <div class="alert alert-info text-left">
+                        {{ message|safe }}
+                    </div>
+                    
+                    {% if show_legacy_menu %}
+                    <hr>
+                    <h6>Módulos disponibles en Django:</h6>
+                    <div class="list-group mt-3">
+                        <a href="{% url 'legacy:home' %}" class="list-group-item list-group-item-action">
+                            <i class="fas fa-home"></i> Inicio del Módulo Legacy
+                        </a>
+                        <a href="{% url 'legacy:causas_110' %}" class="list-group-item list-group-item-action">
+                            <i class="fas fa-exclamation-triangle"></i> Causas 110 (reemplaza Datos.asp)
+                        </a>
+                        <a href="{% url 'legacy:tiu_cmg' %}" class="list-group-item list-group-item-action">
+                            <i class="fas fa-chart-bar"></i> TIU CMG (reemplaza Datosindex.asp)
+                        </a>
+                    </div>
+                    {% endif %}
+                    
+                    <hr>
+                    
+                    <a href="{% url 'dashboard:home' %}" class="btn btn-primary">
+                        <i class="fas fa-arrow-left"></i> Volver al Dashboard
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

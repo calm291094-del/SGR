@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow border-danger">
+                <div class="card-header bg-danger text-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        Error de Base de Datos
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-danger">
+                        <i class="fas fa-database"></i>
+                        {{ error_message }}
+                    </div>
+                    
+                    {% if databases_status %}
+                    <h6>Estado de conexiones:</h6>
+                    <ul class="list-group mt-2">
+                        {% for db, info in databases_status.items %}
+                        <li class="list-group-item list-group-item-{{ info.color }}">
+                            <strong>{{ db }}:</strong> {{ info.status }}
+                        </li>
+                        {% endfor %}
+                    </ul>
+                    {% endif %}
+                    
+                    <hr>
+                    
+                    <div class="text-center">
+                        <a href="{% url 'legacy:home' %}" class="btn btn-warning">
+                            <i class="fas fa-arrow-left"></i> Volver al Módulo Legacy
+                        </a>
+                        <a href="{% url 'dashboard:home' %}" class="btn btn-secondary ml-2">
+                            <i class="fas fa-home"></i> Dashboard
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

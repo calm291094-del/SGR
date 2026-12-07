@@ -1,0 +1,282 @@
+{% extends 'base.html' %}
+
+{% block title %}Estado de Conexiones BD - SigeDe{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-gradient-primary text-white py-3">
+                    <h3 class="mb-0">
+                        <i class="fas fa-network-wired mr-2"></i>
+                        Estado de Conexiones a Bases de Datos
+                    </h3>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted mb-0">
+                        <i class="fas fa-info-circle mr-1"></i>
+                        Diagnóstico de redes y conexiones a servidores de bases de datos del sistema.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================ -->
+    <!-- CASO 1: HAY DATOS DE BASES DE DATOS -->
+    <!-- ============================================ -->
+    
+    {% if databases and databases|length > 0 %}
+    
+    <div class="row">
+        {% for db in databases %}
+        <div class="col-md-6 col-lg-4 mb-4">
+            <div class="card h-100 border-left-{% if db.status == 'ok' %}success{% elif db.status == 'warning' %}warning{% else %}danger{% endif %}">
+                <div class="card-body">
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="mr-3">
+                            {% if db.status == 'ok' %}
+                            <i class="fas fa-check-circle text-success fa-2x"></i>
+                            {% elif db.status == 'warning' %}
+                            <i class="fas fa-exclamation-triangle text-warning fa-2x"></i>
+                            {% else %}
+                            <i class="fas fa-times-circle text-danger fa-2x"></i>
+                            {% endif %}
+                        </div>
+                        
+                        <div>
+                            <h5 class="card-title mb-0">{{ db.name|default:"Base de Datos" }}</h5>
+                            <small class="text-muted">{{ db.alias|default:"N/A" }}</small>
+                        </div>
+                    </div>
+                    
+                    <ul class="list-unstyled small">
+                        <li class="mb-2">
+                            <strong>Servidor:</strong> 
+                            <code>{{ db.host|default:"N/A" }}:{{ db.port|default:"N/A" }}</code>
+                        </li>
+                        <li class="mb-2">
+                            <strong>Base de datos:</strong> 
+                            <code>{{ db.database_name|default:"N/A" }}</code>
+                        </li>
+                        <li class="mb-2">
+                            <strong>Motor:</strong> 
+                            {{ db.engine|default:"SQL Server"|default:"Desconocido" }}
+                        </li>
+                        <li class="mb-2">
+                            <strong>Estado:</strong> 
+                            {% if db.status == 'ok' %}
+                            <span class="badge badge-success">✓ Conectado</span>
+                            {% elif db.status == 'warning' %}
+                            <span class="badge badge-warning">⚠ Lento</span>
+                            {% else %}
+                            <span class="badge badge-danger">✗ Sin conexión</span>
+                            {% endif %}
+                        </li>
+                        {% if db.response_time %}
+                        <li class="mb-2">
+                            <strong>Tiempo de respuesta:</strong> 
+                            {{ db.response_time }}ms
+                        </li>
+                        {% endif %}
+                        {% if db.error_message %}
+                        <li class="mb-0 text-danger">
+                            <strong>Error:</strong> {{ db.error_message }}
+                        </li>
+                        {% endif %}
+                    </ul>
+                </div>
+                
+                <div class="card-footer bg-transparent">
+                    <small class="text-muted">
+                        <i class="fas fa-clock mr-1"></i>
+                        Última verificación: {{ last_check|default:"Ahora" }}
+                    </small>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Panel de Acciones -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        <i class="fas fa-tools mr-2"></i>
+                        Herramientas de Diagnóstico
+                    </h5>
+                    <div class="btn-group mt-3">
+                        <button onclick="checkConnections()" class="btn btn-primary">
+                            <i class="fas fa-sync-alt mr-1"></i>
+                            Verificar Todas las Conexiones
+                        </button>
+                        <a href="{% url 'legacy:home' %}" class="btn btn-outline-secondary">
+                            <i class="fas fa-arrow-left mr-1"></i>
+                            Volver al Dashboard Legacy
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================ -->
+    <!-- CASO 2: SIN DATOS (DIAGNÓSTICO) -->
+    <!-- ============================================ -->
+    
+    {% else %}
+
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            
+            <div class="card border-left-warning border-0 shadow-sm">
+                <div class="card-header bg-warning text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-exclamation-triangle mr-2"></i>
+                        ⚠️ Sin Datos de Bases de Datos
+                    </h5>
+                </div>
+                
+                <div class="card-body">
+                    <div class="text-center py-4">
+                        <i class="fas fa-database text-warning" style="font-size:48px;margin-bottom:16px;opacity:.5"></i>
+                        
+                        <h4 class="text-warning mt-3">No se pudieron cargar los datos de conexiones</h4>
+                        
+                        <p class="text-muted mb-4">
+                            La variable <code>databases</code> llegó vacía o nula.
+                        </p>
+                    </div>
+                    
+                    <hr>
+                    
+                    <div class="accordion" id="diagnosticAccordion">
+                        <div class="accordion-item">
+                            <h6 class="accordion-header bg-light rounded">
+                                <i class="fas fa-search me-2"></i>
+                                Posible Causa: Error en test_all_connections()
+                            </h6>
+                            <div class="accordion-body">
+                                <div class="alert alert-danger mt-3">
+                                    <strong>Verifica en consola:</strong><br>
+                                    <pre style="font-size:11px;margin-top:10px;background:#1e293b;color:#e2e8f0;padding:12px;border-radius:6px;overflow-x:auto">
+python manage.py shell
+
+from apps.legacy.db_connections import test_all_connections
+
+try:
+    result = test_all_connections()
+    print("Resultado:", result)
+except Exception as e:
+    print("ERROR:", type(e).__name__, e)</pre>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="accordion-item">
+                            <h6 class="accordion-header bg-light rounded">
+                                <i class="fas fa-code me-2"></i>
+                                Posible Causa: Vista no retorna 'databases'
+                            </h6>
+                            <div class="accordion-body">
+                                <div class="alert alert-warning mt-3">
+                                    Revisa tu vista <code>database_status_view()</code> en 
+                                    <code>apps/legacy/views.py</code> y asegúrate de que retorne 
+                                    <strong>'databases': [...]</strong> en el contexto.
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="accordion-item">
+                            <h6 class="accordion-header bg-light rounded">
+                                <i class="fas fa-server me-2"></i>
+                                Posible Causa: Configuración incorrecta
+                            </h6>
+                            <div class="accordion-body">
+                                <div class="alert alert-info mt-3">
+                                    Verifica <code>LEGACY_DATABASES_CONFIG</code> en settings.py.<br>
+                                    Servidores configurados:<br>
+                                    • sigere → titan<br>
+                                    • websigere → titan<br>
+                                    • despacho → pegaso<br>
+                                    • sigerh → eeh-oc-seq004
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card-footer text-center">
+                        <a href="{% url 'legacy:home' %}" class="btn btn-outline-warning">
+                            <i class="fas fa-home mr-1"></i>
+                            Volver al Dashboard Legacy
+                        </a>
+                        <a href="{% url 'legacy:api_db_status' %}" class="btn btn-outline-info ms-2">
+                            <i class="fas fa-api mr-1"></i>
+                            Probar API JSON
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% endif %}
+
+</div>
+
+<!-- JavaScript -->
+<script>
+function checkConnections() {
+    showLoader('Verificando conexiones...');
+    
+    fetch('{% url "legacy:db_status" %}', {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': '{{ csrf_token }}',
+            'Content-Type': 'application/json'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        hideLoader();
+        if (data.success) {
+            showToast('✅ Verificación completada', 'success');
+            setTimeout(() => location.reload(), 1000);
+        } else {
+            showToast('❌ Error: ' + (data.error || 'Unknown'), 'error');
+        }
+    })
+    .catch(error => {
+        hideLoader();
+        showToast('❌ Error: ' + error.message, 'error');
+        console.error('Error:', error);
+    });
+}
+
+// Acordeón diagnóstico
+document.addEventListener('DOMContentLoaded', function() {
+    const headers = document.querySelectorAll('.accordion-header');
+    headers.forEach(header => {
+        header.addEventListener('click', function() {
+            const body = this.nextElementSibling;
+            const isOpen = body.style.display === 'block';
+            
+            // Cerrar todos
+            document.querySelectorAll('.accordion-body').forEach(b => b.style.display = 'none');
+            document.querySelectorAll('.accordion-header').forEach(h => h.classList.remove('bg-light'));
+            
+            // Toggle actual
+            if (!isOpen) {
+                body.style.display = 'block';
+                this.classList.add('bg-light');
+            }
+        });
+    });
+});
+</script>
+
+{% endblock %}

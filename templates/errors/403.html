@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block title %}403 - Acceso Denegado{% endblock %}
+
+{% block content %}
+<div style="max-width: 600px; margin: 80px auto; text-align: center;">
+    <div style="font-size: 8rem; font-weight: 800; color: #f59e0b; line-height: 1; margin-bottom: 20px;">403</div>
+    <h1 style="color: #1e293b; font-size: 2rem; margin-bottom: 16px;">Acceso Denegado</h1>
+    <p style="color: #64748b; font-size: 1.1rem; margin-bottom: 32px;">
+        Lo sentimos, no tienes permisos para acceder a esta página.
+    </p>
+    <a href="{% url 'dashboard:home' %}"
+       style="display: inline-block; background: #003366; color: white; padding: 14px 32px; border-radius: 12px; text-decoration: none; font-weight: 600; transition: all 0.3s;">
+        <i class="fas fa-home" style="margin-right: 8px;"></i> Ir al Inicio
+    </a>
+</div>
+{% endblock %}

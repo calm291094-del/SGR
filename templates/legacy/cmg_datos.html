@@ -1,0 +1,311 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load dict_extras %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+
+    <!-- HEADER -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card-modern header-card">
+                <div class="header-gradient header-gradient-cmg">
+                    <div class="header-content">
+                        <h1 class="header-title-page">
+                            <i class="fas fa-chart-line"></i> {{ title }}
+                        </h1>
+                        <p class="header-subtitle-page">
+                            Sistema de Monitoreo de Funcionamiento de Línea
+                        </p>
+                    </div>
+                    <div class="header-badges">
+                        {% if database_info %}
+                        <span class="badge-modern badge-blue">
+                            <i class="fas fa-database"></i> {{ database_info.name|default:"SIGEDE" }}
+                        </span>
+                        <span class="badge-modern badge-gray">
+                            <i class="fas fa-server"></i> {{ database_info.server|default:"Local" }}
+                        </span>
+                        {% endif %}
+                        <span class="badge-modern {% if total_registros or total %}badge-green{% else %}badge-orange{% endif %}">
+                            <i class="fas fa-table"></i> {{ total_registros|default:total|default:"0" }} registros
+                        </span>
+                    </div>
+                </div>
+                
+                <div class="header-stats-bar">
+                    <div class="stat-item">
+                        <i class="fas fa-database"></i>
+                        <span>Tabla:</span>
+                        <strong>{% if database_info %}{{ database_info.table|default:"N/A" }}{% else %}N/A{% endif %}</strong>
+                    </div>
+                    {% if execution_time %}
+                    <div class="stat-divider"></div>
+                    <div class="stat-item">
+                        <i class="fas fa-clock"></i>
+                        <span>Tiempo:</span>
+                        <strong>{{ execution_time }}s</strong>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- CONTENIDO -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card-modern content-card">
+                
+                {% if datos and columns %}
+
+                <div class="info-alert">
+                    <i class="fas fa-check-circle"></i>
+                    <div class="info-text">
+                        <strong>Datos cargados exitosamente</strong> | 
+                        Tabla: <code>{% if database_info %}{{ database_info.table }}{% endif %}</code>
+                    </div>
+                </div>
+
+                <div class="table-wrapper">
+                    <table class="table-premium">
+                        <thead>
+                            <tr>
+                                <th class="col-index">#</th>
+                                {% for col_name in column_names|default:columns %}
+                                <th><div class="th-content"><span>{{ col_name }}</span><i class="fas fa-sort th-sort-icon"></i></div></th>
+                                {% endfor %}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in datos %}
+                            <tr class="data-row">
+                                <td class="index-cell"><span class="index-badge">{{ forloop.counter }}</span></td>
+                                {% for col in columns %}
+                                <td class="data-cell">
+                                    {% with cell_value=row|get_item:col %}
+                                        {% if cell_value is None %}
+                                            <span class="value-null"><i class="fas fa-ban"></i> NULL</span>
+                                        {% elif cell_value == '' %}
+                                            <span class="value-empty">-</span>
+                                        {% else %}
+                                            <span class="value-normal">{{ cell_value }}</span>
+                                        {% endif %}
+                                    {% endwith %}
+                                </td>
+                                {% endfor %}
+                            </tr>
+                            
+                            {% empty %}
+                            <tr class="empty-row">
+                                <td colspan="{{ columns|length|add:1 }}" class="empty-cell-big">
+                                    <div class="empty-state-table">
+                                        <div class="empty-icon-wrapper"><i class="fas fa-inbox"></i></div>
+                                        <h3>Sin registros</h3>
+                                        <p>La consulta no retornó filas.</p>
+                                    </div>
+                                </td>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="table-footer-premium">
+                    <div class="footer-grid">
+                        {% if total_registros or total %}
+                        <div class="footer-item"><i class="fas fa-database text-blue"></i><span>Total:</span><strong>{{ total_registros|default:total }}</strong></div>
+                        {% endif %}
+                        {% if execution_time %}
+                        <div class="footer-item"><i class="fas fa-clock text-purple"></i><span>Tiempo:</span><strong>{{ execution_time }}s</strong></div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                {% else %}
+
+                {# ✅ ESTADO VACÍO MEJORADO #}
+                <div class="empty-state-full">
+                    <div class="empty-illustration-big">
+                        <div class="illustration-circle illustration-circle-cmg">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                        <div class="illustration-dots">
+                            <span></span><span></span><span></span>
+                        </div>
+                    </div>
+                    
+                    <h2 class="empty-title">
+                        {% if mensaje_vacia %}{{ mensaje_vaida|truncatewords:10 }}{% else %}Sin datos de Funcionamiento de Línea{% endif %}
+                    </h2>
+                    
+                    <p class="empty-description">
+                        {% if mensaje_vacia %}{{ mensaje_vacia }}{% else %}No se pudieron obtener registros.{% endif %}
+                    </p>
+                    
+                    <div class="causes-card">
+                        <h4><i class="fas fa-stethoscope"></i> Diagnóstico técnico:</h4>
+                        
+                        <ul class="causes-list">
+                            <li class="cause-item cause-info">
+                                <div class="cause-icon"><i class="fas fa-database"></i></div>
+                                <div class="cause-text">
+                                    <strong>Estado de la tabla</strong>
+                                    <span>FuncionamientoLinea_cmg en sigere/titan</span>
+                                </div>
+                            </li>
+                            <li class="cause-item cause-warning">
+                                <div class="cause-icon"><i class="fas fa-query"></i></div>
+                                <div class="cause-text">
+                                    <strong>Consulta ejecutada</strong>
+                                    <span>SELECT TOP 100 FROM FuncionamientoLinea_cmg</span>
+                                </div>
+                            </li>
+                            <li class="{% if consulta_exitosa %}cause-success{% else %}cause-danger{% endif %}">
+                                <div class="cause-icon">
+                                    <i class="fas {% if consulta_exitosa %}fa-check-circle{% else %}fa-times-circle{% endif %}"></i>
+                                </div>
+                                <div class="cause-text">
+                                    <strong>Conexión a BD</strong>
+                                    <span>
+                                        {% if consulta_exitosa %}
+                                            Exitosa (tabla vacía)
+                                        {% else %}
+                                            Error o timeout
+                                        {% endif %}
+                                    </span>
+                                </div>
+                            </li>
+                        </ul>
+                        
+                        <div class="causes-actions">
+                            <a href="{% url 'legacy:home' %}" class="btn-action btn-primary-custom btn-lg">
+                                <i class="fas fa-home"></i> Volver al Módulo Legacy
+                            </a>
+                            <a href="{% url 'legacy:causas_110' %}" class="btn-action btn-secondary-custom btn-lg">
+                                <i class="fas fa-exclamation-triangle"></i> Ver Causas (tiene datos)
+                            </a>
+                        </div>
+                    </div>
+
+                {% endif %}
+
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+:root{
+    --primary:#4F46E5;--primary-light:#818CF8;--success:#059669;--warning:#D97706;
+    --danger:#DC2626;--info:#0891B2;--bg-main:#F8FAFC;--bg-card:#FFFFFF;--border:#E2E8F0;
+    --text-primary:#0F172A;--text-secondary:#475569;--text-muted:#94A3B8;--radius:12px
+}
+.card-modern{background:var(--bg-card);border-radius:var(--radius);box-shadow:0 4px 6px -1px rgba(0,0,0,.1);overflow:hidden;border:1px solid var(--border)}
+.header-card{margin-bottom:24px}
+.header-gradient{background:linear-gradient(135deg,#4F46E5,#6366F1,#7c3aed);padding:32px;position:relative;overflow:hidden}
+.header-gradient::before{content:'';position:absolute;top:-50%;right:-20%;width:400px;height:400px;background:radial-gradient(circle,rgba(255,255,255,.1) 0%,transparent 70%);border-radius:50%}
+.header-gradient-cmg{background:linear-gradient(135deg,#0891B2,#0e7490,#155e75)}
+.header-content{position:relative;z-index:1;margin-bottom:16px}
+.header-title-page{color:white;font-size:28px;font-weight:800;margin:0 0 8px;display:flex;align-items:center;gap:12px}
+.header-title-page i{font-size:32px}
+.header-subtitle-page{color:rgba(255,255,255,.85);font-size:16px;margin:0}
+.header-badges{display:flex;gap:12px;flex-wrap:wrap;position:relative;z-index:1}
+.badge-modern{display:inline-flex;align-items:center;gap:8px;padding:8px 16px;border-radius:8px;font-size:13px;font-weight:600;backdrop-filter:blur(10px)}
+.badge-blue{background:rgba(255,255,255,.2);color:white;border:1px solid rgba(255,255,255,.3)}
+.badge-gray{background:rgba(255,255,255,.15);color:rgba(255,255,255,.9);border:1px solid rgba(255,255,255,.2)}
+.badge-green{background:rgba(16,185,129,.25);color:#d1fae5;border:1px solid rgba(16,185,129,.4)}
+.badge-orange{background:rgba(217,119,6,.25);color:#fde68a;border:1px solid rgba(217,119,6,.4)}
+.header-stats-bar{background:rgba(0,0,0,.25);backdrop-filter:blur(10px);padding:14px 24px;display:flex;align-items:center;gap:20px;border-top:1px solid rgba(255,255,255,.15);flex-wrap:wrap}
+.stat-item{display:flex;align-items:center;gap:8px;color:#fff;font-size:14px;font-weight:500;text-shadow:0 1px 3px rgba(0,0,0,.5)}
+.stat-item i{color:#5eead4;font-size:16px}
+.stat-item strong{color:#fff;font-weight:800;text-shadow:0 2px 4px rgba(0,0,0,.6)}
+.stat-divider{width:1px;height:24px;background:rgba(255,255,255,.35)}
+.content-card{padding:28px}
+.info-alert{display:flex;align-items:center;gap:12px;padding:16px 20px;background:linear-gradient(135deg,#ecfdf5,#d1fae5);border:1px solid #a7f3d0;border-radius:10px;margin-bottom:24px;color:#065f46}
+.info-alert i{font-size:20px;color:#059669}
+.info-text{font-size:14px;line-height:1.5}
+.info-text code{background:white;padding:2px 8px;border-radius:4px;font-size:13px;color:#065f46}
+.table-wrapper{overflow-x:auto;border-radius:10px;border:1px solid var(--border);background:white}
+.table-premium{width:100%;border-collapse:collapse;font-size:14px;min-width:800px}
+.table-premium thead{background:linear-gradient(135deg,#1E293B,#334155)}
+.table-premium thead th{padding:16px 18px;text-align:left;color:white;font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.5px;white-space:nowrap;position:sticky;top:0;z-index:10;border-bottom:2px solid var(--primary)}
+.th-content{display:flex;align-items:center;gap:8px}
+.th-sort-icon{opacity:.3;font-size:11px}
+.col-index{width:60px;text-align:center}
+.table-premium tbody tr{border-bottom:1px solid #F1F5F9;transition:all .2s ease}
+.data-row:hover{background-color:#F8FAFC!important;transform:scale(1.005)}
+.data-row:nth-child(even){background-color:#FAFBFC}
+.table-premium tbody td{padding:14px 18px;vertical-align:middle;max-width:300px}
+.index-cell{text-align:center}
+.index-badge{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;background:linear-gradient(135deg,#F1F5F9,#E2E8F0);border-radius:8px;font-weight:700;font-size:13px;color:var(--text-secondary)}
+.data-cell{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,monospace;font-size:13.5px}
+.value-null{display:inline-flex;align-items:center;gap:6px;color:#94A3B8;font-style:italic;font-size:13px}
+.value-null i{font-size:11px}
+.value-empty{color:#CBD5E1;font-style:italic}
+.value-normal{color:var(--text-primary);word-break:break-word;display:block}
+.empty-cell-big{padding:60px 40px!important;text-align:left}
+.empty-state-table h3{font-size:22px;color:var(--danger);margin:16px 0 8px}
+.empty-state-table p{color:var(--text-secondary);margin:0 0 24px}
+.action-buttons{display:flex;gap:12px;flex-wrap:wrap;padding-top:16px}
+.btn-action{display:inline-flex;align-items:center;gap:8px;padding:10px 20px;border-radius:8px;text-decoration:none;font-weight:600;font-size:14px;transition:all .25s ease;border:none;cursor:pointer}
+.btn-primary-custom{background:linear-gradient(135deg,#4F46E5,#6366F1);color:white;box-shadow:0 4px 12px rgba(79,70,229,.3)}
+.btn-primary-custom:hover{transform:translateY(-2px)}
+.btn-secondary-custom{background:white;color:var(--text-secondary);border:2px solid #E2E8F0}
+.btn-lg{padding:14px 28px;font-size:16px}
+.table-footer-premium{margin-top:24px;padding:20px 24px;background:linear-gradient(135deg,#F8FAFC,#F1F5F9);border:1px solid var(--border);border-radius:10px}
+.footer-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
+.footer-item{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--text-secondary)}
+.footer-item strong{color:var(--text-primary)}
+.text-blue{color:#3B82F6}.text-purple{color:#9333EA}.text-green{color:#059669}
+
+.empty-state-full{text-align:center;padding:80px 40px}
+.empty-illustration-big{position:relative;width:120px;height:120px;margin:0 auto 32px}
+.illustration-circle{width:120px;height:120px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:48px;animation:pulse-soft 3s infinite ease-in-out}
+.illustration-circle-cmg{background:linear-gradient(135deg,#cffafe,#a5f3fc);color:#0891B2}
+@keyframes pulse-soft{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+.illustration-dots{position:absolute;bottom:-10px;right:-10px;display:flex;gap:6px}
+.illustration-dots span{width:12px;height:12px;background:#67e8f9;border-radius:50%;animation:bounce-dot 2s infinite ease-in-out}
+.illustration-dots span:nth-child(2){animation-delay:.2s}.illustration-dots span:nth-child(3){animation-delay:.4s}
+@keyframes bounce-dot{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.empty-title{font-size:28px;font-weight:800;color:var(--text-primary);margin:0 0 12px}
+.empty-description{font-size:16px;color:var(--text-secondary);margin:0 0 36px}
+.causes-card{max-width:650px;margin:0 auto;background:white;border:1px solid var(--border);border-radius:16px;padding:28px;text-align:left;box-shadow:0 10px 15px -3px rgba(0,0,0,.1)}
+.causes-card h4{font-size:18px;color:var(--text-primary);margin:0 0 20px;display:flex;align-items:center;gap:10px}
+.causes-list{list-style:none;padding:0;margin:0 0 24px;display:flex;flex-direction:column;gap:12px}
+.cause-item{display:flex;align-items:flex-start;gap:14px;padding:16px;border-radius:10px;transition:all .25s ease}
+.cause-item:hover{transform:translateX(5px)}
+.cause-info{background:#eff6ff;border-left:4px solid #3b82f6}
+.cause-warning{background:#fffbeb;border-left:4px solid #f59e0b}
+.cause-success{background:#f0fdf4;border-left:4px solid #22c55e}
+.cause-danger{background:#fef2f2;border-left:4px solid #ef4444}
+.cause-icon{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.cause-info .cause-icon{background:#dbeafe;color:#2563eb}
+.cause-warning .cause-icon{background:#fef3c7;color:#d97706}
+.cause-success .cause-icon{background:#dcfce7;color:#16a34a}
+.cause-danger .cause-icon{background:#fee2e2;color:#dc2626}
+.cause-text{flex:1}
+.cause-text strong{display:block;font-size:14px;color:var(--text-primary);margin-bottom:4px}
+.cause-text span{font-size:13px;color:var(--text-secondary)}
+.causes-actions{display:flex;gap:12px;justify-content:center;padding-top:20px;border-top:1px solid var(--border)}
+
+@media(max-width:1024px){.header-title-page{font-size:24px}.content-card{padding:20px}}
+@media(max-width:768px){
+    .header-gradient{padding:24px 20px}.header-title-page{font-size:20px}
+    .header-badges{flex-direction:column;align-items:flex-start}
+    .header-stats-bar{flex-direction:column;align-items:flex-start;gap:10px}.stat-divider{display:none}
+    .table-premium{font-size:13px}.table-premium th,.table-premium td{padding:10px 12px}
+    .empty-cell-big{padding:40px 20px!important}.empty-state-full{padding:50px 20px}.causes-card{padding:20px}
+    .causes-actions{flex-direction:column}.footer-grid{grid-template-columns:1fr}
+}
+@media(max-width:480px){
+    .container-fluid{padding:0 8px}.card-modern{border-radius:8px}
+    .header-title-page{font-size:18px}.badge-modern{font-size:12px;padding:6px 12px}
+    .action-buttons,.causes-actions{flex-direction:column}.btn-action,.btn-lg{width:100%;justify-content:center}
+}
+</style>
+{% endblock %}

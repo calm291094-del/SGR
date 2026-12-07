@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ page_title }} - SigeDe{% endblock %}
+
+{% block content %}
+<div class="legacy-container">
+    
+    <!-- Barra de información -->
+    <div class="legacy-banner">
+        <i class="fas fa-exclamation-triangle"></i>
+        <span>Módulo heredado ASP • <strong>{{ page_title }}</strong></span>
+        <a href="#" onclick="refreshIframe()" class="btn-refresh" title="Recargar">
+            <i class="fas fa-sync-alt"></i>
+        </a>
+    </div>
+
+    <!-- Iframe con el contenido ASP -->
+    <iframe 
+        id="legacyFrame"
+        src="{{ legacy_url }}" 
+        class="legacy-iframe"
+        title="Contenido heredado"
+        sandbox="allow-same-origin allow-scripts allow-forms allow-popups"
+        loading="lazy">
+    </iframe>
+    
+    <!-- Mensaje de fallback si el iframe falla -->
+    <div class="iframe-fallback" id="iframeFallback" style="display:none;">
+        <i class="fas fa-plug"></i>
+        <p>El módulo heredado no está disponible.</p>
+        <small>Verifica que el servidor IIS esté ejecutándose y sirviendo <code>/legacy_asp/</code></small>
+    </div>
+</div>
+
+<style>
+.legacy-container {
+    display: flex;
+    flex-direction: column;
+    height: calc(100vh - 200px);
+    background: var(--bg-body);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    box-shadow: var(--shadow-md);
+}
+
+.legacy-banner {
+    background: linear-gradient(135deg, #f59e0b, #d97706);
+    color: white;
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 0.9rem;
+}
+
+.legacy-banner .btn-refresh {
+    margin-left: auto;
+    background: rgba(255,255,255,0.2);
+    border: none;
+    color: white;
+    padding: 6px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.legacy-banner .btn-refresh:hover {
+    background: rgba(255,255,255,0.3);
+}
+
+.legacy-iframe {
+    flex: 1;
+    width: 100%;
+    border: none;
+    background: white;
+}
+
+.iframe-fallback {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    color: var(--text-muted);
+    text-align: center;
+    padding: 40px;
+}
+
+.iframe-fallback i {
+    font-size: 3rem;
+    color: var(--accent-yellow);
+}
+</style>
+
+<script>
+function refreshIframe() {
+    const iframe = document.getElementById('legacyFrame');
+    const fallback = document.getElementById('iframeFallback');
+    
+    // Mostrar estado de carga
+    iframe.style.opacity = '0.5';
+    
+    // Recargar
+    iframe.src = iframe.src;
+    
+    // Manejar errores de carga
+    iframe.onload = function() {
+        iframe.style.opacity = '1';
+        fallback.style.display = 'none';
+    };
+    
+    iframe.onerror = function() {
+        fallback.style.display = 'flex';
+        iframe.style.display = 'none';
+    };
+    
+    // Timeout de seguridad
+    setTimeout(() => {
+        if (iframe.style.opacity === '0.5') {
+            fallback.style.display = 'flex';
+            iframe.style.display = 'none';
+        }
+    }, 10000);
+}
+
+// Verificar carga al iniciar
+window.addEventListener('load', function() {
+    const iframe = document.getElementById('legacyFrame');
+    if (iframe) {
+        // Pequeño delay para permitir carga
+        setTimeout(() => {
+            if (!iframe.contentDocument || iframe.contentDocument.body.innerHTML.trim() === '') {
+                document.getElementById('iframeFallback').style.display = 'flex';
+                iframe.style.display = 'none';
+            }
+        }, 3000);
+    }
+});
+</script>
+{% endblock %}

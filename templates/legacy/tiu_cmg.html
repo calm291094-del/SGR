@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid mt-4">
+    
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-clock"></i> 
+                        {{ title }}
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col-md-8">
+                            <span class="badge badge-success mr-2">SIGEDE</span>
+                            <span class="badge badge-secondary mr-2">{{ database_info.server }}</span>
+                            <span class="badge badge-info">{{ database_info.table }}</span>
+                        </div>
+                        <div class="col-md-4 text-right text-muted">
+                            Registros: <strong>{{ total_registros|default:0 }}</strong> |
+                            Tiempo: <strong>{{ execution_time }}s</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Datos TIU -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-body">
+                    
+                    {% if tiu_data %}
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover table-bordered">
+                            <thead class="thead-dark">
+                                <tr>
+                                    <th>#</th>
+                                    <th>ID Prov.</th>
+                                    <th>Desconectivo</th>
+                                    <th>Fecha Inicio</th>
+                                    <th>Fecha Fin</th>
+                                    <th>Circuito</th>
+                                    <th>Consumidores</th>
+                                    <th>Nivel</th>
+                                    <th>Duración (min)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in tiu_data %}
+                                <tr>
+                                    <td><strong>{{ forloop.counter }}</strong></td>
+                                    <td>{{ item.id_provincia }}</td>
+                                    <td><code>{{ item.desconectivo }}</code></td>
+                                    <td>{{ item.fechaIni|date:"d/m/Y H:M" }}</td>
+                                    <td>{{ item.fechafin|date:"d/m/Y H:M" }}</td>
+                                    <td>{{ item.Circuito }}</td>
+                                    <td>
+                                        <span class="badge badge-pill badge-primary">
+                                            {{ item.Consumidores|default:0 }}
+                                        </span>
+                                    </td>
+                                    <td>{{ item.Nivel|default:'-' }} kV</td>
+                                    <td>
+                                        {% if item.Duracion_Minutos %}
+                                            <span class="{% if item.Duracion_Minutos > 120 %}text-danger{% elif item.Duracion_Minutos > 60 %}text-warning{% else %}text-success{% endif %}">
+                                                {{ item.Duracion_Minutos }} min
+                                            </span>
+                                        {% else %}
+                                            -
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="10" class="text-center text-muted py-4">
+                                        Sin datos
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    {% else %}
+                    <div class="alert alert-warning text-center py-5">
+                        <i class="fas fa-clock fa-4x d-block mb-3"></i>
+                        <h4>Sin datos TIU disponibles</h4>
+                    </div>
+                    {% endif %}
+                    
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    code {
+        background: #f8f9fa;
+        padding: 2px 6px;
+        border-radius: 4px;
+        font-size: 0.85em;
+    }
+</style>
+{% endblock %}
