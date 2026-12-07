@@ -1,0 +1,82 @@
+﻿# =============================================================================
+# SIGEDE - Sistema de Gestión Eléctrica UNE Holguín
+# Requirements.txt
+# -----------------------------------------------------------------------------
+# Python 3.13.5 | Django 5.2.10 | Windows 10
+# Última actualización: 12 de octubre de 2026
+# -----------------------------------------------------------------------------
+# ⚠️ IMPORTANTE:
+#   - NO actualizar setuptools a 81+ (rompe django-formtools 2.4.1 → pkg_resources)
+#   - NO actualizar django-csp a 5.x sin migrar CONTENT_SECURITY_POLICY
+#   - NO usar la versión "free-threaded" (cp313t) de Python: no es compatible
+# =============================================================================
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 🎯 CORE — Django y framework base
+# ─────────────────────────────────────────────────────────────────────────────
+Django==5.2.10
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 🎨 FORMULARIOS Y UI (Bootstrap 5)
+# ─────────────────────────────────────────────────────────────────────────────
+django-crispy-forms==2.7
+crispy-bootstrap5==2025.4
+django-widget-tweaks==1.5.0
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 🛡️ SEGURIDAD
+# ─────────────────────────────────────────────────────────────────────────────
+django-axes==8.3.1                    # Bloqueo persistente por IP/usuario
+django-csp==4.0                       # Content Security Policy (¡API nueva!)
+django-permissions-policy==4.28.0     # Permissions-Policy
+django-ratelimit==4.1.0               # Rate limiting en vistas
+argon2-cffi==25.1.0                   # Hash Argon2id (requerido por settings)
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 🔐 AUTENTICACIÓN 2FA
+# ─────────────────────────────────────────────────────────────────────────────
+django-otp==1.7.0                     # Base TOTP/Static
+django-two-factor-auth==1.18.1        # UI 2FA completa
+qrcode==8.2                           # Generación de códigos QR (2FA)
+fido2==2.2.1                          # WebAuthn / llaves de seguridad
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 🤖 CAPTCHA (django-simple-captcha)
+# ─────────────────────────────────────────────────────────────────────────────
+django-simple-captcha==0.6.3
+# ⚠️ django-ranged-response NO está en PyPI como .whl.
+#    Se instaló desde el código fuente. Incluido por completitud.
+django-ranged-response==0.2.0
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 🧰 UTILIDADES
+# ─────────────────────────────────────────────────────────────────────────────
+python-dotenv==1.1.0                  # Carga del archivo .env
+pillow==11.3.0                        # Procesamiento de imágenes
+openpyxl==3.1.5                       # Exportar a Excel (.xlsx)
+pyodbc==5.3.0                         # Conexión a SQL Server legacy
+APScheduler==3.11.2                   # Tareas programadas (lanzador_automatico.py)
+packaging==26.0                       # Comparación de versiones (django-csp)
+certifi==2026.7.22                    # CA raíces para SSL (certifi.where())
+concurrent-log-handler>=0.9.25        # Serializa la rotación entre procesos
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 🔗 DEPENDENCIAS TRANSITIVAS FIJADAS
+# (Se instalan solas, pero las clavamos por reproducibilidad)
+# ─────────────────────────────────────────────────────────────────────────────
+asgiref==3.12.0                       # ← Django
+sqlparse==0.6.0                       # ← Django
+tzdata==2026.5                        # ← Django (Windows)
+tzlocal==5.3.1                        # ← APScheduler
+django-formtools==2.4.1               # ← two-factor-auth
+et_xmlfile==2.0.0                     # ← openpyxl
+cffi==2.1.0                           # ← argon2-cffi-bindings
+argon2-cffi-bindings==26.1.0          # ← argon2-cffi
+pycparser==2.22                       # ← cffi
+
+# ─────────────────────────────────────────────────────────────────────────────
+# ⚠️ VERSIÓN CRÍTICA — NO ACTUALIZAR
+# ─────────────────────────────────────────────────────────────────────────────
+# setuptools 81+ eliminó 'pkg_resources', que django-formtools 2.4.1 aún usa.
+# Django 5.2 lanza: "ModuleNotFoundError: No module named 'pkg_resources'"
+setuptools==78.1.1
