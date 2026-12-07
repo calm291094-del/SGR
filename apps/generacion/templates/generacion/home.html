@@ -1,0 +1,516 @@
+{% extends "generacion/base_generacion.html" %}
+{% load static %}
+
+{% block title %}Módulo de Generación | SIGERE{% endblock %}
+
+{% block gen_content %}
+
+<!-- HERO SECTION ESPECIAL PARA HOME -->
+<section style="background: linear-gradient(135deg, rgba(6, 78, 59, 0.98) 0%, rgba(4, 120, 87, 0.95) 50%, rgba(16, 185, 129, 0.92) 100%); backdrop-filter: blur(20px); border-radius: 24px; padding: 40px; margin-bottom: 32px; position: relative; overflow: hidden; border: 1px solid rgba(52, 211, 153, 0.3); box-shadow: 0 25px 70px -15px rgba(0,0,0,0.4), 0 0 100px rgba(16, 185, 129, 0.15);">
+    
+    <!-- Patrón de fondo -->
+    <div style="position: absolute; inset: 0; opacity: 0.05; background-image: radial-gradient(circle at 2px 2px, white 1px, transparent 0), linear-gradient(45deg, transparent 48%, rgba(255,255,255,0.03) 50%, transparent 52%); background-size: 50px 50px, 30px 30px;"></div>
+    
+    <!-- Círculos decorativos -->
+    <div style="position: absolute; top: -50px; right: -50px; width: 200px; height: 200px; background: radial-gradient(circle, rgba(52, 211, 153, 0.2) 0%, transparent 70%); border-radius: 50%;"></div>
+    <div style="position: absolute; bottom: -80px; left: -80px; width: 250px; height: 250px; background: radial-gradient(circle, rgba(245, 158, 11, 0.15) 0%, transparent 70%); border-radius: 50%;"></div>
+    
+    <div style="position: relative; z-index: 2;">
+        <!-- Badge superior -->
+        <div style="display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; background: rgba(52, 211, 153, 0.2); backdrop-filter: blur(12px); border-radius: 50px; color: #6ee7b7; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.2px; margin-bottom: 20px; border: 1px solid rgba(52, 211, 153, 0.3);">
+            <span style="width: 8px; height: 8px; background: linear-gradient(135deg, #6ee7b7, #10b981); border-radius: 50%; animation: gen-pulse-dot 2s infinite;"></span>
+            <span>Sistema Generación · Monitoreo en Tiempo Real</span>
+        </div>
+        
+        <!-- Título principal -->
+        <h1 style="font-size: clamp(32px, 5vw, 48px); font-weight: 900; color: white; line-height: 1.1; margin-bottom: 16px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap;">
+            <div style="width: 60px; height: 60px; background: linear-gradient(135deg, #10b981, #f59e0b); border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 28px; box-shadow: 0 10px 25px rgba(16, 185, 129, 0.4);">
+                ⚡
+            </div>
+            <div>
+                <div style="font-size: 16px; color: #a7f3d0; font-weight: 500; margin-bottom: 4px;">Módulo de Generación</div>
+                <div>Control y Monitoreo Provincial</div>
+            </div>
+        </h1>
+        
+        <!-- Subtítulo -->
+        <p style="font-size: 16px; color: #d1fae5; max-width: 700px; line-height: 1.6; margin-bottom: 28px;">
+            Monitoreo en tiempo real, estados de máquinas y análisis histórico de la generación provincial. 
+            Accede a todos los indicadores desde un solo lugar.
+        </p>
+        
+        <!-- Meta info -->
+        <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+            <div style="display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; background: rgba(255,255,255,0.1); border-radius: 10px; font-size: 13px; color: #d1fae5; backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.1);">
+                <i class="fas fa-bolt" style="color: #fbbf24;"></i>
+                SIGERE — UNE Holguín
+            </div>
+            <div style="display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; background: rgba(255,255,255,0.1); border-radius: 10px; font-size: 13px; color: #d1fae5; backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.1);">
+                <i class="fas fa-clock" style="color: #6ee7b7;"></i>
+                <strong>{% now "d/m/Y H:i" %} hrs.</strong>
+            </div>
+            <div style="display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; background: rgba(255,255,255,0.1); border-radius: 10px; font-size: 13px; color: #d1fae5; backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.1);">
+                <i class="fas fa-th-list" style="color: #6ee7b7;"></i>
+                <strong>8</strong> secciones disponibles
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- STATS CARDS - 4 CATEGORÍAS PRINCIPALES -->
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 32px;">
+    
+    <!-- Tiempo Real -->
+    <div style="background: linear-gradient(135deg, #ecfdf5, #d1fae5); border-radius: 16px; padding: 20px; border: 1px solid #a7f3d0; position: relative; overflow: hidden; transition: all 0.3s;" onmouseover="this.style.transform='translateY(-4px)'; this.style.boxShadow='0 12px 30px rgba(16, 185, 129, 0.15)'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='none'">
+        <div style="position: absolute; top: -20px; right: -20px; width: 80px; height: 80px; background: radial-gradient(circle, rgba(16, 185, 129, 0.2) 0%, transparent 70%); border-radius: 50%;"></div>
+        <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 12px; position: relative;">
+            <div style="width: 44px; height: 44px; border-radius: 12px; background: linear-gradient(135deg, #10b981, #059669); display: flex; align-items: center; justify-content: center; font-size: 20px; color: white; box-shadow: 0 6px 15px rgba(16, 185, 129, 0.3);">
+                <i class="fas fa-broadcast-tower"></i>
+            </div>
+            <div>
+                <div style="font-size: 11px; color: #065f46; text-transform: uppercase; letter-spacing: 0.8px; font-weight: 700;">Categoría</div>
+                <div style="font-size: 16px; font-weight: 800; color: #065f46;">Tiempo Real</div>
+            </div>
+        </div>
+        <div style="font-size: 13px; color: #047857; line-height: 1.5; position: relative;">
+            <strong>2</strong> dashboards en vivo con MW por emplazamiento
+        </div>
+        <div style="margin-top: 12px; display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; background: #10b981; color: white; border-radius: 50px; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;">
+            <span style="width: 6px; height: 6px; background: white; border-radius: 50%; animation: gen-pulse-dot 2s infinite;"></span>
+            EN VIVO
+        </div>
+    </div>
+
+    <!-- Estado Máquinas -->
+    <div style="background: linear-gradient(135deg, #dbeafe, #bfdbfe); border-radius: 16px; padding: 20px; border: 1px solid #93c5fd; position: relative; overflow: hidden; transition: all 0.3s;" onmouseover="this.style.transform='translateY(-4px)'; this.style.boxShadow='0 12px 30px rgba(59, 130, 246, 0.15)'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='none'">
+        <div style="position: absolute; top: -20px; right: -20px; width: 80px; height: 80px; background: radial-gradient(circle, rgba(59, 130, 246, 0.2) 0%, transparent 70%); border-radius: 50%;"></div>
+        <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 12px; position: relative;">
+            <div style="width: 44px; height: 44px; border-radius: 12px; background: linear-gradient(135deg, #3b82f6, #2563eb); display: flex; align-items: center; justify-content: center; font-size: 20px; color: white; box-shadow: 0 6px 15px rgba(59, 130, 246, 0.3);">
+                <i class="fas fa-cogs"></i>
+            </div>
+            <div>
+                <div style="font-size: 11px; color: #1e40af; text-transform: uppercase; letter-spacing: 0.8px; font-weight: 700;">Categoría</div>
+                <div style="font-size: 16px; font-weight: 800; color: #1e40af;">Estado Máquinas</div>
+            </div>
+        </div>
+        <div style="font-size: 13px; color: #1e3a8a; line-height: 1.5; position: relative;">
+            <strong>2</strong> vistas detalladas con filtros avanzados
+        </div>
+        <div style="margin-top: 12px; display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; background: #3b82f6; color: white; border-radius: 50px; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;">
+            <i class="fas fa-filter" style="font-size: 9px;"></i>
+            FILTROS
+        </div>
+    </div>
+
+    <!-- Eventos Históricos -->
+    <div style="background: linear-gradient(135deg, #fef3c7, #fde68a); border-radius: 16px; padding: 20px; border: 1px solid #fcd34d; position: relative; overflow: hidden; transition: all 0.3s;" onmouseover="this.style.transform='translateY(-4px)'; this.style.boxShadow='0 12px 30px rgba(245, 158, 11, 0.15)'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='none'">
+        <div style="position: absolute; top: -20px; right: -20px; width: 80px; height: 80px; background: radial-gradient(circle, rgba(245, 158, 11, 0.2) 0%, transparent 70%); border-radius: 50%;"></div>
+        <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 12px; position: relative;">
+            <div style="width: 44px; height: 44px; border-radius: 12px; background: linear-gradient(135deg, #f59e0b, #d97706); display: flex; align-items: center; justify-content: center; font-size: 20px; color: white; box-shadow: 0 6px 15px rgba(245, 158, 11, 0.3);">
+                <i class="fas fa-list-alt"></i>
+            </div>
+            <div>
+                <div style="font-size: 11px; color: #92400e; text-transform: uppercase; letter-spacing: 0.8px; font-weight: 700;">Categoría</div>
+                <div style="font-size: 16px; font-weight: 800; color: #92400e;">Eventos Históricos</div>
+            </div>
+        </div>
+        <div style="font-size: 13px; color: #78350f; line-height: 1.5; position: relative;">
+            <strong>2</strong> listados con paginación y búsqueda
+        </div>
+        <div style="margin-top: 12px; display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; background: #f59e0b; color: white; border-radius: 50px; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;">
+            <i class="fas fa-history" style="font-size: 9px;"></i>
+            HISTORIAL
+        </div>
+    </div>
+
+    <!-- Informes -->
+    <div style="background: linear-gradient(135deg, #ede9fe, #ddd6fe); border-radius: 16px; padding: 20px; border: 1px solid #c4b5fd; position: relative; overflow: hidden; transition: all 0.3s;" onmouseover="this.style.transform='translateY(-4px)'; this.style.boxShadow='0 12px 30px rgba(139, 92, 246, 0.15)'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='none'">
+        <div style="position: absolute; top: -20px; right: -20px; width: 80px; height: 80px; background: radial-gradient(circle, rgba(139, 92, 246, 0.2) 0%, transparent 70%); border-radius: 50%;"></div>
+        <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 12px; position: relative;">
+            <div style="width: 44px; height: 44px; border-radius: 12px; background: linear-gradient(135deg, #8b5cf6, #7c3aed); display: flex; align-items: center; justify-content: center; font-size: 20px; color: white; box-shadow: 0 6px 15px rgba(139, 92, 246, 0.3);">
+                <i class="fas fa-chart-line"></i>
+            </div>
+            <div>
+                <div style="font-size: 11px; color: #5b21b6; text-transform: uppercase; letter-spacing: 0.8px; font-weight: 700;">Categoría</div>
+                <div style="font-size: 16px; font-weight: 800; color: #5b21b6;">Informes</div>
+            </div>
+        </div>
+        <div style="font-size: 13px; color: #4c1d95; line-height: 1.5; position: relative;">
+            <strong>2</strong> reportes históricos de generación
+        </div>
+        <div style="margin-top: 12px; display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; background: #8b5cf6; color: white; border-radius: 50px; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;">
+            <i class="fas fa-file-alt" style="font-size: 9px;"></i>
+            REPORTES
+        </div>
+    </div>
+
+</div>
+
+<!-- SECCIÓN: TIEMPO REAL -->
+<div style="margin-bottom: 32px;">
+    <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 20px; padding: 12px 16px; background: linear-gradient(135deg, #ecfdf5, #d1fae5); border-radius: 12px; border-left: 4px solid #10b981;">
+        <div style="width: 36px; height: 36px; border-radius: 10px; background: linear-gradient(135deg, #10b981, #059669); color: white; display: flex; align-items: center; justify-content: center; font-size: 16px;">
+            <i class="fas fa-broadcast-tower"></i>
+        </div>
+        <h2 style="font-size: 18px; font-weight: 800; color: #065f46; margin: 0;">Estado en Tiempo Real</h2>
+        <span style="margin-left: auto; display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; background: #10b981; color: white; border-radius: 50px; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;">
+            <span style="width: 6px; height: 6px; background: white; border-radius: 50%; animation: gen-pulse-dot 2s infinite;"></span>
+            EN VIVO
+        </span>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px;">
+        
+        <!-- Estado de la Generación -->
+        <a href="{% url 'generacion:estado' %}" style="text-decoration: none; display: block; background: white; border-radius: 20px; padding: 28px; box-shadow: 0 4px 20px rgba(0,0,0,0.06); border: 1px solid #e2e8f0; transition: all 0.3s; position: relative; overflow: hidden;" onmouseover="this.style.transform='translateY(-6px)'; this.style.boxShadow='0 20px 40px rgba(16, 185, 129, 0.15)'; this.style.borderColor='#10b981'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 20px rgba(0,0,0,0.06)'; this.style.borderColor='#e2e8f0'">
+            
+            <!-- Decoración de fondo -->
+            <div style="position: absolute; top: -30px; right: -30px; width: 120px; height: 120px; background: radial-gradient(circle, rgba(16, 185, 129, 0.1) 0%, transparent 70%); border-radius: 50%;"></div>
+            
+            <div style="display: flex; align-items: center; gap: 16px; margin-bottom: 16px; position: relative;">
+                <div style="width: 56px; height: 56px; border-radius: 16px; background: linear-gradient(135deg, #10b981, #059669); display: flex; align-items: center; justify-content: center; font-size: 26px; color: white; box-shadow: 0 8px 20px rgba(16, 185, 129, 0.3);">
+                    <i class="fas fa-bolt"></i>
+                </div>
+                <div style="flex: 1;">
+                    <div style="font-size: 18px; font-weight: 800; color: #1e293b; margin-bottom: 4px;">Estado de la Generación</div>
+                    <div style="font-size: 13px; color: #64748b;">Dashboard en tiempo real de MW por emplazamiento y generador.</div>
+                </div>
+            </div>
+            
+            <div style="display: flex; gap: 8px; flex-wrap: wrap; position: relative;">
+                <span style="display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; background: #d1fae5; color: #065f46; border-radius: 6px; font-size: 11px; font-weight: 600;">
+                    <i class="fas fa-industry" style="font-size: 10px;"></i> MW por Emplazamiento
+                </span>
+                <span style="display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; background: #dbeafe; color: #1e40af; border-radius: 6px; font-size: 11px; font-weight: 600;">
+                    <i class="fas fa-cogs" style="font-size: 10px;"></i> G1 - G8
+                </span>
+                <span style="display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; background: #fef3c7; color: #92400e; border-radius: 6px; font-size: 11px; font-weight: 600;">
+                    <i class="fas fa-chart-bar" style="font-size: 10px;"></i> Totales
+                </span>
+            </div>
+            
+            <div style="margin-top: 16px; display: flex; align-items: center; justify-content: space-between; position: relative;">
+                <span style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; background: linear-gradient(135deg, #10b981, #059669); color: white; border-radius: 8px; font-size: 12px; font-weight: 700;">
+                    <i class="fas fa-arrow-right"></i>
+                    Ver Dashboard
+                </span>
+                <span style="display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; background: #d1fae5; color: #065f46; border-radius: 50px; font-size: 10px; font-weight: 700;">
+                    <span style="width: 6px; height: 6px; background: #10b981; border-radius: 50%; animation: gen-pulse-dot 2s infinite;"></span>
+                    TIEMPO REAL
+                </span>
+            </div>
+        </a>
+
+        <!-- Generación GEE -->
+        <a href="{% url 'generacion:estado_gee' %}" style="text-decoration: none; display: block; background: white; border-radius: 20px; padding: 28px; box-shadow: 0 4px 20px rgba(0,0,0,0.06); border: 1px solid #e2e8f0; transition: all 0.3s; position: relative; overflow: hidden;" onmouseover="this.style.transform='translateY(-6px)'; this.style.boxShadow='0 20px 40px rgba(245, 158, 11, 0.15)'; this.style.borderColor='#f59e0b'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 20px rgba(0,0,0,0.06)'; this.style.borderColor='#e2e8f0'">
+            
+            <div style="position: absolute; top: -30px; right: -30px; width: 120px; height: 120px; background: radial-gradient(circle, rgba(245, 158, 11, 0.1) 0%, transparent 70%); border-radius: 50%;"></div>
+            
+            <div style="display: flex; align-items: center; gap: 16px; margin-bottom: 16px; position: relative;">
+                <div style="width: 56px; height: 56px; border-radius: 16px; background: linear-gradient(135deg, #f59e0b, #d97706); display: flex; align-items: center; justify-content: center; font-size: 26px; color: white; box-shadow: 0 8px 20px rgba(245, 158, 11, 0.3);">
+                    <i class="fas fa-solar-panel"></i>
+                </div>
+                <div style="flex: 1;">
+                    <div style="font-size: 18px; font-weight: 800; color: #1e293b; margin-bottom: 4px;">Generación GEE</div>
+                    <div style="font-size: 13px; color: #64748b;">Estado de la Generación Emergente en la provincia.</div>
+                </div>
+            </div>
+            
+            <div style="display: flex; gap: 8px; flex-wrap: wrap; position: relative;">
+                <span style="display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; background: #fef3c7; color: #92400e; border-radius: 6px; font-size: 11px; font-weight: 600;">
+                    <i class="fas fa-sun" style="font-size: 10px;"></i> Emergente
+                </span>
+                <span style="display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; background: #dbeafe; color: #1e40af; border-radius: 6px; font-size: 11px; font-weight: 600;">
+                    <i class="fas fa-cogs" style="font-size: 10px;"></i> G1 - G8
+                </span>
+                <span style="display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; background: #d1fae5; color: #065f46; border-radius: 6px; font-size: 11px; font-weight: 600;">
+                    <i class="fas fa-chart-bar" style="font-size: 10px;"></i> MW Totales
+                </span>
+            </div>
+            
+            <div style="margin-top: 16px; display: flex; align-items: center; justify-content: space-between; position: relative;">
+                <span style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; background: linear-gradient(135deg, #f59e0b, #d97706); color: white; border-radius: 8px; font-size: 12px; font-weight: 700;">
+                    <i class="fas fa-arrow-right"></i>
+                    Ver Dashboard
+                </span>
+                <span style="display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; background: #fef3c7; color: #92400e; border-radius: 50px; font-size: 10px; font-weight: 700;">
+                    <i class="fas fa-star" style="font-size: 9px;"></i>
+                    NUEVO
+                </span>
+            </div>
+        </a>
+
+    </div>
+</div>
+
+<!-- SECCIÓN: ESTADO DE MÁQUINAS -->
+<div style="margin-bottom: 32px;">
+    <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 20px; padding: 12px 16px; background: linear-gradient(135deg, #dbeafe, #bfdbfe); border-radius: 12px; border-left: 4px solid #3b82f6;">
+        <div style="width: 36px; height: 36px; border-radius: 10px; background: linear-gradient(135deg, #3b82f6, #2563eb); color: white; display: flex; align-items: center; justify-content: center; font-size: 16px;">
+            <i class="fas fa-cogs"></i>
+        </div>
+        <h2 style="font-size: 18px; font-weight: 800; color: #1e40af; margin: 0;">Estado de Máquinas</h2>
+        <span style="margin-left: auto; display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; background: #3b82f6; color: white; border-radius: 50px; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;">
+            <i class="fas fa-filter" style="font-size: 9px;"></i>
+            CON FILTROS
+        </span>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px;">
+        
+        <!-- Estado Máquinas -->
+        <a href="{% url 'generacion:maquinas' %}" style="text-decoration: none; display: block; background: white; border-radius: 20px; padding: 28px; box-shadow: 0 4px 20px rgba(0,0,0,0.06); border: 1px solid #e2e8f0; transition: all 0.3s; position: relative; overflow: hidden;" onmouseover="this.style.transform='translateY(-6px)'; this.style.boxShadow='0 20px 40px rgba(59, 130, 246, 0.15)'; this.style.borderColor='#3b82f6'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 20px rgba(0,0,0,0.06)'; this.style.borderColor='#e2e8f0'">
+            
+            <div style="position: absolute; top: -30px; right: -30px; width: 120px; height: 120px; background: radial-gradient(circle, rgba(59, 130, 246, 0.1) 0%, transparent 70%); border-radius: 50%;"></div>
+            
+            <div style="display: flex; align-items: center; gap: 16px; margin-bottom: 16px; position: relative;">
+                <div style="width: 56px; height: 56px; border-radius: 16px; background: linear-gradient(135deg, #3b82f6, #2563eb); display: flex; align-items: center; justify-content: center; font-size: 26px; color: white; box-shadow: 0 8px 20px rgba(59, 130, 246, 0.3);">
+                    <i class="fas fa-cogs"></i>
+                </div>
+                <div style="flex: 1;">
+                    <div style="font-size: 18px; font-weight: 800; color: #1e293b; margin-bottom: 4px;">Estado Máquinas</div>
+                    <div style="font-size: 13px; color: #64748b;">Listado detallado con filtros por emplazamiento, batería y estado.</div>
+                </div>
+            </div>
+            
+            <div style="display: flex; gap: 8px; flex-wrap: wrap; position: relative;">
+                <span style="display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; background: #dbeafe; color: #1e40af; border-radius: 6px; font-size: 11px; font-weight: 600;">
+                    <i class="fas fa-building" style="font-size: 10px;"></i> Emplazamiento
+                </span>
+                <span style="display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; background: #d1fae5; color: #065f46; border-radius: 6px; font-size: 11px; font-weight: 600;">
+                    <i class="fas fa-car-battery" style="font-size: 10px;"></i> Batería
+                </span>
+                <span style="display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; background: #fef3c7; color: #92400e; border-radius: 6px; font-size: 11px; font-weight: 600;">
+                    <i class="fas fa-check-circle" style="font-size: 10px;"></i> Estado
+                </span>
+            </div>
+            
+            <div style="margin-top: 16px; display: flex; align-items: center; justify-content: space-between; position: relative;">
+                <span style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; background: linear-gradient(135deg, #3b82f6, #2563eb); color: white; border-radius: 8px; font-size: 12px; font-weight: 700;">
+                    <i class="fas fa-arrow-right"></i>
+                    Ver Listado
+                </span>
+            </div>
+        </a>
+
+        <!-- Máquinas GEE -->
+        <a href="{% url 'generacion:maquinas_gee' %}" style="text-decoration: none; display: block; background: white; border-radius: 20px; padding: 28px; box-shadow: 0 4px 20px rgba(0,0,0,0.06); border: 1px solid #e2e8f0; transition: all 0.3s; position: relative; overflow: hidden;" onmouseover="this.style.transform='translateY(-6px)'; this.style.boxShadow='0 20px 40px rgba(245, 158, 11, 0.15)'; this.style.borderColor='#f59e0b'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 20px rgba(0,0,0,0.06)'; this.style.borderColor='#e2e8f0'">
+            
+            <div style="position: absolute; top: -30px; right: -30px; width: 120px; height: 120px; background: radial-gradient(circle, rgba(245, 158, 11, 0.1) 0%, transparent 70%); border-radius: 50%;"></div>
+            
+            <div style="display: flex; align-items: center; gap: 16px; margin-bottom: 16px; position: relative;">
+                <div style="width: 56px; height: 56px; border-radius: 16px; background: linear-gradient(135deg, #f59e0b, #d97706); display: flex; align-items: center; justify-content: center; font-size: 26px; color: white; box-shadow: 0 8px 20px rgba(245, 158, 11, 0.3);">
+                    <i class="fas fa-fan"></i>
+                </div>
+                <div style="flex: 1;">
+                    <div style="font-size: 18px; font-weight: 800; color: #1e293b; margin-bottom: 4px;">Máquinas GEE</div>
+                    <div style="font-size: 13px; color: #64748b;">Detalle de máquinas de generación emergente.</div>
+                </div>
+            </div>
+            
+            <div style="display: flex; gap: 8px; flex-wrap: wrap; position: relative;">
+                <span style="display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; background: #fef3c7; color: #92400e; border-radius: 6px; font-size: 11px; font-weight: 600;">
+                    <i class="fas fa-sun" style="font-size: 10px;"></i> Emergente
+                </span>
+                <span style="display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; background: #dbeafe; color: #1e40af; border-radius: 6px; font-size: 11px; font-weight: 600;">
+                    <i class="fas fa-building" style="font-size: 10px;"></i> Emplazamiento
+                </span>
+                <span style="display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; background: #d1fae5; color: #065f46; border-radius: 6px; font-size: 11px; font-weight: 600;">
+                    <i class="fas fa-check-circle" style="font-size: 10px;"></i> Estado
+                </span>
+            </div>
+            
+            <div style="margin-top: 16px; display: flex; align-items: center; justify-content: space-between; position: relative;">
+                <span style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; background: linear-gradient(135deg, #f59e0b, #d97706); color: white; border-radius: 8px; font-size: 12px; font-weight: 700;">
+                    <i class="fas fa-arrow-right"></i>
+                    Ver Listado
+                </span>
+                <span style="display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; background: #fef3c7; color: #92400e; border-radius: 50px; font-size: 10px; font-weight: 700;">
+                    <i class="fas fa-star" style="font-size: 9px;"></i>
+                    NUEVO
+                </span>
+            </div>
+        </a>
+
+    </div>
+</div>
+
+<!-- SECCIÓN: EVENTOS E INFORMES HISTÓRICOS -->
+<div style="margin-bottom: 32px;">
+    <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 20px; padding: 12px 16px; background: linear-gradient(135deg, #fef3c7, #fde68a); border-radius: 12px; border-left: 4px solid #f59e0b;">
+        <div style="width: 36px; height: 36px; border-radius: 10px; background: linear-gradient(135deg, #f59e0b, #d97706); color: white; display: flex; align-items: center; justify-content: center; font-size: 16px;">
+            <i class="fas fa-history"></i>
+        </div>
+        <h2 style="font-size: 18px; font-weight: 800; color: #92400e; margin: 0;">Eventos e Informes Históricos</h2>
+        <span style="margin-left: auto; display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; background: #f59e0b; color: white; border-radius: 50px; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;">
+            <i class="fas fa-database" style="font-size: 9px;"></i>
+            HISTORIAL
+        </span>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px;">
+        
+        <!-- Eventos de Máquinas -->
+        <a href="{% url 'generacion:eventos' %}" style="text-decoration: none; display: block; background: white; border-radius: 20px; padding: 28px; box-shadow: 0 4px 20px rgba(0,0,0,0.06); border: 1px solid #e2e8f0; transition: all 0.3s; position: relative; overflow: hidden;" onmouseover="this.style.transform='translateY(-6px)'; this.style.boxShadow='0 20px 40px rgba(245, 158, 11, 0.15)'; this.style.borderColor='#f59e0b'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 20px rgba(0,0,0,0.06)'; this.style.borderColor='#e2e8f0'">
+            
+            <div style="position: absolute; top: -30px; right: -30px; width: 120px; height: 120px; background: radial-gradient(circle, rgba(245, 158, 11, 0.1) 0%, transparent 70%); border-radius: 50%;"></div>
+            
+            <div style="display: flex; align-items: center; gap: 16px; margin-bottom: 16px; position: relative;">
+                <div style="width: 56px; height: 56px; border-radius: 16px; background: linear-gradient(135deg, #f59e0b, #d97706); display: flex; align-items: center; justify-content: center; font-size: 26px; color: white; box-shadow: 0 8px 20px rgba(245, 158, 11, 0.3);">
+                    <i class="fas fa-list-alt"></i>
+                </div>
+                <div style="flex: 1;">
+                    <div style="font-size: 18px; font-weight: 800; color: #1e293b; margin-bottom: 4px;">Eventos de Máquinas</div>
+                    <div style="font-size: 13px; color: #64748b;">Histórico de averías, mantenimientos y operaciones.</div>
+                </div>
+            </div>
+            
+            <div style="display: flex; gap: 8px; flex-wrap: wrap; position: relative;">
+                <span style="display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; background: #fee2e2; color: #991b1b; border-radius: 6px; font-size: 11px; font-weight: 600;">
+                    <i class="fas fa-exclamation-triangle" style="font-size: 10px;"></i> Averías
+                </span>
+                <span style="display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; background: #fef3c7; color: #92400e; border-radius: 6px; font-size: 11px; font-weight: 600;">
+                    <i class="fas fa-tools" style="font-size: 10px;"></i> Mtto
+                </span>
+                <span style="display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; background: #dbeafe; color: #1e40af; border-radius: 6px; font-size: 11px; font-weight: 600;">
+                    <i class="fas fa-calendar" style="font-size: 10px;"></i> Paginado
+                </span>
+            </div>
+            
+            <div style="margin-top: 16px; display: flex; align-items: center; justify-content: space-between; position: relative;">
+                <span style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; background: linear-gradient(135deg, #f59e0b, #d97706); color: white; border-radius: 8px; font-size: 12px; font-weight: 700;">
+                    <i class="fas fa-arrow-right"></i>
+                    Ver Eventos
+                </span>
+            </div>
+        </a>
+
+        <!-- Eventos GEE -->
+        <a href="{% url 'generacion:eventos_gee' %}" style="text-decoration: none; display: block; background: white; border-radius: 20px; padding: 28px; box-shadow: 0 4px 20px rgba(0,0,0,0.06); border: 1px solid #e2e8f0; transition: all 0.3s; position: relative; overflow: hidden;" onmouseover="this.style.transform='translateY(-6px)'; this.style.boxShadow='0 20px 40px rgba(139, 92, 246, 0.15)'; this.style.borderColor='#8b5cf6'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 20px rgba(0,0,0,0.06)'; this.style.borderColor='#e2e8f0'">
+            
+            <div style="position: absolute; top: -30px; right: -30px; width: 120px; height: 120px; background: radial-gradient(circle, rgba(139, 92, 246, 0.1) 0%, transparent 70%); border-radius: 50%;"></div>
+            
+            <div style="display: flex; align-items: center; gap: 16px; margin-bottom: 16px; position: relative;">
+                <div style="width: 56px; height: 56px; border-radius: 16px; background: linear-gradient(135deg, #8b5cf6, #7c3aed); display: flex; align-items: center; justify-content: center; font-size: 26px; color: white; box-shadow: 0 8px 20px rgba(139, 92, 246, 0.3);">
+                    <i class="fas fa-clipboard-list"></i>
+                </div>
+                <div style="flex: 1;">
+                    <div style="font-size: 18px; font-weight: 800; color: #1e293b; margin-bottom: 4px;">Eventos GEE</div>
+                    <div style="font-size: 13px; color: #64748b;">Histórico de eventos de generación emergente.</div>
+                </div>
+            </div>
+            
+            <div style="display: flex; gap: 8px; flex-wrap: wrap; position: relative;">
+                <span style="display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; background: #fef3c7; color: #92400e; border-radius: 6px; font-size: 11px; font-weight: 600;">
+                    <i class="fas fa-sun" style="font-size: 10px;"></i> Emergente
+                </span>
+                <span style="display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; background: #ede9fe; color: #5b21b6; border-radius: 6px; font-size: 11px; font-weight: 600;">
+                    <i class="fas fa-chart-bar" style="font-size: 10px;"></i> Resumen
+                </span>
+                <span style="display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; background: #dbeafe; color: #1e40af; border-radius: 6px; font-size: 11px; font-weight: 600;">
+                    <i class="fas fa-calendar" style="font-size: 10px;"></i> Paginado
+                </span>
+            </div>
+            
+            <div style="margin-top: 16px; display: flex; align-items: center; justify-content: space-between; position: relative;">
+                <span style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; background: linear-gradient(135deg, #8b5cf6, #7c3aed); color: white; border-radius: 8px; font-size: 12px; font-weight: 700;">
+                    <i class="fas fa-arrow-right"></i>
+                    Ver Eventos
+                </span>
+                <span style="display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; background: #ede9fe; color: #5b21b6; border-radius: 50px; font-size: 10px; font-weight: 700;">
+                    <i class="fas fa-star" style="font-size: 9px;"></i>
+                    NUEVO
+                </span>
+            </div>
+        </a>
+
+        <!-- Generación Histórica -->
+        <a href="{% url 'generacion:historica' %}" style="text-decoration: none; display: block; background: white; border-radius: 20px; padding: 28px; box-shadow: 0 4px 20px rgba(0,0,0,0.06); border: 1px solid #e2e8f0; transition: all 0.3s; position: relative; overflow: hidden;" onmouseover="this.style.transform='translateY(-6px)'; this.style.boxShadow='0 20px 40px rgba(16, 185, 129, 0.15)'; this.style.borderColor='#10b981'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 20px rgba(0,0,0,0.06)'; this.style.borderColor='#e2e8f0'">
+            
+            <div style="position: absolute; top: -30px; right: -30px; width: 120px; height: 120px; background: radial-gradient(circle, rgba(16, 185, 129, 0.1) 0%, transparent 70%); border-radius: 50%;"></div>
+            
+            <div style="display: flex; align-items: center; gap: 16px; margin-bottom: 16px; position: relative;">
+                <div style="width: 56px; height: 56px; border-radius: 16px; background: linear-gradient(135deg, #10b981, #059669); display: flex; align-items: center; justify-content: center; font-size: 26px; color: white; box-shadow: 0 8px 20px rgba(16, 185, 129, 0.3);">
+                    <i class="fas fa-history"></i>
+                </div>
+                <div style="flex: 1;">
+                    <div style="font-size: 18px; font-weight: 800; color: #1e293b; margin-bottom: 4px;">Generación Histórica</div>
+                    <div style="font-size: 13px; color: #64748b;">MW Sincronizados por fecha.</div>
+                </div>
+            </div>
+            
+            <div style="display: flex; gap: 8px; flex-wrap: wrap; position: relative;">
+                <span style="display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; background: #d1fae5; color: #065f46; border-radius: 6px; font-size: 11px; font-weight: 600;">
+                    <i class="fas fa-bolt" style="font-size: 10px;"></i> MW Sinc
+                </span>
+                <span style="display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; background: #dbeafe; color: #1e40af; border-radius: 6px; font-size: 11px; font-weight: 600;">
+                    <i class="fas fa-calendar" style="font-size: 10px;"></i> Por Fecha
+                </span>
+                <span style="display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; background: #fef3c7; color: #92400e; border-radius: 6px; font-size: 11px; font-weight: 600;">
+                    <i class="fas fa-chart-line" style="font-size: 10px;"></i> Tendencias
+                </span>
+            </div>
+            
+            <div style="margin-top: 16px; display: flex; align-items: center; justify-content: space-between; position: relative;">
+                <span style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; background: linear-gradient(135deg, #10b981, #059669); color: white; border-radius: 8px; font-size: 12px; font-weight: 700;">
+                    <i class="fas fa-arrow-right"></i>
+                    Ver Histórico
+                </span>
+            </div>
+        </a>
+
+        <!-- Órdenes de Recorrido -->
+        <a href="{% url 'generacion:historica_eventos' %}" style="text-decoration: none; display: block; background: white; border-radius: 20px; padding: 28px; box-shadow: 0 4px 20px rgba(0,0,0,0.06); border: 1px solid #e2e8f0; transition: all 0.3s; position: relative; overflow: hidden;" onmouseover="this.style.transform='translateY(-6px)'; this.style.boxShadow='0 20px 40px rgba(59, 130, 246, 0.15)'; this.style.borderColor='#3b82f6'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 20px rgba(0,0,0,0.06)'; this.style.borderColor='#e2e8f0'">
+            
+            <div style="position: absolute; top: -30px; right: -30px; width: 120px; height: 120px; background: radial-gradient(circle, rgba(59, 130, 246, 0.1) 0%, transparent 70%); border-radius: 50%;"></div>
+            
+            <div style="display: flex; align-items: center; gap: 16px; margin-bottom: 16px; position: relative;">
+                <div style="width: 56px; height: 56px; border-radius: 16px; background: linear-gradient(135deg, #3b82f6, #2563eb); display: flex; align-items: center; justify-content: center; font-size: 26px; color: white; box-shadow: 0 8px 20px rgba(59, 130, 246, 0.3);">
+                    <i class="fas fa-route"></i>
+                </div>
+                <div style="flex: 1;">
+                    <div style="font-size: 18px; font-weight: 800; color: #1e293b; margin-bottom: 4px;">Órdenes de Recorrido</div>
+                    <div style="font-size: 13px; color: #64748b;">Historia de eventos por unidad generadora.</div>
+                </div>
+            </div>
+            
+            <div style="display: flex; gap: 8px; flex-wrap: wrap; position: relative;">
+                <span style="display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; background: #dbeafe; color: #1e40af; border-radius: 6px; font-size: 11px; font-weight: 600;">
+                    <i class="fas fa-building" style="font-size: 10px;"></i> Por Unidad
+                </span>
+                <span style="display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; background: #d1fae5; color: #065f46; border-radius: 6px; font-size: 11px; font-weight: 600;">
+                    <i class="fas fa-calendar" style="font-size: 10px;"></i> Por Fecha
+                </span>
+                <span style="display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; background: #fef3c7; color: #92400e; border-radius: 6px; font-size: 11px; font-weight: 600;">
+                    <i class="fas fa-clipboard-list" style="font-size: 10px;"></i> Detalle
+                </span>
+            </div>
+            
+            <div style="margin-top: 16px; display: flex; align-items: center; justify-content: space-between; position: relative;">
+                <span style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; background: linear-gradient(135deg, #3b82f6, #2563eb); color: white; border-radius: 8px; font-size: 12px; font-weight: 700;">
+                    <i class="fas fa-arrow-right"></i>
+                    Ver Recorridos
+                </span>
+            </div>
+        </a>
+
+    </div>
+</div>
+
+<!-- NOTA INFORMATIVA -->
+<div style="padding: 24px; background: linear-gradient(135deg, #ecfdf5, #d1fae5); border-radius: 16px; border: 1px solid #a7f3d0; margin-top: 32px;">
+    <div style="display: flex; align-items: flex-start; gap: 16px;">
+        <div style="width: 44px; height: 44px; border-radius: 12px; background: linear-gradient(135deg, #10b981, #059669); color: white; display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0;">
+            <i class="fas fa-lightbulb"></i>
+        </div>
+        <div style="flex: 1;">
+            <div style="font-weight: 700; font-size: 16px; color: #065f46; margin-bottom: 6px;">Consejo de Uso</div>
+            <div style="font-size: 14px; color: #047857; line-height: 1.6;">
+                Las secciones marcadas con <span style="display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; background: #fef3c7; color: #92400e; border-radius: 4px; font-size: 11px; font-weight: 700;"><i class="fas fa-star" style="font-size: 9px;"></i> NUEVO</span> 
+                corresponden a la generación emergente (GEE). Utiliza los filtros disponibles en cada sección para refinar los resultados según emplazamiento, batería, máquina o período.
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

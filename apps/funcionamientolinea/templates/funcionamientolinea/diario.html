@@ -1,0 +1,204 @@
+{% extends "funcionamientolinea/base_funcionamiento_linea.html" %}
+{% load static %}
+
+{% block title %}Interrupciones Diarias - FL{% endblock %}
+
+{% block fl_content %}
+
+<!-- HEADER -->
+<div class="fl-alert fl-alert-info">
+    <div class="fl-alert-icon">
+        <i class="fas fa-calendar-day"></i>
+    </div>
+    <div style="flex: 1;">
+        <div class="fl-alert-title">Interrupciones Diarias del Mes {{ mes }}</div>
+        <div class="fl-alert-text">
+            Detalle día por día de las interrupciones por nivel de voltaje, incluyendo disponibilidad, voltaje, afectaciones y averías.
+        </div>
+    </div>
+    <button class="fl-btn fl-btn-outline" onclick="window.print()">
+        <i class="fas fa-print"></i> Imprimir
+    </button>
+</div>
+
+<!-- FILTROS -->
+<div class="fl-card">
+    <div class="fl-card-header">
+        <div class="fl-card-title">
+            <i class="fas fa-filter"></i>
+            Selección de Período
+        </div>
+    </div>
+    
+    <form method="get" class="fl-filters" style="background: transparent; border: none; padding: 0; margin: 0;">
+        <div class="fl-filter-group">
+            <label class="fl-filter-label">Seleccionar Mes</label>
+            <select name="mes" class="fl-filter-select">
+                {% for m in meses %}
+                <option value="{{ m }}" {% if mes == m %}selected{% endif %}>
+                    {{ m|stringformat:"02d" }} - 
+                    {% if m == 1 %}Enero{% elif m == 2 %}Febrero{% elif m == 3 %}Marzo{% elif m == 4 %}Abril{% elif m == 5 %}Mayo{% elif m == 6 %}Junio{% elif m == 7 %}Julio{% elif m == 8 %}Agosto{% elif m == 9 %}Septiembre{% elif m == 10 %}Octubre{% elif m == 11 %}Noviembre{% elif m == 12 %}Diciembre{% endif %}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="fl-filter-group" style="justify-content: flex-end;">
+            <button type="submit" class="fl-btn fl-btn-primary">
+                <i class="fas fa-search"></i>
+                Consultar
+            </button>
+        </div>
+    </form>
+</div>
+
+<!-- TABLA DIARIA -->
+{% if dias_data %}
+<div class="fl-card">
+    <div class="fl-card-header">
+        <div class="fl-card-title">
+            <i class="fas fa-table"></i>
+            Detalle Diario por Nivel de Voltaje
+        </div>
+        <span class="fl-pill fl-pill-purple">
+            <span class="fl-pill-dot"></span>
+            {{ dias_data|length }} días
+        </span>
+    </div>
+
+    <div class="fl-table-wrapper">
+        <table class="fl-table">
+            <thead>
+                <tr>
+                    <th rowspan="2" style="vertical-align: middle; border-right: 2px solid #ddd6fe; background: linear-gradient(135deg, #f5f3ff, #ede9fe);">Días</th>
+                    <th colspan="4" style="text-align: center; border-right: 2px solid #ddd6fe; background: linear-gradient(135deg, #fee2e2, #fecaca); color: #991b1b;">
+                        <i class="fas fa-bolt" style="color: #dc2626;"></i> 220 KV
+                    </th>
+                    <th colspan="4" style="text-align: center; border-right: 2px solid #ddd6fe; background: linear-gradient(135deg, #fee2e2, #fecaca); color: #991b1b;">
+                        <i class="fas fa-bolt" style="color: #dc2626;"></i> 110 KV
+                    </th>
+                    <th colspan="4" style="text-align: center; border-right: 2px solid #ddd6fe; background: linear-gradient(135deg, #fef3c7, #fde68a); color: #92400e;">
+                        <i class="fas fa-bolt" style="color: #f59e0b;"></i> 33 KV
+                    </th>
+                    <th colspan="4" style="text-align: center; border-right: 2px solid #ddd6fe; background: linear-gradient(135deg, #dbeafe, #bfdbfe); color: #1e40af;">
+                        <i class="fas fa-broadcast-tower" style="color: #3b82f6;"></i> Sub Transmisión
+                    </th>
+                    <th colspan="4" style="text-align: center; background: linear-gradient(135deg, #d1fae5, #a7f3d0); color: #065f46;">
+                        <i class="fas fa-industry" style="color: #10b981;"></i> Sub Distribución
+                    </th>
+                </tr>
+                <tr>
+                    <th style="text-align: center;">Disp</th>
+                    <th style="text-align: center;">Vol</th>
+                    <th style="text-align: center;">12/13</th>
+                    <th style="text-align: center; border-right: 2px solid #ddd6fe;">Aver</th>
+                    <th style="text-align: center;">Disp</th>
+                    <th style="text-align: center;">Vol</th>
+                    <th style="text-align: center;">12/13</th>
+                    <th style="text-align: center; border-right: 2px solid #ddd6fe;">Aver</th>
+                    <th style="text-align: center;">Disp</th>
+                    <th style="text-align: center;">Vol</th>
+                    <th style="text-align: center;">12/13</th>
+                    <th style="text-align: center; border-right: 2px solid #ddd6fe;">Aver</th>
+                    <th style="text-align: center;">Disp</th>
+                    <th style="text-align: center;">Vol</th>
+                    <th style="text-align: center;">12/13</th>
+                    <th style="text-align: center; border-right: 2px solid #ddd6fe;">Aver</th>
+                    <th style="text-align: center;">Disp</th>
+                    <th style="text-align: center;">Vol</th>
+                    <th style="text-align: center;">12/13</th>
+                    <th style="text-align: center;">Aver</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- Fila de Totales -->
+                {% if dias_data %}
+                <tr style="background: linear-gradient(135deg, #f5f3ff, #ede9fe); font-weight: 700;">
+                    <td style="font-weight: 900; color: #5b21b6; border-right: 2px solid #ddd6fe;">
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            <i class="fas fa-calculator" style="color: #7c3aed;"></i>
+                            Total
+                        </div>
+                    </td>
+                    <td style="text-align: center; font-family: 'SF Mono', monospace; color: #dc2626;">{{ dias_data.0.Dis220 }}</td>
+                    <td style="text-align: center; font-family: 'SF Mono', monospace;">{{ dias_data.0.Vol220 }}</td>
+                    <td style="text-align: center; font-family: 'SF Mono', monospace;">{{ dias_data.0.Afe220 }}</td>
+                    <td style="text-align: center; font-family: 'SF Mono', monospace; color: #dc2626; border-right: 2px solid #ddd6fe;">{{ dias_data.0.Ave220 }}</td>
+                    <td style="text-align: center; font-family: 'SF Mono', monospace; color: #dc2626;">{{ dias_data.0.Dis110 }}</td>
+                    <td style="text-align: center; font-family: 'SF Mono', monospace;">{{ dias_data.0.Vol110 }}</td>
+                    <td style="text-align: center; font-family: 'SF Mono', monospace;">{{ dias_data.0.Afe110 }}</td>
+                    <td style="text-align: center; font-family: 'SF Mono', monospace; color: #dc2626; border-right: 2px solid #ddd6fe;">{{ dias_data.0.Ave110 }}</td>
+                    <td style="text-align: center; font-family: 'SF Mono', monospace; color: #f59e0b;">{{ dias_data.0.Dis33 }}</td>
+                    <td style="text-align: center; font-family: 'SF Mono', monospace;">{{ dias_data.0.Vol33 }}</td>
+                    <td style="text-align: center; font-family: 'SF Mono', monospace;">{{ dias_data.0.Afe33 }}</td>
+                    <td style="text-align: center; font-family: 'SF Mono', monospace; color: #f59e0b; border-right: 2px solid #ddd6fe;">{{ dias_data.0.Ave33 }}</td>
+                    <td style="text-align: center; font-family: 'SF Mono', monospace; color: #3b82f6;">{{ dias_data.0.DisSub }}</td>
+                    <td style="text-align: center; font-family: 'SF Mono', monospace;">{{ dias_data.0.VolSub }}</td>
+                    <td style="text-align: center; font-family: 'SF Mono', monospace;">{{ dias_data.0.AfeSub }}</td>
+                    <td style="text-align: center; font-family: 'SF Mono', monospace; color: #3b82f6; border-right: 2px solid #ddd6fe;">{{ dias_data.0.AveSub }}</td>
+                    <td style="text-align: center; font-family: 'SF Mono', monospace; color: #10b981;">{{ dias_data.0.DisSub33 }}</td>
+                    <td style="text-align: center; font-family: 'SF Mono', monospace;">{{ dias_data.0.VolSub33 }}</td>
+                    <td style="text-align: center; font-family: 'SF Mono', monospace;">{{ dias_data.0.AfeSub33 }}</td>
+                    <td style="text-align: center; font-family: 'SF Mono', monospace; color: #10b981;">{{ dias_data.0.AveSub33 }}</td>
+                </tr>
+                {% endif %}
+
+                <!-- Filas por día -->
+                {% for row in dias_data %}
+                <tr>
+                    <td style="font-weight: 700; color: #1e293b; border-right: 2px solid #ddd6fe;">
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            <div style="width: 28px; height: 28px; border-radius: 50%; background: linear-gradient(135deg, #ede9fe, #ddd6fe); color: #7c3aed; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 11px;">
+                                {{ row.Dia }}
+                            </div>
+                        </div>
+                    </td>
+                    <td style="text-align: center; font-family: 'SF Mono', monospace;">{{ row.Disp220|default:"0" }}</td>
+                    <td style="text-align: center; font-family: 'SF Mono', monospace;">{{ row.Volt220|default:"0" }}</td>
+                    <td style="text-align: center; font-family: 'SF Mono', monospace;">{{ row.Afect220|default:"0" }}</td>
+                    <td style="text-align: center; font-family: 'SF Mono', monospace; border-right: 2px solid #ddd6fe;">{{ row.Averia220|default:"0" }}</td>
+                    <td style="text-align: center; font-family: 'SF Mono', monospace;">{{ row.Disp110|default:"0" }}</td>
+                    <td style="text-align: center; font-family: 'SF Mono', monospace;">{{ row.Volt110|default:"0" }}</td>
+                    <td style="text-align: center; font-family: 'SF Mono', monospace;">{{ row.Afect110|default:"0" }}</td>
+                    <td style="text-align: center; font-family: 'SF Mono', monospace; border-right: 2px solid #ddd6fe;">{{ row.Averia110|default:"0" }}</td>
+                    <td style="text-align: center; font-family: 'SF Mono', monospace;">{{ row.Disp33|default:"0" }}</td>
+                    <td style="text-align: center; font-family: 'SF Mono', monospace;">{{ row.Volt33|default:"0" }}</td>
+                    <td style="text-align: center; font-family: 'SF Mono', monospace;">{{ row.Afect33|default:"0" }}</td>
+                    <td style="text-align: center; font-family: 'SF Mono', monospace; border-right: 2px solid #ddd6fe;">{{ row.Averia33|default:"0" }}</td>
+                    <td style="text-align: center; font-family: 'SF Mono', monospace;">{{ row.DispSub|default:"0" }}</td>
+                    <td style="text-align: center; font-family: 'SF Mono', monospace;">{{ row.VoltSub|default:"0" }}</td>
+                    <td style="text-align: center; font-family: 'SF Mono', monospace;">{{ row.AfectSub|default:"0" }}</td>
+                    <td style="text-align: center; font-family: 'SF Mono', monospace; border-right: 2px solid #ddd6fe;">{{ row.AveriaSub|default:"0" }}</td>
+                    <td style="text-align: center; font-family: 'SF Mono', monospace;">{{ row.DispSub33|default:"0" }}</td>
+                    <td style="text-align: center; font-family: 'SF Mono', monospace;">{{ row.VoltSub33|default:"0" }}</td>
+                    <td style="text-align: center; font-family: 'SF Mono', monospace;">{{ row.AfectSub33|default:"0" }}</td>
+                    <td style="text-align: center; font-family: 'SF Mono', monospace;">{{ row.AveriaSub33|default:"0" }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- LEYENDA -->
+    <div style="margin-top: 20px; padding: 16px; background: #f8fafc; border-radius: 12px; border: 1px solid #e2e8f0;">
+        <div style="font-weight: 700; color: #1e293b; margin-bottom: 12px; font-size: 13px;">
+            <i class="fas fa-info-circle" style="color: #7c3aed;"></i>
+            Leyenda de Columnas
+        </div>
+        <div style="display: flex; gap: 20px; flex-wrap: wrap; font-size: 12px; color: #64748b;">
+            <div><strong>Disp:</strong> Disponibilidad (%)</div>
+            <div><strong>Vol:</strong> Voltaje</div>
+            <div><strong>12/13:</strong> Afectaciones 12-13 KV</div>
+            <div><strong>Aver:</strong> Averías registradas</div>
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="fl-empty">
+    <div class="fl-empty-icon">📅</div>
+    <div class="fl-empty-title">No se encontraron datos</div>
+    <div class="fl-empty-text">Seleccione un mes para ver el detalle diario de interrupciones.</div>
+</div>
+{% endif %}
+
+{% endblock %}

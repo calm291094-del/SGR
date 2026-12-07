@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html>
+<body style="font-family: Arial, sans-serif; color:#222; max-width:800px; margin:auto;">
+
+<div style="font-family: Calibri, Arial, sans-serif; color: #222; font-size: 14px; line-height: 1.7; max-width: 800px; margin: 0 auto;">
+
+    <!-- Encabezado -->
+    <div style="text-align: right; font-weight: bold; margin-bottom: 8px; font-size: 14px;">
+        Holguín, {{ fecha_hoy_texto }}
+    </div>
+
+    <div style="text-align: center; font-style: italic; color: #555; font-size: 13px; border-bottom: 2px solid #e0e0e0; padding-bottom: 12px; margin-bottom: 20px;">
+        Año del Centenario del Comandante en Jefe Fidel Castro Ruz.
+    </div>
+
+    <!-- Título -->
+    <div style="text-align: center; font-size: 16px; font-weight: bold; color: #1f3864; text-transform: uppercase; margin-bottom: 25px; line-height: 1.5;">
+        ¡Nota Informativa sobre el comportamiento de las afectaciones
+        durante el {% if fecha_texto_corto %}{{ fecha_texto_corto }}{% else %}{{ fecha_texto }}{% endif %},
+        causadas por el déficit de generación!
+    </div>
+
+    <!-- Párrafo 1: Horas afectadas -->
+    <p style="text-align: justify; margin-bottom: 14px;">
+        En el día de ayer se afectó el servicio por déficit de capacidad de generación durante
+        <b>
+            {% if datos.horas_afectadas == 24 %}
+                24 horas
+            {% elif datos.horas_afectadas == 1 %}
+                1 hora
+            {% else %}
+                {{ datos.horas_afectadas }} horas
+            {% endif %}
+        </b>
+        del día{% if datos.madrugada_no_restablecer %}, en la madrugada de hoy no fue posible restablecer el servicio eléctrico en su totalidad{% endif %}.
+    </p>
+
+    <!-- Párrafo 2: Déficit sobre máximo apagable -->
+    <p style="text-align: justify; margin-bottom: 14px;">
+        En el día de ayer, el déficit se mantuvo por encima del máximo apagable durante
+        <b>
+            {% if datos.horas_deficit_sup == 24 %}
+                las 24 horas
+            {% elif datos.horas_deficit_sup == 1 %}
+                1 hora
+            {% else %}
+                {{ datos.horas_deficit_sup }} horas
+            {% endif %}
+        </b>
+        del día.
+    </p>
+
+    <!-- ★ NUEVO: Imágenes de los gráficos -->
+    {% if charts_html %}
+    <div style="margin: 20px 0; text-align: center;">
+        {{ charts_html|safe }}
+    </div>
+    {% endif %}
+
+    <!-- Párrafo 3: Promedio y máximo -->
+    {% if datos.total_circuitos > 0 %}
+    <p style="text-align: justify; margin-bottom: 14px;">
+        El tiempo promedio de afectación por déficit de generación en el día fue de
+        <b>{{ datos.tiempo_promedio_str|default:"0:00" }} ({{ datos.tiempo_promedio_decimal|default:0|floatformat:2 }}) horas</b>.
+        El máximo tiempo continuo que se afectó un circuito ayer fue de
+        <b>({{ datos.max_tiempo_str|default:"0:00" }}) {{ datos.max_circuito_nombre|default:"" }} (déficit)</b>.
+    </p>
+
+    <!-- Conteo -->
+    <p style="text-align: justify; margin-bottom: 18px;">
+        <b>
+            {% if datos.total_circuitos == 1 %}
+                Fue 1 el circuito afectado:
+            {% else %}
+                Fueron {{ datos.total_circuitos }} los circuitos afectados:
+            {% endif %}
+        </b>
+    </p>
+
+    <!-- Tabla de circuitos -->
+    <table style="width: 100%; border-collapse: collapse; margin: 15px 0;">
+        <thead>
+            <tr>
+                <th style="background: #1f3864; color: white; padding: 8px 6px; text-align: center; border: 1px solid #1f3864; width: 50px; font-size: 12px;">No</th>
+                <th style="background: #1f3864; color: white; padding: 8px 6px; text-align: center; border: 1px solid #1f3864; font-size: 12px;">Circuito</th>
+                <th style="background: #1f3864; color: white; padding: 8px 6px; text-align: center; border: 1px solid #1f3864; width: 120px; font-size: 12px;">Tiempo Total</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for c in datos.circuitos %}
+            <tr style="{% cycle '' 'background: #f5f7fa;' %}">
+                <td style="border: 1px solid #999; padding: 5px; text-align: center; font-size: 12px;">{{ c.no }}</td>
+                <td style="border: 1px solid #999; padding: 5px; text-align: left; font-size: 12px;">{{ c.nombre }}</td>
+                <td style="border: 1px solid #999; padding: 5px; text-align: center; font-weight: bold; font-size: 12px;">
+                    {% if c.tiempo_total %}
+                        {{ c.tiempo_total }}
+                    {% else %}
+                        {{ c.hora|default:"---" }}
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    {% else %}
+    <p style="text-align: justify; margin-bottom: 14px; color: #666;">
+        No se registraron circuitos afectados por déficit en esta fecha.
+    </p>
+    {% endif %}
+
+    <!-- Gráfico (si hay datos) -->
+    {% if datos.grafico_data %}   
+    <div style="margin-top: 25px;">
+        <h3 style="color: #1f3864; font-size: 14px; border-bottom: 1px solid #d9e2f3; padding-bottom: 5px;">
+            📈 Déficit del {% if fecha_texto_corto %}{{ fecha_texto_corto }}{% else %}{{ fecha_texto }}{% endif %}
+        </h3>
+        <table style="width: 100%; border-collapse: collapse; margin: 10px 0;">
+            <thead>
+                <tr>
+                    <th style="background: #d9e2f3; border: 1px solid #999; padding: 5px; font-size: 11px;">Hora</th>
+                    <th style="background: #d9e2f3; border: 1px solid #999; padding: 5px; font-size: 11px;">Apagón (MW)</th>
+                    <th style="background: #d9e2f3; border: 1px solid #999; padding: 5px; font-size: 11px;">Bloque Prom.</th>
+                    <th style="background: #d9e2f3; border: 1px solid #999; padding: 5px; font-size: 11px;">Máx. Apagable</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for h in datos.grafico_data %}
+                <tr>
+                    <td style="border: 1px solid #999; padding: 4px; text-align: center; font-size: 11px;">{{ h.hora }}</td>
+                    <td style="border: 1px solid #999; padding: 4px; text-align: center; font-size: 11px;">{{ h.apagon|floatformat:0 }}</td>
+                    <td style="border: 1px solid #999; padding: 4px; text-align: center; font-size: 11px;">{{ h.bloque_promedio|floatformat:0 }}</td>
+                    <td style="border: 1px solid #999; padding: 4px; text-align: center; font-size: 11px;">{{ h.maximo_apagable|floatformat:0 }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endif %}
+
+    <!-- Firma -->
+    <p style="text-align: center; font-style: italic; margin-top: 35px; color: #444;">
+        Ofrecemos disculpas por las molestias ocasionadas.
+    </p>
+
+    <!-- Pie de página -->
+    <hr style="border: none; border-top: 1px solid #ddd; margin-top: 25px;">
+    <div style="font-size: 11px; color: #888; text-align: right;">
+        Sistema SIGERE - UNE Holguín
+    </div>
+</div>
+
+</body>
+</html>

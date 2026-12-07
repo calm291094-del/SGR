@@ -1,0 +1,553 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ page_title }} - SigeDe{% endblock %}
+
+{% block extra_css %}
+{{ block.super }}
+<style>
+/* ============================================
+   LEGACY MODULE - ESTILO PROFESIONAL
+   ============================================ */
+
+.legacy-container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 24px;
+    animation: legacy-fadeIn 0.6s ease-out;
+}
+
+@keyframes legacy-fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Hero Legacy */
+.legacy-hero {
+    background: linear-gradient(135deg, rgba(30, 41, 59, 0.95) 0%, rgba(51, 65, 85, 0.92) 50%, rgba(71, 85, 105, 0.88) 100%);
+    backdrop-filter: blur(20px);
+    border-radius: 20px;
+    padding: 32px;
+    margin-bottom: 24px;
+    position: relative;
+    overflow: hidden;
+    border: 1px solid rgba(255,255,255,0.1);
+    box-shadow: 0 20px 60px -15px rgba(0,0,0,0.3);
+}
+
+.legacy-hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    opacity: 0.03;
+    background-image: radial-gradient(circle at 2px 2px, white 1px, transparent 0);
+    background-size: 50px 50px;
+}
+
+.legacy-hero-content { position: relative; z-index: 2; }
+
+.legacy-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    background: rgba(245, 158, 11, 0.15);
+    backdrop-filter: blur(12px);
+    border-radius: 50px;
+    color: #fbbf24;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    margin-bottom: 18px;
+    border: 1px solid rgba(245, 158, 11, 0.3);
+}
+
+.legacy-badge-dot {
+    width: 8px;
+    height: 8px;
+    background: linear-gradient(135deg, #fbbf24, #f59e0b);
+    border-radius: 50%;
+    animation: legacy-pulse 2s infinite;
+}
+
+@keyframes legacy-pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.6; transform: scale(1.2); }
+}
+
+.legacy-title {
+    font-size: clamp(28px, 4vw, 40px);
+    font-weight: 900;
+    color: white;
+    line-height: 1.15;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+}
+
+.legacy-title-icon {
+    width: 50px;
+    height: 50px;
+    background: linear-gradient(135deg, #64748b, #475569);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    box-shadow: 0 8px 20px rgba(100, 116, 139, 0.3);
+}
+
+.legacy-subtitle {
+    font-size: 15px;
+    color: #94a3b8;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.legacy-meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 8px;
+    font-size: 12px;
+    color: #cbd5e1;
+}
+
+/* Alert Legacy */
+.legacy-alert {
+    padding: 24px;
+    border-radius: 16px;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    border: 1px solid;
+}
+
+.legacy-alert-warning {
+    background: linear-gradient(135deg, #fffbeb, #fef3c7);
+    border-color: #fde68a;
+    color: #92400e;
+}
+
+.legacy-alert-danger {
+    background: linear-gradient(135deg, #fef2f2, #fee2e2);
+    border-color: #fecaca;
+    color: #991b1b;
+}
+
+.legacy-alert-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    flex-shrink: 0;
+}
+
+.legacy-alert-warning .legacy-alert-icon {
+    background: #f59e0b;
+    color: white;
+}
+
+.legacy-alert-danger .legacy-alert-icon {
+    background: #ef4444;
+    color: white;
+}
+
+.legacy-alert-title {
+    font-weight: 700;
+    font-size: 16px;
+    margin-bottom: 6px;
+}
+
+.legacy-alert-text {
+    font-size: 13px;
+    line-height: 1.6;
+    opacity: 0.9;
+}
+
+.legacy-alert-text code {
+    background: white;
+    padding: 3px 10px;
+    border-radius: 6px;
+    font-family: 'SF Mono', Consolas, monospace;
+    font-size: 12px;
+    font-weight: 700;
+    border: 1px solid rgba(0,0,0,0.1);
+}
+
+/* Card Legacy */
+.legacy-card {
+    background: white;
+    border-radius: 20px;
+    padding: 28px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+    border: 1px solid #e2e8f0;
+    margin-bottom: 24px;
+}
+
+.legacy-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 24px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid #f1f5f9;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.legacy-card-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: #1e293b;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.legacy-card-title i {
+    color: #64748b;
+}
+
+/* Frame Container */
+.legacy-frame-wrapper {
+    position: relative;
+    background: #f8fafc;
+    border-radius: 12px;
+    border: 2px solid #e2e8f0;
+    overflow: hidden;
+    min-height: 600px;
+}
+
+.legacy-frame-placeholder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 600px;
+    padding: 60px 20px;
+    text-align: center;
+    background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+}
+
+.legacy-frame-icon {
+    width: 100px;
+    height: 100px;
+    margin: 0 auto 24px;
+    background: white;
+    border-radius: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 48px;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.08);
+    border: 1px solid #e2e8f0;
+}
+
+.legacy-frame-title {
+    font-size: 22px;
+    font-weight: 700;
+    color: #1e293b;
+    margin-bottom: 12px;
+}
+
+.legacy-frame-text {
+    font-size: 14px;
+    color: #64748b;
+    max-width: 500px;
+    margin: 0 auto 24px;
+    line-height: 1.6;
+}
+
+.legacy-frame-path {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 20px;
+    background: white;
+    border-radius: 10px;
+    border: 1px solid #e2e8f0;
+    font-family: 'SF Mono', Consolas, monospace;
+    font-size: 13px;
+    color: #475569;
+    font-weight: 600;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+}
+
+.legacy-frame-path i {
+    color: #64748b;
+}
+
+/* Info Grid */
+.legacy-info-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 16px;
+    margin-top: 24px;
+}
+
+.legacy-info-item {
+    padding: 20px;
+    background: linear-gradient(135deg, #f8fafc, #f1f5f9);
+    border-radius: 14px;
+    border: 1px solid #e2e8f0;
+    transition: all 0.3s;
+}
+
+.legacy-info-item:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.06);
+}
+
+.legacy-info-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    margin-bottom: 12px;
+}
+
+.legacy-info-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: #1e293b;
+    margin-bottom: 6px;
+}
+
+.legacy-info-text {
+    font-size: 13px;
+    color: #64748b;
+    line-height: 1.5;
+}
+
+/* Buttons */
+.legacy-btn {
+    padding: 12px 24px;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+    transition: all 0.3s;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+}
+
+.legacy-btn-primary {
+    background: linear-gradient(135deg, #64748b, #475569);
+    color: white;
+    box-shadow: 0 4px 12px rgba(100, 116, 139, 0.3);
+}
+
+.legacy-btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(100, 116, 139, 0.4);
+}
+
+.legacy-btn-outline {
+    background: white;
+    color: #475569;
+    border: 1px solid #e2e8f0;
+}
+
+.legacy-btn-outline:hover {
+    background: #f8fafc;
+    border-color: #cbd5e1;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .legacy-hero { padding: 24px 20px; }
+    .legacy-title { font-size: 24px; }
+    .legacy-card { padding: 20px; }
+    .legacy-frame-placeholder { min-height: 400px; padding: 40px 20px; }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="legacy-container">
+
+    <!-- HERO SECTION -->
+    <section class="legacy-hero">
+        <div class="legacy-hero-content">
+            <div class="legacy-badge">
+                <span class="legacy-badge-dot"></span>
+                <span>Módulo Heredado • ASP Legacy</span>
+            </div>
+            <h1 class="legacy-title">
+                <div class="legacy-title-icon">
+                    <i class="fas fa-archive"></i>
+                </div>
+                <div>
+                    <div style="font-size: 14px; color: #94a3b8; font-weight: 500; margin-bottom: 4px;">Sistema Legacy</div>
+                    <div>{{ page_title }}</div>
+                </div>
+            </h1>
+            <div class="legacy-subtitle">
+                <span class="legacy-meta">
+                    <i class="fas fa-server"></i>
+                    Servidor IIS
+                </span>
+                <span class="legacy-meta">
+                    <i class="fas fa-code"></i>
+                    ASP Clásico
+                </span>
+                <span class="legacy-meta">
+                    <i class="fas fa-clock"></i>
+                    <strong>{% now "d/m/Y H:i" %}</strong>
+                </span>
+            </div>
+        </div>
+    </section>
+
+    <!-- ALERTA DE ESTADO -->
+    <div class="legacy-alert legacy-alert-warning">
+        <div class="legacy-alert-icon">
+            <i class="fas fa-exclamation-triangle"></i>
+        </div>
+        <div>
+            <div class="legacy-alert-title">Módulo Heredado en Ejecución</div>
+            <div class="legacy-alert-text">
+                Este módulo utiliza tecnología <strong>ASP Clásico</strong> y se ejecuta a través del servidor IIS. 
+                El contenido se muestra embebido dentro del sistema SigeDe para mantener la compatibilidad con aplicaciones legacy.
+            </div>
+        </div>
+    </div>
+
+    <!-- CARD PRINCIPAL -->
+    <div class="legacy-card">
+        <div class="legacy-card-header">
+            <div class="legacy-card-title">
+                <i class="fas fa-window-maximize"></i>
+                Ventana del Módulo Legacy
+            </div>
+            <div style="display: flex; gap: 10px;">
+                <a href="/legacy_asp/" target="_blank" class="legacy-btn legacy-btn-outline">
+                    <i class="fas fa-external-link-alt"></i>
+                    Abrir en Nueva Ventana
+                </a>
+                <button class="legacy-btn legacy-btn-primary" onclick="location.reload()">
+                    <i class="fas fa-sync-alt"></i>
+                    Recargar
+                </button>
+            </div>
+        </div>
+
+        <!-- FRAME O PLACEHOLDER -->
+        <div class="legacy-frame-wrapper">
+            <div class="legacy-frame-placeholder">
+                <div class="legacy-frame-icon">
+                    <i class="fas fa-server" style="color: #64748b;"></i>
+                </div>
+                <div class="legacy-frame-title">Contenido del Módulo ASP</div>
+                <div class="legacy-frame-text">
+                    El módulo heredado se carga desde el servidor IIS en la ruta especificada. 
+                    Si no visualiza el contenido, verifique que el servidor esté ejecutándose correctamente.
+                </div>
+                <div class="legacy-frame-path">
+                    <i class="fas fa-folder-open"></i>
+                    /legacy_asp/
+                </div>
+            </div>
+            
+            <!-- 
+            Descomenta esta línea si deseas cargar el iframe real:
+            <iframe src="/legacy_asp/{{ page_slug }}.asp" 
+                    style="width: 100%; height: 800px; border: none; display: block;"
+                    title="{{ page_title }}">
+            </iframe>
+            -->
+        </div>
+    </div>
+
+    <!-- ALERTA DE ERROR (condicional) -->
+    <div class="legacy-alert legacy-alert-danger">
+        <div class="legacy-alert-icon">
+            <i class="fas fa-times-circle"></i>
+        </div>
+        <div>
+            <div class="legacy-alert-title">El Módulo Heredado No Está Disponible</div>
+            <div class="legacy-alert-text">
+                Verifica que el servidor IIS esté ejecutándose y sirviendo correctamente la ruta 
+                <code>/legacy_asp/</code>. 
+                Contacta al administrador del sistema si el problema persiste.
+            </div>
+        </div>
+    </div>
+
+    <!-- INFO CARDS -->
+    <div class="legacy-info-grid">
+        <div class="legacy-info-item">
+            <div class="legacy-info-icon" style="background: linear-gradient(135deg, #dbeafe, #bfdbfe); color: #1e40af;">
+                <i class="fas fa-info-circle"></i>
+            </div>
+            <div class="legacy-info-title">¿Qué es un Módulo Legacy?</div>
+            <div class="legacy-info-text">
+                Son aplicaciones antiguas desarrolladas en ASP Clásico que aún se utilizan por su funcionalidad crítica, integradas al nuevo sistema SigeDe.
+            </div>
+        </div>
+
+        <div class="legacy-info-item">
+            <div class="legacy-info-icon" style="background: linear-gradient(135deg, #fef3c7, #fde68a); color: #92400e;">
+                <i class="fas fa-tools"></i>
+            </div>
+            <div class="legacy-info-title">Requisitos Técnicos</div>
+            <div class="legacy-info-text">
+                Servidor IIS activo, permisos de ejecución ASP habilitados y conectividad con las bases de datos correspondientes.
+            </div>
+        </div>
+
+        <div class="legacy-info-item">
+            <div class="legacy-info-icon" style="background: linear-gradient(135deg, #d1fae5, #a7f3d0); color: #065f46;">
+                <i class="fas fa-headset"></i>
+            </div>
+            <div class="legacy-info-title">Soporte Técnico</div>
+            <div class="legacy-info-text">
+                Si experimenta problemas con este módulo, contacte al departamento de sistemas para asistencia técnica especializada.
+            </div>
+        </div>
+    </div>
+
+    <!-- FOOTER ACTIONS -->
+    <div style="display: flex; gap: 12px; margin-top: 24px; flex-wrap: wrap;">
+        <a href="{% url 'home' %}" class="legacy-btn legacy-btn-outline">
+            <i class="fas fa-arrow-left"></i>
+            Volver al Inicio
+        </a>
+        <button class="legacy-btn legacy-btn-outline" onclick="window.print()">
+            <i class="fas fa-print"></i>
+            Imprimir Página
+        </button>
+        <button class="legacy-btn legacy-btn-primary" onclick="location.reload()">
+            <i class="fas fa-sync-alt"></i>
+            Reintentar Carga
+        </button>
+    </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{{ block.super }}
+<script>
+    // Auto-recarga opcional cada 5 minutos si el módulo legacy está activo
+    // setTimeout(function() { location.reload(); }, 300000);
+</script>
+{% endblock %}

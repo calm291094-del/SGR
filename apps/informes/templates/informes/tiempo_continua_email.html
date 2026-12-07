@@ -1,0 +1,67 @@
+{% load humanize %}
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Tiempo Continua Ctos 13 - {{ fecha_reporte }}</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, sans-serif; font-size: 12px; color: #333; margin: 20px; }
+        .container { max-width: 800px; margin: 0 auto; }
+        .header { background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%); padding: 20px; color: white; border-radius: 8px 8px 0 0; }
+        .header h1 { margin: 0; font-size: 20px; }
+        .section { padding: 15px; border: 1px solid #e5e7eb; }
+        .section h2 { color: #1e40af; margin-top: 0; }
+        table { width: 100%; border-collapse: collapse; margin: 10px 0; }
+        th { background: #e2e8f0; padding: 6px; border: 1px solid #cbd5e1; text-align: left; }
+        td { padding: 6px; border: 1px solid #e5e7eb; }
+        .footer { padding: 15px; background: #1f2937; color: #9ca3af; text-align: center; border-radius: 0 0 8px 8px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>⏱️ Tiempo Continuo Ctos 13</h1>
+            <p>Fecha: {{ fecha_reporte|date:"d/m/Y" }}</p>
+        </div>
+        <div class="section">
+            <h2>📊 Promedios</h2>
+            <ul>
+                <li><strong>Promedio General:</strong> {{ promedios.general }} ({{ promedios.count_general }} eventos)</li>
+                <li><strong>Promedio ≥ 3 horas:</strong> {{ promedios.3h }} ({{ promedios.count_3h }} eventos)</li>
+                <li><strong>Promedio ≥ 6 horas:</strong> {{ promedios.6h }} ({{ promedios.count_6h }} eventos)</li>
+            </ul>
+        </div>
+        <div class="section">
+            <h2>📋 Últimos eventos</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Desconectivo</th>
+                        <th>Circuito</th>
+                        <th>Hora Apertura</th>
+                        <th>Hora Cierre</th>
+                        <th>Tiempo</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for reg in datos %}
+                    <tr>
+                        <td><strong>{{ reg.desconectivo }}</strong></td>
+                        <td>{{ reg.circuito }}</td>
+                        <td>{{ reg.hora_abierto }}<br><small>{{ reg.fecha_abierto }}</small></td>
+                        <td>{{ reg.hora_cerrado }}<br><small>{{ reg.fecha_cerrado }}</small></td>
+                        <td>{{ reg.tiempo_str }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="5">No hay eventos para esta fecha.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            <p style="font-size: 11px; color: #888;">* Se muestran solo los primeros 10 eventos.</p>
+        </div>
+        <div class="footer">
+            <p><strong>SIGERE - UNE Holguín</strong> | Documento adjunto con el detalle completo</p>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,679 @@
+{% extends "base.html" %}
+{% load static %}
+{% load humanize %}
+
+{% block title %}Resumen: Apagón | Estado Actual{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* =========================================
+       PALETA DE COLORES
+       ========================================= */
+    .bg-azul-despacho { background-color: #1a3b5c !important; }
+    .text-azul-despacho { color: #1a3b5c !important; }
+    .bg-naranja-alerta { background-color: #fd7e14 !important; }
+    .text-naranja-alerta { color: #fd7e14 !important; }
+    
+    .border-azul { border-left: 5px solid #1a3b5c !important; }
+    .border-naranja { border-left: 5px solid #fd7e14 !important; }
+
+    .kpi-oscuro h1, .kpi-oscuro h6, .kpi-oscuro small, .kpi-oscuro p {
+        color: #ffffff !important;
+    }
+
+    .fila-alerta {
+        background-color: rgba(253, 126, 20, 0.08) !important;
+        border-left: 4px solid #fd7e14 !important;
+    }
+
+    /* =========================================
+       FIX BLINDADO PARA EL MODAL (CSS + JS)
+       ========================================= */
+    .modal-backdrop.show { z-index: 100000 !important; }
+    .modal.show { z-index: 100001 !important; pointer-events: auto !important; }
+    .modal-dialog, .modal-content, .modal-body, .modal-body input, .modal-body label {
+        pointer-events: auto !important;
+        position: relative !important;
+        z-index: 100002 !important;
+    }
+
+/* ============================================================ */
+/* IMPRESIÓN — RESUMEN APAGÓN                                   */
+/* ============================================================ */
+@media print {
+    /* ═══ 1. CONFIGURACIÓN DE PÁGINA ═══ */
+    @page {
+        size: A4 portrait;
+        margin: 1cm 1.2cm;
+    }
+
+    html, body {
+        background: #fff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        font-size: 9pt !important;
+        color: #000 !important;
+        display: block !important;
+        visibility: visible !important;
+    }
+
+    /* Matar el cartel "🔒 Documento confidencial" de base.style.all.css */
+    body::before,
+    body::after {
+        content: none !important;
+        display: none !important;
+    }
+
+    * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+        color-adjust: exact !important;
+        animation: none !important;
+        transition: none !important;
+        text-shadow: none !important;
+        transform: none !important;
+    }
+
+    /* ═══ 2. OCULTAR EL CHROME DEL LAYOUT + CONTROLES ═══ */
+    #electricNav,
+    .sidebar,
+    .sidebar-overlay,
+    .sidebar-header-wave,
+    .sidebar-menu,
+    .sidebar-user,
+    .top-bar,
+    .footer-electric,
+    #scrollToTopBtn,
+    #toast-container,
+    .critical-alerts-container,
+    .loader-overlay,
+    .menu-toggle,
+    .user-profile-container,
+    #nav-toggle,
+
+    /* Botones y acciones del propio informe */
+    .btn,
+    button,
+
+    /* Modales */
+    .modal,
+    .modal-backdrop,
+    #modalCorreoResumen,
+    .modal-dialog,
+    .modal-content,
+    .modal-header,
+    .modal-body,
+    .modal-footer,
+
+    /* Clases utilitarias */
+    .no-print,
+    .d-print-none {
+        display: none !important;
+        visibility: hidden !important;
+    }
+
+    /* ═══ 3. CONTENEDOR PRINCIPAL ═══ */
+    .container-fluid {
+        padding: 0 !important;
+        margin: 0 !important;
+        max-width: 100% !important;
+        width: 100% !important;
+    }
+
+    /* ═══ 4. CABECERA AZUL (card-header del resumen) ═══ */
+    .card.border-0.shadow-sm:first-of-type {
+        border: 1px solid #1a3b5c !important;
+        border-radius: 4px !important;
+        margin-bottom: 10px !important;
+        page-break-inside: avoid;
+        box-shadow: none !important;
+    }
+
+    .card.border-0.shadow-sm:first-of-type .card-body {
+        background: #1a3b5c !important;
+        color: #fff !important;
+        padding: 10px 14px !important;
+        border-radius: 4px !important;
+    }
+
+    .card.border-0.shadow-sm:first-of-type h2 {
+        font-size: 14pt !important;
+        color: #fff !important;
+        margin: 0 0 4px 0 !important;
+    }
+
+    .card.border-0.shadow-sm:first-of-type p {
+        font-size: 9pt !important;
+        color: #e2e8f0 !important;
+        margin: 0 !important;
+        opacity: 1 !important;
+    }
+
+    /* El flexbox de la cabecera no aporta en impresión */
+    .card.border-0.shadow-sm:first-of-type .d-flex {
+        display: block !important;
+    }
+
+    /* ═══ 5. KPI CARDS (las 4 tarjetas de colores) ═══ */
+    .row.g-3 {
+        display: grid !important;
+        grid-template-columns: repeat(4, 1fr) !important;
+        gap: 8px !important;
+        margin: 0 0 10px 0 !important;
+        page-break-inside: avoid;
+    }
+
+    .col-md-3 {
+        width: 100% !important;
+        max-width: 100% !important;
+        flex: none !important;
+        padding: 0 !important;
+    }
+
+    .card.h-100 {
+        border-radius: 4px !important;
+        box-shadow: none !important;
+        height: 100% !important;
+        margin: 0 !important;
+    }
+
+    .card-body {
+        padding: 8px !important;
+    }
+
+    /* Colores exactos de los KPI */
+    .bg-azul-despacho {
+        background-color: #1a3b5c !important;
+    }
+
+    .bg-naranja-alerta {
+        background-color: #fd7e14 !important;
+    }
+
+    /* Texto de las tarjetas oscuras (kpi-oscuro) en blanco */
+    .kpi-oscuro,
+    .kpi-oscuro h1,
+    .kpi-oscuro h6,
+    .kpi-oscuro small,
+    .kpi-oscuro p,
+    .kpi-oscuro * {
+        color: #fff !important;
+    }
+
+    /* Tarjetas blancas con borde de color */
+    .border-azul {
+        border-left: 4px solid #1a3b5c !important;
+        background: #fff !important;
+    }
+
+    .border-naranja {
+        border-left: 4px solid #fd7e14 !important;
+        background: #fff !important;
+    }
+
+    .text-azul-despacho {
+        color: #1a3b5c !important;
+    }
+
+    .text-naranja-alerta {
+        color: #fd7e14 !important;
+    }
+
+    .kpi-oscuro h6,
+    .card h6 {
+        font-size: 8pt !important;
+        margin-bottom: 4px !important;
+        letter-spacing: 0.5px !important;
+    }
+
+    .card .display-5,
+    .card h1 {
+        font-size: 16pt !important;
+        margin: 4px 0 !important;
+        line-height: 1 !important;
+    }
+
+    .card small {
+        font-size: 7.5pt !important;
+        display: block !important;
+    }
+
+    /* ═══ 6. CARD PRINCIPAL CON LA TABLA ═══ */
+    .card.border-0.shadow-sm:last-of-type {
+        border: 1px solid #999 !important;
+        border-radius: 4px !important;
+        margin-bottom: 0 !important;
+        box-shadow: none !important;
+        page-break-inside: auto;
+    }
+
+    .card-header {
+        background-color: #1a3b5c !important;
+        color: #fff !important;
+        padding: 6px 10px !important;
+        border-radius: 3px 3px 0 0 !important;
+        page-break-after: avoid;
+    }
+
+    .card-header h5 {
+        color: #fff !important;
+        font-size: 10pt !important;
+        margin: 0 !important;
+    }
+
+    .card-header i {
+        color: #fff !important;
+    }
+
+    .card-body.p-0 {
+        padding: 0 !important;
+    }
+
+    .card-footer {
+        background: #f1f5f9 !important;
+        color: #333 !important;
+        border-top: 1px solid #ccc !important;
+        padding: 5px 10px !important;
+        font-size: 7.5pt !important;
+    }
+
+    /* ═══ 7. TABLA DE DETALLE ═══ */
+    .table-responsive {
+        overflow: visible !important;
+        border-radius: 0 !important;
+    }
+
+    table.table {
+        width: 100% !important;
+        font-size: 8pt !important;
+        border-collapse: collapse !important;
+        margin: 0 !important;
+    }
+
+    table.table thead {
+        display: table-header-group; /* Repite encabezado en cada página */
+    }
+
+    table.table thead tr,
+    table.table thead th {
+        background-color: #1a3b5c !important;
+        color: #fff !important;
+        padding: 4px 6px !important;
+        font-size: 7.5pt !important;
+        border: 1px solid #1a3b5c !important;
+        text-align: left !important;
+    }
+
+    table.table tbody td {
+        padding: 3px 6px !important;
+        border: 1px solid #ccc !important;
+        color: #000 !important;
+        font-size: 8pt !important;
+        vertical-align: middle !important;
+    }
+
+    table.table tbody tr {
+        page-break-inside: avoid; /* No partir filas */
+    }
+
+    table.table tbody tr:nth-child(even) {
+        background: #f8fafc !important;
+    }
+
+    /* Filas de alerta (sin corriente) mantienen su tinte naranja */
+    .fila-alerta {
+        background-color: #fff4e6 !important;
+        border-left: 4px solid #fd7e14 !important;
+    }
+
+    /* ═══ 8. BADGES / PILLS ═══ */
+    .badge {
+        padding: 2px 8px !important;
+        font-size: 7pt !important;
+        border-radius: 10px !important;
+        font-weight: 700 !important;
+        display: inline-block !important;
+        white-space: nowrap !important;
+    }
+
+    .badge.bg-success,
+    .bg-success {
+        background-color: #10b981 !important;
+        color: #fff !important;
+    }
+
+    .badge.bg-naranja-alerta,
+    .badge.bg-danger {
+        background-color: #fd7e14 !important;
+        color: #fff !important;
+    }
+
+    .badge.bg-secondary {
+        background-color: #6b7280 !important;
+        color: #fff !important;
+    }
+
+    /* ═══ 9. QUITAR HOVER EFFECTS (no aplican al papel) ═══ */
+    .table tbody tr:hover {
+        background: inherit !important;
+    }
+
+    /* ═══ 10. EVITAR PÁGINAS HUÉRFANAS ═══ */
+    h1, h2, h3, h4, h5, h6 {
+        page-break-after: avoid;
+    }
+
+    /* ═══ 11. TEXTO TIPO "code" / monospace ═══ */
+    .fw-bold {
+        font-weight: 700 !important;
+    }
+
+    .text-muted {
+        color: #666 !important;
+    }
+
+    .small {
+        font-size: 7.5pt !important;
+    }
+
+    /* ═══ 12. ICONOS FONT AWESOME ═══ */
+    .fas, .far, .fab {
+        color: inherit !important;
+    }
+
+    /* Pie de impresión: aparece solo al imprimir */
+    .card.border-0.shadow-sm:last-of-type::after {
+        content: "SIGERE - UNE Holguín | Resumen Apagón | Generado automáticamente";
+        display: block;
+        text-align: center;
+        font-size: 7pt;
+        color: #666;
+        padding: 6px;
+        border-top: 1px solid #ccc;
+        background: #f8fafc;
+    }
+
+}
+
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4 px-4">
+
+    <!-- ========================================== -->
+    <!-- 1. ENCABEZADO Y BOTONES                    -->
+    <!-- ========================================== -->
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body bg-azul-despacho text-white p-4" style="border-radius: 8px;">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+                <div>
+                    <h2 class="fw-bold mb-1" style="color: #ffffff !important;">
+                        ⚠️ Resumen de Apagón en Tiempo Real
+                    </h2>
+                    <p class="mb-0" style="color: #ffffff !important; opacity: 0.85;">
+                        Monitoreo de circuitos 13kV y afectación a clientes | 
+                        <i class="fas fa-clock me-1"></i> Actualizado: {{ fecha_actual }}
+                    </p>
+                </div>
+
+                {% if user.is_authenticated and user.is_active and user.is_staff %}
+                <div class="d-flex gap-2">
+                    <a href="{% url 'informes:exportar_resumen_apagon_excel' %}" class="btn btn-light fw-bold text-azul-despacho">
+                        <i class="fas fa-file-excel me-1"></i> Exportar Excel
+                    </a>
+                    <button class="btn bg-naranja-alerta fw-bold text-white" data-bs-toggle="modal" data-bs-target="#modalCorreoResumen">
+                        <i class="fas fa-envelope me-1"></i> Enviar por Correo
+                    </button>
+                    <button class="btn btn-outline-light fw-bold" onclick="window.print()">
+                        <i class="fas fa-print me-1"></i> Imprimir
+                    </button>
+                </div>
+                {% endif %}
+                
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- 2. TARJETAS KPI                            -->
+    <!-- ========================================== -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm h-100 bg-azul-despacho kpi-oscuro">
+                <div class="card-body text-center p-4">
+                    <h6 class="text-uppercase fw-bold opacity-75 mb-2">Total Circuitos</h6>
+                    <h1 class="fw-bold mb-1 display-5">{{ kpi.total_circuitos }}</h1>
+                    <small class="opacity-75">Circuitos Monitoreados</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm h-100 bg-white border-azul">
+                <div class="card-body text-center p-4">
+                    <h6 class="text-uppercase fw-bold text-azul-despacho mb-2">✅ Con Corriente</h6>
+                    <h1 class="fw-bold mb-1 display-5 text-azul-despacho">{{ kpi.con_corriente_count }}</h1>
+                    <small class="text-muted">{{ kpi.clientes_con_corriente|intcomma }} Clientes OK</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm h-100 bg-naranja-alerta kpi-oscuro">
+                <div class="card-body text-center p-4">
+                    <h6 class="text-uppercase fw-bold opacity-75 mb-2">⚠️ Sin Corriente</h6>
+                    <h1 class="fw-bold mb-1 display-5">{{ kpi.sin_corriente_count }}</h1>
+                    <small class="opacity-75">{{ kpi.clientes_sin_corriente|intcomma }} Afectados</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm h-100 bg-white border-naranja">
+                <div class="card-body text-center p-4">
+                    <h6 class="text-uppercase fw-bold text-naranja-alerta mb-2">⏱️ Prom. Sin Luz</h6>
+                    <h1 class="fw-bold mb-1 display-5 text-naranja-alerta">{{ kpi.avg_sin_str }}</h1>
+                    <small class="text-muted">
+                        {% if kpi.max_sin_row %}
+                        Crítico: {{ kpi.max_sin_row.codigo }}
+                        {% else %}
+                        Sistema Estable
+                        {% endif %}
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- 3. TABLA DE DETALLE                        -->
+    <!-- ========================================== -->
+    <div class="card border-0 shadow-sm">
+        <!-- ★ CORREGIDO: Fondo azul oscuro y texto blanco para que combine con el resto ★ -->
+        <div class="card-header border-0 py-3 px-4" style="background-color: #1a3b5c !important; border-radius: 8px 8px 0 0;">
+            <h5 class="fw-bold mb-0" style="color: #ffffff !important;">
+                <i class="fas fa-list-ul me-2"></i>Detalle por Circuito
+            </h5>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover table-bordered mb-0 align-middle">
+                    <thead class="bg-azul-despacho text-white">
+                        <tr>
+                            <th class="ps-3 py-3 border-0">Código</th>
+                            <th class="py-3 border-0">Interruptor</th>
+                            <th class="py-3 border-0">Municipio</th>
+                            <th class="py-3 border-0">Apertura (F/H)</th>
+                            <th class="py-3 border-0">Cierre (F/H)</th>
+                            <th class="py-3 border-0 text-center">Duración Apagón</th>
+                            <th class="py-3 border-0 text-center">Estado</th>
+                            <th class="py-3 border-0 text-end pe-3">Clientes</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in data %}
+                        <tr class="{% if 'Sin Corriente' in item.estado %}fila-alerta{% endif %}">
+                            <td class="ps-3 fw-bold text-azul-despacho">{{ item.codigo }}</td>
+                            <td>{{ item.interruptor }}</td>
+                            <td class="text-muted">{{ item.municipio }}</td>
+                            <td>
+                                <div class="small fw-bold">{{ item.fecha_apertura|default:"---" }}</div>
+                                <div class="small text-muted">{{ item.hora_apertura|default:"" }}</div>
+                            </td>
+                            <td>
+                                <div class="small fw-bold">{{ item.fecha_cierre|default:"---" }}</div>
+                                <div class="small text-muted">{{ item.hora_cierre|default:"" }}</div>
+                            </td>
+                            <td class="text-center fw-bold">{{ item.duracion_str }}</td>
+                            <td class="text-center">
+                                {% if 'Sin Corriente' in item.estado %}
+                                    <span class="badge rounded-pill px-3 py-2 bg-naranja-alerta text-white">⚠️ Sin Corriente</span>
+                                {% elif 'Con Corriente' in item.estado %}
+                                    <span class="badge rounded-pill px-3 py-2 bg-success text-white">✅ Con Corriente</span>
+                                {% else %}
+                                    <span class="badge rounded-pill px-3 py-2 bg-secondary text-white">🟡 Sin Datos</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-end pe-3 fw-bold">{{ item.clientes|intcomma }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="8" class="text-center text-muted py-5">
+                                <i class="fas fa-check-circle fa-3x text-success mb-3 d-block"></i>
+                                No se encontraron circuitos registrados o todos están operativos.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="card-footer bg-white text-muted small py-3 px-4">
+            <i class="fas fa-info-circle me-1"></i> Sistema SIGERE - UNE Holguín | Datos actualizados en tiempo real
+        </div>
+    </div>
+
+</div> <!-- FIN DEL CONTAINER PRINCIPAL -->
+
+<!-- ========================================== -->
+<!-- 4. MODAL ENVIAR CORREO                     -->
+<!-- ========================================== -->
+<div class="modal fade" id="modalCorreoResumen" tabindex="-1" aria-labelledby="modalCorreoResumenLabel" aria-hidden="true" data-bs-backdrop="true" data-bs-keyboard="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header bg-azul-despacho text-white border-0">
+                <h5 class="modal-title fw-bold" id="modalCorreoResumenLabel">
+                    <i class="fas fa-paper-plane me-2"></i>Enviar Resumen por Correo
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4 bg-white">
+                <p class="text-muted small mb-3">Se adjuntará el reporte en formato Excel automáticamente.</p>
+                <form id="formCorreoResumen" autocomplete="off">
+                    <div class="mb-3">
+                        <label for="email_user_resumen" class="form-label fw-bold text-azul-despacho">Tu correo electrónico</label>
+                        <input type="email" class="form-control form-control-lg" id="email_user_resumen" value="{{ request.user.email }}" placeholder="ejemplo@une.co.cu" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="email_pass_resumen" class="form-label fw-bold text-azul-despacho">Contraseña de Correo</label>
+                        <input type="password" class="form-control form-control-lg" id="email_pass_resumen" placeholder="••••••••" required>
+                        <div class="form-text">Tu contraseña no se almacena, solo se usa para la conexión SMTP.</div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="destinatarios_resumen" class="form-label fw-bold text-azul-despacho">Destinatarios</label>
+                        <input type="text" class="form-control form-control-lg" id="destinatarios_resumen" placeholder="correo1@une.co.cu, correo2@une.co.cu">
+                        <div class="form-text">Separa múltiples correos con comas. Si se deja vacío, se usará tu correo.</div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer border-0">
+                <button type="button" class="btn btn-light text-muted fw-bold px-4" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn bg-naranja-alerta text-white fw-bold px-4" id="btnEnviarCorreoResumen">
+                    <i class="fas fa-paper-plane me-2"></i>Enviar Reporte
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // =========================================================
+    // ★ TRUCO DEFINITIVO PARA EL MODAL ★
+    // Mueve el modal fuera de cualquier contenedor del base.html 
+    // y lo pega directamente al <body>. Esto rompe la "jaula" 
+    // de CSS (overflow/transform) que impedía escribir.
+    // =========================================================
+    const modalEl = document.getElementById('modalCorreoResumen');
+    if (modalEl && modalEl.parentNode !== document.body) {
+        document.body.appendChild(modalEl);
+    }
+
+    // Forzar el cursor en el primer input apenas se abre
+    if (modalEl) {
+        modalEl.addEventListener('shown.bs.modal', function () {
+            const firstInput = document.getElementById('email_user_resumen');
+            if (firstInput) firstInput.focus();
+        });
+    }
+
+    // =========================================================
+    // LÓGICA DE ENVÍO DEL FORMULARIO
+    // =========================================================
+    const btn = document.getElementById('btnEnviarCorreoResumen');
+    if (btn) {
+        btn.addEventListener('click', function() {
+            const destinatarios = document.getElementById('destinatarios_resumen').value;
+            const email_user = document.getElementById('email_user_resumen').value;
+            const email_password = document.getElementById('email_pass_resumen').value;
+
+            if (!email_user || !email_password) {
+                alert('Por favor completa tu correo y contraseña.');
+                return;
+            }
+
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span> Enviando...';
+
+            fetch("{% url 'informes:enviar_resumen_apagon_email' %}", {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': '{{ csrf_token }}'
+                },
+                body: JSON.stringify({
+                    destinatarios: destinatarios,
+                    email_user: email_user,
+                    email_password: email_password
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    btn.innerHTML = '<i class="fas fa-check me-2"></i>¡Enviado!';
+                    btn.classList.remove('bg-naranja-alerta');
+                    btn.classList.add('bg-success');
+                    setTimeout(() => {
+                        bootstrap.Modal.getInstance(modalEl).hide();
+                        document.getElementById('formCorreoResumen').reset();
+                        btn.disabled = false;
+                        btn.innerHTML = '<i class="fas fa-paper-plane me-2"></i>Enviar Reporte';
+                        btn.classList.remove('bg-success');
+                        btn.classList.add('bg-naranja-alerta');
+                    }, 1500);
+                } else {
+                    alert('❌ Error: ' + data.error);
+                    btn.disabled = false;
+                    btn.innerHTML = '<i class="fas fa-paper-plane me-2"></i>Enviar Reporte';
+                }
+            })
+            .catch(error => {
+                alert('❌ Error de conexión: ' + error);
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-paper-plane me-2"></i>Enviar Reporte';
+            });
+        });
+    }
+});
+</script>
+{% endblock %}

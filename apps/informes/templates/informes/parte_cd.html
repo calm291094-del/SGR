@@ -1,0 +1,716 @@
+{% extends "base.html" %}
+{% load static %}
+{% load humanize %}
+
+{% block title %}Parte CD | Reporte {{ etiqueta_modo }} - SIGERE{% endblock %}
+
+{# ============================================================ #}
+{#  BLOQUE extra_head: ELIMINAR SCRIPTS PROBLEMÁTICOS           #}
+{# ============================================================ #}
+{% block extra_head %}
+<script>
+    // EJECUTAR INMEDIATAMENTE (antes de que se cargue cualquier script)
+    (function() {
+        // 1. Eliminar el script 1capa_seguridad.js
+        const scripts = document.querySelectorAll('script[src*="1capa_seguridad.js"]');
+        scripts.forEach(el => el.remove());
+
+        // 2. Eliminar cualquier script que tenga "chart.js" o "@kurkle/color"
+        const allScripts = document.querySelectorAll('script');
+        allScripts.forEach(el => {
+            if (el.src && el.src.includes('chart.js')) {
+                el.remove();
+            }
+            if (el.textContent && el.textContent.includes('@kurkle/color')) {
+                el.remove();
+            }
+            if (el.type === 'module' && el.textContent.includes('chart')) {
+                el.remove();
+            }
+        });
+
+        // 3. Crear un MutationObserver para eliminar scripts que se agreguen dinámicamente
+        const observer = new MutationObserver(function(mutations) {
+            mutations.forEach(function(mutation) {
+                mutation.addedNodes.forEach(function(node) {
+                    if (node.tagName === 'SCRIPT') {
+                        const src = node.src || '';
+                        if (src.includes('1capa_seguridad.js') || src.includes('chart.js')) {
+                            node.remove();
+                        }
+                        if (node.textContent && node.textContent.includes('@kurkle/color')) {
+                            node.remove();
+                        }
+                    }
+                });
+            });
+        });
+        observer.observe(document.documentElement, { childList: true, subtree: true });
+
+        // 4. Redefinir console.error para silenciar errores de módulos (opcional)
+        const originalError = console.error;
+        console.error = function(...args) {
+            if (args[0] && typeof args[0] === 'string' && args[0].includes('@kurkle/color')) {
+                return; // Ignorar este error específico
+            }
+            originalError.apply(console, args);
+        };
+
+        console.log('🧹 Scripts problemáticos eliminados.');
+    })();
+</script>
+{% endblock extra_head %}
+
+{# ============================================================ #}
+{#  BLOQUE extra_css                                             #}
+{# ============================================================ #}
+{% block extra_css %}
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{% static 'css/bootstrap.min.css' %}">
+<link rel="stylesheet" href="{% static 'css/all.min.css' %}">
+
+<style>
+    :root {
+        --primary-600: #2563eb;
+        --gray-50: #f9fafb;
+        --gray-100: #f3f4f6;
+        --gray-200: #e5e7eb;
+        --gray-800: #1f2937;
+        --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.1);
+        --radius-lg: 16px;
+    }
+
+    body {
+        font-family: 'Inter', sans-serif;
+        background: #f3f4f6;
+        padding: 20px;
+        color: #374151;
+    }
+
+    .container-report {
+        max-width: 1600px;
+        margin: 0 auto;
+        background: white;
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-md);
+        overflow: hidden;
+        padding: 30px;
+    }
+
+    .header-controls {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+        padding-bottom: 20px;
+        border-bottom: 2px solid var(--gray-200);
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+    .header-title h2 { font-size: 24px; font-weight: 800; color: var(--gray-800); margin: 0; }
+    .header-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    
+    .btn {
+        padding: 8px 16px; border-radius: 6px; border: none; font-weight: 600; cursor: pointer; font-size: 14px;
+        display: inline-flex; align-items: center; gap: 8px;
+    }
+    .btn-primary { background: var(--primary-600); color: white; }
+    .btn-primary:hover { background: #1d4ed8; }
+    .btn-success { background: #10b981; color: white; }
+    .btn-success:hover { background: #059669; }
+
+    .modo-selector {
+        display: flex;
+        background: #e5e7eb;
+        border-radius: 8px;
+        padding: 4px;
+        gap: 4px;
+    }
+    .modo-btn {
+        padding: 6px 16px;
+        border-radius: 6px;
+        border: none;
+        background: transparent;
+        color: #6b7280;
+        font-weight: 600;
+        font-size: 13px;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+    .modo-btn:hover { background: #d1d5db; }
+    .modo-btn.active {
+        background: var(--primary-600);
+        color: white;
+        box-shadow: 0 2px 4px rgba(37, 99, 235, 0.3);
+    }
+    
+    .modo-badge {
+        display: inline-block;
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 700;
+        margin-left: 10px;
+    }
+    .modo-badge.diario { background: #dbeafe; color: #1e40af; }
+    .modo-badge.general { background: #fef3c7; color: #92400e; }
+
+    .section-title {
+        font-size: 16px; font-weight: 700; color: var(--gray-800);
+        margin: 30px 0 15px; text-transform: uppercase; letter-spacing: 0.5px;
+        border-left: 4px solid var(--primary-600); padding-left: 10px;
+    }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    
+    .table-summary {
+        margin-bottom: 10px;
+        background: #f8fafc;
+        border: 1px solid var(--gray-200);
+    }
+    .table-summary th, .table-summary td {
+        border: 1px solid #cbd5e1;
+        padding: 8px 12px;
+        text-align: center;
+        font-weight: 600;
+        color: var(--gray-800);
+    }
+    .table-summary th { background: #e2e8f0; font-size: 12px; }
+
+    .table-main th {
+        background: #1e293b; color: white;
+        padding: 12px 10px; text-align: left;
+        font-weight: 600; font-size: 12px;
+        border: 1px solid #cbd5e1;
+    }
+    .table-main td {
+        border: 1px solid var(--gray-200);
+        padding: 10px;
+        vertical-align: top;
+    }
+    .table-main tr:nth-child(even) { background: #f8fafc; }
+    .table-main tr:hover { background: #eff6ff; }
+
+    .col-circuito { font-weight: 700; color: var(--primary-600); min-width: 180px; }
+    .col-interruptor { font-family: monospace; font-size: 12px; background: #e2e8f0; padding: 2px 6px; border-radius: 4px; display: inline-block; }
+    .col-bloque { font-weight: 700; text-align: center !important; }
+    .col-time { font-family: monospace; text-align: center !important; }
+    .col-number { text-align: right !important; font-family: monospace; }
+    .col-zona { max-width: 300px; font-size: 12px; color: #4b5563; line-height: 1.4; }
+
+    .badge { padding: 2px 6px; border-radius: 4px; font-size: 10px; font-weight: 700; }
+    .bg-b1 { background: #dbeafe; color: #1e40af; }
+    .bg-b2 { background: #fae8ff; color: #7c3aed; }
+
+    #export-source { display: none; }
+
+    /* ============================================================ */
+    /* ESTILOS DEL MODAL (sin Bootstrap JS) */
+    /* ============================================================ */
+    .modal-custom {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 1050;
+        overflow-x: hidden;
+        overflow-y: auto;
+        outline: 0;
+    }
+    .modal-custom.show {
+        display: block;
+    }
+    .modal-dialog-custom {
+        position: relative;
+        width: auto;
+        margin: 1.75rem auto;
+        max-width: 500px;
+        pointer-events: none;
+    }
+    .modal-content-custom {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+        pointer-events: auto;
+        background-color: #fff;
+        background-clip: padding-box;
+        border: 1px solid rgba(0,0,0,.2);
+        border-radius: .3rem;
+        outline: 0;
+        box-shadow: 0 .5rem 1rem rgba(0,0,0,.15);
+    }
+    .modal-header-custom {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        padding: 1rem 1rem;
+        border-bottom: 1px solid #dee2e6;
+        border-top-left-radius: .3rem;
+        border-top-right-radius: .3rem;
+    }
+    .modal-body-custom {
+        position: relative;
+        flex: 1 1 auto;
+        padding: 1rem;
+    }
+    .modal-footer-custom {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: flex-end;
+        padding: .75rem;
+        border-top: 1px solid #dee2e6;
+        border-bottom-right-radius: .3rem;
+        border-bottom-left-radius: .3rem;
+    }
+    .modal-backdrop-custom {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        background-color: rgba(0,0,0,.5);
+        z-index: 1040;
+        display: none;
+    }
+    .modal-backdrop-custom.show {
+        display: block;
+    }
+</style>
+{% endblock extra_css %}
+
+{# ============================================================ #}
+{#  CONTENIDO PRINCIPAL                                         #}
+{# ============================================================ #}
+{% block content %}
+<div class="container-report">
+
+    <!-- HEADER -->
+    <div class="header-controls">
+        <div class="header-title">
+            <h2>
+                Parte CD - Reporte 
+                <span class="modo-badge {% if modo == 'diario' %}diario{% else %}general{% endif %}">
+                    {{ etiqueta_modo }}
+                </span>
+            </h2>
+            <div style="font-size: 13px; color: #6b7280; margin-top: 4px;">
+                Fecha del Reporte: <strong>{{ target_date|date:"d/m/Y" }}</strong>
+                <span style="margin: 0 10px;">|</span>
+                Generado: {% now "H:i" %}
+                {% if modo == 'general' %}
+                <span style="margin: 0 10px;">|</span>
+                <span style="color: #92400e; font-weight: 600;">
+                    <i class="fas fa-clock"></i> Mostrando tiempos reales completos
+                </span>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="header-actions">
+            <div class="modo-selector">
+                <button type="button" class="modo-btn {% if modo == 'diario' %}active{% endif %}" 
+                        onclick="cambiarModo('diario')">
+                    <i class="fas fa-calendar-day"></i> Diario
+                </button>
+                <button type="button" class="modo-btn {% if modo == 'general' %}active{% endif %}" 
+                        onclick="cambiarModo('general')">
+                    <i class="fas fa-calendar-week"></i> General
+                </button>
+            </div>
+            
+            <form method="get" id="form-filtro" style="display: flex; gap: 8px; margin-right: 15px; align-items: center;">
+                <input type="hidden" name="modo" id="input-modo" value="{{ modo }}">
+                <input type="date" 
+                name="fecha" 
+                value="{{ fecha_seleccionada|date:'Y-m-d' }}"
+                max="{% now 'Y-m-d' %}"
+                style="padding: 6px; border: 1px solid #ccc; border-radius: 4px;">
+                <button type="submit" class="btn btn-primary" style="padding: 6px 12px;">
+                    <i class="fas fa-sync"></i>
+                </button>
+            </form>
+
+            {% if user.is_authenticated and user.is_active and user.is_staff %}
+            <button onclick="exportarWord()" class="btn btn-success">
+                <i class="fas fa-file-word"></i> Exportar Word
+            </button>
+            <button onclick="exportarExcel()" class="btn btn-success">
+                <i class="fas fa-file-excel"></i> Exportar Excel
+            </button>
+            <!-- Botón para abrir el modal -->
+            <button type="button" class="btn btn-primary" onclick="abrirModal()">
+                <i class="fas fa-envelope"></i> Enviar por correo
+            </button>
+            {% endif %}
+
+        </div>
+    </div>
+
+    <!-- 1. SITUACIÓN GENERAL -->
+    <div class="section-title">
+        1. Situación general del sistema electro energético en la provincia
+    </div>
+    
+    <table class="table-summary">
+        <thead>
+            <tr>
+                <th>Cantidad de Circuitos</th>
+                <th>Circuitos Primarios Apagables</th>
+                <th>Total de Clientes</th>
+                <th>Clientes Apagados</th>
+                <th>Circuitos Primarios Apagados</th>
+                <th>MW Afectados</th>
+                <th>Entre 10:00 y 20:00 Horas</th>
+                <th>Mayor de 20:00 Horas</th>
+                <th>Tiempo Promedio</th>
+                <th>Tiempo Máximo</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>{{ total_sistema_circuitos }}</td>
+                <td>{{ circuitos_apagables }}</td>
+                <td>{{ total_sistema_clientes|intcomma }}</td>
+                <td style="color: #dc2626; font-weight: 800;">{{ clientes_apagados|intcomma }}</td>
+                <td style="color: #dc2626; font-weight: 800;">{{ circuitos_apagados }}</td>
+                <td>{{ mw_afectados }}</td>
+                <td>{{ conteo_10_20 }}</td>
+                <td>{{ conteo_mayor_20 }}</td>
+                <td>{{ tiempo_promedio }}</td>
+                <td>{{ tiempo_maximo }}</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <!-- 2. RESUMEN AFECTACIONES -->
+    <div class="section-title">
+        2. Resumen de las afectaciones al servicio eléctrico 
+        {% if modo == 'diario' %}en el día{% else %}(tiempos reales){% endif %}
+    </div>
+
+    <table class="table-main">
+        <thead>
+            <tr>
+                <th style="width: 80px;">Circuito</th>
+                <th style="width: 80px;">Interruptor</th>
+                <th style="width: 80px;">Municipio</th>
+                <th style="width: 60px;">Bloque</th>
+                <th style="width: 80px;">Desde</th>
+                <th style="width: 80px;">Hasta</th>
+                <th style="width: 80px;">H/Min</th>
+                <th style="width: 80px;">Tiempo de corte</th>
+                <th style="width: 60px;">Población Afectada</th>
+                <th style="width: 200px;">Zona Afectadas</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for fila in data %}
+            <tr>
+                <td class="col-circuito">{{ fila.circuito }}</td>
+                <td><span class="col-interruptor">{{ fila.interruptor }}</span></td>
+                <td>{{ fila.municipio }}</td>
+                <td class="col-bloque">
+                    <span class="badge {% if fila.bloque == 'Bloque 1' %}bg-b1{% else %}bg-b2{% endif %}">
+                        {{ fila.bloque }}
+                    </span>
+                </td>
+                <td class="col-time">{{ fila.desde }}</td>
+                <td class="col-time">{{ fila.hasta }}</td>
+                <td class="col-time">{{ fila.h_min }}</td>
+                <td class="col-time">{{ fila.tiempo_corte }}</td>
+                <td class="col-number">{{ fila.poblacion_afectada|intcomma }}</td>
+                <td class="col-zona">{{ fila.zona_afectada }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="10" style="text-align: center; padding: 20px; color: #888;">
+                    No se registraron afectaciones para esta fecha.
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+</div>
+
+<!-- ============================================================ -->
+<!-- MODAL PERSONALIZADO (sin depender de Bootstrap JS)           -->
+<!-- ============================================================ -->
+<!-- Backdrop (fondo oscuro) -->
+<div class="modal-backdrop-custom" id="modalBackdrop"></div>
+
+<!-- Modal -->
+<div class="modal-custom" id="modalEnviarCorreo" role="dialog" aria-modal="true">
+    <div class="modal-dialog-custom">
+        <div class="modal-content-custom">
+            <div class="modal-header-custom">
+                <h5 class="modal-title" id="modalEnviarCorreoLabel">Enviar Parte CD por correo</h5>
+                <button type="button" class="btn-close" onclick="cerrarModal()" aria-label="Cerrar" style="background: transparent; border: none; font-size: 1.5rem; line-height: 1;">&times;</button>
+            </div>
+            <div class="modal-body-custom">
+                <form id="form-enviar-correo">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="email_user" class="form-label">Tu correo electrónico</label>
+                        <input type="email" class="form-control" id="email_user" placeholder="usuario@dominio.com" autofocus required>
+                        <small class="form-text text-muted">Usa tu correo institucional (Zimbra).</small>
+                    </div>
+                    <div class="mb-3">
+                        <label for="email_password" class="form-label">Contraseña</label>
+                        <input type="password" class="form-control" id="email_password" placeholder="Contraseña" required>
+                        <small class="form-text text-muted">La contraseña no se almacena, solo se usa para enviar el correo.</small>
+                    </div>
+                    <div class="mb-3">
+                        <label for="destinatarios" class="form-label">Destinatarios (separados por coma)</label>
+                        <input type="text" class="form-control" id="destinatarios" placeholder="ejemplo@correo.com, otro@correo.com">
+                        <small class="form-text text-muted">Si se deja vacío, se usará tu correo como destinatario.</small>
+                    </div>
+                    <div id="mensaje-envio" class="mt-2"></div>
+                </form>
+            </div>
+            <div class="modal-footer-custom">
+                <button type="button" class="btn btn-secondary" onclick="cerrarModal()">Cancelar</button>
+                <button type="button" class="btn btn-primary" id="btn-enviar-correo">Enviar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- OCULTO: FUENTE PARA WORD                                     -->
+<!-- ============================================================ -->
+<div id="export-source">
+    <h2>Reporte de Afectaciones (Parte CD) - {{ etiqueta_modo }}</h2>
+    <p><strong>Fecha:</strong> {{ target_date|date:"d/m/Y" }} | <strong>Modo:</strong> {{ etiqueta_modo }}</p>
+    
+    <h3>1. Situación general del sistema electro energético en la provincia</h3>
+    <table border="1" cellpadding="5" style="width: 100%; border-collapse: collapse; margin-bottom: 20px;">
+        <tr>
+            <th>Cantidad de Circuitos</th>
+            <th>Circuitos Primarios Apagables</th>
+            <th>Total de Clientes</th>
+            <th>Clientes Apagados</th>
+            <th>Circuitos Primarios Apagados</th>
+            <th>MW Afectados</th>
+            <th>Entre 10:00 y 20:00 Horas</th>
+            <th>Mayor de 20:00 Horas</th>
+            <th>Tiempo Promedio</th>
+            <th>Tiempo Máximo</th>
+        </tr>
+        <tr>
+            <td>{{ total_sistema_circuitos }}</td>
+            <td>{{ total_sistema_circuitos }}</td>
+            <td>{{ total_sistema_clientes }}</td>
+            <td>{{ clientes_apagados }}</td>
+            <td>{{ circuitos_apagados }}</td>
+            <td>{{ mw_afectados }}</td>
+            <td>{{ conteo_10_20 }}</td>
+            <td>{{ conteo_mayor_20 }}</td>
+            <td>{{ tiempo_promedio }}</td>
+            <td>{{ tiempo_maximo }}</td>
+        </tr>
+    </table>
+
+    <h3>2. Resumen de las afectaciones al servicio eléctrico</h3>
+    <table border="1" cellpadding="5" style="width: 100%; border-collapse: collapse;">
+        <thead>
+            <tr>
+                <th>Circuito</th>
+                <th>Interruptor</th>
+                <th>Municipio</th>
+                <th>Bloque</th>
+                <th>Desde</th>
+                <th>Hasta</th>
+                <th>H/Min</th>
+                <th>Tiempo de corte</th>
+                <th>Población Afectada</th>
+                <th>Zona Afectadas</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for fila in data %}
+            <tr>
+                <td>{{ fila.circuito }}</td>
+                <td>{{ fila.interruptor }}</td>
+                <td>{{ fila.municipio }}</td>
+                <td>{{ fila.bloque }}</td>
+                <td>{{ fila.desde }}</td>
+                <td>{{ fila.hasta }}</td>
+                <td>{{ fila.h_min }}</td>
+                <td>{{ fila.tiempo_corte }}</td>
+                <td>{{ fila.poblacion_afectada }}</td>
+                <td>{{ fila.zona_afectada }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock content %}
+
+{# ============================================================ #}
+{#  BLOQUE extra_js: FUNCIONES Y LÓGICA                         #}
+{# ============================================================ #}
+{% block extra_js %}
+<script>
+    // ============================================================
+    //  FUNCIONES PARA ABRIR/CERRAR MODAL (sin Bootstrap JS)
+    // ============================================================
+    function abrirModal() {
+        const modal = document.getElementById('modalEnviarCorreo');
+        const backdrop = document.getElementById('modalBackdrop');
+        if (!modal) return;
+
+        // Mostrar backdrop y modal
+        backdrop.classList.add('show');
+        modal.classList.add('show');
+        document.body.style.overflow = 'hidden'; // Evitar scroll
+
+        // Enfocar el primer input
+        setTimeout(() => {
+            document.getElementById('email_user').focus();
+        }, 100);
+    }
+
+    function cerrarModal() {
+        const modal = document.getElementById('modalEnviarCorreo');
+        const backdrop = document.getElementById('modalBackdrop');
+        if (!modal) return;
+
+        // Ocultar backdrop y modal
+        backdrop.classList.remove('show');
+        modal.classList.remove('show');
+        document.body.style.overflow = ''; // Restaurar scroll
+    }
+
+    // Cerrar modal al hacer clic en el backdrop
+    document.getElementById('modalBackdrop').addEventListener('click', cerrarModal);
+
+    // ============================================================
+    //  LÓGICA DE ENVÍO DEL CORREO
+    // ============================================================
+    document.addEventListener('DOMContentLoaded', function() {
+        const btnEnviar = document.getElementById('btn-enviar-correo');
+        const emailUser = document.getElementById('email_user');
+        const emailPass = document.getElementById('email_password');
+        const destinatarios = document.getElementById('destinatarios');
+        const mensajeDiv = document.getElementById('mensaje-envio');
+
+        btnEnviar.addEventListener('click', function() {
+            const user = emailUser.value.trim();
+            const pass = emailPass.value.trim();
+            const dests = destinatarios.value.trim();
+
+            if (!user || !pass) {
+                mensajeDiv.innerHTML = '<div class="alert alert-danger">Usuario y contraseña son obligatorios.</div>';
+                return;
+            }
+
+            let destinatariosList = [];
+            if (dests) {
+                destinatariosList = dests.split(',').map(s => s.trim()).filter(s => s);
+            }
+
+            const csrftoken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+
+            btnEnviar.disabled = true;
+            btnEnviar.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Enviando...';
+            mensajeDiv.innerHTML = '';
+
+            fetch("{% url 'informes:enviar_parte_cd_modal' %}", {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrftoken
+                },
+                body: JSON.stringify({
+                    email_user: user,
+                    email_password: pass,
+                    destinatarios: destinatariosList
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    mensajeDiv.innerHTML = `<div class="alert alert-success">${data.message}</div>`;
+                    emailPass.value = ''; // Limpiar contraseña por seguridad
+                    setTimeout(() => {
+                        cerrarModal();
+                    }, 3000);
+                } else {
+                    mensajeDiv.innerHTML = `<div class="alert alert-danger">${data.error || 'Error desconocido'}</div>`;
+                }
+            })
+            .catch(error => {
+                mensajeDiv.innerHTML = `<div class="alert alert-danger">Error de conexión: ${error.message}</div>`;
+            })
+            .finally(() => {
+                btnEnviar.disabled = false;
+                btnEnviar.innerHTML = 'Enviar';
+            });
+        });
+    });
+
+    // ============================================================
+    //  FUNCIONES DE EXPORTACIÓN
+    // ============================================================
+    function cambiarModo(modo) {
+        document.getElementById('input-modo').value = modo;
+        document.getElementById('form-filtro').submit();
+    }
+
+    function exportarWord() {
+        const content = document.getElementById('export-source').innerHTML;
+        const blob = new Blob(['\ufeff', `
+            <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word'>
+            <head><meta charset='utf-8'><title>Parte CD</title>
+            <style>
+                body { font-family: Arial, sans-serif; font-size: 11pt; }
+                table { border-collapse: collapse; width: 100%; margin-bottom: 15px; }
+                th, td { border: 1px solid #000; padding: 5px; text-align: left; }
+                th { background-color: #f0f0f0; font-weight: bold; }
+                h2 { color: #1e40af; border-bottom: 2px solid #1e40af; }
+                h3 { color: #333; margin-top: 20px; }
+            </style>
+            </head><body>${content}
+            </body></html>
+        `], { type: 'application/msword' });
+        
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'Parte_CD.doc';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+    }
+
+    function exportarExcel() {
+        const modo = document.getElementById('input-modo').value;
+        const fecha = document.querySelector('input[name="fecha"]').value;
+        const url = "{% url 'informes:exportar_parte_cd_excel' %}?modo=" + modo + "&fecha=" + fecha;
+        window.location.href = url;
+    }
+
+    // ============================================================
+    //  ELIMINAR CUALQUIER SCRIPT PROBLEMÁTICO QUE HAYA QUEDADO
+    // ============================================================
+    (function cleanup() {
+        // Eliminar scripts que contengan "1capa_seguridad" o "chart.js"
+        document.querySelectorAll('script').forEach(el => {
+            const src = el.src || '';
+            if (src.includes('1capa_seguridad') || src.includes('chart.js')) {
+                el.remove();
+            }
+            if (el.textContent && el.textContent.includes('@kurkle/color')) {
+                el.remove();
+            }
+        });
+    })();
+
+    console.log('✅ Parte CD cargado y listo.');
+</script>
+{% endblock extra_js %}

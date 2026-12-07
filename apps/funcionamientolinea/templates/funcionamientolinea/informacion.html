@@ -1,0 +1,182 @@
+{% extends "funcionamientolinea/base_funcionamiento_linea.html" %}
+{% load static %}
+
+{% block title %}Información FL - Funcionamiento de Línea{% endblock %}
+
+{% block fl_content %}
+
+<!-- HEADER -->
+<div class="fl-alert fl-alert-info">
+    <div class="fl-alert-icon">
+        <i class="fas fa-info-circle"></i>
+    </div>
+    <div style="flex: 1;">
+        <div class="fl-alert-title">Información Detallada del Funcionamiento de Línea</div>
+        <div class="fl-alert-text">
+            Consulta detallada de averías e interrupciones por provincia, mes y año con todos los datos técnicos.
+        </div>
+    </div>
+    <button class="fl-btn fl-btn-outline" onclick="window.print()">
+        <i class="fas fa-print"></i> Imprimir
+    </button>
+</div>
+
+<!-- FILTROS -->
+<div class="fl-card">
+    <div class="fl-card-header">
+        <div class="fl-card-title">
+            <i class="fas fa-filter"></i>
+            Filtros de Búsqueda
+        </div>
+    </div>
+    
+    <form method="get" class="fl-filters" style="background: transparent; border: none; padding: 0; margin: 0;">
+        <div class="fl-filter-group">
+            <label class="fl-filter-label">Provincia</label>
+            <select name="provincia" class="fl-filter-select">
+                <option value="">Todas</option>
+                {% for p in provincias %}
+                <option value="{{ p.id }}" {% if request.GET.provincia == p.id|stringformat:"s" %}selected{% endif %}>
+                    {{ p.Nombre }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="fl-filter-group">
+            <label class="fl-filter-label">Mes</label>
+            <select name="mes" class="fl-filter-select">
+                <option value="">Todos</option>
+                {% for m in meses %}
+                <option value="{{ m }}" {% if request.GET.mes == m|stringformat:"s" %}selected{% endif %}>
+                    {% if m == 1 %}Enero{% elif m == 2 %}Febrero{% elif m == 3 %}Marzo{% elif m == 4 %}Abril{% elif m == 5 %}Mayo{% elif m == 6 %}Junio{% elif m == 7 %}Julio{% elif m == 8 %}Agosto{% elif m == 9 %}Septiembre{% elif m == 10 %}Octubre{% elif m == 11 %}Noviembre{% elif m == 12 %}Diciembre{% endif %}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="fl-filter-group">
+            <label class="fl-filter-label">Año</label>
+            <select name="ano" class="fl-filter-select">
+                <option value="">Todos</option>
+                {% for a in anos %}
+                <option value="{{ a.ano }}" {% if request.GET.ano == a.ano|stringformat:"s" %}selected{% endif %}>
+                    {{ a.ano }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="fl-filter-group" style="justify-content: flex-end;">
+            <button type="submit" class="fl-btn fl-btn-primary">
+                <i class="fas fa-search"></i>
+                Seleccionar
+            </button>
+        </div>
+    </form>
+</div>
+
+<!-- RESULTADOS -->
+{% if listado %}
+<div class="fl-card">
+    <div class="fl-card-header">
+        <div class="fl-card-title">
+            <i class="fas fa-list-alt"></i>
+            Detalle de Afectaciones
+        </div>
+        <span class="fl-pill fl-pill-purple">
+            <span class="fl-pill-dot"></span>
+            {{ total_registros }} registro{{ total_registros|pluralize }}
+        </span>
+    </div>
+
+    <div class="fl-table-wrapper">
+        <table class="fl-table">
+            <thead>
+                <tr>
+                    <th style="text-align: center; width: 40px;">No</th>
+                    <th>Fecha</th>
+                    <th>Voltaje</th>
+                    <th>OBEP</th>
+                    <th>Código</th>
+                    <th style="text-align: center;">Km</th>
+                    <th style="text-align: center;">Poste</th>
+                    <th style="text-align: center;">Fase</th>
+                    <th>Hora Ini</th>
+                    <th>Hora Fin</th>
+                    <th style="text-align: center;">Duración</th>
+                    <th>Causa</th>
+                    <th>SubCausa</th>
+                    <th>Observaciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in listado %}
+                <tr>
+                    <td style="text-align: center;">
+                        <div style="width: 28px; height: 28px; margin: 0 auto; border-radius: 50%; background: linear-gradient(135deg, #ede9fe, #ddd6fe); color: #7c3aed; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 11px;">
+                            {{ forloop.counter }}
+                        </div>
+                    </td>
+                    <td>
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            <i class="fas fa-calendar-day" style="color: #7c3aed; font-size: 12px;"></i>
+                            <span style="color: #475569;">{{ row.Fecha }}</span>
+                        </div>
+                    </td>
+                    <td>
+                        <span class="fl-pill fl-pill-info">{{ row.Voltaje }}</span>
+                    </td>
+                    <td style="font-weight: 600; color: #1e293b;">{{ row.Nombre }}</td>
+                    <td>
+                        <span style="font-family: 'SF Mono', monospace; font-weight: 600; color: #7c3aed; background: #f5f3ff; padding: 4px 10px; border-radius: 6px;">
+                            {{ row.Codigo }}
+                        </span>
+                    </td>
+                    <td style="text-align: center; font-family: 'SF Mono', monospace; font-weight: 600;">{{ row.Km }}</td>
+                    <td style="text-align: center; font-family: 'SF Mono', monospace; font-weight: 600;">{{ row.Poste }}</td>
+                    <td style="text-align: center;">
+                        <span class="fl-pill fl-pill-purple">{{ row.Fase }}</span>
+                    </td>
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 2px;">
+                            <span style="font-size: 11px; color: #64748b;">{{ row.Hora1 }}:{{ row.Minuto1 }}</span>
+                        </div>
+                    </td>
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 2px;">
+                            <span style="font-size: 11px; color: #64748b;">{{ row.Hora2 }}:{{ row.Minuto2 }}</span>
+                        </div>
+                    </td>
+                    <td style="text-align: center;">
+                        <span style="font-weight: 900; color: #7c3aed; font-size: 14px; font-family: 'SF Mono', monospace;">
+                            {{ row.TiempoH }}:{{ row.TiempoM }}
+                        </span>
+                    </td>
+                    <td>
+                        <span class="fl-pill fl-pill-warning">
+                            <i class="fas fa-exclamation-triangle" style="font-size: 9px;"></i>
+                            {{ row.Causa }}
+                        </span>
+                    </td>
+                    <td style="color: #475569; font-size: 12px;">{{ row.Subcausa }}</td>
+                    <td>
+                        <div style="max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="{{ row.Observaciones }}">
+                            <span style="font-size: 12px; color: #64748b;">{{ row.Observaciones|truncatechars:50 }}</span>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% else %}
+<div class="fl-empty">
+    <div class="fl-empty-icon">🔍</div>
+    <div class="fl-empty-title">No se encontraron datos</div>
+    <div class="fl-empty-text">Seleccione los filtros para ver la información detallada del funcionamiento de línea.</div>
+</div>
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,909 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ title|default:"Funcionamiento de Línea" }} - SigeDe{% endblock %}
+
+{% block extra_css %}
+{{ block.super }}
+<style>
+/* ============================================
+   FUNCIONAMIENTO DE LÍNEA - ESTILO PROFESIONAL
+   ============================================ */
+
+:root {
+    --fl-primary: #7c3aed;
+    --fl-primary-dark: #6d28d9;
+    --fl-primary-light: #a78bfa;
+    --fl-accent: #8b5cf6;
+    --fl-success: #10b981;
+    --fl-warning: #f59e0b;
+    --fl-danger: #ef4444;
+    --fl-info: #3b82f6;
+    --fl-dark: #0f172a;
+    --fl-gray: #64748b;
+}
+
+/* Hero Section */
+.fl-hero {
+    background: linear-gradient(135deg, rgba(76, 29, 149, 0.95) 0%, rgba(109, 40, 217, 0.92) 50%, rgba(139, 92, 246, 0.88) 100%);
+    backdrop-filter: blur(20px);
+    border-radius: 20px;
+    padding: 32px;
+    margin-bottom: 24px;
+    position: relative;
+    overflow: hidden;
+    border: 1px solid rgba(167, 139, 250, 0.2);
+    box-shadow: 0 20px 60px -15px rgba(0,0,0,0.3), 0 0 80px rgba(124, 58, 237, 0.15);
+}
+
+.fl-hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    opacity: 0.04;
+    background-image: 
+        radial-gradient(circle at 2px 2px, white 1px, transparent 0),
+        linear-gradient(45deg, transparent 48%, rgba(255,255,255,0.03) 50%, transparent 52%);
+    background-size: 50px 50px, 30px 30px;
+}
+
+.fl-hero-content { position: relative; z-index: 2; }
+
+.fl-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    background: rgba(167, 139, 250, 0.15);
+    backdrop-filter: blur(12px);
+    border-radius: 50px;
+    color: #ddd6fe;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    margin-bottom: 18px;
+    border: 1px solid rgba(167, 139, 250, 0.3);
+}
+
+.fl-badge-dot {
+    width: 8px;
+    height: 8px;
+    background: linear-gradient(135deg, #ddd6fe, #a78bfa);
+    border-radius: 50%;
+    animation: fl-pulse-dot 2s infinite;
+}
+
+@keyframes fl-pulse-dot {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.6; transform: scale(1.2); }
+}
+
+.fl-title {
+    font-size: clamp(28px, 4vw, 40px);
+    font-weight: 900;
+    color: white;
+    line-height: 1.15;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+}
+
+.fl-title-icon {
+    width: 50px;
+    height: 50px;
+    background: linear-gradient(135deg, #7c3aed, #ec4899);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    box-shadow: 0 8px 20px rgba(124, 58, 237, 0.4);
+}
+
+.fl-subtitle {
+    font-size: 15px;
+    color: #ddd6fe;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.fl-subtitle strong {
+    color: #f5f3ff;
+    font-weight: 600;
+}
+
+.fl-meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 8px;
+    font-size: 12px;
+    color: #ede9fe;
+}
+
+/* ============================================
+   NAVEGACIÓN TIPO TABS CON PANEL DESPLEGABLE
+   ============================================ */
+
+.fl-tabs-nav {
+    background: white;
+    border-radius: 16px;
+    padding: 8px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    border: 1px solid #e2e8f0;
+    margin-bottom: 0;
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+    border-bottom: none;
+}
+
+.fl-tabs-list {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+}
+
+.fl-tab-item {
+    position: relative;
+}
+
+.fl-tab-trigger {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 18px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #64748b;
+    text-decoration: none;
+    transition: all 0.3s;
+    cursor: pointer;
+    white-space: nowrap;
+    border: 1px solid transparent;
+    background: transparent;
+}
+
+.fl-tab-trigger i {
+    font-size: 14px;
+    color: var(--fl-primary);
+}
+
+.fl-tab-trigger:hover {
+    background: #f5f3ff;
+    color: #1e293b;
+    border-color: #ddd6fe;
+}
+
+.fl-tab-item.active > .fl-tab-trigger {
+    background: linear-gradient(135deg, #7c3aed, #6d28d9);
+    color: white;
+    box-shadow: 0 4px 12px rgba(124, 58, 237, 0.3);
+}
+
+.fl-tab-item.active > .fl-tab-trigger i {
+    color: white;
+}
+
+.fl-tab-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 6px;
+    border-radius: 50px;
+    background: #ede9fe;
+    color: #6d28d9;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.fl-tab-item.active .fl-tab-badge {
+    background: rgba(255,255,255,0.25);
+    color: white;
+}
+
+/* Panel desplegable */
+.fl-tabs-panel {
+    background: white;
+    border-radius: 16px;
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    border: 1px solid #e2e8f0;
+    border-top: 2px solid #7c3aed;
+    margin-bottom: 24px;
+    padding: 20px;
+    display: none;
+    animation: fl-slideDown 0.3s ease;
+}
+
+.fl-tabs-panel.active {
+    display: block;
+}
+
+@keyframes fl-slideDown {
+    from { opacity: 0; transform: translateY(-10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.fl-panel-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: 16px;
+    margin-bottom: 16px;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.fl-panel-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #7c3aed, #6d28d9);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+}
+
+.fl-panel-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: #1e293b;
+}
+
+.fl-panel-subtitle {
+    font-size: 11px;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.fl-panel-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 12px;
+}
+
+.fl-panel-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #475569;
+    text-decoration: none;
+    transition: all 0.2s;
+    border: 1px solid #f1f5f9;
+    background: #fafafa;
+}
+
+.fl-panel-link i {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background: #f1f5f9;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    color: #64748b;
+    transition: all 0.2s;
+    flex-shrink: 0;
+}
+
+.fl-panel-link:hover {
+    background: #f5f3ff;
+    color: #1e293b;
+    border-color: #ddd6fe;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(124, 58, 237, 0.1);
+}
+
+.fl-panel-link:hover i {
+    background: linear-gradient(135deg, #7c3aed, #6d28d9);
+    color: white;
+}
+
+.fl-panel-link.active {
+    background: linear-gradient(135deg, #f5f3ff, #ede9fe);
+    color: #6d28d9;
+    border-color: #ddd6fe;
+}
+
+.fl-panel-link.active i {
+    background: linear-gradient(135deg, #7c3aed, #6d28d9);
+    color: white;
+}
+
+/* Card Container */
+.fl-card {
+    background: white;
+    border-radius: 20px;
+    padding: 24px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+    border: 1px solid #e2e8f0;
+    margin-bottom: 24px;
+}
+
+.fl-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid #f1f5f9;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.fl-card-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: #1e293b;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.fl-card-title i {
+    color: var(--fl-primary);
+}
+
+/* Table Styles */
+.fl-table-wrapper {
+    overflow-x: auto;
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+}
+
+.fl-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+.fl-table thead {
+    background: linear-gradient(135deg, #f5f3ff, #ede9fe);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+.fl-table th {
+    padding: 14px 16px;
+    text-align: left;
+    font-weight: 700;
+    color: #5b21b6;
+    text-transform: uppercase;
+    font-size: 11px;
+    letter-spacing: 0.5px;
+    border-bottom: 2px solid #ddd6fe;
+    white-space: nowrap;
+}
+
+.fl-table td {
+    padding: 12px 16px;
+    border-bottom: 1px solid #f1f5f9;
+    color: #334155;
+}
+
+.fl-table tbody tr {
+    transition: all 0.2s;
+}
+
+.fl-table tbody tr:hover {
+    background: #f5f3ff;
+}
+
+.fl-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.fl-table tfoot {
+    background: linear-gradient(135deg, #ede9fe, #ddd6fe);
+    font-weight: 700;
+}
+
+.fl-table tfoot td {
+    color: #5b21b6;
+    font-weight: 700;
+    border-top: 2px solid #7c3aed;
+}
+
+/* Pills */
+.fl-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border-radius: 50px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.fl-pill-success { background: #d1fae5; color: #065f46; }
+.fl-pill-danger { background: #fee2e2; color: #991b1b; }
+.fl-pill-warning { background: #fef3c7; color: #92400e; }
+.fl-pill-info { background: #dbeafe; color: #1e40af; }
+.fl-pill-purple { background: #ede9fe; color: #5b21b6; }
+.fl-pill-gray { background: #f1f5f9; color: #475569; }
+.fl-pill-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+/* Buttons */
+.fl-btn {
+    padding: 10px 20px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+    transition: all 0.3s;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+}
+
+.fl-btn-primary {
+    background: linear-gradient(135deg, #7c3aed, #6d28d9);
+    color: white;
+    box-shadow: 0 4px 12px rgba(124, 58, 237, 0.3);
+}
+
+.fl-btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(124, 58, 237, 0.4);
+}
+
+.fl-btn-outline {
+    background: white;
+    color: #475569;
+    border: 1px solid #e2e8f0;
+}
+
+.fl-btn-outline:hover {
+    background: #f8fafc;
+    border-color: #cbd5e1;
+}
+
+/* Filters */
+.fl-filters {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 20px;
+    background: #f5f3ff;
+    border-radius: 14px;
+    margin-bottom: 20px;
+    border: 1px solid #ddd6fe;
+    align-items: flex-end;
+}
+
+.fl-filter-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 140px;
+}
+
+.fl-filter-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: #5b21b6;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.fl-filter-select,
+.fl-filter-input {
+    padding: 10px 14px;
+    border: 1px solid #ddd6fe;
+    border-radius: 10px;
+    font-size: 13px;
+    background: white;
+    transition: all 0.3s;
+}
+
+.fl-filter-select:focus,
+.fl-filter-input:focus {
+    outline: none;
+    border-color: #7c3aed;
+    box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.1);
+}
+
+/* Alert */
+.fl-alert {
+    padding: 20px 24px;
+    border-radius: 16px;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    border: 1px solid;
+}
+
+.fl-alert-info {
+    background: linear-gradient(135deg, #f5f3ff, #ede9fe);
+    border-color: #ddd6fe;
+    color: #5b21b6;
+}
+
+.fl-alert-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+}
+
+.fl-alert-info .fl-alert-icon {
+    background: #7c3aed;
+    color: white;
+}
+
+.fl-alert-title {
+    font-weight: 700;
+    font-size: 15px;
+    margin-bottom: 4px;
+}
+
+.fl-alert-text {
+    font-size: 13px;
+    opacity: 0.9;
+}
+
+/* Empty State */
+.fl-empty {
+    text-align: center;
+    padding: 60px 20px;
+    background: linear-gradient(135deg, #f5f3ff, #ede9fe);
+    border-radius: 16px;
+    border: 2px dashed #ddd6fe;
+}
+
+.fl-empty-icon {
+    width: 80px;
+    height: 80px;
+    margin: 0 auto 20px;
+    background: white;
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 36px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.06);
+}
+
+.fl-empty-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: #1e293b;
+    margin-bottom: 8px;
+}
+
+.fl-empty-text {
+    font-size: 14px;
+    color: #64748b;
+    max-width: 400px;
+    margin: 0 auto;
+}
+
+/* Section Title */
+.fl-section-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+    padding: 12px 16px;
+    background: linear-gradient(135deg, #f5f3ff, #ede9fe);
+    border-radius: 12px;
+    border-left: 4px solid #7c3aed;
+}
+
+.fl-section-title h3 {
+    font-size: 16px;
+    font-weight: 700;
+    color: #5b21b6;
+    margin: 0;
+}
+
+.fl-section-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, #7c3aed, #6d28d9);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+}
+
+/* Animations */
+@keyframes fl-fadeInUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.fl-animate {
+    animation: fl-fadeInUp 0.6s ease-out;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .fl-hero { padding: 24px 20px; }
+    .fl-title { font-size: 24px; }
+    .fl-card { padding: 16px; }
+    .fl-tabs-list { flex-wrap: wrap; }
+    .fl-panel-grid { grid-template-columns: 1fr; }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="fl-dashboard fl-animate">
+
+    <!-- HERO SECTION -->
+    <section class="fl-hero">
+        <div class="fl-hero-content">
+            <div class="fl-badge">
+                <span class="fl-badge-dot"></span>
+                <span>Funcionamiento de Línea · Análisis de Averías</span>
+            </div>
+            <h1 class="fl-title">
+                <div class="fl-title-icon">〰️</div>
+                <div>
+                    <div style="font-size: 14px; color: #ddd6fe; font-weight: 500; margin-bottom: 4px;">Módulo FL</div>
+                    <div>{{ title|default:"Funcionamiento de Línea" }}</div>
+                </div>
+            </h1>
+            <div class="fl-subtitle">
+                <span class="fl-meta">
+                    <i class="fas fa-bolt"></i>
+                    SIGERE — UNE Holguín
+                </span>
+                <span class="fl-meta">
+                    <i class="fas fa-clock"></i>
+                    <strong>{% now "d/m/Y H:i" %}</strong>
+                </span>
+            </div>
+        </div>
+    </section>
+
+    <!-- NAVEGACIÓN TIPO TABS -->
+    <nav class="fl-tabs-nav">
+        <div class="fl-tabs-list">
+            
+            <!-- INICIO -->
+            <div class="fl-tab-item {% if request.resolver_match.url_name == 'home' %}active{% endif %}">
+                <a href="{% url 'funcionamientolinea:home' %}" class="fl-tab-trigger">
+                    <i class="fas fa-home"></i>
+                    <span>Inicio</span>
+                </a>
+            </div>
+
+            <!-- REPORTES POR CAUSAS -->
+            <div class="fl-tab-item {% if request.resolver_match.url_name == 'causas' %}active{% endif %}" data-panel="panel-causas">
+                <div class="fl-tab-trigger">
+                    <i class="fas fa-chart-pie"></i>
+                    <span>Causas</span>
+                    <span class="fl-tab-badge">1</span>
+                </div>
+            </div>
+
+            <!-- REPORTES TEMPORALES -->
+            <div class="fl-tab-item {% if request.resolver_match.url_name == 'mensual' or request.resolver_match.url_name == 'acumulado' or request.resolver_match.url_name == 'diario' %}active{% endif %}" data-panel="panel-temporal">
+                <div class="fl-tab-trigger">
+                    <i class="fas fa-calendar-alt"></i>
+                    <span>Temporal</span>
+                    <span class="fl-tab-badge">3</span>
+                </div>
+            </div>
+
+            <!-- LISTADOS Y CONSULTAS -->
+            <div class="fl-tab-item {% if request.resolver_match.url_name == 'listado_averias' or request.resolver_match.url_name == 'informacion' or request.resolver_match.url_name == 'por_municipio' or request.resolver_match.url_name == 'por_circuito' %}active{% endif %}" data-panel="panel-listados">
+                <div class="fl-tab-trigger">
+                    <i class="fas fa-list"></i>
+                    <span>Consultas</span>
+                    <span class="fl-tab-badge">4</span>
+                </div>
+            </div>
+
+            <!-- HO TRANSMISIÓN -->
+            <div class="fl-tab-item {% if request.resolver_match.url_name == 'ho_transmision' %}active{% endif %}">
+                <a href="{% url 'funcionamientolinea:ho_transmision' %}" class="fl-tab-trigger">
+                    <i class="fas fa-broadcast-tower"></i>
+                    <span>HO Trans.</span>
+                </a>
+            </div>
+
+            <!-- GESTIÓN DE DATOS -->
+            {% if user.is_admin or user.username == 'parrainfante' or user.username == 'root' or user.username == 'carlosl' %}
+            <div class="fl-tab-item {% if request.resolver_match.url_name == 'entrada_datos' or request.resolver_match.url_name == 'arreglar_datos' %}active{% endif %}" data-panel="panel-gestion">
+                <div class="fl-tab-trigger">
+                    <i class="fas fa-edit"></i>
+                    <span>Gestión</span>
+                    <span class="fl-tab-badge">2</span>
+                </div>
+            </div>
+            {% endif %}
+
+        </div>
+    </nav>
+
+    <!-- PANEL: CAUSAS -->
+    <div class="fl-tabs-panel {% if request.resolver_match.url_name == 'causas' %}active{% endif %}" id="panel-causas">
+        <div class="fl-panel-header">
+            <div class="fl-panel-icon">
+                <i class="fas fa-chart-pie"></i>
+            </div>
+            <div>
+                <div class="fl-panel-title">Reportes por Causas</div>
+                <div class="fl-panel-subtitle">Interrupciones clasificadas por causas y subcausas</div>
+            </div>
+        </div>
+        <div class="fl-panel-grid">
+            <a href="{% url 'funcionamientolinea:causas' %}" class="fl-panel-link {% if request.resolver_match.url_name == 'causas' %}active{% endif %}">
+                <i class="fas fa-exclamation-triangle"></i>
+                <span>Interrupciones por Causas</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- PANEL: TEMPORAL -->
+    <div class="fl-tabs-panel {% if request.resolver_match.url_name == 'mensual' or request.resolver_match.url_name == 'acumulado' or request.resolver_match.url_name == 'diario' %}active{% endif %}" id="panel-temporal">
+        <div class="fl-panel-header">
+            <div class="fl-panel-icon">
+                <i class="fas fa-calendar-alt"></i>
+            </div>
+            <div>
+                <div class="fl-panel-title">Reportes Temporales</div>
+                <div class="fl-panel-subtitle">Interrupciones mensuales, acumuladas y diarias</div>
+            </div>
+        </div>
+        <div class="fl-panel-grid">
+            <a href="{% url 'funcionamientolinea:mensual' %}" class="fl-panel-link {% if request.resolver_match.url_name == 'mensual' %}active{% endif %}">
+                <i class="fas fa-calendar"></i>
+                <span>Interrupciones Mensuales</span>
+            </a>
+            <a href="{% url 'funcionamientolinea:acumulado' %}" class="fl-panel-link {% if request.resolver_match.url_name == 'acumulado' %}active{% endif %}">
+                <i class="fas fa-chart-line"></i>
+                <span>Interrupciones Acumuladas</span>
+            </a>
+            <a href="{% url 'funcionamientolinea:diario' %}" class="fl-panel-link {% if request.resolver_match.url_name == 'diario' %}active{% endif %}">
+                <i class="fas fa-calendar-day"></i>
+                <span>Interrupciones Diarias</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- PANEL: LISTADOS -->
+    <div class="fl-tabs-panel {% if request.resolver_match.url_name == 'listado_averias' or request.resolver_match.url_name == 'informacion' or request.resolver_match.url_name == 'por_municipio' or request.resolver_match.url_name == 'por_circuito' %}active{% endif %}" id="panel-listados">
+        <div class="fl-panel-header">
+            <div class="fl-panel-icon">
+                <i class="fas fa-list"></i>
+            </div>
+            <div>
+                <div class="fl-panel-title">Listados y Consultas</div>
+                <div class="fl-panel-subtitle">Búsqueda avanzada con filtros</div>
+            </div>
+        </div>
+        <div class="fl-panel-grid">
+            <a href="{% url 'funcionamientolinea:listado_averias' %}" class="fl-panel-link {% if request.resolver_match.url_name == 'listado_averias' %}active{% endif %}">
+                <i class="fas fa-search"></i>
+                <span>Listado de Averías</span>
+            </a>
+            <a href="{% url 'funcionamientolinea:informacion' %}" class="fl-panel-link {% if request.resolver_match.url_name == 'informacion' %}active{% endif %}">
+                <i class="fas fa-info-circle"></i>
+                <span>Información del FL</span>
+            </a>
+            <a href="{% url 'funcionamientolinea:por_municipio' %}" class="fl-panel-link {% if request.resolver_match.url_name == 'por_municipio' %}active{% endif %}">
+                <i class="fas fa-city"></i>
+                <span>Por Municipios</span>
+            </a>
+            <a href="{% url 'funcionamientolinea:por_circuito' %}" class="fl-panel-link {% if request.resolver_match.url_name == 'por_circuito' %}active{% endif %}">
+                <i class="fas fa-project-diagram"></i>
+                <span>Por Circuitos</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- PANEL: GESTIÓN -->
+    {% if user.is_admin or user.username == 'parrainfante' or user.username == 'root' or user.username == 'carlosl' %}
+    <div class="fl-tabs-panel {% if request.resolver_match.url_name == 'entrada_datos' or request.resolver_match.url_name == 'arreglar_datos' %}active{% endif %}" id="panel-gestion">
+        <div class="fl-panel-header">
+            <div class="fl-panel-icon">
+                <i class="fas fa-edit"></i>
+            </div>
+            <div>
+                <div class="fl-panel-title">Gestión de Datos</div>
+                <div class="fl-panel-subtitle">Solo administradores</div>
+            </div>
+        </div>
+        <div class="fl-panel-grid">
+            <a href="{% url 'funcionamientolinea:entrada_datos' %}" class="fl-panel-link {% if request.resolver_match.url_name == 'entrada_datos' %}active{% endif %}">
+                <i class="fas fa-plus-circle"></i>
+                <span>Entrada de Datos</span>
+            </a>
+            <a href="{% url 'funcionamientolinea:arreglar_datos' %}" class="fl-panel-link {% if request.resolver_match.url_name == 'arreglar_datos' %}active{% endif %}">
+                <i class="fas fa-tools"></i>
+                <span>Arreglar Datos</span>
+            </a>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- MAIN CONTENT -->
+    <div class="fl-content">
+        {% block fl_content %}{% endblock %}
+    </div>
+
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const tabItems = document.querySelectorAll('.fl-tab-item[data-panel]');
+    const panels = document.querySelectorAll('.fl-tabs-panel');
+    
+    tabItems.forEach(item => {
+        const trigger = item.querySelector('.fl-tab-trigger');
+        const panelId = item.getAttribute('data-panel');
+        
+        trigger.addEventListener('click', function(e) {
+            e.preventDefault();
+            
+            // Cerrar todos los paneles
+            panels.forEach(p => p.classList.remove('active'));
+            
+            // Abrir el panel correspondiente
+            const panel = document.getElementById(panelId);
+            if (panel) {
+                panel.classList.add('active');
+            }
+            
+            // Marcar tab como activo
+            tabItems.forEach(t => t.classList.remove('active'));
+            item.classList.add('active');
+        });
+    });
+    
+    // Auto-abrir panel si hay una página activa
+    const activeTab = document.querySelector('.fl-tab-item.active[data-panel]');
+    if (activeTab) {
+        const panelId = activeTab.getAttribute('data-panel');
+        const panel = document.getElementById(panelId);
+        if (panel) {
+            panel.classList.add('active');
+        }
+    }
+});
+</script>
+{% endblock %}
+
+{% block extra_js %}
+{{ block.super }}
+{% endblock %}

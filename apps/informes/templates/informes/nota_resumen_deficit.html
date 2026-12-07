@@ -1,0 +1,1081 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Nota Resumen Déficit | SIGERE{% endblock %}
+
+{% block extra_css %}
+<style>
+    .nota-action-bar {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 14px 16px;
+        max-width: 1000px;
+        margin: 0 auto 22px auto;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 14px;
+        flex-wrap: wrap;
+    }
+
+    .nota-action-group {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .nota-label {
+        font-weight: 700;
+        color: #0f172a;
+        margin: 0;
+        white-space: nowrap;
+    }
+
+    .nota-input,
+    .nota-textarea {
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        padding: 8px 10px;
+        font-size: 14px;
+        color: #0f172a;
+        background: #fff;
+        box-sizing: border-box;
+    }
+
+    .nota-input {
+        width: auto;
+    }
+
+    .nota-textarea {
+        width: 100%;
+        min-height: 70px;
+        resize: vertical;
+    }
+
+    .nota-btn {
+        border: 1px solid transparent;
+        border-radius: 8px;
+        padding: 8px 12px;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        transition: all .18s ease;
+        white-space: nowrap;
+    }
+
+    .nota-btn-primary {
+        background: #2563eb;
+        color: #fff;
+    }
+
+    .nota-btn-primary:hover {
+        background: #1d4ed8;
+    }
+
+    .nota-btn-danger {
+        background: #dc2626;
+        color: #fff;
+    }
+
+    .nota-btn-danger:hover {
+        background: #b91c1c;
+    }
+
+    .nota-btn-outline {
+        background: #fff;
+        border-color: #cbd5e1;
+        color: #0f172a;
+    }
+
+    .nota-btn-outline:hover {
+        background: #f1f5f9;
+    }
+
+    .nota-muted {
+        color: #64748b;
+        font-size: 13px;
+    }
+
+    .nota-document {
+        background: #fff;
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        box-shadow: 0 8px 24px rgba(15, 23, 42, .06);
+        max-width: 1000px;
+        margin: 0 auto 40px auto;
+        padding: 44px 52px;
+        font-family: Calibri, Arial, sans-serif;
+        color: #1f2937;
+        line-height: 1.75;
+    }
+
+    .nota-header {
+        text-align: right;
+        font-weight: 700;
+        margin-bottom: 10px;
+        font-size: 15px;
+        color: #111827;
+    }
+
+    .nota-lema {
+        text-align: center;
+        font-style: italic;
+        color: #4b5563;
+        font-size: 14px;
+        border-bottom: 2px solid #e5e7eb;
+        padding-bottom: 16px;
+        margin-bottom: 26px;
+    }
+
+    .nota-title {
+        text-align: center;
+        font-size: 22px;
+        font-weight: 800;
+        color: #1f3864;
+        text-transform: uppercase;
+        line-height: 1.5;
+        margin-bottom: 30px;
+    }
+
+    .nota-paragraph {
+        text-align: justify;
+        margin-bottom: 16px;
+        font-size: 16px;
+    }
+
+    .nota-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 18px;
+        border: 1px solid #d1d5db;
+    }
+
+    .nota-table th {
+        background: #1f3864;
+        color: #fff;
+        padding: 10px 8px;
+        text-align: center;
+        border: 1px solid #1f3864;
+        font-size: 14px;
+    }
+
+    .nota-table td {
+        border: 1px solid #d1d5db;
+        padding: 8px;
+        font-size: 15px;
+        vertical-align: middle;
+    }
+
+    .nota-cell-no {
+        width: 80px;
+        text-align: center;
+        font-weight: 700;
+    }
+
+    .nota-cell-time {
+        width: 170px;
+        text-align: right;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .nota-signature {
+        margin-top: 50px;
+        text-align: center;
+        font-style: italic;
+        color: #374151;
+    }
+
+    /* ================= GRÁFICO DÉFICIT ================= */
+    .nota-chart-wrapper {
+        margin: 28px 0 32px 0;
+        padding: 18px 20px;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+    }
+
+    .nota-chart-title {
+        margin: 0 0 14px 0;
+        font-size: 15px;
+        font-weight: 800;
+        color: #1f3864;
+        text-align: center;
+    }
+
+    .nota-chart-fecha {
+        font-weight: 600;
+        color: #64748b;
+        font-size: 13px;
+    }
+
+    .nota-chart-container {
+        position: relative;
+        width: 100%;
+        height: 380px;
+    }
+
+    .nota-chart-legend {
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 18px;
+        margin-top: 12px;
+        font-size: 13px;
+        color: #374151;
+    }
+
+    .nota-legend-item {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-weight: 600;
+    }
+
+    .dot {
+        display: inline-block;
+        width: 12px;
+        height: 12px;
+        border-radius: 3px;
+    }
+
+    .dot-curva { background: #dc2626; }
+    .dot-med { background: #2563eb; }
+
+    @media print {
+        .nota-chart-wrapper { break-inside: avoid; }
+    }
+
+    /* ================= MODAL CORREGIDO ================= */
+    .nota-modal {
+        display: none;
+        position: fixed;
+        inset: 0;
+        z-index: 3000;
+        background: rgba(15, 23, 42, .62);
+        overflow: auto;
+        padding: 24px;
+    }
+
+    .nota-modal-content {
+        margin: 4vh auto;
+        max-width: 540px;
+        background: #fff;
+        border-radius: 14px;
+        box-shadow: 0 18px 50px rgba(0, 0, 0, .30);
+        overflow: hidden;
+    }
+
+    .nota-modal-header {
+        background: #1f3864;
+        color: #fff;
+        padding: 14px 18px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .nota-modal-header h5 {
+        margin: 0;
+        font-size: 18px;
+        font-weight: 800;
+    }
+
+    .nota-modal-close {
+        border: none;
+        background: transparent;
+        color: #fff;
+        font-size: 26px;
+        line-height: 1;
+        cursor: pointer;
+        padding: 0;
+    }
+
+    .nota-modal-body {
+        padding: 18px;
+    }
+
+    .nota-alert {
+        background: #eff6ff;
+        color: #1d4ed8;
+        border: 1px solid #bfdbfe;
+        border-radius: 10px;
+        padding: 10px 12px;
+        font-size: 13px;
+        margin-bottom: 16px;
+    }
+
+    .nota-form-group {
+        margin-bottom: 14px;
+    }
+
+    .nota-form-label {
+        display: block;
+        font-weight: 700;
+        margin-bottom: 6px;
+        color: #0f172a;
+    }
+
+    .nota-modal-footer {
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+        margin-top: 18px;
+    }
+
+    .nota-alert-success {
+        background: #dcfce7;
+        color: #166534;
+        border: 1px solid #86efac;
+        border-radius: 10px;
+        padding: 10px 12px;
+        font-size: 13px;
+        margin-top: 12px;
+    }
+
+    .nota-alert-error {
+        background: #fee2e2;
+        color: #991b1b;
+        border: 1px solid #fca5a5;
+        border-radius: 10px;
+        padding: 10px 12px;
+        font-size: 13px;
+        margin-top: 12px;
+    }
+
+    @media print {
+        .nota-action-bar,
+        .nota-modal {
+            display: none !important;
+        }
+
+        .nota-document {
+            box-shadow: none;
+            border: none;
+            padding: 0;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-3">
+
+    <!-- Barra de acciones -->
+    <div class="nota-action-bar">
+        <div class="nota-action-group">
+            <label for="fecha_selector" class="nota-label">📅 Fecha de consulta:</label>
+            <input type="date"
+                   id="fecha_selector"
+                   class="nota-input"
+                   value="{{ fecha_seleccionada|date:'Y-m-d' }}"
+                   max="{% now 'Y-m-d' %}"
+            >
+
+            <button type="button" class="nota-btn nota-btn-primary" onclick="cambiarFecha()">
+                🔍 Consultar
+            </button>
+
+            <span class="nota-muted">
+                Reporta: <strong>{{ fecha_reporte|date:'d/m/Y' }}</strong>
+            </span>
+        </div>
+
+        {% if user.is_authenticated and user.is_active and user.is_staff %}
+        <div class="nota-action-group">
+            <button type="button" class="nota-btn nota-btn-outline" onclick="exportarWord(event)">
+                📄 Word
+            </button>
+
+            <a class="nota-btn nota-btn-outline"
+               href="{% url 'informes:exportar_nota_resumen_deficit_excel' %}?fecha={{ fecha_seleccionada|date:'Y-m-d' }}">
+                📊 Excel
+            </a>
+
+            <button type="button" class="nota-btn nota-btn-danger" onclick="abrirModalCorreo()">
+                📧 Enviar por Correo
+            </button>
+        </div>
+        {% endif %}
+        
+    </div>
+
+    <!-- Documento -->
+    <div class="nota-document">
+
+        <div class="nota-header">
+            Holguín, {{ fecha_hoy_texto }}
+        </div>
+
+        <div class="nota-lema">
+            Año del Centenario del Comandante en Jefe Fidel Castro Ruz.
+        </div>
+
+        <div class="nota-title">
+            ¡Nota Informativa sobre el comportamiento de las afectaciones durante el
+            {% if fecha_texto_corto %}
+                {{ fecha_texto_corto }}
+            {% else %}
+                {{ fecha_texto }}
+            {% endif %},
+            causadas por el déficit de generación!
+        </div>
+
+        <p class="nota-paragraph">
+            En el día de ayer se afectó el servicio por déficit de capacidad de generación durante
+            {% if datos.horas_afectadas == 24 %}
+                24 horas
+            {% elif datos.horas_afectadas == 1 %}
+                1 hora
+            {% else %}
+                {{ datos.horas_afectadas }} horas
+            {% endif %}
+            del día{% if datos.madrugada_no_restablecer %}, en la madrugada de hoy no fue posible restablecer el servicio eléctrico en su totalidad{% endif %}.
+        </p>
+       
+        <p class="nota-paragraph">
+            En el día de ayer, el déficit se mantuvo por encima del máximo apagable durante
+            {% if datos.horas_deficit_sup == 24 %}
+                las 24 horas
+            {% elif datos.horas_deficit_sup == 1 %}
+                1 hora
+            {% else %}
+                {{ datos.horas_deficit_sup }} horas
+            {% endif %}
+            del día.
+        </p>
+
+        {# ================= GRÁFICO POLÍGONO DE FRECUENCIAS ================= #}
+        {# ================= GRÁFICO 1: DÉFICIT DEL DÍA ANTERIOR ================= #}
+        <div class="nota-chart-wrapper">
+            <h4 class="nota-chart-title">
+                📈 Déficit del {{ fecha_reporte|date:'d/m/Y' }}
+            </h4>
+            <div class="nota-chart-container">
+                <canvas id="graficoDeficit"></canvas>
+            </div>
+            <div class="nota-chart-legend" id="legend-grafico1">
+                <span class="nota-legend-item" id="legend-g1-curva">
+                    <i class="dot dot-curva"></i> Máximo apagable
+                </span>
+                <span class="nota-legend-item" id="legend-g1-med" style="display:none;">
+                    <i class="dot dot-med"></i> Apagón
+                </span>
+            </div>
+        </div>
+
+        {# ================= GRÁFICO 2: DÍA SELECCIONADO (00:00 - 06:00) ================= #}
+        <div class="nota-chart-wrapper">
+            <h4 class="nota-chart-title">
+                📉 Comportamiento déficit del {{ fecha_seleccionada|date:'d/m/Y' }} hasta las 6 am
+            </h4>
+            <div class="nota-chart-container">
+                <canvas id="graficoDeficitSeleccionado"></canvas>
+            </div>
+            <div class="nota-chart-legend" id="legend-grafico2">
+                <span class="nota-legend-item" id="legend-g2-curva" style="display:none;">
+                    <i class="dot dot-curva"></i> Máximo apagable
+                </span>
+                <span class="nota-legend-item" id="legend-g2-med" style="display:none;">
+                    <i class="dot dot-med"></i> Apagón
+                </span>
+            </div>
+        </div>
+
+        {% with total_circuitos=datos.circuitos|length %}
+
+            {% if total_circuitos > 0 %}
+
+                <p class="nota-paragraph">
+                    El tiempo promedio de afectación por déficit de generación en el día fue de
+                    {{ datos.tiempo_promedio_str|default:"0:00" }}
+                    ({{ datos.tiempo_promedio_decimal|default:0|floatformat:2 }}) horas.
+                    El máximo tiempo continuo que se afectó un circuito ayer fue de
+                    ({{ datos.max_tiempo_str|default:"0:00" }})
+                    {% if datos.max_circuito_nombre %}
+                        {{ datos.max_circuito_nombre }}
+                    {% endif %}
+                    (déficit).
+                </p>
+
+                <p class="nota-paragraph">
+                    <strong>
+                        {% if total_circuitos == 1 %}
+                            Fue 1 el circuito afectado:
+                        {% else %}
+                            Fueron {{ total_circuitos }} los circuitos afectados:
+                        {% endif %}
+                    </strong>
+                </p>
+
+                <table class="nota-table">
+                    <thead>
+                        <tr>
+                            <th class="nota-cell-no">No</th>
+                            <th>Circuito</th>
+                            <th class="nota-cell-time">Tiempo Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for c in datos.circuitos %}
+                            <tr>
+                                <td class="nota-cell-no">{{ c.no }}</td>
+                                <td>{{ c.nombre }}</td>
+                                <td class="nota-cell-time">
+                                    {% if c.tiempo_total %}
+                                        {{ c.tiempo_total }}
+                                    {% else %}
+                                        {{ c.hora|default:"---" }}
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+
+            {% else %}
+
+                <p class="nota-paragraph">
+                    No se registraron circuitos afectados por déficit en esta fecha.
+                </p>
+
+            {% endif %}
+
+        {% endwith %}
+
+        <div class="nota-signature">
+            Ofrecemos disculpas por las molestias ocasionadas.
+        </div>
+    </div>
+</div>
+
+<!-- ================= MODAL CORREO ================= -->
+<div id="modalCorreo" class="nota-modal" role="dialog" aria-modal="true">
+    <div class="nota-modal-content">
+        <div class="nota-modal-header">
+            <h5>📧 Enviar Nota Déficit</h5>
+            <button type="button" class="nota-modal-close" onclick="cerrarModalCorreo()">×</button>
+        </div>
+
+        <div class="nota-modal-body">
+            <div class="nota-alert">
+                ℹ️ El documento Word se adjuntará automáticamente.
+            </div>
+
+            <form id="formEnviarCorreo">
+                {% csrf_token %}
+
+                <div class="nota-form-group">
+                    <label for="email_user" class="nota-form-label">Tu correo</label>
+                    <input type="email" id="email_user" class="nota-input" style="width:100%;" required>
+                </div>
+
+                <div class="nota-form-group">
+                    <label for="email_password" class="nota-form-label">Contraseña</label>
+                    <input type="password" id="email_password" class="nota-input" style="width:100%;" required>
+                </div>
+
+                <div class="nota-form-group">
+                    <label for="destinatarios" class="nota-form-label">Destinatarios (separados por coma)</label>
+                    <textarea id="destinatarios" class="nota-textarea" required></textarea>
+                </div>
+
+                <div id="alertContainer"></div>
+
+                <div class="nota-modal-footer">
+                    <button type="button" class="nota-btn nota-btn-outline" onclick="cerrarModalCorreo()">
+                        Cancelar
+                    </button>
+
+                    <button type="submit" class="nota-btn nota-btn-primary" id="btnEnviar">
+                        📤 Enviar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+
+<!-- ============================================================ -->
+<!-- DATOS DEL GRÁFICO (JSON embebido, no lo toca el IDE)         -->
+<!-- ============================================================ -->
+<script id="chart-curva-data" type="application/json">{{ chart_curva|default:"[]"|safe }}</script>
+<script id="chart-curva-med-reporte" type="application/json">{{ chart_curva_med_reporte|default:"[]"|safe }}</script>
+<script id="chart-curva-med-seleccionado" type="application/json">{{ chart_curva_med_seleccionado|default:"[]"|safe }}</script>
+<script id="chart-curva-seleccionado" type="application/json">{{ chart_curva_seleccionado|default:"[]"|safe }}</script>
+
+<!-- ============================================================ -->
+<!-- LIBRERÍA CHART.JS (cargada explícitamente aquí)              -->
+<!-- ============================================================ -->
+<script src="{% static 'js/chart.umd.min.js' %}"></script>
+
+<script>
+// ============================================================
+// 1. Lógica del modal de correo (existente)
+// ============================================================
+function cambiarFecha() {
+    const fecha = document.getElementById('fecha_selector');
+    if (fecha && fecha.value) {
+        window.location.href = '?fecha=' + encodeURIComponent(fecha.value);
+    }
+}
+
+function abrirModalCorreo() {
+    const modal = document.getElementById('modalCorreo');
+    if (!modal) return;
+    modal.style.display = 'block';
+    document.body.style.overflow = 'hidden';
+    setTimeout(() => {
+        const email = document.getElementById('email_user');
+        if (email) email.focus();
+    }, 80);
+}
+
+function cerrarModalCorreo() {
+    const modal = document.getElementById('modalCorreo');
+    if (!modal) return;
+    modal.style.display = 'none';
+    document.body.style.overflow = '';
+}
+
+window.addEventListener('click', function (e) {
+    const modal = document.getElementById('modalCorreo');
+    if (modal && e.target === modal) cerrarModalCorreo();
+});
+
+document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') cerrarModalCorreo();
+});
+
+// ============================================================
+// 2. Modal de correo (submit)
+// ============================================================
+document.addEventListener('DOMContentLoaded', function () {
+    const modal = document.getElementById('modalCorreo');
+    if (modal && modal.parentNode !== document.body) {
+        document.body.appendChild(modal);
+    }
+
+    const form = document.getElementById('formEnviarCorreo');
+    if (!form) return;
+
+    form.addEventListener('submit', async function (e) {
+        e.preventDefault();
+
+        const btn = document.getElementById('btnEnviar');
+        const alertContainer = document.getElementById('alertContainer');
+        const originalText = btn.innerHTML;
+
+        btn.disabled = true;
+        btn.innerHTML = 'Enviando...';
+        alertContainer.innerHTML = '';
+
+        const csrfInput = form.querySelector('[name=csrfmiddlewaretoken]');
+        const csrfToken = csrfInput ? csrfInput.value : '';
+
+        // ★ Capturar los gráficos para el correo
+        const charts = [];
+        ['graficoDeficit', 'graficoDeficitSeleccionado'].forEach(id => {
+            const canvas = document.getElementById(id);
+            if (canvas) {
+                const chart = Chart.getChart(canvas);
+                if (chart) {
+                    charts.push({
+                        id: id,
+                        data: chart.toBase64Image('image/png', 1.0)
+                    });
+                }
+            }
+        });
+
+        const payload = {
+            email_user: document.getElementById('email_user').value,
+            email_password: document.getElementById('email_password').value,
+            destinatarios: document.getElementById('destinatarios').value,
+            fecha: '{{ fecha_seleccionada|date:"Y-m-d" }}',
+            charts: charts   // ★ NUEVO
+        };
+
+        try {
+            const response = await fetch("{% url 'informes:enviar_nota_resumen_deficit_email' %}", {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrfToken
+                },
+                body: JSON.stringify(payload)
+            });
+
+            const result = await response.json();
+
+            if (result.success) {
+                alertContainer.innerHTML = `<div class="nota-alert-success">${result.message}</div>`;
+                setTimeout(() => {
+                    cerrarModalCorreo();
+                    form.reset();
+                    alertContainer.innerHTML = '';
+                }, 1800);
+            } else {
+                alertContainer.innerHTML = `<div class="nota-alert-error">${result.error}</div>`;
+            }
+        } catch (error) {
+            alertContainer.innerHTML = `<div class="nota-alert-error">Error de conexión con el servidor.</div>`;
+        } finally {
+            btn.disabled = false;
+            btn.innerHTML = originalText;
+        }
+    });
+});
+
+// ============================================================
+// 3. GRÁFICOS DÉFICIT
+// ============================================================
+document.addEventListener('DOMContentLoaded', function () {
+
+    // ---- 3.1. Verificar Chart.js ----
+    if (typeof Chart === 'undefined') {
+        console.error('❌ Chart.js NO está cargado.');
+        return;
+    }
+
+    // ---- 3.2. Utilidad para leer JSON embebido ----
+    function leerJSON(id) {
+        try {
+            const el = document.getElementById(id);
+            if (el && el.textContent.trim()) {
+                const arr = JSON.parse(el.textContent);
+                return Array.isArray(arr) ? arr : [];
+            }
+        } catch (e) {
+            console.warn('⚠️ No se pudo parsear ' + id + ':', e);
+        }
+        return [];
+    }
+
+    // ---- 3.3. Eje X: horas del día ----
+    const CHART_HORAS = [
+        '00:00', '01:00', '02:00', '03:00', '04:00', '05:00',
+        '06:00', '07:00', '08:00', '09:00', '10:00', '11:00',
+        '12:00', '13:00', '14:00', '15:00', '16:00', '17:00',
+        '18:00', '19:00', '20:00', '21:00', '22:00', '23:59'
+    ];
+
+    // ---- 3.4. Opciones comunes ----
+    const escalaY = {
+        beginAtZero: true,
+        min: 0,
+        max: 200,
+        title: {
+            display: true,
+            text: 'MW',
+            color: '#1f3864',
+            font: { weight: 'bold', size: 13 }
+        },
+        ticks: { stepSize: 20, color: '#374151', font: { size: 12 } },
+        grid: { color: 'rgba(148, 163, 184, 0.25)' }
+    };
+
+    const escalaX = {
+        title: {
+            display: true,
+            text: 'Hora del día',
+            color: '#1f3864',
+            font: { weight: 'bold', size: 13 }
+        },
+        ticks: {
+            color: '#374151',
+            font: { size: 10.5 },
+            autoSkip: false,
+            maxRotation: 60,
+            minRotation: 45
+        },
+        grid: { color: 'rgba(148, 163, 184, 0.15)' }
+    };
+
+    const tooltipBase = {
+        backgroundColor: 'rgba(15, 23, 42, 0.92)',
+        titleColor: '#fff',
+        bodyColor: '#fff',
+        padding: 10,
+        borderColor: '#334155',
+        borderWidth: 1
+    };
+
+    // Definición de los dos datasets (colores compartidos)
+    function datasetCurva(data, label) {
+        return {
+            label: label || 'Máximo apagable',
+            data: data,
+            borderColor: '#dc2626',
+            backgroundColor: 'rgba(220, 38, 38, 0.10)',
+            borderWidth: 2.5,
+            tension: 0.35,
+            pointRadius: 3.5,
+            pointHoverRadius: 6,
+            pointBackgroundColor: '#dc2626',
+            pointBorderColor: '#fff',
+            pointBorderWidth: 1.5,
+            fill: false,
+            spanGaps: true
+        };
+    }
+
+    function datasetMed(data, label) {
+        return {
+            label: label || 'Apagón',
+            data: data,
+            borderColor: '#2563eb',
+            backgroundColor: 'rgba(37, 99, 235, 0.08)',
+            borderWidth: 2.5,
+            tension: 0.35,
+            pointRadius: 3.5,
+            pointHoverRadius: 6,
+            pointBackgroundColor: '#2563eb',
+            pointBorderColor: '#fff',
+            pointBorderWidth: 1.5,
+            fill: false,
+            spanGaps: true
+        };
+    }
+
+    function hayDatos(arr) {
+        return Array.isArray(arr) && arr.some(v => v !== null && v !== undefined && v !== 0);
+    }
+
+    // ========================================================
+    // GRÁFICO 1: DÉFICIT DEL DÍA ANTERIOR
+    //   - ap_curvas (fecha_reporte)
+    //   - ML_DatosMedInstantaneas (fecha_reporte)
+    // ========================================================
+    (function renderGrafico1() {
+        const canvas = document.getElementById('graficoDeficit');
+        if (!canvas) return;
+
+        const datosApCurvas = leerJSON('chart-curva-data');
+        const datosMedReporte = leerJSON('chart-curva-med-reporte');
+
+        console.log('📊 [G1] ap_curvas:', datosApCurvas);
+        console.log('📊 [G1] ML_DatosMed (reporte):', datosMedReporte);
+
+        // Convertir a array seguro de 24
+        const arrApCurvas = (Array.isArray(datosApCurvas) && datosApCurvas.length === 24)
+            ? datosApCurvas
+            : new Array(24).fill(null);
+
+        const arrMed = (Array.isArray(datosMedReporte) && datosMedReporte.length === 24)
+            ? datosMedReporte
+            : new Array(24).fill(null);
+
+        const datasets = [];
+        const hayApCurvas = hayDatos(arrApCurvas);
+        const hayMed = hayDatos(arrMed);
+
+        if (hayApCurvas) {
+            datasets.push(datasetCurva(arrApCurvas, 'Máximo apagable'));
+            // Mostrar leyenda
+            const l = document.getElementById('legend-g1-curva');
+            if (l) l.style.display = '';
+        }
+
+        if (hayMed) {
+            datasets.push(datasetMed(arrMed, 'Apagón'));
+            // Mostrar leyenda
+            const l = document.getElementById('legend-g1-med');
+            if (l) l.style.display = '';
+        }
+
+        if (!datasets.length) {
+            const ctx = canvas.getContext('2d');
+            canvas.height = 80;
+            ctx.font = '14px Calibri, Arial';
+            ctx.fillStyle = '#64748b';
+            ctx.textAlign = 'center';
+            ctx.fillText('Sin datos de déficit para esta fecha.', canvas.width / 2, 40);
+            return;
+        }
+
+        new Chart(canvas.getContext('2d'), {
+            type: 'line',
+            data: { labels: CHART_HORAS, datasets: datasets },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: { mode: 'index', intersect: false },
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        ...tooltipBase,
+                        callbacks: {
+                            label: function (ctx) {
+                                const v = ctx.parsed.y;
+                                if (v === null || v === undefined) return ctx.dataset.label + ': —';
+                                return ctx.dataset.label + ': ' + v + ' MW';
+                            }
+                        }
+                    }
+                },
+                scales: { y: escalaY, x: escalaX }
+            }
+        });
+
+        console.log('✅ [G1] Gráfico renderizado.');
+    })();
+
+    // ========================================================
+    // GRÁFICO 2: DÍA SELECCIONADO
+    //   - ap_curvas (fecha_seleccionada)  → toda la curva
+    //   - ML_DatosMedInstantaneas (fecha_seleccionada, 00:00-06:00)
+    // ========================================================
+    (function renderGrafico2() {
+        const canvas = document.getElementById('graficoDeficitSeleccionado');
+        if (!canvas) return;
+
+        const datosApCurvasSel = leerJSON('chart-curva-seleccionado');
+        const datosMedSel = leerJSON('chart-curva-med-seleccionado');
+
+        console.log('📊 [G2] ap_curvas (seleccionado):', datosApCurvasSel);
+        console.log('📊 [G2] ML_DatosMed (seleccionado 00-06):', datosMedSel);
+
+        const arrApCurvas = (Array.isArray(datosApCurvasSel) && datosApCurvasSel.length === 24)
+            ? datosApCurvasSel
+            : new Array(24).fill(null);
+
+        const arrMed = (Array.isArray(datosMedSel) && datosMedSel.length === 24)
+            ? datosMedSel
+            : new Array(24).fill(null);
+
+        const datasets = [];
+        const hayApCurvas = hayDatos(arrApCurvas);
+        const hayMed = hayDatos(arrMed);
+
+        if (hayApCurvas) {
+            datasets.push(datasetCurva(arrApCurvas, 'Máximo apagable'));
+            const l = document.getElementById('legend-g2-curva');
+            if (l) l.style.display = '';
+        }
+
+        if (hayMed) {
+            datasets.push(datasetMed(arrMed, 'Apagón hasta 06:00'));
+            const l = document.getElementById('legend-g2-med');
+            if (l) l.style.display = '';
+        }
+
+        if (!datasets.length) {
+            const ctx = canvas.getContext('2d');
+            canvas.height = 80;
+            ctx.font = '14px Calibri, Arial';
+            ctx.fillStyle = '#64748b';
+            ctx.textAlign = 'center';
+            ctx.fillText('Sin datos para el día seleccionado.', canvas.width / 2, 40);
+            return;
+        }
+
+        new Chart(canvas.getContext('2d'), {
+            type: 'line',
+            data: { labels: CHART_HORAS, datasets: datasets },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: { mode: 'index', intersect: false },
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        ...tooltipBase,
+                        callbacks: {
+                            label: function (ctx) {
+                                const v = ctx.parsed.y;
+                                if (v === null || v === undefined) return ctx.dataset.label + ': —';
+                                return ctx.dataset.label + ': ' + v + ' MW';
+                            }
+                        }
+                    }
+                },
+                scales: { y: escalaY, x: escalaX }
+            }
+        });
+
+        console.log('✅ [G2] Gráfico renderizado.');
+    })();
+});
+
+
+// ============================================================
+// 4. EXPORTAR A WORD — vía POST (evita error 414)
+// ============================================================
+async function exportarWord(evt) {
+    const btn = evt ? evt.currentTarget : null;
+    const originalText = btn ? btn.innerHTML : '';
+
+    // Capturar gráficos
+    const charts = [];
+    ['graficoDeficit', 'graficoDeficitSeleccionado'].forEach(id => {
+        const canvas = document.getElementById(id);
+        if (canvas) {
+            const chart = Chart.getChart(canvas);
+            if (chart) {
+                charts.push({
+                    id: id,
+                    data: chart.toBase64Image('image/png', 1.0)
+                });
+            }
+        }
+    });
+
+    const fecha = document.getElementById('fecha_selector').value;
+    const csrfInput = document.querySelector('[name=csrfmiddlewaretoken]');
+    const csrfToken = csrfInput ? csrfInput.value : '';
+
+    if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = '⏳ Generando Word...';
+    }
+
+    try {
+        const response = await fetch(
+            "{% url 'informes:exportar_nota_resumen_deficit_word' %}",
+            {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrfToken
+                },
+                body: JSON.stringify({ fecha: fecha, charts: charts })
+            }
+        );
+
+        if (!response.ok) {
+            throw new Error('Error ' + response.status + ' al generar el Word');
+        }
+
+        // Descargar el blob como archivo
+        const blob = await response.blob();
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'Nota_Resumen_Deficit_' + fecha.replace(/-/g, '') + '.doc';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        window.URL.revokeObjectURL(url);
+    } catch (err) {
+        console.error('❌ Error exportando Word:', err);
+        alert('Error al generar el Word: ' + err.message);
+    } finally {
+        if (btn) {
+            btn.disabled = false;
+            btn.innerHTML = originalText;
+        }
+    }
+}
+</script>
+{% endblock %}

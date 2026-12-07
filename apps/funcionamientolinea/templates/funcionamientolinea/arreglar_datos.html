@@ -1,0 +1,274 @@
+{% extends "funcionamientolinea/base_funcionamiento_linea.html" %}
+{% load static %}
+
+{% block title %}Arreglar Datos - Funcionamiento de Línea{% endblock %}
+
+{% block fl_content %}
+
+<!-- HEADER -->
+<div class="fl-alert fl-alert-info">
+    <div class="fl-alert-icon">
+        <i class="fas fa-edit"></i>
+    </div>
+    <div style="flex: 1;">
+        <div class="fl-alert-title">Modificar Registros de Averías</div>
+        <div class="fl-alert-text">
+            Edita los registros existentes del funcionamiento de líneas. Los cambios se guardarán inmediatamente en la base de datos.
+        </div>
+    </div>
+    <button class="fl-btn fl-btn-outline" onclick="window.print()">
+        <i class="fas fa-print"></i> Imprimir
+    </button>
+</div>
+
+<!-- FILTROS -->
+<div class="fl-card">
+    <div class="fl-card-header">
+        <div class="fl-card-title">
+            <i class="fas fa-filter"></i>
+            Filtrar Registros
+        </div>
+    </div>
+    
+    <form method="get" class="fl-filters" style="background: transparent; border: none; padding: 0; margin: 0;">
+        <div class="fl-filter-group">
+            <label class="fl-filter-label">Unidad Provincial</label>
+            <select name="unidad" class="fl-filter-select">
+                <option value="">Todas</option>
+                {% for o in provincias %}
+                <option value="{{ o.id }}" {% if request.GET.unidad == o.id|stringformat:"s" %}selected{% endif %}>
+                    {{ o.Nombre }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="fl-filter-group" style="justify-content: flex-end;">
+            <button type="submit" class="fl-btn fl-btn-primary">
+                <i class="fas fa-search"></i>
+                Filtrar
+            </button>
+        </div>
+    </form>
+</div>
+
+<!-- LISTADO DE REGISTROS -->
+{% if listado %}
+<div class="fl-card">
+    <div class="fl-card-header">
+        <div class="fl-card-title">
+            <i class="fas fa-list-alt"></i>
+            Registros Encontrados
+        </div>
+        <span class="fl-pill fl-pill-purple">
+            <span class="fl-pill-dot"></span>
+            {{ listado|length }} registro{{ listado|length|pluralize }}
+        </span>
+    </div>
+
+    <div class="fl-table-wrapper">
+        <table class="fl-table">
+            <thead>
+                <tr>
+                    <th style="text-align: center; width: 50px;">No</th>
+                    <th>OBE</th>
+                    <th>Circuito</th>
+                    <th>Fecha Inicio</th>
+                    <th>Fecha Fin</th>
+                    <th style="text-align: center;">Fase</th>
+                    <th>Causa</th>
+                    <th>SubCausa</th>
+                    <th style="text-align: center;">Km</th>
+                    <th style="text-align: center;">Poste</th>
+                    <th>Observaciones</th>
+                    <th style="text-align: center;">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in listado %}
+                <tr>
+                    <td style="text-align: center;">
+                        <div style="width: 32px; height: 32px; margin: 0 auto; border-radius: 50%; background: linear-gradient(135deg, #ede9fe, #ddd6fe); color: #7c3aed; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 12px;">
+                            {{ forloop.counter }}
+                        </div>
+                    </td>
+                    <td style="font-weight: 600; color: #1e293b;">{{ row.Obe }}</td>
+                    <td>
+                        <span style="font-family: 'SF Mono', monospace; font-weight: 600; color: #7c3aed; background: #f5f3ff; padding: 4px 10px; border-radius: 6px;">
+                            {{ row.CodigoCircuito }}
+                        </span>
+                    </td>
+                    <td>
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            <i class="fas fa-calendar-day" style="color: #7c3aed; font-size: 12px;"></i>
+                            <span style="color: #475569;">{{ row.FechaInicio }}</span>
+                        </div>
+                    </td>
+                    <td>
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            <i class="fas fa-calendar-check" style="color: #10b981; font-size: 12px;"></i>
+                            <span style="color: #475569;">{{ row.FechaFin }}</span>
+                        </div>
+                    </td>
+                    <td style="text-align: center;">
+                        <span class="fl-pill fl-pill-info">{{ row.Fase }}</span>
+                    </td>
+                    <td>
+                        <span class="fl-pill fl-pill-warning">
+                            <i class="fas fa-exclamation-triangle" style="font-size: 9px;"></i>
+                            {{ row.Causa }}
+                        </span>
+                    </td>
+                    <td style="color: #475569; font-size: 12px;">{{ row.SubCausa }}</td>
+                    <td style="text-align: center;">
+                        <span style="font-weight: 700; color: #7c3aed; font-family: 'SF Mono', monospace;">{{ row.Km }}</span>
+                    </td>
+                    <td style="text-align: center;">
+                        <span style="font-weight: 700; color: #7c3aed; font-family: 'SF Mono', monospace;">{{ row.Poste }}</span>
+                    </td>
+                    <td>
+                        <div style="max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="{{ row.Observaciones }}">
+                            <span style="font-size: 12px; color: #64748b;">{{ row.Observaciones|truncatechars:50 }}</span>
+                        </div>
+                    </td>
+                    <td style="text-align: center;">
+                        <button type="button" class="fl-btn fl-btn-primary" style="padding: 6px 12px; font-size: 11px;" onclick="document.getElementById('modal-{{ row.Numero }}').style.display='block'">
+                            <i class="fas fa-edit"></i>
+                            Editar
+                        </button>
+                    </td>
+                </tr>
+
+                <!-- MODAL DE EDICIÓN -->
+                <div id="modal-{{ row.Numero }}" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 9999; overflow-y: auto;">
+                    <div style="background: white; margin: 50px auto; padding: 30px; border-radius: 20px; max-width: 800px; box-shadow: 0 20px 60px rgba(0,0,0,0.3);">
+                        <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 20px; padding-bottom: 16px; border-bottom: 2px solid #ede9fe;">
+                            <div style="width: 44px; height: 44px; border-radius: 10px; background: linear-gradient(135deg, #7c3aed, #6d28d9); color: white; display: flex; align-items: center; justify-content: center; font-size: 20px;">
+                                <i class="fas fa-edit"></i>
+                            </div>
+                            <div>
+                                <div style="font-size: 18px; font-weight: 700; color: #1e293b;">Editar Registro #{{ row.Numero }}</div>
+                                <div style="font-size: 12px; color: #64748b;">Modifica los campos necesarios</div>
+                            </div>
+                            <button onclick="document.getElementById('modal-{{ row.Numero }}').style.display='none'" style="margin-left: auto; background: none; border: none; font-size: 24px; cursor: pointer; color: #64748b;">×</button>
+                        </div>
+                        
+                        <form method="post">
+                            {% csrf_token %}
+                            <input type="hidden" name="Numero" value="{{ row.Numero }}">
+                            
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                                <div class="fl-filter-group">
+                                    <label class="fl-filter-label">OBE Provincial</label>
+                                    <select name="Obe" class="fl-filter-select">
+                                        {% for o in provincias %}
+                                        <option value="{{ o.Nombre }}" {% if row.Obe == o.Nombre %}selected{% endif %}>{{ o.Nombre }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                                
+                                <div class="fl-filter-group">
+                                    <label class="fl-filter-label">Circuito</label>
+                                    <select name="Circuito" class="fl-filter-select">
+                                        {% for c in circuitos %}
+                                        <option value="{{ c.Cto }}" {% if row.CodigoCircuito == c.Cto %}selected{% endif %}>{{ c.Cto }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                                
+                                <div class="fl-filter-group">
+                                    <label class="fl-filter-label">Km</label>
+                                    <input type="text" name="Km" class="fl-filter-input" value="{{ row.Km }}">
+                                </div>
+                                
+                                <div class="fl-filter-group">
+                                    <label class="fl-filter-label">Poste</label>
+                                    <input type="text" name="Poste" class="fl-filter-input" value="{{ row.Poste }}">
+                                </div>
+                                
+                                <div class="fl-filter-group">
+                                    <label class="fl-filter-label">Fase</label>
+                                    <select name="Fase" class="fl-filter-select">
+                                        <option value="A" {% if row.Fase == 'A' %}selected{% endif %}>A</option>
+                                        <option value="B" {% if row.Fase == 'B' %}selected{% endif %}>B</option>
+                                        <option value="C" {% if row.Fase == 'C' %}selected{% endif %}>C</option>
+                                        <option value="AB" {% if row.Fase == 'AB' %}selected{% endif %}>AB</option>
+                                        <option value="AC" {% if row.Fase == 'AC' %}selected{% endif %}>AC</option>
+                                        <option value="BC" {% if row.Fase == 'BC' %}selected{% endif %}>BC</option>
+                                        <option value="ABC" {% if row.Fase == 'ABC' %}selected{% endif %}>ABC</option>
+                                    </select>
+                                </div>
+                                
+                                <div class="fl-filter-group">
+                                    <label class="fl-filter-label">MW</label>
+                                    <input type="text" name="MW" class="fl-filter-input" value="{{ row.MW }}">
+                                </div>
+                                
+                                <div class="fl-filter-group">
+                                    <label class="fl-filter-label">Fecha y Hora Inicio</label>
+                                    <input type="text" name="FechaInicio" class="fl-filter-input" value="{{ row.FechaInicio }}" placeholder="MM/DD/YYYY HH:MM">
+                                </div>
+                                
+                                <div class="fl-filter-group">
+                                    <label class="fl-filter-label">Fecha y Hora Fin</label>
+                                    <input type="text" name="FechaFin" class="fl-filter-input" value="{{ row.FechaFin }}" placeholder="MM/DD/YYYY HH:MM">
+                                </div>
+                                
+                                <div class="fl-filter-group">
+                                    <label class="fl-filter-label">Causa</label>
+                                    <input type="text" name="Causa" class="fl-filter-input" value="{{ row.Causa }}">
+                                </div>
+                                
+                                <div class="fl-filter-group">
+                                    <label class="fl-filter-label">SubCausa</label>
+                                    <input type="text" name="SubCausa" class="fl-filter-input" value="{{ row.SubCausa }}">
+                                </div>
+                                
+                                <div class="fl-filter-group">
+                                    <label class="fl-filter-label">Municipio</label>
+                                    <select name="Municipio" class="fl-filter-select">
+                                        <option value="">--</option>
+                                        {% for u in unidades %}
+                                        <option value="{{ u.Nombre }}" {% if row.Municipio == u.Nombre %}selected{% endif %}>{{ u.Nombre }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                                
+                                <div class="fl-filter-group">
+                                    <label class="fl-filter-label">Avería</label>
+                                    <input type="text" name="Averia" class="fl-filter-input" value="{{ row.Averia }}">
+                                </div>
+                            </div>
+                            
+                            <div class="fl-filter-group" style="margin-top: 16px;">
+                                <label class="fl-filter-label">Observaciones</label>
+                                <textarea name="Observaciones" class="fl-filter-input" style="height: 80px; resize: vertical;">{{ row.Observaciones }}</textarea>
+                            </div>
+                            
+                            <div style="display: flex; gap: 12px; margin-top: 24px; justify-content: flex-end;">
+                                <button type="button" onclick="document.getElementById('modal-{{ row.Numero }}').style.display='none'" class="fl-btn fl-btn-outline">
+                                    <i class="fas fa-times"></i>
+                                    Cancelar
+                                </button>
+                                <button type="submit" class="fl-btn fl-btn-primary">
+                                    <i class="fas fa-save"></i>
+                                    Actualizar Datos
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% else %}
+<div class="fl-empty">
+    <div class="fl-empty-icon">🔍</div>
+    <div class="fl-empty-title">No se encontraron datos</div>
+    <div class="fl-empty-text">No hay registros que mostrar para los filtros seleccionados.</div>
+</div>
+{% endif %}
+
+{% endblock %}

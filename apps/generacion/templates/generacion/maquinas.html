@@ -1,0 +1,239 @@
+{% extends "generacion/base_generacion.html" %}
+{% load static %}
+
+{% block title %}Estado de Máquinas - Generación{% endblock %}
+
+{% block gen_content %}
+
+<!-- HEADER INFORMATIVO -->
+<div class="gen-alert gen-alert-info">
+    <div class="gen-alert-icon">
+        <i class="fas fa-cogs"></i>
+    </div>
+    <div style="flex: 1;">
+        <div class="gen-alert-title">
+            Estado de las Máquinas
+            <span class="gen-status gen-status-live" style="margin-left: 10px;">EN VIVO</span>
+        </div>
+        <div class="gen-alert-text">
+            Último estado en la Provincia el día <strong>{{ fecha|date:"d/m/Y" }}</strong> a las <strong>{{ fecha|date:"H:i" }} hrs.</strong>
+            <span id="refresh-indicator" style="color:#059669; font-weight:600; margin-left:8px;"></span>
+        </div>
+    </div>
+    <div style="display:flex; gap:8px;">
+        <button id="btn-auto-refresh" class="gen-btn gen-btn-toggle-off" onclick="toggleAutoRefresh()">
+            <i class="fas fa-play"></i> Auto-actualizar (OFF)
+        </button>
+        <button class="gen-btn gen-btn-outline" onclick="window.print()">
+            <i class="fas fa-print"></i> Imprimir
+        </button>
+    </div>
+</div>
+
+<!-- MW DISPONIBLES -->
+{% if pot_disp %}
+<div class="gen-stats" style="background: white; border: 1px solid #e2e8f0; margin-bottom: 24px;">
+    <div class="gen-stat" style="grid-column: span 2;">
+        <span class="gen-stat-value" style="color: #10b981; font-size: 36px;">{{ pot_disp|floatformat:2 }}</span>
+        <span class="gen-stat-label">MW Disponibles</span>
+    </div>
+</div>
+{% endif %}
+
+<!-- FILTROS -->
+<div class="gen-card">
+    <div class="gen-card-header">
+        <div class="gen-card-title">
+            <i class="fas fa-filter"></i>
+            Filtros de Búsqueda
+        </div>
+    </div>
+
+    <form method="get" class="gen-filters" style="background: transparent; border: none; padding: 0; margin: 0;">
+        <div class="gen-filter-group">
+            <label class="gen-filter-label">Emplazamiento</label>
+            <select name="Emplazamiento" class="gen-filter-select">
+                <option value="%">Todos</option>
+                {% for e in emplazamientos %}
+                <option value="{{ e.nombre }}" {% if emp == e.nombre %}selected{% endif %}>{{ e.nombre }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="gen-filter-group">
+            <label class="gen-filter-label">Batería</label>
+            <select name="Bateria" class="gen-filter-select">
+                <option value="%">Todas</option>
+                {% for b in "1234" %}
+                <option value="{{ b }}" {% if bat == b %}selected{% endif %}>{{ b }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="gen-filter-group">
+            <label class="gen-filter-label">Máquina</label>
+            <select name="Maquina" class="gen-filter-select">
+                <option value="%">Todas</option>
+                {% for m in "12345678" %}
+                <option value="{{ m }}" {% if maq == m %}selected{% endif %}>{{ m }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="gen-filter-group">
+            <label class="gen-filter-label">Estado</label>
+            <select name="Estado" class="gen-filter-select">
+                <option value="%">Todos</option>
+                <option value="Disponible" {% if est == 'Disponible' %}selected{% endif %}>Disponible</option>
+                <option value="Sincronizada" {% if est == 'Sincronizada' %}selected{% endif %}>Sincronizada</option>
+                <option value="Avería" {% if est == 'Avería' %}selected{% endif %}>Avería</option>
+                <option value="Mantenimiento" {% if est == 'Mantenimiento' %}selected{% endif %}>Mantenimiento</option>
+                <option value="Otras" {% if est == 'Otras' %}selected{% endif %}>Otras</option>
+            </select>
+        </div>
+
+        <div class="gen-filter-group" style="justify-content: flex-end;">
+            <button type="submit" class="gen-btn gen-btn-primary">
+                <i class="fas fa-search"></i>
+                Buscar
+            </button>
+        </div>
+    </form>
+</div>
+
+<!-- TABLA DE MÁQUINAS -->
+<div class="gen-card">
+    <div class="gen-card-header">
+        <div class="gen-card-title">
+            <i class="fas fa-cogs"></i>
+            Detalle de Máquinas
+        </div>
+        <div style="display: flex; gap: 10px; align-items: center;">
+        {% if listado %}
+        <span class="gen-pill gen-pill-info">
+            {{ listado.paginator.count }} registro{{ listado.paginator.count|pluralize }}
+        </span>
+        {% endif %}
+            <button class="gen-btn gen-btn-outline" onclick="window.print()">
+                <i class="fas fa-print"></i> Imprimir
+            </button>
+        </div>
+    </div>
+
+    <div class="gen-table-wrapper">
+        <table class="gen-table">
+            <thead>
+                <tr>
+                    <th>Emplazamiento</th>
+                    <th style="text-align: center;">Bat</th>
+                    <th style="text-align: center;">Gen</th>
+                    <th>Fecha</th>
+                    <th>Hora</th>
+                    <th>Estado</th>
+                    <th style="text-align: right;">Potencia</th>
+                    <th>Observaciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in listado %}
+                <tr>
+                    <td style="font-weight: 600; color: #1e293b;">
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <div style="width: 32px; height: 32px; border-radius: 8px; background: linear-gradient(135deg, #d1fae5, #a7f3d0); display: flex; align-items: center; justify-content: center; font-size: 14px;">
+                                <i class="fas fa-building" style="color: #059669;"></i>
+                            </div>
+                            {{ row.Nombre }}
+                        </div>
+                    </td>
+                    <td style="text-align: center; font-weight: 700; color: #64748b;">{{ row.idbatg }}</td>
+                    <td style="text-align: center; font-weight: 700; color: #64748b;">{{ row.idunig }}</td>
+                    <td><div style="font-size: 12px; color: #64748b;">{{ row.fecha|date:"d/m/Y" }}</div></td>
+                    <td><div style="font-size: 12px; color: #1e293b; font-weight: 600;">{{ row.hora }}</div></td>
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 4px;">
+                            {% if row.Minutos < 60 %}
+                            <span class="gen-pill gen-pill-warning"><span class="gen-pill-dot"></span>{{ row.texto }}</span>
+                            <span style="font-size: 10px; color: #64748b;">hace {{ row.Minutos }} min</span>
+                            {% elif row.Horas < 24 %}
+                            <span class="gen-pill gen-pill-info"><span class="gen-pill-dot"></span>{{ row.texto }}</span>
+                            <span style="font-size: 10px; color: #64748b;">hace {{ row.Horas }} h</span>
+                            {% else %}
+                            <span class="gen-pill gen-pill-gray"><span class="gen-pill-dot"></span>{{ row.texto }}</span>
+                            <span style="font-size: 10px; color: #64748b;">hace {{ row.Dias }} día{{ row.Dias|pluralize }}</span>
+                            {% endif %}
+                        </div>
+                    </td>
+                    <td style="text-align: right;">
+                        <span style="font-weight: 700; color: #059669; font-family: 'SF Mono', monospace; font-size: 14px;">{{ row.pot }}</span>
+                    </td>
+                    <td><span style="font-size: 12px; color: #64748b;">{{ row.obsp|default:"—" }}</span></td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="8">
+                        <div class="gen-empty">
+                            <div class="gen-empty-icon">⚙️</div>
+                            <div class="gen-empty-title">Sin datos</div>
+                            <div class="gen-empty-text">No existen máquinas para la selección realizada.</div>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div style="margin-top: 20px; padding: 16px; background: #f8fafc; border-radius: 12px; border: 1px solid #e2e8f0;">
+        <div style="font-weight: 700; color: #1e293b; margin-bottom: 12px; font-size: 13px;">
+            <i class="fas fa-info-circle" style="color: #10b981;"></i>
+            Leyenda de Estados
+        </div>
+        <div style="display: flex; gap: 16px; flex-wrap: wrap; font-size: 12px;">
+            <div style="display: flex; align-items: center; gap: 6px;">
+                <span class="gen-pill gen-pill-warning" style="padding: 3px 8px;"><span class="gen-pill-dot"></span>Reciente</span>
+                <span style="color: #64748b;">&lt; 1 hora</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 6px;">
+                <span class="gen-pill gen-pill-info" style="padding: 3px 8px;"><span class="gen-pill-dot"></span>Hoy</span>
+                <span style="color: #64748b;">&lt; 24 horas</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 6px;">
+                <span class="gen-pill gen-pill-gray" style="padding: 3px 8px;"><span class="gen-pill-dot"></span>Antiguo</span>
+                <span style="color: #64748b;">&gt; 1 día</span>
+            </div>
+        </div>
+    </div>
+
+<!-- PAGINACIÓN -->
+{% if listado.has_other_pages %}
+<div style="display: flex; justify-content: center; align-items: center; gap: 8px; margin-top: 20px; flex-wrap: wrap;">
+    {% if listado.has_previous %}
+    <a href="?page=1{% if querystring %}&{{ querystring }}{% endif %}" class="gen-btn gen-btn-outline" style="padding: 8px 14px;">
+        <i class="fas fa-angle-double-left"></i>
+    </a>
+    <a href="?page={{ listado.previous_page_number }}{% if querystring %}&{{ querystring }}{% endif %}" class="gen-btn gen-btn-outline" style="padding: 8px 14px;">
+        <i class="fas fa-angle-left"></i>
+    </a>
+    {% endif %}
+
+    <span style="padding: 8px 16px; background: #ecfdf5; border-radius: 8px; font-weight: 600; color: #065f46;">
+        Página {{ listado.number }} de {{ listado.paginator.num_pages }}
+    </span>
+
+    {% if listado.has_next %}
+    <a href="?page={{ listado.next_page_number }}{% if querystring %}&{{ querystring }}{% endif %}" class="gen-btn gen-btn-outline" style="padding: 8px 14px;">
+        <i class="fas fa-angle-right"></i>
+    </a>
+    <a href="?page={{ listado.paginator.num_pages }}{% if querystring %}&{{ querystring }}{% endif %}" class="gen-btn gen-btn-outline" style="padding: 8px 14px;">
+        <i class="fas fa-angle-double-right"></i>
+    </a>
+    {% endif %}
+</div>
+{% endif %}
+
+</div>
+
+
+
+{% include "generacion/_auto_refresh.html" %}
+{% endblock %}

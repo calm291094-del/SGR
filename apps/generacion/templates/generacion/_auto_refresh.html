@@ -1,0 +1,59 @@
+{# templates/generacion/_auto_refresh.html #}
+<script>
+(function () {
+    'use strict';
+
+    const INTERVAL_MS = 60000;                 // 60 s
+    const STORAGE_KEY = 'gen-auto-refresh';
+    const indicator   = () => document.getElementById('refresh-indicator');
+    const button      = () => document.getElementById('btn-auto-refresh');
+
+    let enabled = localStorage.getItem(STORAGE_KEY) === 'on';
+    let timerId = null;
+
+    function updateButton() {
+        const btn = button();
+        if (!btn) return;
+        btn.classList.toggle('gen-btn-toggle-on', enabled);
+        btn.classList.toggle('gen-btn-toggle-off', !enabled);
+        btn.innerHTML = enabled
+            ? '<i class="fas fa-pause"></i> Auto-actualizar (ON)'
+            : '<i class="fas fa-play"></i> Auto-actualizar (OFF)';
+    }
+
+    function tick() {
+        const ind = indicator();
+        if (ind && enabled) {
+            const next = new Date(Date.now() + INTERVAL_MS);
+            ind.textContent = '· próxima actualización: '
+                + next.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+        }
+    }
+
+    function start() {
+        if (timerId) { clearInterval(timerId); timerId = null; }
+        if (!enabled) {
+            const ind = indicator();
+            if (ind) ind.textContent = '';
+            return;
+        }
+        timerId = setInterval(function () {
+            if (document.hidden) return;      // no recargar en pestaña oculta
+            location.reload();
+        }, INTERVAL_MS);
+        tick();
+    }
+
+    window.toggleAutoRefresh = function () {
+        enabled = !enabled;
+        localStorage.setItem(STORAGE_KEY, enabled ? 'on' : 'off');
+        updateButton();
+        start();
+    };
+
+    document.addEventListener('DOMContentLoaded', function () {
+        updateButton();
+        start();
+    });
+})();
+</script>

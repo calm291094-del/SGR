@@ -1,0 +1,227 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Informe Circuitos 13 | SIGERE{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4">
+
+    <!-- ===== CABECERA ===== -->
+    <div class="d-flex justify-content-between align-items-center mb-3 mt-3">
+        <div>
+            <h2 class="mb-1">⚡ Informe Circuitos 13</h2>
+            <p class="text-muted mb-0">
+                Fecha: {{ fecha_seleccionada|date:"d/m/Y" }} |
+                Total: {{ total }} circuitos |
+                <span class="text-danger fw-bold">Afectados: {{ total_afectados }}</span> |
+                Clientes afectados: {{ total_clientes_afectados }}
+            </p>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="{% url 'dashboard:home' %}" class="btn btn-outline-secondary btn-sm">← Volver</a>
+        </div>
+    </div>
+
+    <!-- ===== BOTONES DE ACCIÓN ===== -->
+    <div class="card shadow-sm mb-3">
+        <div class="card-body py-2">
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+                <!-- Selector de fecha -->
+                <form method="GET" class="d-flex align-items-center gap-2">
+                    <label class="form-label mb-0 fw-bold small">📅 Fecha:</label>
+                    <input type="date"
+                           name="fecha" class="form-control form-control-sm"
+                           style="width:160px;"
+                           value="{{ fecha_seleccionada|date:'Y-m-d' }}"
+                           max="{% now 'Y-m-d' %}"
+                           onchange="this.form.submit()">
+                </form>
+
+                <div class="vr mx-2"></div>
+
+                {% if user.is_authenticated and user.is_active and user.is_staff %}
+                <!-- Exportar Excel -->
+                <a href="{% url 'informes:exportar_circuitos13_excel' %}?fecha={{ fecha_seleccionada|date:'Y-m-d' }}"
+                   class="btn btn-success btn-sm">
+                    📊 Exportar Excel
+                </a>
+
+                <!-- Enviar por correo -->
+                <button type="button" class="btn btn-primary btn-sm"
+                        data-bs-toggle="modal" data-bs-target="#modalEmailC13">
+                    ✉️ Enviar por correo
+                </button>
+                {% endif %}
+
+                <!-- Estadísticas -->
+                <div class="ms-auto d-flex gap-2">
+                    <span class="badge bg-danger">🔴 {{ total_afectados }} afectados</span>
+                    <span class="badge bg-success">🟢 {{ total_normales }} normales</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== TABLA DE DATOS ===== -->
+    <div class="card shadow-sm">
+        <div class="card-body p-0">
+            <div class="table-responsive" style="max-height: 75vh; overflow-y: auto;">
+                <table class="table table-hover table-striped mb-0" style="font-size: 0.82rem;">
+                    <thead class="table-dark" style="position: sticky; top: 0; z-index: 10;">
+                        <tr>
+                            <th class="text-center" style="width:45px">No</th>
+                            <th>Circuito</th>
+                            <th class="text-center" style="width:80px">Tiempo</th>
+                            <th class="text-center">Municipio</th>
+                            <th class="text-center" style="width:80px">Clientes</th>
+                            <th class="text-center" style="width:80px">Código</th>
+                            <th class="text-center" style="width:90px">Afectados</th>
+                            <th class="text-center" style="width:90px">Energizada</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in data %}
+                        <tr class="{% if row.afectados == 'SI' %}table-danger{% endif %}">
+                            <td class="text-center text-muted">{{ row.no }}</td>
+                            <td class="fw-semibold">{{ row.circuito }}</td>
+                            <td class="text-center">
+                                {% if row.tiempo %}
+                                    <span class="badge {% if row.abierto %}bg-warning text-dark{% else %}bg-info text-dark{% endif %}">
+                                        {{ row.tiempo }}{% if row.abierto %} ⏳{% endif %}
+                                    </span>
+                                {% else %}
+                                    <span class="text-muted">---</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-center">{{ row.municipio }}</td>
+                            <td class="text-center">{{ row.clientes }}</td>
+                            <td class="text-center"><code>{{ row.codigo|default:"—" }}</code></td>
+                            <td class="text-center">
+                                {% if row.afectados == "SI" %}
+                                    <span class="badge bg-danger">SI</span>
+                                {% else %}
+                                    <span class="badge bg-success">NO</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-center">
+                                {% if row.energizada == "SI" %}
+                                    <span class="badge bg-success">SI ✓</span>
+                                {% elif row.energizada == "NO" %}
+                                    <span class="badge bg-danger">NO ✗</span>
+                                {% else %}
+                                    <span class="text-muted">---</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="8" class="text-center py-5 text-muted">
+                                No se encontraron circuitos registrados.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="card-footer bg-light py-2">
+            <div class="d-flex justify-content-between">
+                <small class="text-muted">Total Circuitos: <strong>{{ total }}</strong></small>
+                <small class="text-muted">
+                    Afectados: <strong class="text-danger">{{ total_afectados }}</strong> |
+                    Clientes afectados: <strong>{{ total_clientes_afectados }}</strong>
+                </small>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock content %}
+
+<!-- ===== MODAL ENVIAR POR CORREO (FUERA DEL BLOQUE CONTENT PARA EVITAR CONFLICTOS) ===== -->
+{% block extra_js %}
+<div class="modal fade" id="modalEmailC13" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title">✉️ Enviar Circuitos 13 por correo</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Tu correo electrónico</label>
+                    <input type="email" class="form-control" id="emailUserC13"
+                           placeholder="usuario@energia.cu" required>
+                    <small class="text-muted">Usa tu correo institucional (Zimbra).</small>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Contraseña</label>
+                    <input type="password" class="form-control" id="emailPassC13"
+                           placeholder="••••••••" required>
+                    <small class="text-muted">La contraseña no se almacena, solo se usa para enviar.</small>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Destinatarios (separados por coma)</label>
+                    <input type="text" class="form-control" id="emailDestC13"
+                           placeholder="correo1@energia.cu, correo2@energia.cu">
+                    <small class="text-muted">Si se deja vacío, se usará tu correo como destinatario.</small>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-primary" id="btnEnviarC13" onclick="enviarEmailC13()">
+                    📧 Enviar
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+async function enviarEmailC13() {
+    const btn = document.getElementById('btnEnviarC13');
+    const emailUser = document.getElementById('emailUserC13').value.trim();
+    const emailPass = document.getElementById('emailPassC13').value.trim();
+    const destinatarios = document.getElementById('emailDestC13').value.trim();
+
+    if (!emailUser || !emailPass) {
+        alert('⚠️ Ingresa tu correo y contraseña.');
+        return;
+    }
+
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Enviando...';
+
+    try {
+        const response = await fetch("{% url 'informes:enviar_circuitos13_email' %}", {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+            },
+            body: JSON.stringify({
+                email_user: emailUser,
+                email_password: emailPass,
+                destinatarios: destinatarios,
+                fecha: "{{ fecha_seleccionada|date:'Y-m-d' }}"
+            })
+        });
+
+        const result = await response.json();
+
+        if (result.success) {
+            alert('✅ ' + result.message);
+            const modal = bootstrap.Modal.getInstance(document.getElementById('modalEmailC13'));
+            if (modal) modal.hide();
+        } else {
+            alert('❌ ' + (result.error || 'Error desconocido'));
+        }
+    } catch (error) {
+        alert('❌ Error de conexión: ' + error.message);
+    } finally {
+        btn.disabled = false;
+        btn.innerHTML = '📧 Enviar';
+    }
+}
+</script>
+{% endblock extra_js %}

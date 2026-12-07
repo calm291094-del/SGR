@@ -1,0 +1,1245 @@
+{% extends "base.html" %}
+{% load static %}
+{% load humanize %}
+
+{% block title %}Tiempo de Afectación y Servicio - SIGERE{% endblock %}
+
+{% block extra_css %}
+<style>
+/* ============================================
+   TIEMPO AFECTACIÓN Y SERVICIO - ESTILO PROFESIONAL
+   ============================================ */
+
+:root {
+    --ta-primary: #6366f1;
+    --ta-primary-dark: #4f46e5;
+    --ta-primary-light: #818cf8;
+    --ta-success: #10b981;
+    --ta-warning: #f59e0b;
+    --ta-danger: #ef4444;
+    --ta-info: #3b82f6;
+}
+
+/* Hero Section */
+.ta-hero {
+    background: linear-gradient(135deg, rgba(79, 70, 229, 0.95) 0%, rgba(99, 102, 241, 0.92) 50%, rgba(129, 140, 248, 0.88) 100%);
+    backdrop-filter: blur(20px);
+    border-radius: 20px;
+    padding: 32px;
+    margin-bottom: 24px;
+    position: relative;
+    overflow: hidden;
+    border: 1px solid rgba(129, 140, 248, 0.2);
+    box-shadow: 0 20px 60px -15px rgba(0,0,0,0.3), 0 0 80px rgba(99, 102, 241, 0.15);
+}
+
+.ta-hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    opacity: 0.04;
+    background-image: 
+        radial-gradient(circle at 2px 2px, white 1px, transparent 0),
+        linear-gradient(45deg, transparent 48%, rgba(255,255,255,0.03) 50%, transparent 52%);
+    background-size: 50px 50px, 30px 30px;
+}
+
+.ta-hero-content { position: relative; z-index: 2; }
+
+.ta-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    background: rgba(255,255,255,0.15);
+    backdrop-filter: blur(12px);
+    border-radius: 50px;
+    color: #e0e7ff;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    margin-bottom: 18px;
+    border: 1px solid rgba(255,255,255,0.2);
+}
+
+.ta-badge-dot {
+    width: 8px;
+    height: 8px;
+    background: linear-gradient(135deg, #a5b4fc, #6366f1);
+    border-radius: 50%;
+    animation: ta-pulse-dot 2s infinite;
+}
+
+@keyframes ta-pulse-dot {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.6; transform: scale(1.2); }
+}
+
+.ta-title {
+    font-size: clamp(28px, 4vw, 40px);
+    font-weight: 900;
+    color: white;
+    line-height: 1.15;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+}
+
+.ta-title-icon {
+    width: 50px;
+    height: 50px;
+    background: linear-gradient(135deg, #6366f1, #8b5cf6);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    box-shadow: 0 8px 20px rgba(99, 102, 241, 0.4);
+}
+
+.ta-subtitle {
+    font-size: 15px;
+    color: #c7d2fe;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.ta-subtitle strong {
+    color: #e0e7ff;
+    font-weight: 600;
+}
+
+.ta-meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 8px;
+    font-size: 12px;
+    color: #e0e7ff;
+}
+
+/* Card Container */
+.ta-card {
+    background: white;
+    border-radius: 20px;
+    padding: 24px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+    border: 1px solid #e2e8f0;
+    margin-bottom: 24px;
+}
+
+.ta-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid #f1f5f9;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.ta-card-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: #1e293b;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.ta-card-title i {
+    color: var(--ta-primary);
+}
+
+/* Table Styles */
+.ta-table-wrapper {
+    overflow-x: auto;
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+}
+
+.ta-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+.ta-table thead {
+    background: linear-gradient(135deg, #eef2ff, #e0e7ff);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+.ta-table th {
+    padding: 14px 16px;
+    text-align: left;
+    font-weight: 700;
+    color: #4338ca;
+    text-transform: uppercase;
+    font-size: 11px;
+    letter-spacing: 0.5px;
+    border-bottom: 2px solid #c7d2fe;
+    white-space: nowrap;
+}
+
+.ta-table td {
+    padding: 12px 16px;
+    border-bottom: 1px solid #f1f5f9;
+    color: #334155;
+}
+
+.ta-table tbody tr {
+    transition: all 0.2s;
+}
+
+.ta-table tbody tr:hover {
+    background: #eef2ff;
+}
+
+.ta-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.ta-table tfoot {
+    background: linear-gradient(135deg, #e0e7ff, #c7d2fe);
+    font-weight: 700;
+}
+
+.ta-table tfoot td {
+    color: #4338ca;
+    font-weight: 700;
+    border-top: 2px solid #6366f1;
+}
+
+/* Pills */
+.ta-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border-radius: 50px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.ta-pill-success { background: #d1fae5; color: #065f46; }
+.ta-pill-danger { background: #fee2e2; color: #991b1b; }
+.ta-pill-warning { background: #fef3c7; color: #92400e; }
+.ta-pill-info { background: #dbeafe; color: #1e40af; }
+.ta-pill-purple { background: #ede9fe; color: #5b21b6; }
+.ta-pill-gray { background: #f1f5f9; color: #475569; }
+.ta-pill-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+/* Buttons */
+.ta-btn {
+    padding: 10px 20px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+    transition: all 0.3s;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+}
+
+.ta-btn-primary {
+    background: linear-gradient(135deg, #6366f1, #4f46e5);
+    color: white;
+    box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+}
+
+.ta-btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(99, 102, 241, 0.4);
+}
+
+.ta-btn-outline {
+    background: white;
+    color: #475569;
+    border: 1px solid #e2e8f0;
+}
+
+.ta-btn-outline:hover {
+    background: #f8fafc;
+    border-color: #cbd5e1;
+}
+
+.ta-btn-word {
+    background: linear-gradient(135deg, #2b579a, #1e3f6f);
+    color: white;
+    box-shadow: 0 4px 12px rgba(43, 87, 154, 0.3);
+}
+
+.ta-btn-word:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(43, 87, 154, 0.4);
+}
+
+/* Filters */
+.ta-filters {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 20px;
+    background: #eef2ff;
+    border-radius: 14px;
+    margin-bottom: 20px;
+    border: 1px solid #c7d2fe;
+    align-items: flex-end;
+}
+
+.ta-filter-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 140px;
+}
+
+.ta-filter-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: #4338ca;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.ta-filter-select,
+.ta-filter-input {
+    padding: 10px 14px;
+    border: 1px solid #c7d2fe;
+    border-radius: 10px;
+    font-size: 13px;
+    background: white;
+    transition: all 0.3s;
+}
+
+.ta-filter-select:focus,
+.ta-filter-input:focus {
+    outline: none;
+    border-color: #6366f1;
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+}
+
+/* Stats Cards */
+.ta-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.ta-stat-card {
+    padding: 20px;
+    border-radius: 14px;
+    text-align: center;
+    transition: all 0.3s;
+}
+
+.ta-stat-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 30px rgba(0,0,0,0.1);
+}
+
+.ta-stat-value {
+    font-size: 32px;
+    font-weight: 900;
+    font-family: 'SF Mono', Consolas, monospace;
+    line-height: 1;
+    margin-bottom: 8px;
+}
+
+.ta-stat-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    font-weight: 700;
+}
+
+/* Row Highlighting */
+.ta-row-afectado {
+    background: linear-gradient(90deg, #fef2f2, #fee2e2) !important;
+}
+
+.ta-row-afectado:hover {
+    background: linear-gradient(90deg, #fee2e2, #fecaca) !important;
+}
+
+/* Animations */
+@keyframes ta-fadeInUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.ta-animate {
+    animation: ta-fadeInUp 0.6s ease-out;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .ta-hero { padding: 24px 20px; }
+    .ta-title { font-size: 24px; }
+    .ta-card { padding: 16px; }
+    .ta-stats-grid { grid-template-columns: repeat(2, 1fr); }
+}
+</style>
+
+
+<style>
+    /* ═══════════════════════════════════════════════════════════ */
+    /* MODAL PARA ENVIAR CORREO - AFECTACIÓN Y SERVICIO             */
+    /* ═══════════════════════════════════════════════════════════ */
+    #taEmailOverlay {
+        position: fixed !important;
+        inset: 0 !important;
+        z-index: 2147483647 !important;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        background: rgba(15, 23, 42, 0.58) !important;
+        pointer-events: auto !important;
+        visibility: visible !important;
+    }
+
+    #taEmailOverlay.ta-open {
+        display: flex !important;
+    }
+
+    #taEmailPanel {
+        width: 100%;
+        max-width: 580px;
+        background: #fff;
+        border-radius: 18px;
+        box-shadow: 0 30px 80px rgba(0, 0, 0, 0.35);
+        overflow: hidden;
+        pointer-events: auto !important;
+        visibility: visible !important;
+    }
+
+    .ta-modal-header {
+        background: linear-gradient(135deg, #2563eb, #7c3aed);
+        color: #fff;
+        padding: 18px 22px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+    }
+
+    .ta-modal-header h5 {
+        margin: 0;
+        font-size: 1.05rem;
+        font-weight: 900;
+    }
+
+    .ta-close {
+        border: 0;
+        background: transparent;
+        color: #fff;
+        font-size: 1.8rem;
+        line-height: 1;
+        cursor: pointer;
+        padding: 0;
+        opacity: .85;
+    }
+
+    .ta-close:hover {
+        opacity: 1;
+    }
+
+    .ta-modal-body {
+        padding: 22px;
+        pointer-events: auto !important;
+    }
+
+    .ta-note {
+        margin: 0 0 18px 0;
+        color: #64748b;
+        font-size: .9rem;
+    }
+
+    .ta-field {
+        margin-bottom: 16px;
+    }
+
+    .ta-field label {
+        display: block;
+        font-weight: 800;
+        color: #334155;
+        margin-bottom: 6px;
+    }
+
+    .ta-field input,
+    .ta-field textarea {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 11px 13px;
+        border: 2px solid #dbe2ea;
+        border-radius: 12px;
+        font-size: 1rem;
+        background: #fff;
+        color: #111827;
+        pointer-events: auto !important;
+        user-select: text !important;
+        -webkit-user-select: text !important;
+        caret-color: #000 !important;
+        visibility: visible !important;
+    }
+
+    .ta-field input:focus,
+    .ta-field textarea:focus {
+        outline: none;
+        border-color: #2563eb;
+        box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.14);
+    }
+
+    .ta-help {
+        font-size: .8rem;
+        color: #64748b;
+        margin-top: 5px;
+    }
+
+    .ta-modal-footer {
+        padding: 16px 22px;
+        border-top: 1px solid #e5e7eb;
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .ta-btn {
+        border: 0;
+        border-radius: 10px;
+        padding: 10px 16px;
+        font-weight: 700;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        transition: transform .15s ease, box-shadow .15s ease;
+    }
+
+    .ta-btn:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 8px 18px rgba(0, 0, 0, 0.16);
+    }
+
+    .ta-btn-primary {
+        background: linear-gradient(135deg, #2563eb, #60a5fa);
+        color: #fff;
+    }
+
+    .ta-btn-secondary {
+        background: #64748b;
+        color: #fff;
+    }
+
+    .ta-btn-email {
+        background: linear-gradient(135deg, #f5576c, #f093fb);
+        color: #fff;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- HERO SECTION -->
+    <div class="ta-hero ta-animate">
+        <div class="ta-hero-content">
+            <div class="ta-badge">
+                <span class="ta-badge-dot"></span>
+                <span>Módulo Informes · Análisis de Afectaciones</span>
+            </div>
+            <h1 class="ta-title">
+                <div class="ta-title-icon">⏱️</div>
+                <div>
+                    <div style="font-size: 14px; color: #c7d2fe; font-weight: 500; margin-bottom: 4px;">Informe Profesional</div>
+                    <div>Tiempo de Afectación y Servicio</div>
+                </div>
+            </h1>
+            <div class="ta-subtitle">
+                <span class="ta-meta">
+                    <i class="fas fa-calendar-day"></i>
+                    <strong>{{ fecha_seleccionada|date:"d/m/Y" }}</strong>
+                </span>
+                <span class="ta-meta">
+                    <i class="fas fa-clock"></i>
+                    <strong>{% now "H:i" %} hrs</strong>
+                </span>
+                <span class="ta-meta">
+                    <i class="fas fa-list"></i>
+                    <strong>{{ total_registros }}</strong> circuitos
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <!-- FILTROS -->
+    <div class="ta-card">
+        <div class="ta-card-header">
+            <div class="ta-card-title">
+                <i class="fas fa-filter"></i>
+                Filtros de Búsqueda
+            </div>
+            <div style="display: flex; gap: 10px;">
+                <a href="{% url 'informes:tiempo_afectacion_servicio' %}" class="ta-btn ta-btn-outline">
+                    <i class="fas fa-redo"></i> Limpiar
+                </a>
+                {% if user.is_authenticated and user.is_active and user.is_staff %}
+                <!-- ✅ Botón Exportar Word -->
+                <a href="{% url 'informes:exportar_tiempo_afectacion_word' %}?fecha={{ fecha_seleccionada|date:'Y-m-d' }}" 
+                   class="btn btn-primary">
+                    <i class="fas fa-file-word"></i> Exportar a Word
+                </a>
+                <button type="button"
+                        id="btnAbrirEmailAfectacion"
+                        class="btn btn-primary ta-btn-email"
+                        style="margin-left: 6px;">
+                    📧 Enviar por Correo
+                </button>
+                {% endif %}
+            </div>
+        </div>
+        
+        <form method="get" class="ta-filters" style="background: transparent; border: none; padding: 0; margin: 0;">
+            <div class="ta-filter-group">
+                <label class="ta-filter-label">Modo</label>
+                <select name="modo" class="ta-filter-select">
+                    <option value="diario" {% if modo == 'diario' %}selected{% endif %}>📅 Diario (Hoy)</option>
+                    <option value="general" {% if modo == 'general' %}selected{% endif %}>📊 General (Día específico)</option>
+                </select>
+            </div>
+
+            <div class="ta-filter-group">
+                <label class="ta-filter-label">Fecha</label>
+                <input type="date"
+                       name="fecha" 
+                       class="ta-filter-input" 
+                       value="{{ fecha_seleccionada|date:'Y-m-d' }}"
+                       max="{% now 'Y-m-d' %}"
+                >
+            </div>
+
+            <div class="ta-filter-group">
+                <label class="ta-filter-label">Buscar Desconectivo</label>
+                <input type="text" name="desconectivo" class="ta-filter-input" value="{{ buscar_desconectivo }}" placeholder="Ej: H2005, 6045, Cto Baldoza...">
+            </div>
+
+            <div class="ta-filter-group" style="justify-content: flex-end;">
+                <button type="submit" class="ta-btn ta-btn-primary">
+                    <i class="fas fa-search"></i>
+                    Consultar
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- ESTADÍSTICAS GENERALES -->
+    <div class="ta-stats-grid">
+        <div class="ta-stat-card" style="background: linear-gradient(135deg, #eef2ff, #e0e7ff); border: 1px solid #c7d2fe;">
+            <div class="ta-stat-value" style="color: #4f46e5;">{{ total_registros }}</div>
+            <div class="ta-stat-label" style="color: #4338ca;">Total Circuitos</div>
+        </div>
+        
+        <div class="ta-stat-card" style="background: linear-gradient(135deg, #fee2e2, #fecaca); border: 1px solid #fca5a5;">
+            <div class="ta-stat-value" style="color: #dc2626;">{{ circuitos_con_afectacion }}</div>
+            <div class="ta-stat-label" style="color: #991b1b;">Con Afectación</div>
+        </div>
+        
+        <div class="ta-stat-card" style="background: linear-gradient(135deg, #fef3c7, #fde68a); border: 1px solid #fcd34d;">
+            <div class="ta-stat-value" style="color: #d97706;">{{ promedio_afectacion }}</div>
+            <div class="ta-stat-label" style="color: #92400e;">Promedio Afectación</div>
+        </div>
+        
+        <div class="ta-stat-card" style="background: linear-gradient(135deg, #d1fae5, #a7f3d0); border: 1px solid #6ee7b7;">
+            <div class="ta-stat-value" style="color: #059669;">{{ promedio_servicio }}</div>
+            <div class="ta-stat-label" style="color: #065f46;">Promedio Servicio</div>
+        </div>
+    </div>
+
+    <!-- TABLA DE RESULTADOS -->
+    {% if data %}
+    <div class="ta-card">
+        <div class="ta-card-header">
+            <div class="ta-card-title">
+                <i class="fas fa-table"></i>
+                Detalle por Subestación y Circuito
+            </div>
+            <div style="display: flex; gap: 10px;">
+                <span class="ta-pill ta-pill-purple">
+                    <span class="ta-pill-dot"></span>
+                    {{ data|length }} registros
+                </span>
+                <button class="ta-btn ta-btn-outline" onclick="window.print()">
+                    <i class="fas fa-print"></i> Imprimir
+                </button>
+            </div>
+        </div>
+
+        <div class="ta-table-wrapper">
+            <table class="ta-table">
+                <thead>
+                    <tr>
+                        <th style="width: 12%;">Subestación</th>
+                        <th style="width: 12%;">Nombre 33</th>
+                        <th style="width: 8%;">Circuito 33</th>
+                        <th style="width: 8%;">Circuito 13</th>
+                        <th style="width: 20%;">Circuito P</th>
+                        <th style="width: 10%; text-align: center;">Tiempo Afectación</th>
+                        <th style="width: 10%; text-align: center;">Tiempo con Servicio</th>
+                        <th style="width: 10%; text-align: center;">Estado</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in data %}
+                    <tr class="{% if item.tiene_afectacion %}ta-row-afectado{% endif %}">
+                        <td style="font-weight: 700; color: #1e293b;">
+                            {% if item.subestacion %}
+                            <div style="display: flex; align-items: center; gap: 10px;">
+                                <div style="width: 32px; height: 32px; border-radius: 8px; background: linear-gradient(135deg, #eef2ff, #e0e7ff); display: flex; align-items: center; justify-content: center; font-size: 14px;">
+                                    <i class="fas fa-broadcast-tower" style="color: #6366f1;"></i>
+                                </div>
+                                {{ item.subestacion }}
+                            </div>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if item.nombre_33 %}
+                            <span class="ta-pill ta-pill-info">{{ item.nombre_33 }}</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <code style="font-family: 'SF Mono', monospace; background: #eef2ff; color: #4f46e5; padding: 4px 10px; border-radius: 6px; font-weight: 600;">
+                                {{ item.circuito_33 }}
+                            </code>
+                        </td>
+                        <td>
+                            <code style="font-family: 'SF Mono', monospace; background: #eef2ff; color: #4f46e5; padding: 4px 10px; border-radius: 6px; font-weight: 600;">
+                                {{ item.circuito_13|default:"—" }}
+                            </code>
+                        </td>
+                        <td style="color: #475569; font-size: 12px;">
+                            {{ item.circuito_p|default:"—" }}
+                        </td>
+                        <td style="text-align: center;">
+                            {% if item.tiene_afectacion %}
+                            <span class="ta-pill ta-pill-danger" style="font-size: 14px; font-weight: 900;">
+                                <i class="fas fa-exclamation-triangle" style="font-size: 10px;"></i>
+                                {{ item.tiempo_afectacion }}
+                            </span>
+                            {% else %}
+                            <span style="color: #94a3b8; font-family: 'SF Mono', monospace;">00:00:00</span>
+                            {% endif %}
+                        </td>
+                        <td style="text-align: center;">
+                            {% if item.tiene_afectacion %}
+                            <span class="ta-pill ta-pill-warning" style="font-size: 14px; font-weight: 900;">
+                                <i class="fas fa-clock" style="font-size: 10px;"></i>
+                                {{ item.tiempo_servicio }}
+                            </span>
+                            {% else %}
+                            <span class="ta-pill ta-pill-success" style="font-size: 14px; font-weight: 900;">
+                                <i class="fas fa-check-circle" style="font-size: 10px;"></i>
+                                24:00:00
+                            </span>
+                            {% endif %}
+                        </td>
+                        <td style="text-align: center;">
+                            {% if item.tiene_afectacion %}
+                            <span class="ta-pill ta-pill-danger">
+                                <i class="fas fa-exclamation-triangle" style="font-size: 9px;"></i>
+                                Afectado
+                            </span>
+                            {% else %}
+                            <span class="ta-pill ta-pill-success">
+                                <i class="fas fa-check-circle" style="font-size: 9px;"></i>
+                                OK
+                            </span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <td colspan="5" style="font-weight: 900; font-size: 14px; text-align: right;">
+                            <div style="display: flex; align-items: center; justify-content: flex-end; gap: 10px;">
+                                <i class="fas fa-calculator" style="color: #4f46e5;"></i>
+                                TOTALES:
+                            </div>
+                        </td>
+                        <td style="text-align: center;">
+                            <span class="ta-pill ta-pill-danger" style="font-size: 16px; font-weight: 900;">
+                                {{ total_afectacion }}
+                            </span>
+                        </td>
+                        <td style="text-align: center;">
+                            <span class="ta-pill ta-pill-success" style="font-size: 16px; font-weight: 900;">
+                                {{ total_servicio }}
+                            </span>
+                        </td>
+                        <td></td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+
+        <!-- LEYENDA -->
+        <div style="margin-top: 20px; padding: 16px; background: #f8fafc; border-radius: 12px; border: 1px solid #e2e8f0;">
+            <div style="font-weight: 700; color: #1e293b; margin-bottom: 12px; font-size: 13px;">
+                <i class="fas fa-info-circle" style="color: #6366f1;"></i>
+                Leyenda y Filtros Aplicados
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; font-size: 12px; color: #64748b;">
+                <div>
+                    <strong>Colores de Filas:</strong>
+                    <ul style="margin: 8px 0 0 0; padding-left: 20px;">
+                        <li><span class="ta-pill ta-pill-danger" style="padding: 2px 8px;">Rojo</span> Circuito con tiempo de afectación > 0</li>
+                        <li><span class="ta-pill ta-pill-success" style="padding: 2px 8px;">Verde</span> Circuito sin afectación (24h de servicio)</li>
+                    </ul>
+                </div>
+                <div>
+                    <strong>Filtros de Exclusión Aplicados:</strong>
+                    <ul style="margin: 8px 0 0 0; padding-left: 20px;">
+                        <li><i class="fas fa-times" style="color: #dc2626;"></i> Desconectivos con segunda letra "B"</li>
+                        <li><i class="fas fa-times" style="color: #dc2626;"></i> Eventos con Anulada = true</li>
+                        <li><i class="fas fa-times" style="color: #dc2626;"></i> Relevador = "Bloqueo" o "Comprobado"</li>
+                    </ul>
+                </div>
+                <div>
+                    <strong>Cálculo de Tiempos:</strong>
+                    <ul style="margin: 8px 0 0 0; padding-left: 20px;">
+                        <li><strong>Tiempo Afectación:</strong> Suma de intervalos abiertos</li>
+                        <li><strong>Tiempo Servicio:</strong> 24h - Tiempo Afectación</li>
+                        <li><strong>Máximo:</strong> 24 horas (86400 segundos)</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="ta-card" style="text-align: center; padding: 60px 20px;">
+        <div style="width: 80px; height: 80px; margin: 0 auto 20px; background: #eef2ff; border-radius: 20px; display: flex; align-items: center; justify-content: center; font-size: 36px;">
+            📊
+        </div>
+        <h3 style="font-size: 18px; font-weight: 700; color: #1e293b; margin-bottom: 8px;">No se encontraron datos</h3>
+        <p style="font-size: 14px; color: #64748b; max-width: 400px; margin: 0 auto;">
+            {% if buscar_desconectivo %}
+            No se encontraron circuitos que coincidan con "<strong>{{ buscar_desconectivo }}</strong>".
+            {% else %}
+            No hay datos de afectación para la fecha seleccionada.
+            {% endif %}
+        </p>
+    </div>
+    {% endif %}
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- OVERLAY PARA ENVIAR CORREO - NO USA MODAL DE BOOTSTRAP      -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<div id="taEmailOverlay" style="display:none;" aria-hidden="true">
+    <div id="taEmailPanel" role="dialog" aria-modal="true" aria-labelledby="taEmailTitle">
+
+        <div class="ta-modal-header">
+            <h5 id="taEmailTitle">📧 Enviar Tiempo de Afectación y Servicio por Correo</h5>
+            <button type="button" id="taCerrarEmail" class="ta-close" aria-label="Cerrar">
+                &times;
+            </button>
+        </div>
+
+        <div class="ta-modal-body">
+            {% csrf_token %}
+
+            <p class="ta-note">
+                Documento Word adjunto automáticamente.
+            </p>
+
+            <div class="ta-field">
+                <label for="ta_email_user">Tu correo electrónico</label>
+                <input type="email"
+                       id="ta_email_user"
+                       name="ta_email_user"
+                       placeholder="usuario@ene.cu"
+                       autocomplete="off"
+                       data-lpignore="true"
+                       data-1p-ignore="true"
+                       spellcheck="false">
+                <div class="ta-help">
+                    Usa tu correo institucional (Zimbra).
+                </div>
+            </div>
+
+            <div class="ta-field">
+                <label for="ta_email_password">Contraseña</label>
+                <input type="password"
+                       id="ta_email_password"
+                       name="ta_email_password"
+                       autocomplete="new-password"
+                       data-lpignore="true"
+                       data-1p-ignore="true">
+                <div class="ta-help">
+                    La contraseña no se almacena, solo se usa para enviar el correo.
+                </div>
+            </div>
+
+            <div class="ta-field">
+                <label for="ta_destinatarios">Destinatarios (separados por coma)</label>
+                <textarea id="ta_destinatarios"
+                          name="ta_destinatarios"
+                          rows="2"
+                          placeholder="correo1@ene.cu, correo2@ene.cu"
+                          autocomplete="off"
+                          data-lpignore="true"
+                          data-1p-ignore="true"
+                          spellcheck="false"></textarea>
+                <div class="ta-help">
+                    Si se deja vacío, se usará tu correo como destinatario.
+                </div>
+            </div>
+        </div>
+
+        <div class="ta-modal-footer">
+            <button type="button" id="taCancelarEmail" class="ta-btn ta-btn-secondary">
+                Cancelar
+            </button>
+
+            <button type="button" id="taEnviarEmail" class="ta-btn ta-btn-primary">
+                📤 Enviar
+            </button>
+        </div>
+
+    </div>
+</div>
+
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+    function init() {
+        var overlay = document.getElementById('taEmailOverlay');
+        var btnAbrir = document.getElementById('btnAbrirEmailAfectacion');
+        var btnCerrar = document.getElementById('taCerrarEmail');
+        var btnCancelar = document.getElementById('taCancelarEmail');
+        var btnEnviar = document.getElementById('taEnviarEmail');
+
+        // IMPORTANTE:
+        // Antes de usar esta línea debes haber creado la URL backend.
+        // Más abajo te doy la URL y la vista que debes agregar.
+        var urlEnviar = "{% url 'informes:enviar_tiempo_afectacion_email' %}";
+
+        // Movemos el overlay al body para evitar problemas de z-index,
+        // overflow, transform o contenedores del layout.
+        if (overlay && overlay.parentNode !== document.body) {
+            document.body.appendChild(overlay);
+        }
+
+        function getCookie(name) {
+            var value = null;
+            if (document.cookie && document.cookie !== '') {
+                var cookies = document.cookie.split(';');
+                for (var i = 0; i < cookies.length; i++) {
+                    var cookie = cookies[i].trim();
+                    if (cookie.indexOf(name + '=') === 0) {
+                        value = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return value;
+        }
+
+        function getCampos() {
+            return [
+                document.getElementById('ta_email_user'),
+                document.getElementById('ta_email_password'),
+                document.getElementById('ta_destinatarios')
+            ].filter(function (campo) {
+                return campo !== null;
+            });
+        }
+
+        function desbloquearCampos() {
+            getCampos().forEach(function (campo) {
+                campo.disabled = false;
+                campo.readOnly = false;
+                campo.removeAttribute('disabled');
+                campo.removeAttribute('readonly');
+                campo.removeAttribute('inert');
+                campo.tabIndex = 0;
+
+                campo.style.setProperty('pointer-events', 'auto', 'important');
+                campo.style.setProperty('user-select', 'text', 'important');
+                campo.style.setProperty('-webkit-user-select', 'text', 'important');
+                campo.style.setProperty('visibility', 'visible', 'important');
+                campo.style.setProperty('caret-color', '#000000', 'important');
+                campo.style.setProperty('opacity', '1', 'important');
+
+                var fieldset = campo.closest ? campo.closest('fieldset') : null;
+                if (fieldset) {
+                    fieldset.disabled = false;
+                }
+            });
+
+            if (overlay) {
+                overlay.removeAttribute('hidden');
+                overlay.removeAttribute('inert');
+            }
+
+            var panel = document.getElementById('taEmailPanel');
+            if (panel) {
+                panel.removeAttribute('inert');
+            }
+        }
+
+        function abrirModal() {
+            if (!overlay) return;
+
+            desbloquearCampos();
+
+            overlay.classList.add('ta-open');
+            overlay.setAttribute('aria-hidden', 'false');
+            overlay.style.setProperty('display', 'flex', 'important');
+            overlay.style.setProperty('pointer-events', 'auto', 'important');
+            overlay.style.setProperty('visibility', 'visible', 'important');
+
+            document.body.style.overflow = 'hidden';
+
+            setTimeout(function () {
+                var primerCampo = document.getElementById('ta_email_user');
+                if (primerCampo) {
+                    try {
+                        primerCampo.focus({ preventScroll: false });
+                    } catch (e) {
+                        primerCampo.focus();
+                    }
+                }
+            }, 80);
+        }
+
+        function cerrarModal() {
+            if (!overlay) return;
+
+            overlay.classList.remove('ta-open');
+            overlay.setAttribute('aria-hidden', 'true');
+            overlay.style.setProperty('display', 'none', 'important');
+
+            document.body.style.overflow = '';
+        }
+
+        function getQueryParam(name) {
+            var query = window.location.search.substring(1);
+            if (!query) return '';
+
+            var pairs = query.split('&');
+            for (var i = 0; i < pairs.length; i++) {
+                var pair = pairs[i].split('=');
+                if (decodeURIComponent(pair[0]) === name) {
+                    return decodeURIComponent(pair[1] || '').replace(/\+/g, ' ');
+                }
+            }
+
+            return '';
+        }
+
+        function obtenerFiltrosActuales() {
+            var fecha = getQueryParam('fecha');
+            var desconectivo = getQueryParam('desconectivo') || getQueryParam('buscar_desconectivo');
+            var modo = getQueryParam('modo');
+
+            var fechaCampo = document.querySelector('input[name="fecha"], input[type="date"], #fecha');
+            var desconectivoCampo = document.querySelector(
+                'input[name="desconectivo"], input[name="buscar_desconectivo"], #desconectivo'
+            );
+            var modoCampo = document.querySelector('select[name="modo"], input[name="modo"]');
+
+            if (!fecha && fechaCampo) {
+                fecha = fechaCampo.value || '';
+            }
+
+            if (!desconectivo && desconectivoCampo) {
+                desconectivo = desconectivoCampo.value || '';
+            }
+
+            if (!modo && modoCampo) {
+                modo = modoCampo.value || '';
+            }
+
+            return {
+                fecha: fecha || '',
+                desconectivo: desconectivo || '',
+                modo: modo || ''
+            };
+        }
+
+        if (btnAbrir) {
+            btnAbrir.addEventListener('click', function (event) {
+                event.preventDefault();
+                event.stopPropagation();
+                abrirModal();
+            });
+        }
+
+        if (btnCerrar) {
+            btnCerrar.addEventListener('click', function (event) {
+                event.preventDefault();
+                event.stopPropagation();
+                cerrarModal();
+            });
+        }
+
+        if (btnCancelar) {
+            btnCancelar.addEventListener('click', function (event) {
+                event.preventDefault();
+                event.stopPropagation();
+                cerrarModal();
+            });
+        }
+
+        if (overlay) {
+            overlay.addEventListener('mousedown', function (event) {
+                if (event.target === overlay) {
+                    cerrarModal();
+                }
+            });
+        }
+
+        document.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape' && overlay && overlay.classList.contains('ta-open')) {
+                cerrarModal();
+            }
+        });
+
+        // Evitar que scripts globales intercepten el teclado dentro de los campos.
+        getCampos().forEach(function (campo) {
+            [
+                'keydown',
+                'keypress',
+                'keyup',
+                'beforeinput',
+                'input',
+                'click',
+                'mousedown',
+                'mouseup',
+                'focus'
+            ].forEach(function (eventName) {
+                campo.addEventListener(eventName, function (event) {
+                    event.stopPropagation();
+                }, { capture: true });
+            });
+        });
+
+        if (btnEnviar) {
+            var textoOriginal = btnEnviar.innerHTML;
+
+            btnEnviar.addEventListener('click', function () {
+                desbloquearCampos();
+
+                var email_user = document.getElementById('ta_email_user').value.trim();
+                var email_password = document.getElementById('ta_email_password').value;
+                var destinatarios = document.getElementById('ta_destinatarios').value.trim();
+                var filtros = obtenerFiltrosActuales();
+
+                if (!email_user || !email_password) {
+                    alert('⚠️ Usuario y contraseña son obligatorios.');
+                    return;
+                }
+
+                var csrfInput = overlay
+                    ? overlay.querySelector('[name=csrfmiddlewaretoken]')
+                    : document.querySelector('[name=csrfmiddlewaretoken]');
+
+                var csrfToken = csrfInput ? csrfInput.value : getCookie('csrftoken');
+
+                btnEnviar.disabled = true;
+                btnEnviar.innerHTML = '<span>⏳ Enviando…</span>';
+
+                fetch(urlEnviar, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': csrfToken
+                    },
+                    body: JSON.stringify({
+                        email_user: email_user,
+                        email_password: email_password,
+                        destinatarios: destinatarios,
+                        fecha: filtros.fecha,
+                        desconectivo: filtros.desconectivo,
+                        modo: filtros.modo
+                    })
+                })
+                .then(function (response) {
+                    return response.text().then(function (raw) {
+                        var parsed = null;
+
+                        try {
+                            parsed = JSON.parse(raw);
+                        } catch (e) {
+                            throw new Error(raw || ('HTTP ' + response.status));
+                        }
+
+                        if (!response.ok) {
+                            throw new Error(parsed.error || ('HTTP ' + response.status));
+                        }
+
+                        return parsed;
+                    });
+                })
+                .then(function (data) {
+                    if (data.success) {
+                        alert('✅ ' + data.message);
+                        cerrarModal();
+
+                        document.getElementById('ta_email_user').value = '';
+                        document.getElementById('ta_email_password').value = '';
+                        document.getElementById('ta_destinatarios').value = '';
+                    } else {
+                        alert('❌ ' + (data.error || 'Error desconocido.'));
+                    }
+                })
+                .catch(function (error) {
+                    console.error('Error enviando Afectación y Servicio:', error);
+                    alert('❌ ' + error.message);
+                })
+                .finally(function () {
+                    btnEnviar.disabled = false;
+                    btnEnviar.innerHTML = textoOriginal;
+                });
+            });
+        }
+
+        desbloquearCampos();
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+    } else {
+        init();
+    }
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,78 @@
+{% load humanize %}
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Cuadro de Mando - {{ fecha_reporte }}</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, sans-serif; font-size: 12px; color: #333; margin: 20px; }
+        .container { max-width: 1200px; margin: 0 auto; }
+        .header { background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%); padding: 25px; color: white; border-radius: 8px 8px 0 0; }
+        .header h1 { margin: 0; font-size: 22px; }
+        .section { padding: 20px; border: 1px solid #e5e7eb; }
+        .section h2 { color: #1e40af; margin-top: 0; }
+        table { width: 100%; border-collapse: collapse; margin: 15px 0; }
+        th { background: #e2e8f0; padding: 8px; border: 1px solid #cbd5e1; text-align: left; }
+        td { padding: 6px 8px; border: 1px solid #e5e7eb; }
+        .footer { padding: 15px; background: #1f2937; color: #9ca3af; text-align: center; border-radius: 0 0 8px 8px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📊 Cuadro de Mando - Circuitos 13kV</h1>
+            <p>Fecha: {{ fecha_reporte }} | Modo: {{ modo|upper }}</p>
+        </div>
+        
+        <div class="section">
+            <h2>📊 Resumen Provincial</h2>
+            <table>
+                <tr>
+                    <th>Clientes Afectados</th>
+                    <th>Circuitos Afectados</th>
+                    <th>Tiempo Promedio</th>
+                    <th>Municipios</th>
+                </tr>
+                <tr>
+                    <td>{{ total.cli_af|intcomma }}</td>
+                    <td>{{ total.cir_af }}</td>
+                    <td>{{ total.tiempo_str }}</td>
+                    <td>{{ data|length }}</td>
+                </tr>
+            </table>
+        </div>
+        
+        <div class="section">
+            <h2>🏙️ Detalle por Municipio</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Municipio</th>
+                        <th>Población</th>
+                        <th>Clientes</th>
+                        <th>Cli. Afectados</th>
+                        <th>Circuitos Afectados</th>
+                        <th>Tiempo Prom.</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in data %}
+                    <tr>
+                        <td><strong>{{ row.municipio }}</strong></td>
+                        <td>{{ row.poblacion|intcomma }}</td>
+                        <td>{{ row.clientes|intcomma }}</td>
+                        <td>{{ row.clientes_afectados|intcomma }}</td>
+                        <td>{{ row.circuitos_afectados }}</td>
+                        <td>{{ row.tiempo }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+        <div class="footer">
+            <p><strong>SIGERE - UNE Holguín</strong> | Generado automáticamente</p>
+        </div>
+    </div>
+</body>
+</html>

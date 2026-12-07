@@ -1,0 +1,53 @@
+{% if datos %}
+<table style="width: 100%; border-collapse: collapse; font-size: 11px;">
+    <thead>
+        <tr style="background: linear-gradient(135deg, #f5f3ff, #ede9fe);">
+            <th style="padding: 8px 10px; text-align: left; font-weight: 700; color: #5b21b6; font-size: 10px; text-transform: uppercase; border-bottom: 2px solid #ddd6fe;">Causa</th>
+            <th style="padding: 8px 10px; text-align: left; font-weight: 700; color: #5b21b6; font-size: 10px; text-transform: uppercase; border-bottom: 2px solid #ddd6fe;">SubCausa</th>
+            <th style="padding: 8px 10px; text-align: center; font-weight: 700; color: #5b21b6; font-size: 10px; text-transform: uppercase; border-bottom: 2px solid #ddd6fe;">Cant</th>
+            <th style="padding: 8px 10px; text-align: center; font-weight: 700; color: #5b21b6; font-size: 10px; text-transform: uppercase; border-bottom: 2px solid #ddd6fe;">Tpo</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for row in datos %}
+        <tr style="{% if row.SubCausa == 0 %}background: linear-gradient(135deg, #f5f3ff, #ede9fe); font-weight: 700;{% endif %} border-bottom: 1px solid #f1f5f9;">
+            <td style="padding: 8px 10px; color: {% if row.SubCausa == 0 %}#5b21b6{% else %}#1e293b{% endif %}; font-size: {% if row.SubCausa == 0 %}12px{% else %}11px{% endif %};">
+                {% if row.SubCausa == 0 %}
+                <div style="display: flex; align-items: center; gap: 6px;">
+                    <i class="fas fa-chart-bar" style="color: #7c3aed; font-size: 10px;"></i>
+                    {{ row.Causa }}
+                </div>
+                {% else %}
+                {{ row.Causa }}
+                {% endif %}
+            </td>
+            <td style="padding: 8px 10px; color: #475569; font-size: 11px;">
+                {% if row.SubCausa == 0 %}
+                <span style="display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; background: #ede9fe; color: #5b21b6; border-radius: 50px; font-size: 9px; font-weight: 700; text-transform: uppercase;">
+                    <i class="fas fa-sigma" style="font-size: 8px;"></i>
+                    Total
+                </span>
+                {% else %}
+                {{ row.SubCausa }}
+                {% endif %}
+            </td>
+            <td style="padding: 8px 10px; text-align: center;">
+                <span style="font-weight: 900; color: {% if row.SubCausa == 0 %}#7c3aed{% else %}#1e293b{% endif %}; font-size: {% if row.SubCausa == 0 %}14px{% else %}12px{% endif %}; font-family: 'SF Mono', monospace;">
+                    {{ row.Cant }}
+                </span>
+            </td>
+            <td style="padding: 8px 10px; text-align: center;">
+                <span style="font-weight: 900; color: {% if row.SubCausa == 0 %}#7c3aed{% else %}#1e293b{% endif %}; font-size: {% if row.SubCausa == 0 %}14px{% else %}12px{% endif %}; font-family: 'SF Mono', monospace;">
+                    {{ row.Tpo }}
+                </span>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<div style="text-align: center; padding: 30px 20px; color: #94a3b8;">
+    <i class="fas fa-inbox" style="font-size: 24px; margin-bottom: 8px; display: block;"></i>
+    <div style="font-size: 12px; font-weight: 600;">Sin datos</div>
+</div>
+{% endif %}

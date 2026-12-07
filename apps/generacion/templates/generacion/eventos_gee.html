@@ -1,0 +1,228 @@
+{% extends "generacion/base_generacion.html" %}
+{% load static %}
+
+{% block title %}Eventos GEE - Generación{% endblock %}
+
+{% block gen_content %}
+
+<!-- HEADER -->
+<div class="gen-alert gen-alert-info">
+    <div class="gen-alert-icon">
+        <i class="fas fa-clipboard-list"></i>
+    </div>
+    <div style="flex: 1;">
+        <div class="gen-alert-title">Eventos de Máquinas GEE</div>
+        <div class="gen-alert-text">Histórico de eventos de generación emergente.</div>
+    </div>
+    <span class="gen-pill gen-pill-success">
+        <span class="gen-pill-dot"></span>
+        GEE Emergente
+    </span>
+</div>
+
+<!-- FILTROS -->
+<div class="gen-card">
+    <div class="gen-card-header">
+        <div class="gen-card-title">
+            <i class="fas fa-filter"></i>
+            Filtros de Búsqueda
+        </div>
+    </div>
+
+    <form method="get" class="gen-filters" style="background: transparent; border: none; padding: 0; margin: 0;">
+        <div class="gen-filter-group">
+            <label class="gen-filter-label">Emplazamiento</label>
+            <select name="Emplazamiento" class="gen-filter-select">
+                <option value="%">Todos</option>
+                {% for e in emplazamientos %}
+                <option value="{{ e.nombre }}" {% if emp == e.nombre %}selected{% endif %}>{{ e.nombre }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="gen-filter-group">
+            <label class="gen-filter-label">Máquina</label>
+            <select name="Maquina" class="gen-filter-select">
+                <option value="%">Todas</option>
+                {% for m in "12345678" %}
+                <option value="{{ m }}" {% if maq == m %}selected{% endif %}>{{ m }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="gen-filter-group">
+            <label class="gen-filter-label">Evento</label>
+            <select name="Evento" class="gen-filter-select">
+                <option value="%">Todos</option>
+                {% for ev in eventos_tipos %}
+                <option value="{{ ev.codigo }}" {% if eve == ev.codigo %}selected{% endif %}>{{ ev.texto }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="gen-filter-group">
+            <label class="gen-filter-label">Desde</label>
+            <input type="date" name="Fecha1" class="gen-filter-input" value="{{ fecha1_iso }}">
+        </div>
+
+        <div class="gen-filter-group">
+            <label class="gen-filter-label">Hasta</label>
+            <input type="date" name="Fecha2" class="gen-filter-input" value="{{ fecha2_iso }}">
+        </div>
+
+        <div class="gen-filter-group" style="justify-content: flex-end;">
+            <button type="submit" class="gen-btn gen-btn-primary">
+                <i class="fas fa-search"></i>
+                Buscar
+            </button>
+        </div>
+    </form>
+</div>
+
+<!-- RESUMEN -->
+{% if resumen %}
+<div class="gen-stats" style="background: white; border: 1px solid #e2e8f0; margin-bottom: 24px;">
+    <div class="gen-stat">
+        <span class="gen-stat-value" style="color: #10b981;">{{ resumen.Eventos }}</span>
+        <span class="gen-stat-label">Total Eventos</span>
+    </div>
+    <div class="gen-stat">
+        <span class="gen-stat-value" style="color: #3b82f6;">{{ resumen.Emp }}</span>
+        <span class="gen-stat-label">Emplazamientos</span>
+    </div>
+    <div class="gen-stat">
+        <span class="gen-stat-value" style="color: #8b5cf6;">{{ resumen.Motores }}</span>
+        <span class="gen-stat-label">Generadores</span>
+    </div>
+    <div class="gen-stat">
+        <span class="gen-stat-value" style="color: #059669;">{{ resumen.TpoDisp }}</span>
+        <span class="gen-stat-label">Min. Disponible</span>
+    </div>
+    <div class="gen-stat">
+        <span class="gen-stat-value" style="color: #0ea5e9;">{{ resumen.TpoSinc }}</span>
+        <span class="gen-stat-label">Min. Sincronizado</span>
+    </div>
+    <div class="gen-stat">
+        <span class="gen-stat-value" style="color: #ef4444;">{{ resumen.TpoAver }}</span>
+        <span class="gen-stat-label">Min. Avería</span>
+    </div>
+</div>
+{% endif %}
+
+<!-- TABLA DE EVENTOS -->
+<div class="gen-card">
+    <div class="gen-card-header">
+        <div class="gen-card-title">
+            <i class="fas fa-clipboard-list"></i>
+            Detalle de Eventos GEE
+        </div>
+        <div style="display: flex; gap: 10px; align-items: center;">
+            {% if listado %}
+            <span class="gen-pill gen-pill-info">
+                {{ listado.paginator.count }} registro{{ listado.paginator.count|pluralize }}
+            </span>
+            {% endif %}
+            <button class="gen-btn gen-btn-outline" onclick="window.print()">
+                <i class="fas fa-print"></i> Imprimir
+            </button>
+        </div>
+    </div>
+
+    <div class="gen-table-wrapper">
+        <table class="gen-table">
+            <thead>
+                <tr>
+                    <th>Emplazamiento</th>
+                    <th style="text-align: center;">Generador</th>
+                    <th>Inicio</th>
+                    <th>Fin</th>
+                    <th style="text-align: center;">Tiempo (Min)</th>
+                    <th style="text-align: right;">Potencia</th>
+                    <th>Observaciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in listado %}
+                <tr>
+                    <td style="font-weight: 600; color: #1e293b;">
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <div style="width: 32px; height: 32px; border-radius: 8px; background: linear-gradient(135deg, #fef3c7, #fde68a); display: flex; align-items: center; justify-content: center; font-size: 14px;">
+                                <i class="fas fa-solar-panel" style="color: #d97706;"></i>
+                            </div>
+                            {{ row.Nombre }}
+                        </div>
+                    </td>
+                    <td style="text-align: center; font-weight: 700; color: #64748b;">{{ row.idunig }}</td>
+                    <td>
+                        <div style="font-size: 12px;">
+                            <div style="color: #64748b;">{{ row.Inicio|date:"d/m/Y" }}</div>
+                            <div style="color: #1e293b; font-weight: 600;">{{ row.Inicio|time:"H:i" }}</div>
+                        </div>
+                    </td>
+                    <td>
+                        <div style="font-size: 12px;">
+                            <div style="color: #64748b;">{{ row.hasta|date:"d/m/Y" }}</div>
+                            <div style="color: #1e293b; font-weight: 600;">{{ row.hasta|time:"H:i" }}</div>
+                        </div>
+                    </td>
+                    <td style="text-align: center;">
+                        <span style="font-weight: 700; color: #059669; font-family: 'SF Mono', monospace;">{{ row.Minutos }}</span>
+                    </td>
+                    <td style="text-align: right;">
+                        <span style="font-weight: 700; color: #1e293b; font-family: 'SF Mono', monospace;">{{ row.pot }}</span>
+                    </td>
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 4px;">
+                            <span class="gen-pill gen-pill-warning" style="width: fit-content;">
+                                {{ row.evento }}
+                            </span>
+                            {% if row.obs %}
+                            <span style="font-size: 11px; color: #64748b;">{{ row.obs }}</span>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7">
+                        <div class="gen-empty">
+                            <div class="gen-empty-icon">📋</div>
+                            <div class="gen-empty-title">No existen datos</div>
+                            <div class="gen-empty-text">No se encontraron eventos GEE para la selección.</div>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- PAGINACIÓN -->
+    {% if listado.has_other_pages %}
+    <div style="display: flex; justify-content: center; align-items: center; gap: 8px; margin-top: 20px; flex-wrap: wrap;">
+        {% if listado.has_previous %}
+        <a href="?page=1{% if querystring %}&{{ querystring }}{% endif %}" class="gen-btn gen-btn-outline" style="padding: 8px 14px;">
+            <i class="fas fa-angle-double-left"></i>
+        </a>
+        <a href="?page={{ listado.previous_page_number }}{% if querystring %}&{{ querystring }}{% endif %}" class="gen-btn gen-btn-outline" style="padding: 8px 14px;">
+            <i class="fas fa-angle-left"></i>
+        </a>
+        {% endif %}
+
+        <span style="padding: 8px 16px; background: #ecfdf5; border-radius: 8px; font-weight: 600; color: #065f46;">
+            Página {{ listado.number }} de {{ listado.paginator.num_pages }}
+        </span>
+
+        {% if listado.has_next %}
+        <a href="?page={{ listado.next_page_number }}{% if querystring %}&{{ querystring }}{% endif %}" class="gen-btn gen-btn-outline" style="padding: 8px 14px;">
+            <i class="fas fa-angle-right"></i>
+        </a>
+        <a href="?page={{ listado.paginator.num_pages }}{% if querystring %}&{{ querystring }}{% endif %}" class="gen-btn gen-btn-outline" style="padding: 8px 14px;">
+            <i class="fas fa-angle-double-right"></i>
+        </a>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+
+{% endblock %}

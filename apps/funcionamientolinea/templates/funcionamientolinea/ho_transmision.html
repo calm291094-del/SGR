@@ -1,0 +1,148 @@
+{% extends "funcionamientolinea/base_funcionamiento_linea.html" %}
+{% load static %}
+
+{% block title %}HO Transmisión - FL{% endblock %}
+
+{% block fl_content %}
+
+<!-- HEADER -->
+<div class="fl-alert fl-alert-info">
+    <div class="fl-alert-icon">
+        <i class="fas fa-broadcast-tower"></i>
+    </div>
+    <div style="flex: 1;">
+        <div class="fl-alert-title">HO Transmisión - Datos desde Switching</div>
+        <div class="fl-alert-text">
+            Listado de eventos de transmisión obtenidos del sistema de switching, con filtros por fecha y voltaje.
+        </div>
+    </div>
+    <button class="fl-btn fl-btn-outline" onclick="window.print()">
+        <i class="fas fa-print"></i> Imprimir
+    </button>
+</div>
+
+<!-- FILTROS -->
+<div class="fl-card">
+    <div class="fl-card-header">
+        <div class="fl-card-title">
+            <i class="fas fa-filter"></i>
+            Filtros de Búsqueda
+        </div>
+    </div>
+    
+    <form method="get" class="fl-filters" style="background: transparent; border: none; padding: 0; margin: 0;">
+        <div class="fl-filter-group">
+            <label class="fl-filter-label">Fecha Desde</label>
+            <input type="date" name="fecha1" class="fl-filter-input" value="{{ request.GET.fecha1 }}">
+        </div>
+
+        <div class="fl-filter-group">
+            <label class="fl-filter-label">Fecha Hasta</label>
+            <input type="date" name="fecha2" class="fl-filter-input" value="{{ request.GET.fecha2 }}">
+        </div>
+
+        <div class="fl-filter-group">
+            <label class="fl-filter-label">Voltaje</label>
+            <select name="voltaje" class="fl-filter-select">
+                <option value="">Todos</option>
+                {% for v in voltajes %}
+                <option value="{{ v }}" {% if request.GET.voltaje == v %}selected{% endif %}>{{ v }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="fl-filter-group" style="justify-content: flex-end;">
+            <button type="submit" class="fl-btn fl-btn-primary">
+                <i class="fas fa-search"></i>
+                Seleccionar
+            </button>
+        </div>
+    </form>
+</div>
+
+<!-- RESULTADOS -->
+{% if listado %}
+<div class="fl-card">
+    <div class="fl-card-header">
+        <div class="fl-card-title">
+            <i class="fas fa-list-alt"></i>
+            Eventos de Transmisión
+        </div>
+        <span class="fl-pill fl-pill-purple">
+            <span class="fl-pill-dot"></span>
+            {{ listado|length }} registro{{ listado|length|pluralize }}
+        </span>
+    </div>
+
+    <div class="fl-table-wrapper">
+        <table class="fl-table">
+            <thead>
+                <tr>
+                    <th>Fecha</th>
+                    <th style="text-align: center;">Voltaje</th>
+                    <th>Línea</th>
+                    <th style="text-align: center;">Fase</th>
+                    <th>Hora Inicio</th>
+                    <th style="text-align: center;">Duración</th>
+                    <th>Causa</th>
+                    <th>Sub Causa</th>
+                    <th style="text-align: center;">APF</th>
+                    <th>Observaciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in listado %}
+                <tr>
+                    <td>
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            <i class="fas fa-calendar-day" style="color: #7c3aed; font-size: 12px;"></i>
+                            <span style="color: #475569;">{{ row.fecha }}</span>
+                        </div>
+                    </td>
+                    <td style="text-align: center;">
+                        <span class="fl-pill fl-pill-info">{{ row.voltaje }}</span>
+                    </td>
+                    <td style="font-weight: 600; color: #1e293b;">{{ row.linea }}</td>
+                    <td style="text-align: center;">
+                        <span class="fl-pill fl-pill-purple">{{ row.fase }}</span>
+                    </td>
+                    <td>
+                        <span style="font-family: 'SF Mono', monospace; font-weight: 600; color: #7c3aed;">
+                            {{ row.horainicio }}
+                        </span>
+                    </td>
+                    <td style="text-align: center;">
+                        <span style="font-weight: 900; color: #7c3aed; font-size: 14px; font-family: 'SF Mono', monospace;">
+                            {{ row.horadur }}
+                        </span>
+                    </td>
+                    <td>
+                        <span class="fl-pill fl-pill-warning">
+                            <i class="fas fa-exclamation-triangle" style="font-size: 9px;"></i>
+                            {{ row.causa }}
+                        </span>
+                    </td>
+                    <td style="color: #475569; font-size: 12px;">{{ row.subcausa }}</td>
+                    <td style="text-align: center;">
+                        <span style="font-family: 'SF Mono', monospace; font-weight: 600;">{{ row.apf }}</span>
+                    </td>
+                    <td>
+                        <div style="max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="{{ row.nota }}">
+                            <span style="font-size: 12px; color: #64748b;">{{ row.nota|truncatechars:50 }}</span>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% else %}
+<div class="fl-empty">
+    <div class="fl-empty-icon">📡</div>
+    <div class="fl-empty-title">No se encontraron datos</div>
+    <div class="fl-empty-text">Seleccione los filtros para ver los eventos de transmisión.</div>
+</div>
+{% endif %}
+
+{% endblock %}

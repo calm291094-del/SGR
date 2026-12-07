@@ -1,0 +1,259 @@
+{% extends "funcionamientolinea/base_funcionamiento_linea.html" %}
+
+{% block fl_content %}
+
+<!-- DEBUG INFO (solo en desarrollo) -->
+{% if request.user.is_staff %}
+<div style="background: #fef3c7; padding: 10px; border-radius: 8px; margin-bottom: 16px; font-size: 12px;">
+    <strong>🔍 Debug Info:</strong>
+    Año seleccionado: <code>{{ ano }}</code> | 
+    Nivel: <code>{{ nivel }}</code> | 
+    Registros: <code>{{ averias|length }}</code> |
+    Años disponibles: <code>{% for a in anos %}{{ a.ano }}{% if not forloop.last %}, {% endif %}{% endfor %}</code>
+</div>
+{% endif %}
+
+<!-- FILTROS -->
+<div class="fl-card">
+    <div class="fl-card-header">
+        <div class="fl-card-title">
+            <i class="fas fa-filter"></i>
+            Filtros de Búsqueda
+        </div>
+    </div>
+    
+    <form method="get" class="fl-filters" style="background: transparent; border: none; padding: 0; margin: 0;">
+        <div class="fl-filter-group">
+            <label class="fl-filter-label">Nivel de Voltaje</label>
+            <select name="nivel" class="fl-filter-select">
+                <option value="U" {% if nivel == "U" %}selected{% endif %}>Subtransmisión</option>
+                <option value="X" {% if nivel == "X" %}selected{% endif %}>Transmisión</option>
+            </select>
+        </div>
+
+        <div class="fl-filter-group">
+            <label class="fl-filter-label">Año</label>
+            <select name="ano" class="fl-filter-select">
+                {% if anos %}
+                    {% for a in anos %}
+                    <option value="{{ a.ano }}" {% if ano|stringformat:"s" == a.ano|stringformat:"s" %}selected{% endif %}>
+                        {{ a.ano }}
+                    </option>
+                    {% endfor %}
+                {% else %}
+                    <option value="">No hay años disponibles</option>
+                {% endif %}
+            </select>
+        </div>
+
+        <div class="fl-filter-group" style="justify-content: flex-end;">
+            <button type="submit" class="fl-btn fl-btn-primary">
+                <i class="fas fa-search"></i>
+                Consultar
+            </button>
+        </div>
+    </form>
+</div>
+
+<!-- RESULTADOS -->
+{% if tiene_datos %}
+<div class="fl-card">
+    <div class="fl-card-header">
+        <div class="fl-card-title">
+            <i class="fas fa-table"></i>
+            Averías de 
+            {% if nivel == "U" %}
+            Subtransmisión
+            {% else %}
+            Transmisión
+            {% endif %}
+            por Unidades ({{ ano }})
+        </div>
+        <span class="fl-pill fl-pill-purple">
+            <span class="fl-pill-dot"></span>
+            {{ averias|length }} unidad{{ averias|length|pluralize }}
+        </span>
+    </div>
+
+    <div class="fl-table-wrapper">
+        <table class="fl-table">
+            <thead>
+                <tr>
+                    <th rowspan="2" style="vertical-align: middle; border-right: 2px solid #ddd6fe; background: linear-gradient(135deg, #f5f3ff, #ede9fe); color: #5b21b6;">Unidades</th>
+                    <th colspan="12" style="text-align: center; border-right: 2px solid #ddd6fe; background: linear-gradient(135deg, #f5f3ff, #ede9fe); color: #5b21b6;">
+                        <i class="fas fa-calendar-alt"></i> Meses
+                    </th>
+                    <th rowspan="2" style="vertical-align: middle; border-right: 2px solid #ddd6fe; background: linear-gradient(135deg, #ede9fe, #ddd6fe); color: #5b21b6;">Total</th>
+                    <th rowspan="2" style="vertical-align: middle; border-right: 2px solid #ddd6fe; background: linear-gradient(135deg, #ede9fe, #ddd6fe); color: #5b21b6;">Km</th>
+                    <th rowspan="2" style="vertical-align: middle; background: linear-gradient(135deg, #ede9fe, #ddd6fe); color: #5b21b6;">Índice</th>
+                </tr>
+                <tr>
+                    <th style="text-align: center; background: #ede9fe; color: #5b21b6;">Ene</th>
+                    <th style="text-align: center; background: #ede9fe; color: #5b21b6;">Feb</th>
+                    <th style="text-align: center; background: #ede9fe; color: #5b21b6;">Mar</th>
+                    <th style="text-align: center; background: #ede9fe; color: #5b21b6;">Abr</th>
+                    <th style="text-align: center; background: #ede9fe; color: #5b21b6;">May</th>
+                    <th style="text-align: center; background: #ede9fe; color: #5b21b6;">Jun</th>
+                    <th style="text-align: center; background: #ede9fe; color: #5b21b6;">Jul</th>
+                    <th style="text-align: center; background: #ede9fe; color: #5b21b6;">Ago</th>
+                    <th style="text-align: center; background: #ede9fe; color: #5b21b6;">Sep</th>
+                    <th style="text-align: center; background: #ede9fe; color: #5b21b6;">Oct</th>
+                    <th style="text-align: center; background: #ede9fe; color: #5b21b6;">Nov</th>
+                    <th style="text-align: center; border-right: 2px solid #ddd6fe; background: #ede9fe; color: #5b21b6;">Dic</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in averias %}
+                    {% if row.Obe == 999 %}
+                    <!-- Fila de Totales -->
+                    <tr style="background: linear-gradient(135deg, #f5f3ff, #ede9fe); font-weight: 900;">
+                        <td style="border-right: 2px solid #ddd6fe;">
+                            <div style="display: flex; align-items: center; gap: 10px;">
+                                <div style="width: 32px; height: 32px; border-radius: 8px; background: linear-gradient(135deg, #7c3aed, #6d28d9); color: white; display: flex; align-items: center; justify-content: center; font-size: 14px;">
+                                    <i class="fas fa-calculator"></i>
+                                </div>
+                                <span style="color: #5b21b6; font-size: 14px;">{{ row.Nombre }}</span>
+                            </div>
+                        </td>
+                        <td style="text-align: center; font-family: 'SF Mono', monospace; color: #5b21b6;">{{ row.Ene }}</td>
+                        <td style="text-align: center; font-family: 'SF Mono', monospace; color: #5b21b6;">{{ row.Feb }}</td>
+                        <td style="text-align: center; font-family: 'SF Mono', monospace; color: #5b21b6;">{{ row.Mar }}</td>
+                        <td style="text-align: center; font-family: 'SF Mono', monospace; color: #5b21b6;">{{ row.Abr }}</td>
+                        <td style="text-align: center; font-family: 'SF Mono', monospace; color: #5b21b6;">{{ row.May }}</td>
+                        <td style="text-align: center; font-family: 'SF Mono', monospace; color: #5b21b6;">{{ row.Jun }}</td>
+                        <td style="text-align: center; font-family: 'SF Mono', monospace; color: #5b21b6;">{{ row.Jul }}</td>
+                        <td style="text-align: center; font-family: 'SF Mono', monospace; color: #5b21b6;">{{ row.Ago }}</td>
+                        <td style="text-align: center; font-family: 'SF Mono', monospace; color: #5b21b6;">{{ row.Sep }}</td>
+                        <td style="text-align: center; font-family: 'SF Mono', monospace; color: #5b21b6;">{{ row.Oct }}</td>
+                        <td style="text-align: center; font-family: 'SF Mono', monospace; color: #5b21b6;">{{ row.Nov }}</td>
+                        <td style="text-align: center; font-family: 'SF Mono', monospace; color: #5b21b6; border-right: 2px solid #ddd6fe;">{{ row.Dic }}</td>
+                        <td style="text-align: center; font-family: 'SF Mono', monospace; font-size: 15px; color: #5b21b6; border-right: 2px solid #ddd6fe;">{{ row.Total }}</td>
+                        <td style="text-align: center; font-family: 'SF Mono', monospace; color: #5b21b6; border-right: 2px solid #ddd6fe;">{{ row.Km }}</td>
+                        <td style="text-align: center; font-family: 'SF Mono', monospace; color: #5b21b6;">{{ row.Indice }}</td>
+                    </tr>
+                    {% else %}
+                    <!-- Fila Normal -->
+                    <tr>
+                        <td style="font-weight: 700; color: #1e293b; border-right: 2px solid #ddd6fe;">
+                            <div style="display: flex; align-items: center; gap: 10px;">
+                                <div style="width: 32px; height: 32px; border-radius: 8px; background: linear-gradient(135deg, #f5f3ff, #ede9fe); display: flex; align-items: center; justify-content: center; font-size: 14px;">
+                                    <i class="fas fa-city" style="color: #7c3aed;"></i>
+                                </div>
+                                {{ row.Nombre }}
+                            </div>
+                        </td>
+                        <td style="text-align: center;">
+                            {% if row.Ene > 0 %}
+                            <span class="fl-pill fl-pill-danger">{{ row.Ene }}</span>
+                            {% else %}
+                            <span style="color: #94a3b8;">&nbsp;</span>
+                            {% endif %}
+                        </td>
+                        <td style="text-align: center;">
+                            {% if row.Feb > 0 %}
+                            <span class="fl-pill fl-pill-danger">{{ row.Feb }}</span>
+                            {% else %}
+                            <span style="color: #94a3b8;">&nbsp;</span>
+                            {% endif %}
+                        </td>
+                        <td style="text-align: center;">
+                            {% if row.Mar > 0 %}
+                            <span class="fl-pill fl-pill-danger">{{ row.Mar }}</span>
+                            {% else %}
+                            <span style="color: #94a3b8;">&nbsp;</span>
+                            {% endif %}
+                        </td>
+                        <td style="text-align: center;">
+                            {% if row.Abr > 0 %}
+                            <span class="fl-pill fl-pill-danger">{{ row.Abr }}</span>
+                            {% else %}
+                            <span style="color: #94a3b8;">&nbsp;</span>
+                            {% endif %}
+                        </td>
+                        <td style="text-align: center;">
+                            {% if row.May > 0 %}
+                            <span class="fl-pill fl-pill-danger">{{ row.May }}</span>
+                            {% else %}
+                            <span style="color: #94a3b8;">&nbsp;</span>
+                            {% endif %}
+                        </td>
+                        <td style="text-align: center;">
+                            {% if row.Jun > 0 %}
+                            <span class="fl-pill fl-pill-danger">{{ row.Jun }}</span>
+                            {% else %}
+                            <span style="color: #94a3b8;">&nbsp;</span>
+                            {% endif %}
+                        </td>
+                        <td style="text-align: center;">
+                            {% if row.Jul > 0 %}
+                            <span class="fl-pill fl-pill-danger">{{ row.Jul }}</span>
+                            {% else %}
+                            <span style="color: #94a3b8;">&nbsp;</span>
+                            {% endif %}
+                        </td>
+                        <td style="text-align: center;">
+                            {% if row.Ago > 0 %}
+                            <span class="fl-pill fl-pill-danger">{{ row.Ago }}</span>
+                            {% else %}
+                            <span style="color: #94a3b8;">&nbsp;</span>
+                            {% endif %}
+                        </td>
+                        <td style="text-align: center;">
+                            {% if row.Sep > 0 %}
+                            <span class="fl-pill fl-pill-danger">{{ row.Sep }}</span>
+                            {% else %}
+                            <span style="color: #94a3b8;">&nbsp;</span>
+                            {% endif %}
+                        </td>
+                        <td style="text-align: center;">
+                            {% if row.Oct > 0 %}
+                            <span class="fl-pill fl-pill-danger">{{ row.Oct }}</span>
+                            {% else %}
+                            <span style="color: #94a3b8;">&nbsp;</span>
+                            {% endif %}
+                        </td>
+                        <td style="text-align: center;">
+                            {% if row.Nov > 0 %}
+                            <span class="fl-pill fl-pill-danger">{{ row.Nov }}</span>
+                            {% else %}
+                            <span style="color: #94a3b8;">&nbsp;</span>
+                            {% endif %}
+                        </td>
+                        <td style="text-align: center; border-right: 2px solid #ddd6fe;">
+                            {% if row.Dic > 0 %}
+                            <span class="fl-pill fl-pill-danger">{{ row.Dic }}</span>
+                            {% else %}
+                            <span style="color: #94a3b8;">&nbsp;</span>
+                            {% endif %}
+                        </td>
+                        <td style="text-align: center; border-right: 2px solid #ddd6fe;">
+                            <span style="font-weight: 900; color: #7c3aed; font-size: 15px; font-family: 'SF Mono', monospace;">{{ row.Total }}</span>
+                        </td>
+                        <td style="text-align: center; border-right: 2px solid #ddd6fe;">
+                            <span style="font-weight: 700; color: #6d28d9; font-family: 'SF Mono', monospace;">{{ row.Km }}</span>
+                        </td>
+                        <td style="text-align: center;">
+                            <span style="font-weight: 700; color: #6d28d9; font-family: 'SF Mono', monospace;">{{ row.Indice }}</span>
+                        </td>
+                    </tr>
+                    {% endif %}
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% else %}
+<div class="fl-empty">
+    <div class="fl-empty-icon">📊</div>
+    <div class="fl-empty-title">No existen datos que mostrar</div>
+    <div class="fl-empty-text">
+        {% if ano %}
+        No se encontraron averías para el año <strong>{{ ano }}</strong> con nivel <strong>{{ nivel }}</strong>.
+        {% else %}
+        Por favor seleccione un año y nivel de voltaje para consultar las averías.
+        {% endif %}
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}

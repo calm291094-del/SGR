@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Parte Diario - UEB Despacho Eléctrico Holguín</title>
+<style>
+    /* Estilos para Word (se aplican en la vista web, pero al exportar se usan) */
+    body {
+        font-family: 'Calibri', 'Arial', sans-serif;
+        font-size: 11pt;
+        color: #333;
+        margin: 2cm;
+    }
+    h1 {
+        color: #0d6efd;
+        font-size: 18pt;
+        border-bottom: 3px solid #fd7e14;
+        padding-bottom: 10px;
+    }
+    h2 {
+        color: #0d6efd;
+        font-size: 14pt;
+        margin-top: 25px;
+        background: #f8f9fa;
+        padding: 5px;
+        border-left: 5px solid #fd7e14;
+    }
+    h3 {
+        color: #fd7e14;
+        font-size: 12pt;
+        margin-top: 15px;
+        font-weight: bold;
+    }
+    table {
+        border-collapse: collapse;
+        width: 100%;
+        margin-top: 10px;
+        margin-bottom: 20px;
+        font-size: 9pt;
+    }
+    th {
+        background-color: #0d6efd;
+        color: white;
+        border: 1px solid #0a58ca;
+        padding: 6px;
+        text-align: center;
+        font-weight: bold;
+    }
+    td {
+        border: 1px solid #dee2e6;
+        padding: 6px;
+        text-align: center;
+        vertical-align: middle;
+    }
+    .fila-total {
+        background-color: #e7f1ff;
+        font-weight: bold;
+    }
+    .fila-subtotal {
+        background-color: #fff8f0;
+        font-weight: 600;
+    }
+    .text-right {
+        text-align: right;
+    }
+    .text-left {
+        text-align: left;
+    }
+    .text-center {
+        text-align: center;
+    }
+    .badge-disponible {
+        color: #0f5132;
+    }
+    .badge-indisponible {
+        color: #842029;
+    }
+    .observaciones-box {
+        border: 1px dashed #fd7e14;
+        padding: 15px;
+        margin-top: 10px;
+        min-height: 80px;
+        background: #fff8f3;
+    }
+    .footer {
+        margin-top: 40px;
+        font-size: 9pt;
+        color: #888;
+        text-align: center;
+        border-top: 1px solid #dee2e6;
+        padding-top: 10px;
+    }
+</style>
+</head>
+<body>
+
+    <!-- ===== HEADER ===== -->
+    <h1>📋 PARTE DIARIO</h1>
+    <p><strong>UEB Despacho Eléctrico Holguín</strong></p>
+    <p><strong>Fecha:</strong> {{ fecha_reporte|date:"d/m/Y"|default:"__/__/____" }}</p>
+    <p><strong>Despachador:</strong> {{ despachador|default:"No especificado" }}</p>
+    <hr>
+
+    <!-- ============================================================ -->
+    <!-- SECCIÓN 1: DISPONIBILIDAD EN GENERACIÓN -->
+    <!-- ============================================================ -->
+    <h2>⚡ Resumen de Disponibilidad en Generación</h2>
+
+    <!-- Tabla Felton -->
+    <h3>Unidades Felton</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>Unidad</th>
+                <th>E/L</th>
+                <th>Causa</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>Felton 1</strong></td>
+                <td style="text-align: center; font-weight: bold;">{{ felton1_estado }}</td>
+                <td style="text-align: left;">_________________________________</td>
+            </tr>
+            <tr>
+                <td><strong>Felton 2</strong></td>
+                <td style="text-align: center; font-weight: bold;">{{ felton2_estado }}</td>
+                <td style="text-align: left;">_________________________________</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <!-- Generación Distribuida -->
+    <h3>🔋 Generación Distribuida</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>Generación Distribuida</th>
+                <th class="text-right">MW</th>
+                <th class="text-right">%</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>Potencia disponible GEA</td>
+                <td class="text-right">{{ potencia_gea|floatformat:2 }}</td>
+                <td class="text-right">{{ potencia_gea|floatformat:2 }}</td>
+            </tr>
+            <tr>
+                <td>Potencia disponible GEB</td>
+                <td class="text-right">{{ potencia_geb|floatformat:2 }}</td>
+                <td class="text-right">{{ potencia_geb|floatformat:2 }}</td>
+            </tr>
+            <tr class="fila-total">
+                <td><strong>Potencia disponible total</strong></td>
+                <td class="text-right"><strong>{{ potencia_total|floatformat:2 }}</strong></td>
+                <td class="text-right"><strong>100.00</strong></td>
+            </tr>
+        </tbody>
+    </table>
+
+    <!-- Plan de consumo DIESEL -->
+    <h3>⛽ Plan de Consumo DIESEL</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>Concepto</th>
+                <th class="text-right">Valor</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>Plan de consumo DIESEL del día</td>
+                <td class="text-right">{{ plan_diesel|floatformat:2 }}</td>
+            </tr>
+            <tr>
+                <td>Consumo real DIESEL del día</td>
+                <td class="text-right">{{ consumo_diesel_real|floatformat:2 }}</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <!-- Fuel y Confiabilidad -->
+    <div style="display: flex; flex-wrap: wrap; gap: 20px; margin-top: 20px;">
+        <div style="flex: 1; min-width: 250px;">
+            <h3>⛽ Consumo de Fuel</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Concepto</th>
+                        <th class="text-right">Valor</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Fuel Felton</td>
+                        <td class="text-right">{{ energia.fuel_felton|floatformat:2 }}</td>
+                    </tr>
+                    <tr>
+                        <td>Fuel Moa</td>
+                        <td class="text-right">{{ energia.fuel_moa|floatformat:2 }}</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <div style="flex: 1; min-width: 250px;">
+            <h3>📊 Indicadores</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Indicador</th>
+                        <th class="text-right">Valor</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Confiabilidad acumulada</td>
+                        <td class="text-right"><strong>{{ confiabilidad }}</strong></td>
+                    </tr>
+                    <tr>
+                        <td>Sin Níquel</td>
+                        <td class="text-right">{{ sin_niquel|floatformat:2 }}</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- SECCIÓN 2: ENERGÍA ENTREGADA (dinámica) -->
+    <!-- ============================================================ -->
+    <h2>🔋 Energía Entregada</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Fuente</th>
+                <th class="text-right">MWh</th>
+                <th class="text-right">%</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr class="fila-subtotal">
+                <td colspan="3"><strong>Generación de Emergencia</strong></td>
+            </tr>
+            <tr>
+                <td style="padding-left: 2.5rem;">GEA</td>
+                <td class="text-right">{{ energia.gea_mwh|floatformat:2 }}</td>
+                <td class="text-right">{{ energia.pct_gea|floatformat:2 }}</td>
+            </tr>
+            <tr>
+                <td style="padding-left: 2.5rem;">GEB</td>
+                <td class="text-right">{{ energia.geb_mwh|floatformat:2 }}</td>
+                <td class="text-right">{{ energia.pct_geb|floatformat:2 }}</td>
+            </tr>
+            <tr class="fila-subtotal">
+                <td><strong>SubTotal</strong></td>
+                <td class="text-right"><strong>{{ energia.subtotal_gea_geb|floatformat:2 }}</strong></td>
+                <td class="text-right"><strong>{{ energia.pct_subtotal|floatformat:2 }}</strong></td>
+            </tr>
+
+            <!-- Renovables -->
+            <tr class="fila-subtotal">
+                <td colspan="3"><strong>Fuentes Renovables</strong></td>
+            </tr>
+            <tr><td style="padding-left: 2.5rem;">P. Eolico</td><td class="text-right">{{ energia.p_eolico|floatformat:2 }}</td><td class="text-right">{{ energia.pct_p_eolico|floatformat:2 }}</td></tr>
+            <tr><td style="padding-left: 2.5rem;">PCHE Moa</td><td class="text-right">{{ energia.pche_moa|floatformat:2 }}</td><td class="text-right">{{ energia.pct_pche_moa|floatformat:2 }}</td></tr>
+            <tr><td style="padding-left: 2.5rem;">PCHE Mayarí</td><td class="text-right">{{ energia.pche_mayari|floatformat:2 }}</td><td class="text-right">{{ energia.pct_pche_mayari|floatformat:2 }}</td></tr>
+            <tr><td style="padding-left: 2.5rem;">PSFV Yuraguanal</td><td class="text-right">{{ energia.psfv_yuraguanal|floatformat:2 }}</td><td class="text-right">{{ energia.pct_psfv_yuraguanal|floatformat:2 }}</td></tr>
+            <tr><td style="padding-left: 2.5rem;">PSFV Miramar</td><td class="text-right">{{ energia.psfv_miramar|floatformat:2 }}</td><td class="text-right">{{ energia.pct_psfv_miramar|floatformat:2 }}</td></tr>
+            <tr><td style="padding-left: 2.5rem;">PSFV Corua</td><td class="text-right">{{ energia.psfv_corua|floatformat:2 }}</td><td class="text-right">{{ energia.pct_psfv_corua|floatformat:2 }}</td></tr>
+            <tr><td style="padding-left: 2.5rem;">PSFV Providencia</td><td class="text-right">{{ energia.psfv_providencia|floatformat:2 }}</td><td class="text-right">{{ energia.pct_psfv_providencia|floatformat:2 }}</td></tr>
+            <tr><td style="padding-left: 2.5rem;">PSFV Pilón</td><td class="text-right">{{ energia.psfv_pilon|floatformat:2 }}</td><td class="text-right">{{ energia.pct_psfv_pilon|floatformat:2 }}</td></tr>
+            <tr><td style="padding-left: 2.5rem;">PSFV Caridad</td><td class="text-right">{{ energia.psfv_caridad|floatformat:2 }}</td><td class="text-right">{{ energia.pct_psfv_caridad|floatformat:2 }}</td></tr>
+            <tr><td style="padding-left: 2.5rem;">PSFV Cueto</td><td class="text-right">{{ energia.psfv_cueto|floatformat:2 }}</td><td class="text-right">{{ energia.pct_psfv_cueto|floatformat:2 }}</td></tr>
+            <tr><td style="padding-left: 2.5rem;">PSFV Cocal</td><td class="text-right">{{ energia.psfv_cocal|floatformat:2 }}</td><td class="text-right">{{ energia.pct_psfv_cocal|floatformat:2 }}</td></tr>
+            <tr><td style="padding-left: 2.5rem;">PSFV Serones II</td><td class="text-right">{{ energia.psfv_serones_2|floatformat:2 }}</td><td class="text-right">{{ energia.pct_psfv_serones_2|floatformat:2 }}</td></tr>
+            <tr><td style="padding-left: 2.5rem;">PSFV Los Guiros</td><td class="text-right">{{ energia.psfv_los_guiros|floatformat:2 }}</td><td class="text-right">{{ energia.pct_psfv_los_guiros|floatformat:2 }}</td></tr>
+            <tr><td style="padding-left: 2.5rem;">PSFV Los Cocos</td><td class="text-right">{{ energia.psfv_los_cocos|floatformat:2 }}</td><td class="text-right">{{ energia.pct_psfv_los_cocos|floatformat:2 }}</td></tr>
+            <tr><td style="padding-left: 2.5rem;">PSFV Serones I</td><td class="text-right">{{ energia.psfv_serones_1|floatformat:2 }}</td><td class="text-right">{{ energia.pct_psfv_serones_1|floatformat:2 }}</td></tr>
+            <tr><td style="padding-left: 2.5rem;">PSFV Loma del Cedro</td><td class="text-right">{{ energia.psfv_loma_cedro|floatformat:2 }}</td><td class="text-right">{{ energia.pct_psfv_loma_cedro|floatformat:2 }}</td></tr>
+            <tr class="fila-subtotal">
+                <td><strong>SubTotal Renovables</strong></td>
+                <td class="text-right"><strong>{{ energia.subtotal_renovables|floatformat:2 }}</strong></td>
+                <td class="text-right">{{ energia.pct_subtotal_renovables|floatformat:2 }}</td>
+            </tr>
+
+            <!-- Fuel -->
+            <tr class="fila-subtotal">
+                <td colspan="3"><strong>Fuel</strong></td>
+            </tr>
+            <tr><td style="padding-left: 2.5rem;">Fuel Felton</td><td class="text-right">{{ energia.fuel_felton|floatformat:2 }}</td><td class="text-right">{{ energia.pct_fuel_felton|floatformat:2 }}</td></tr>
+            <tr><td style="padding-left: 2.5rem;">Fuel Moa</td><td class="text-right">{{ energia.fuel_moa|floatformat:2 }}</td><td class="text-right">{{ energia.pct_fuel_moa|floatformat:2 }}</td></tr>
+            <tr class="fila-subtotal">
+                <td><strong>SubTotal Fuel</strong></td>
+                <td class="text-right"><strong>{{ energia.subtotal_fuel|floatformat:2 }}</strong></td>
+                <td class="text-right">{{ energia.pct_subtotal_fuel|floatformat:2 }}</td>
+            </tr>
+            <tr class="fila-total">
+                <td><strong>Total Gen. Distribuida</strong></td>
+                <td class="text-right"><strong>{{ energia.total_gen_distribuida|floatformat:2 }}</strong></td>
+                <td class="text-right"></td>
+            </tr>
+        </tbody>
+    </table>
+
+    <!-- ============================================================ -->
+    <!-- SECCIÓN 3: COMPORTAMIENTO DE LA DEMANDA -->
+    <!-- ============================================================ -->
+    <h2>📈 Comportamiento de la Demanda de la Provincia</h2>
+    <table>
+        <thead>
+            <tr>
+                <th rowspan="2" style="vertical-align: middle; min-width: 180px;">Concepto</th>
+                <th colspan="6" style="text-align: center; background-color: #fd7e14; color: white;">Con Níquel</th>
+                <th colspan="6" style="text-align: center; background-color: #0a58ca; color: white;">Sin Níquel</th>
+            </tr>
+            <tr>
+                <th style="text-align: center;">Madrugada MW</th>
+                <th style="text-align: center;">Hora</th>
+                <th style="text-align: center;">Día MW</th>
+                <th style="text-align: center;">Hora</th>
+                <th style="text-align: center;">Pico MW</th>
+                <th style="text-align: center;">Hora</th>
+                <th style="text-align: center;">Madrugada MW</th>
+                <th style="text-align: center;">Hora</th>
+                <th style="text-align: center;">Día MW</th>
+                <th style="text-align: center;">Hora</th>
+                <th style="text-align: center;">Pico MW</th>
+                <th style="text-align: center;">Hora</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>Máxima demanda de la Provincia</strong></td>
+                <td class="text-right">{{ demanda_data.max_con.Mad.mw|floatformat:0 }}</td>
+                <td class="text-center">{{ demanda_data.max_con.Mad.hora }}</td>
+                <td class="text-right">{{ demanda_data.max_con.Dia.mw|floatformat:0 }}</td>
+                <td class="text-center">{{ demanda_data.max_con.Dia.hora }}</td>
+                <td class="text-right">{{ demanda_data.max_con.Pic.mw|floatformat:0 }}</td>
+                <td class="text-center">{{ demanda_data.max_con.Pic.hora }}</td>
+                <td class="text-right">{{ demanda_data.max_sin.Mad.mw|floatformat:0 }}</td>
+                <td class="text-center">{{ demanda_data.max_sin.Mad.hora }}</td>
+                <td class="text-right">{{ demanda_data.max_sin.Dia.mw|floatformat:0 }}</td>
+                <td class="text-center">{{ demanda_data.max_sin.Dia.hora }}</td>
+                <td class="text-right">{{ demanda_data.max_sin.Pic.mw|floatformat:0 }}</td>
+                <td class="text-center">{{ demanda_data.max_sin.Pic.hora }}</td>
+            </tr>
+            <tr>
+                <td><strong>Demanda Pronóstico</strong></td>
+                <td class="text-right">{{ demanda_data.pronostico_con.Mad|floatformat:0 }}</td>
+                <td class="text-center"></td>
+                <td class="text-right">{{ demanda_data.pronostico_con.Dia|floatformat:0 }}</td>
+                <td class="text-center"></td>
+                <td class="text-right">{{ demanda_data.pronostico_con.Pic|floatformat:0 }}</td>
+                <td class="text-center"></td>
+                <td class="text-right">{{ demanda_data.pronostico_sin.Mad|floatformat:0 }}</td>
+                <td class="text-center"></td>
+                <td class="text-right">{{ demanda_data.pronostico_sin.Dia|floatformat:0 }}</td>
+                <td class="text-center"></td>
+                <td class="text-right">{{ demanda_data.pronostico_sin.Pic|floatformat:0 }}</td>
+                <td class="text-center"></td>
+            </tr>
+            <tr>
+                <td><strong>Máxima demanda coincidente</strong></td>
+                <td class="text-right">{{ demanda_data.coincidente_con.mw|floatformat:0 }}</td>
+                <td class="text-center"></td>
+                <td class="text-center"></td>
+                <td class="text-center"></td>
+                <td class="text-center">Hora</td>
+                <td class="text-center"><strong>{{ demanda_data.coincidente_con.hora }}</strong></td>
+                <td class="text-right">{{ demanda_data.coincidente_sin.mw|floatformat:0 }}</td>
+                <td class="text-center"></td>
+                <td class="text-center"></td>
+                <td class="text-center"></td>
+                <td class="text-center">Hora</td>
+                <td class="text-center"><strong>{{ demanda_data.coincidente_sin.hora }}</strong></td>
+            </tr>
+        </tbody>
+    </table>
+
+    <!-- KPI (solo para mostrar, sin datos reales) -->
+    <div style="display: flex; flex-wrap: wrap; gap: 20px; margin-top: 20px;">
+        <div style="border-left: 5px solid #fd7e14; padding: 10px 20px; background: #f8f9fa; flex:1;">
+            <div style="font-size: 0.75rem; color: #6c757d;">Cobertura comb.</div>
+            <div style="font-size: 1.5rem; font-weight: bold;">{{ cobertura_comb }}</div>
+        </div>
+        <div style="border-left: 5px solid #0d6efd; padding: 10px 20px; background: #f8f9fa; flex:1;">
+            <div style="font-size: 0.75rem; color: #6c757d;">Disponibilidad</div>
+            <div style="font-size: 1.5rem; font-weight: bold;">{{ disponibilidad }}</div>
+        </div>
+        <div style="border-left: 5px solid #198754; padding: 10px 20px; background: #f8f9fa; flex:1;">
+            <div style="font-size: 0.75rem; color: #6c757d;">Indice de consumo</div>
+            <div style="font-size: 1.5rem; font-weight: bold;">{{ indice_consumo }}</div>
+        </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- SECCIÓN 4: INCIDENCIAS EN REDES -->
+    <!-- ============================================================ -->
+    <h2>⚠️ Incidencias en las Redes</h2>
+
+    <h3>🔴 Transmisión</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>Tipo de red</th>
+                <th>Línea o Circuito</th>
+                <th>Relevadores</th>
+                <th>Abierto</th>
+                <th>Cerrado</th>
+                <th>Tiempo</th>
+                <th>MW Afect.</th>
+                <th>Clientes Afect.</th>
+                <th>Causas</th>
+                <th>Zonas</th>
+                <th>Explicación (>5hrs)</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% if incidencias_transmision %}
+                {% for inc in incidencias_transmision %}
+                <tr>
+                    <td>{% if forloop.first %}Transmisión{% endif %}</td>
+                    <td style="text-align: left; font-weight: bold;">{{ inc.linea }}</td>
+                    <td>{{ inc.relevadores }}</td>
+                    <td>{{ inc.abierto }}</td>
+                    <td>{{ inc.cerrado }}</td>
+                    <td>{{ inc.tiempo }}</td>
+                    <td>{{ inc.mw_afectados }}</td>
+                    <td>{{ inc.clientes_afectados }}</td>
+                    <td style="text-align: left;">{{ inc.causas }}</td>
+                    <td style="text-align: left;">{{ inc.zonas }}</td>
+                    <td style="text-align: left;">{{ inc.explicacion }}</td>
+                </tr>
+                {% endfor %}
+            {% else %}
+                <tr><td colspan="11" style="text-align: center;">Sin incidencias de transmisión registradas.</td></tr>
+            {% endif %}
+        </tbody>
+    </table>
+
+    <h3>🟠 Subtransmisión</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>Tipo de red</th>
+                <th>Línea o Circuito</th>
+                <th>Relevadores</th>
+                <th>Abierto</th>
+                <th>Cerrado</th>
+                <th>Tiempo</th>
+                <th>MW Afect.</th>
+                <th>Clientes Afect.</th>
+                <th>Causas</th>
+                <th>Zonas</th>
+                <th>Explicación (>5hrs)</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% if incidencias_subtransmision %}
+                {% for inc in incidencias_subtransmision %}
+                <tr>
+                    <td>{% if forloop.first %}Subtransmisión{% endif %}</td>
+                    <td style="text-align: left; font-weight: bold;">{{ inc.linea }}</td>
+                    <td>{{ inc.relevadores }}</td>
+                    <td>{{ inc.abierto }}</td>
+                    <td>{{ inc.cerrado }}</td>
+                    <td>{{ inc.tiempo }}</td>
+                    <td>{{ inc.mw_afectados }}</td>
+                    <td>{{ inc.clientes_afectados }}</td>
+                    <td style="text-align: left;">{{ inc.causas }}</td>
+                    <td style="text-align: left;">{{ inc.zonas }}</td>
+                    <td style="text-align: left;">{{ inc.explicacion }}</td>
+                </tr>
+                {% endfor %}
+            {% else %}
+                <tr><td colspan="11" style="text-align: center;">Sin incidencias de subtransmisión registradas.</td></tr>
+            {% endif %}
+        </tbody>
+    </table>
+
+    <h3>🟡 Primario</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>Tipo de red</th>
+                <th>Línea o Circuito</th>
+                <th>Relevadores</th>
+                <th>Abierto</th>
+                <th>Cerrado</th>
+                <th>Tiempo</th>
+                <th>MW Afect.</th>
+                <th>Clientes Afect.</th>
+                <th>Causas</th>
+                <th>Zonas</th>
+                <th>Explicación (>5hrs)</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% if incidencias_primario %}
+                {% for inc in incidencias_primario %}
+                <tr>
+                    <td>{% if forloop.first %}Primario{% endif %}</td>
+                    <td style="text-align: left; font-weight: bold;">{{ inc.linea }}</td>
+                    <td>{{ inc.relevadores }}</td>
+                    <td>{{ inc.abierto }}</td>
+                    <td>{{ inc.cerrado }}</td>
+                    <td>{{ inc.tiempo }}</td>
+                    <td>{{ inc.mw_afectados }}</td>
+                    <td>{{ inc.clientes_afectados }}</td>
+                    <td style="text-align: left;">{{ inc.causas }}</td>
+                    <td style="text-align: left;">{{ inc.zonas }}</td>
+                    <td style="text-align: left;">{{ inc.explicacion }}</td>
+                </tr>
+                {% endfor %}
+            {% else %}
+                <tr><td colspan="11" style="text-align: center;">Sin incidencias primarias registradas.</td></tr>
+            {% endif %}
+        </tbody>
+    </table>
+
+    <!-- ============================================================ -->
+    <!-- SECCIÓN 5: INTERRUPCIONES POR MUNICIPIO -->
+    <!-- ============================================================ -->
+    <h2>🏙️ Interrupciones Realizadas por Municipio</h2>
+    <table>
+        <thead>
+            <tr>
+                <th rowspan="2" style="vertical-align: middle;">Municipio</th>
+                <th colspan="5" style="text-align: center; background-color: #b02a37; color: white;">Involuntarias</th>
+                <th rowspan="2" style="vertical-align: middle;">Tiempo Prom.</th>
+                <th rowspan="2" style="vertical-align: middle;">Totales</th>
+                <th colspan="3" style="text-align: center; background-color: #0a58ca; color: white;">Voluntarias</th>
+            </tr>
+            <tr>
+                <th style="text-align: center; background-color: #b02a37;">Primario</th>
+                <th style="text-align: center; background-color: #b02a37;">Secund.</th>
+                <th style="text-align: center; background-color: #b02a37;">Servicio</th>
+                <th style="text-align: center; background-color: #b02a37;">Cancel.</th>
+                <th style="text-align: center; background-color: #b02a37;">Tiempo Prom.</th>
+                <th style="text-align: center; background-color: #0a58ca;">Primarias</th>
+                <th style="text-align: center; background-color: #0a58ca;">Secund.</th>
+                <th style="text-align: center; background-color: #0a58ca;">Servicio</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% if interrupciones_municipio %}
+                {% for mun in interrupciones_municipio %}
+                <tr>
+                    <td style="text-align: left; font-weight: bold;">{{ mun.municipio }}</td>
+                    <td class="text-right">{{ mun.primario|default:"" }}</td>
+                    <td class="text-right">{{ mun.secundarias|default:"" }}</td>
+                    <td class="text-right">{{ mun.servicio|default:"" }}</td>
+                    <td class="text-right">{{ mun.canceladas|default:"" }}</td>
+                    <td class="text-right">{{ mun.tiempo_promedio }}</td>
+                    <td class="text-right">{{ mun.totales }}</td>
+                    <td class="text-right">{{ mun.vol_primarias|default:"" }}</td>
+                    <td class="text-right">{{ mun.vol_secundarias|default:"" }}</td>
+                    <td class="text-right">{{ mun.vol_servicio|default:"" }}</td>
+                </tr>
+                {% endfor %}
+                <tr class="fila-total">
+                    <td><strong>Total</strong></td>
+                    <td class="text-right">{{ total_interrupciones.primario|default:"0" }}</td>
+                    <td class="text-right">{{ total_interrupciones.secundarias|default:"0" }}</td>
+                    <td class="text-right">{{ total_interrupciones.servicio|default:"0" }}</td>
+                    <td class="text-right">{{ total_interrupciones.canceladas|default:"0" }}</td>
+                    <td class="text-right">{{ total_interrupciones.tiempo_promedio|default:"0.00" }}</td>
+                    <td class="text-right">{{ total_interrupciones.totales|default:"0" }}</td>
+                    <td class="text-right">{{ total_interrupciones.vol_primarias|default:"0" }}</td>
+                    <td class="text-right">{{ total_interrupciones.vol_secundarias|default:"0" }}</td>
+                    <td class="text-right">{{ total_interrupciones.vol_servicio|default:"0" }}</td>
+                </tr>
+            {% else %}
+                <tr><td colspan="10" style="text-align: center;">Sin interrupciones registradas por municipio.</td></tr>
+            {% endif %}
+        </tbody>
+    </table>
+
+    <!-- ============================================================ -->
+    <!-- SECCIÓN 6: INTERRUPCIONES POR RANGO DE HORA -->
+    <!-- ============================================================ -->
+    <h2>🕐 Interrupciones por Rango de Hora</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Municipio</th>
+                <th style="text-align: center;">🌙 Madrugada</th>
+                <th style="text-align: center;">☀️ Mañana</th>
+                <th style="text-align: center;">🌅 Tarde</th>
+                <th style="text-align: center;">🌃 Noche</th>
+                <th style="text-align: center;">Total</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% if interrupciones_hora %}
+                {% for mun in interrupciones_hora %}
+                <tr>
+                    <td style="text-align: left; font-weight: bold;">{{ mun.municipio }}</td>
+                    <td class="text-center">{{ mun.madrugada|default:"0" }}</td>
+                    <td class="text-center">{{ mun.mania|default:"0" }}</td>
+                    <td class="text-center">{{ mun.tarde|default:"0" }}</td>
+                    <td class="text-center">{{ mun.noche|default:"0" }}</td>
+                    <td class="text-center"><strong>{{ mun.total }}</strong></td>
+                </tr>
+                {% endfor %}
+                <tr class="fila-total">
+                    <td><strong>Total</strong></td>
+                    <td class="text-center">{{ total_horas.madrugada|default:"0" }}</td>
+                    <td class="text-center">{{ total_horas.mania|default:"0" }}</td>
+                    <td class="text-center">{{ total_horas.tarde|default:"0" }}</td>
+                    <td class="text-center">{{ total_horas.noche|default:"0" }}</td>
+                    <td class="text-center">{{ total_horas.total|default:"0" }}</td>
+                </tr>
+            {% else %}
+                <tr><td colspan="6" style="text-align: center;">Sin datos de interrupciones por hora.</td></tr>
+            {% endif %}
+        </tbody>
+    </table>
+
+    <!-- ============================================================ -->
+    <!-- SECCIÓN 7: TIU MENSUAL Y ACUMULADO -->
+    <!-- ============================================================ -->
+    <h2>📊 TIU Mensual y Acumulado del Mes</h2>
+
+    <h3>🏛️ Resultado Provincial</h3>
+    <table>
+        <thead>
+            <tr>
+                <th rowspan="2"></th>
+                <th colspan="3">Mes (minutos)</th>
+                <th colspan="4">Acumulado (horas)</th>
+            </tr>
+            <tr>
+                <th>Plan</th>
+                <th>Real</th>
+                <th>%</th>
+                <th>Plan</th>
+                <th>Real</th>
+                <th>Diferencia</th>
+                <th>%</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr style="background-color: #e7f1ff; font-weight: bold;">
+                <td style="text-align: left;">Provincia</td>
+                <td>{{ tiu_provincial.mes_plan|floatformat:2 }}</td>
+                <td>{{ tiu_provincial.mes_real|floatformat:2 }}</td>
+                <td>
+                    {% if tiu_provincial.mes_porc > 100 %}
+                        <span style="color: red;">{{ tiu_provincial.mes_porc|floatformat:2 }}%</span>
+                    {% else %}
+                        <span style="color: green;">{{ tiu_provincial.mes_porc|floatformat:2 }}%</span>
+                    {% endif %}
+                </td>
+                <td>{{ tiu_provincial.acum_plan|floatformat:2 }}</td>
+                <td>{{ tiu_provincial.acum_real|floatformat:2 }}</td>
+                <td>
+                    {% if tiu_provincial.diferencia < 0 %}
+                        <span style="color: red;">{{ tiu_provincial.diferencia|floatformat:2 }}</span>
+                    {% else %}
+                        <span style="color: green;">{{ tiu_provincial.diferencia|floatformat:2 }}</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if tiu_provincial.porcentaje > 100 %}
+                        <span style="color: red;">{{ tiu_provincial.porcentaje|floatformat:2 }}%</span>
+                    {% else %}
+                        <span style="color: green;">{{ tiu_provincial.porcentaje|floatformat:2 }}%</span>
+                    {% endif %}
+                </td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h3>📋 Detalle por Unidad</h3>
+    <table>
+        <thead>
+            <tr>
+                <th rowspan="2">Unidad</th>
+                <th colspan="3">Mes (minutos)</th>
+                <th colspan="4">Acumulado (horas)</th>
+                <th rowspan="2">Hasta</th>
+            </tr>
+            <tr>
+                <th>Plan</th>
+                <th>Real</th>
+                <th>%</th>
+                <th>Plan</th>
+                <th>Real</th>
+                <th>Diferencia</th>
+                <th>%</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% if tiu_unidades %}
+                {% for unidad in tiu_unidades %}
+                <tr>
+                    <td style="text-align: left; font-weight: bold;">{{ unidad.unidad }}</td>
+                    <td>{{ unidad.mes_plan|floatformat:2 }}</td>
+                    <td>{{ unidad.mes_real|floatformat:2 }}</td>
+                    <td>
+                        {% if unidad.mes_porc > 100 %}
+                            <span style="color: red; font-weight: bold;">{{ unidad.mes_porc|floatformat:2 }}%</span>
+                        {% else %}
+                            {{ unidad.mes_porc|floatformat:2 }}%
+                        {% endif %}
+                    </td>
+                    <td>{{ unidad.acum_plan|floatformat:2 }}</td>
+                    <td>{{ unidad.acum_real|floatformat:2 }}</td>
+                    <td>
+                        {% if unidad.diferencia < 0 %}
+                            <span style="color: red; font-weight: bold;">{{ unidad.diferencia|floatformat:2 }}</span>
+                        {% else %}
+                            <span style="color: green;">{{ unidad.diferencia|floatformat:2 }}</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if unidad.porcentaje > 100 %}
+                            <span style="color: red; font-weight: bold;">{{ unidad.porcentaje|floatformat:2 }}%</span>
+                        {% else %}
+                            {{ unidad.porcentaje|floatformat:2 }}%
+                        {% endif %}
+                    </td>
+                    <td>{{ unidad.ultima }}</td>
+                </tr>
+                {% endfor %}
+            {% else %}
+                <tr><td colspan="9" style="text-align: center;">Sin datos de TIU por unidad.</td></tr>
+            {% endif %}
+        </tbody>
+    </table>
+
+    <!-- ============================================================ -->
+    <!-- SECCIÓN 8: TRANSFORMADORES DAÑADOS -->
+    <!-- ============================================================ -->
+    <h2>⚡ Transformadores Dañados</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Código</th>
+                <th>Capacidad</th>
+                <th>Voltaje</th>
+                <th>Fecha</th>
+                <th>Municipio</th>
+                <th>Tipo Cliente</th>
+                <th>Cliente Afectado</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% if transformadores_danados %}
+                {% for trafo in transformadores_danados %}
+                <tr>
+                    <td><strong>{{ trafo.codigo }}</strong></td>
+                    <td>{{ trafo.capacidad }}</td>
+                    <td>{{ trafo.voltaje }}</td>
+                    <td>{{ trafo.fecha }}</td>
+                    <td>{{ trafo.municipio }}</td>
+                    <td>{{ trafo.tipo_cliente }}</td>
+                    <td>{{ trafo.cliente_afectado }}</td>
+                </tr>
+                {% endfor %}
+            {% else %}
+                <tr><td colspan="7" style="text-align: center;">Sin transformadores dañados registrados.</td></tr>
+            {% endif %}
+        </tbody>
+    </table>
+
+    <!-- ============================================================ -->
+    <!-- SECCIÓN 9: DAÑO A LA PROPIEDAD -->
+    <!-- ============================================================ -->
+    <h2>🔧 Daño a la Propiedad</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Informante</th>
+                <th>ID Defecto</th>
+                <th>Queja</th>
+                <th>Fecha</th>
+                <th>Instalación</th>
+                <th>Pueblo</th>
+                <th>Observaciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% if danos_propiedad %}
+                {% for dano in danos_propiedad %}
+                <tr>
+                    <td>{{ dano.informante }}</td>
+                    <td>{{ dano.id_defecto }}</td>
+                    <td>{{ dano.queja }}</td>
+                    <td>{{ dano.fecha }}</td>
+                    <td>{{ dano.instalacion }}</td>
+                    <td>{{ dano.pueblo }}</td>
+                    <td>{{ dano.observaciones }}</td>
+                </tr>
+                {% endfor %}
+            {% else %}
+                <tr><td colspan="7" style="text-align: center;">Sin daños a la propiedad registrados.</td></tr>
+            {% endif %}
+        </tbody>
+    </table>
+
+    <!-- ============================================================ -->
+    <!-- SECCIÓN 10: PARQUES EÓLICOS -->
+    <!-- ============================================================ -->
+    <h2>🌬️ Disponibilidad Parque Eólicos</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Parque Eólico</th>
+                <th>Máquina</th>
+                <th>Fecha</th>
+                <th>Disponibilidad</th>
+                <th>Último Evento</th>
+                <th>Potencia</th>
+                <th>Observaciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% if parques_eolicos %}
+                {% for parque in parques_eolicos %}
+                <tr>
+                    <td><strong>{{ parque.parque }}</strong></td>
+                    <td>{{ parque.maquina }}</td>
+                    <td>{{ parque.fecha }}</td>
+                    <td>
+                        {% if parque.disponibilidad == 'Indisponible' %}
+                            <span style="color: #842029;">⛔ {{ parque.disponibilidad }}</span>
+                        {% else %}
+                            <span style="color: #0f5132;">✅ {{ parque.disponibilidad }}</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ parque.ultimo_evento }}</td>
+                    <td>{{ parque.potencia }}</td>
+                    <td>{{ parque.observaciones }}</td>
+                </tr>
+                {% endfor %}
+                <tr class="fila-total">
+                    <td colspan="2"><strong>Porciento Disponibilidad</strong></td>
+                    <td colspan="5" style="text-align: center;">
+                        <strong style="font-size: 1.2rem; color: #fd7e14;">{{ porciento_disponibilidad|default:"0.00" }}%</strong>
+                    </td>
+                </tr>
+            {% else %}
+                <tr><td colspan="7" style="text-align: center;">Sin datos de parques eólicos.</td></tr>
+            {% endif %}
+        </tbody>
+    </table>
+
+    <!-- ============================================================ -->
+    <!-- SECCIÓN 11: DETALLES DE AFECTACIONES -->
+    <!-- ============================================================ -->
+    <h2>📋 Detalles de Afectaciones</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Instalación</th>
+                <th>Voltaje kV</th>
+                <th>Zonas Afectadas</th>
+                <th>Fecha Inicio</th>
+                <th>Causa</th>
+                <th>Tiempo (HH:MM)</th>
+                <th>Total Clientes</th>
+                <th>Explicación</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% if detalles_afectaciones %}
+                {% for det in detalles_afectaciones %}
+                <tr>
+                    <td><strong>{{ det.instalacion }}</strong></td>
+                    <td>{{ det.voltaje }}</td>
+                    <td>{{ det.zonas_afectadas }}</td>
+                    <td>{{ det.fecha_inicio }}</td>
+                    <td>{{ det.causa }}</td>
+                    <td>{{ det.tiempo_afectacion_hhmm }}</td>
+                    <td>{{ det.total_clientes }}</td>
+                    <td>{{ det.explicacion }}</td>
+                </tr>
+                {% endfor %}
+            {% else %}
+                <tr><td colspan="8" style="text-align: center;">Sin detalles de afectaciones registrados.</td></tr>
+            {% endif %}
+        </tbody>
+    </table>
+
+    <!-- ============================================================ -->
+    <!-- SECCIÓN 12: OBSERVACIONES -->
+    <!-- ============================================================ -->
+    <h2>📝 Observaciones</h2>
+    <div class="observaciones-box">
+        {{ observaciones|default:"_______________________________________________________________" }}
+    </div>
+
+    <!-- ===== FOOTER ===== -->
+    <div class="footer">
+        <strong>Sistema SIGERE</strong> - UNE Holguín | Parte Diario |
+        Generado el {% now "d/m/Y H:i:s" %}
+    </div>
+
+</body>
+</html>

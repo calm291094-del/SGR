@@ -1,0 +1,313 @@
+{% extends "generacion/base_generacion.html" %}
+{% load static humanize %}
+
+{% block title %}Consumo Real de Desconectivos - Generación{% endblock %}
+
+{% block gen_content %}
+
+<!-- HEADER -->
+<div class="gen-alert gen-alert-info">
+    <div class="gen-alert-icon">
+        <i class="fas fa-bolt"></i>
+    </div>
+    <div style="flex: 1;">
+        <div class="gen-alert-title">Consumo Real de Circuitos</div>
+        <div class="gen-alert-text">
+            Datos de consumo, facturación y pérdidas por circuito.
+            <strong>Periodo: {{ stats.mes_mostrado }} {{ stats.anno_mostrado }}</strong>
+        </div>
+    </div>
+</div>
+
+<!-- STATS GENERALES -->
+<div class="gen-stats" style="background: white; border: 1px solid #e2e8f0; margin-bottom: 24px;">
+    <div class="gen-stat">
+        <span class="gen-stat-value" style="color: #10b981;">{{ stats.total_desc }}</span>
+        <span class="gen-stat-label">Circuitos</span>
+    </div>
+    <div class="gen-stat">
+        <span class="gen-stat-value" style="color: #3b82f6;">{{ stats.circuitos_con_consumo }}</span>
+        <span class="gen-stat-label">Con Datos</span>
+    </div>
+    <div class="gen-stat">
+        <span class="gen-stat-value" style="color: #059669;">{{ stats.total_consumo|intcomma }}</span>
+        <span class="gen-stat-label">kWh Total</span>
+    </div>
+    <div class="gen-stat">
+        <span class="gen-stat-value" style="color: #f59e0b;">{{ stats.total_facturacion|intcomma }}</span>
+        <span class="gen-stat-label">kWh Facturado</span>
+    </div>
+    <div class="gen-stat">
+        <span class="gen-stat-value" style="color: {% if stats.porc_perdidas > 15 %}#ef4444{% elif stats.porc_perdidas > 10 %}#f59e0b{% else %}#10b981{% endif %};">
+            {{ stats.porc_perdidas }}%
+        </span>
+        <span class="gen-stat-label">Pérdidas</span>
+    </div>
+</div>
+
+<!-- FILTROS -->
+<div class="gen-card">
+    <div class="gen-card-header">
+        <div class="gen-card-title">
+            <i class="fas fa-filter"></i>
+            Filtros de Búsqueda
+        </div>
+        <a href="{% url 'generacion:consumo_desc' %}" class="gen-btn gen-btn-outline">
+            <i class="fas fa-redo"></i> Limpiar
+        </a>
+    </div>
+
+<form method="get" class="gen-filters" style="background: transparent; border: none; padding: 0; margin: 0;">
+    <div class="gen-filter-group">
+        <label class="gen-filter-label">Municipio</label>
+        <select name="municipio" class="gen-filter-select">
+            <option value="">Todos</option>
+            {% for mun in municipios_disponibles %}
+            <option value="{{ mun }}" {% if request.GET.municipio == mun %}selected{% endif %}>{{ mun }}</option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <div class="gen-filter-group">
+        <label class="gen-filter-label">Tipo</label>
+        <select name="tipo" class="gen-filter-select">
+            <option value="todos">Todos</option>
+            <option value="13kV" {% if request.GET.tipo == '13kV' %}selected{% endif %}>Solo 13kV</option>
+            <option value="33kV" {% if request.GET.tipo == '33kV' %}selected{% endif %}>Solo 33kV</option>
+        </select>
+    </div>
+
+    <!-- 🆕 Filtro de búsqueda libre -->
+    <div class="gen-filter-group" style="min-width: 220px; flex: 1;">
+        <label class="gen-filter-label">Buscar</label>
+        <input type="text" name="busqueda" class="gen-filter-input"
+               value="{{ busqueda }}" placeholder="Código, nombre o municipio…">
+    </div>
+
+    <div class="gen-filter-group">
+        <label class="gen-filter-label">Mes</label>
+        <select name="mes" class="gen-filter-select">
+            <option value="">---</option>
+            {% for num, nombre in meses_opciones %}
+            <option value="{{ num }}" {% if request.GET.mes == num|stringformat:"s" %}selected{% endif %}>{{ nombre }}</option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <div class="gen-filter-group">
+        <label class="gen-filter-label">Año</label>
+        <select name="anno" class="gen-filter-select">
+            <option value="">---</option>
+            {% for a in annos_opciones %}
+            <option value="{{ a }}" {% if request.GET.anno == a|stringformat:"s" %}selected{% endif %}>{{ a }}</option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <div class="gen-filter-group" style="justify-content: flex-end;">
+        <button type="submit" class="gen-btn gen-btn-primary">
+            <i class="fas fa-search"></i>
+            Filtrar
+        </button>
+    </div>
+</form>
+</div>
+
+<!-- RESUMEN POR MUNICIPIO -->
+<div class="gen-card">
+    <div class="gen-card-header">
+        <div class="gen-card-title">
+            <i class="fas fa-map-marked-alt"></i>
+            Resumen por Municipio
+        </div>
+        <span class="gen-pill gen-pill-info">
+            {{ municipios|length }} Municipios
+        </span>
+    </div>
+
+    <div class="gen-table-wrapper">
+        <table class="gen-table">
+            <thead>
+                <tr>
+                    <th>Municipio</th>
+                    <th style="text-align: center;">13kV</th>
+                    <th style="text-align: center;">33kV</th>
+                    <th style="text-align: right;">Clientes</th>
+                    <th style="text-align: right;">Consumo (kWh)</th>
+                    <th style="text-align: right;">Facturado (kWh)</th>
+                    <th style="text-align: right;">Pérdidas (kWh)</th>
+                    <th style="text-align: center;">Con Datos</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for mun in municipios %}
+                <tr>
+                    <td style="font-weight: 600; color: #1e293b;">
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <div style="width: 32px; height: 32px; border-radius: 8px; background: linear-gradient(135deg, #d1fae5, #a7f3d0); display: flex; align-items: center; justify-content: center; font-size: 14px;">
+                                <i class="fas fa-city" style="color: #059669;"></i>
+                            </div>
+                            {{ mun.municipio }}
+                        </div>
+                    </td>
+                    <td style="text-align: center;">
+                        <span class="gen-pill gen-pill-info">{{ mun.desc_13kv|length }}</span>
+                    </td>
+                    <td style="text-align: center;">
+                        <span class="gen-pill gen-pill-purple">{{ mun.desc_33kv|length }}</span>
+                    </td>
+                    <td style="text-align: right; font-family: 'SF Mono', monospace; font-weight: 600;">
+                        {{ mun.total_clientes|intcomma }}
+                    </td>
+                    <td style="text-align: right; font-family: 'SF Mono', monospace; font-weight: 700; color: #059669;">
+                        {% if mun.total_consumo > 0 %}{{ mun.total_consumo|intcomma }}{% else %}--{% endif %}
+                    </td>
+                    <td style="text-align: right; font-family: 'SF Mono', monospace; font-weight: 600; color: #f59e0b;">
+                        {% if mun.total_facturacion > 0 %}{{ mun.total_facturacion|intcomma }}{% else %}--{% endif %}
+                    </td>
+                    <td style="text-align: right; font-family: 'SF Mono', monospace; font-weight: 700; color: {% if mun.total_perdidas > 0 %}#ef4444{% else %}#94a3b8{% endif %};">
+                        {% if mun.total_perdidas > 0 %}{{ mun.total_perdidas|intcomma }}{% else %}--{% endif %}
+                    </td>
+                    <td style="text-align: center;">
+                        <span class="gen-pill gen-pill-success">{{ mun.circuitos_con_consumo }}</span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td style="font-weight: 900; font-size: 14px;">TOTAL PROVINCIA</td>
+                    <td style="text-align: center; font-family: 'SF Mono', monospace;">{{ stats.total_13kv }}</td>
+                    <td style="text-align: center; font-family: 'SF Mono', monospace;">{{ stats.total_33kv }}</td>
+                    <td style="text-align: right; font-family: 'SF Mono', monospace;">{{ stats.total_clientes|intcomma }}</td>
+                    <td style="text-align: right; font-family: 'SF Mono', monospace; font-size: 14px;">{{ stats.total_consumo|intcomma }}</td>
+                    <td style="text-align: right; font-family: 'SF Mono', monospace; font-size: 14px;">{{ stats.total_facturacion|intcomma }}</td>
+                    <td style="text-align: right; font-family: 'SF Mono', monospace; font-size: 14px;">{{ stats.total_perdidas|intcomma }}</td>
+                    <td style="text-align: center; font-family: 'SF Mono', monospace;">{{ stats.circuitos_con_consumo }}</td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+</div>
+
+<!-- LISTADO DETALLADO -->
+<div class="gen-card">
+    <div class="gen-card-header">
+        <div class="gen-card-title">
+            <i class="fas fa-list-ul"></i>
+            Listado Detallado de Circuitos
+        </div>
+        <div style="display: flex; gap: 10px; align-items: center;">
+            <span class="gen-pill gen-pill-info">
+                {{ todos_los_desc|length }} Registros
+            </span>
+            <button class="gen-btn gen-btn-outline" onclick="window.print()">
+                <i class="fas fa-print"></i> Imprimir
+            </button>
+        </div>
+    </div>
+
+    <div class="gen-table-wrapper">
+        <table class="gen-table">
+            <thead>
+                <tr>
+                    <th>Código</th>
+                    <th>Nombre</th>
+                    <th>Municipio</th>
+                    <th style="text-align: center;">Tipo</th>
+                    <th style="text-align: right;">Clientes</th>
+                    <th style="text-align: right;">Consumo</th>
+                    <th style="text-align: right;">Facturado</th>
+                    <th style="text-align: right;">Pérdidas</th>
+                    <th style="text-align: center;">% Pérd.</th>
+                    <th>Fuente</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for desc in todos_los_desc %}
+                <tr>
+                    <td>
+                        <span style="font-family: 'SF Mono', monospace; font-weight: 600; color: #059669; background: #ecfdf5; padding: 4px 10px; border-radius: 6px;">
+                            {{ desc.codigo }}
+                        </span>
+                    </td>
+                    <td style="font-weight: 600; color: #1e293b;">{{ desc.nombre }}</td>
+                    <td>{{ desc.municipio }}</td>
+                    <td style="text-align: center;">
+                        {% if desc.tipo == '13kV' %}
+                        <span class="gen-pill gen-pill-info">13kV</span>
+                        {% else %}
+                        <span class="gen-pill gen-pill-purple">33kV</span>
+                        {% endif %}
+                    </td>
+                    <td style="text-align: right; font-family: 'SF Mono', monospace; font-weight: 600;">
+                        {{ desc.clientes|intcomma }}
+                    </td>
+                    <td style="text-align: right; font-family: 'SF Mono', monospace; font-weight: 700; color: #059669;">
+                        {% if desc.consumo_kwh > 0 %}{{ desc.consumo_kwh|intcomma }}{% else %}--{% endif %}
+                    </td>
+                    <td style="text-align: right; font-family: 'SF Mono', monospace; font-weight: 600; color: #f59e0b;">
+                        {% if desc.facturacion_kwh > 0 %}{{ desc.facturacion_kwh|intcomma }}{% else %}--{% endif %}
+                    </td>
+                    <td style="text-align: right; font-family: 'SF Mono', monospace; font-weight: 700; color: {% if desc.perdidas_kwh > 0 %}#ef4444{% else %}#94a3b8{% endif %};">
+                        {% if desc.perdidas_kwh > 0 %}{{ desc.perdidas_kwh|intcomma }}{% else %}--{% endif %}
+                    </td>
+                    <td style="text-align: center;">
+                        {% if desc.porc_perdidas > 0 %}
+                            {% if desc.porc_perdidas > 15 %}
+                            <span class="gen-pill gen-pill-danger">{{ desc.porc_perdidas }}%</span>
+                            {% elif desc.porc_perdidas > 10 %}
+                            <span class="gen-pill gen-pill-warning">{{ desc.porc_perdidas }}%</span>
+                            {% else %}
+                            <span class="gen-pill gen-pill-success">{{ desc.porc_perdidas }}%</span>
+                            {% endif %}
+                        {% else %}
+                            <span style="color: #94a3b8;">--</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if desc.fuente_consumo != 'Sin datos' %}
+                            {% if 'MES_Balance' in desc.fuente_consumo %}
+                            <span class="gen-pill gen-pill-info">Balance</span>
+                            {% elif 'SIGECO' in desc.fuente_consumo %}
+                            <span class="gen-pill gen-pill-success">SIGECO</span>
+                            {% elif 'Nulec' in desc.fuente_consumo %}
+                            <span class="gen-pill gen-pill-purple">Nulec</span>
+                            {% else %}
+                            <span class="gen-pill gen-pill-gray">{{ desc.fuente_consumo }}</span>
+                            {% endif %}
+                        {% else %}
+                            <span class="gen-pill gen-pill-gray">Sin datos</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="10">
+                        <div class="gen-empty">
+                            <div class="gen-empty-icon">🔍</div>
+                            <div class="gen-empty-title">No se encontraron circuitos</div>
+                            <div class="gen-empty-text">Ajusta los filtros para ver resultados.</div>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- LEYENDA FUENTES -->
+    <div style="margin-top: 20px; padding: 16px; background: #f8fafc; border-radius: 12px; border: 1px solid #e2e8f0;">
+        <div style="font-weight: 700; color: #1e293b; margin-bottom: 12px; font-size: 13px;">
+            <i class="fas fa-info-circle" style="color: #10b981;"></i>
+            Fuentes de datos
+        </div>
+        <div style="display: flex; gap: 20px; flex-wrap: wrap; font-size: 12px; color: #64748b;">
+            <div><strong style="color: #3b82f6;">Balance:</strong> MES_BalancePor_CtoPrimario</div>
+            <div><strong style="color: #10b981;">SIGECO:</strong> Suma de consumos de clientes</div>
+            <div><strong style="color: #8b5cf6;">Nulec:</strong> Mediciones de medidores</div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

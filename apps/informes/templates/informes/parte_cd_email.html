@@ -1,0 +1,91 @@
+{% load humanize %}
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Parte CD - Reporte {{ etiqueta_modo }}</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, sans-serif; font-size: 12px; color: #333; margin: 20px; background: #f5f5f5; }
+        .container { max-width: 1200px; margin: 0 auto; background: white; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+        .header { background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%); padding: 25px; color: white; }
+        .header h1 { margin: 0; font-size: 22px; font-weight: 800; }
+        .header p { margin: 8px 0 0 0; font-size: 13px; opacity: 0.9; }
+        .section { padding: 20px; }
+        .section h2 { color: #1e40af; font-size: 16px; border-left: 4px solid #1e40af; padding-left: 10px; margin-top: 0; }
+        table { width: 100%; border-collapse: collapse; font-size: 11px; margin: 15px 0; }
+        th { background: #e2e8f0; padding: 8px; border: 1px solid #cbd5e1; text-align: left; font-weight: 700; }
+        td { padding: 6px 8px; border: 1px solid #e5e7eb; }
+        .footer { padding: 15px 20px; background: #1f2937; color: #9ca3af; font-size: 10px; text-align: center; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📊 Parte CD - Reporte {{ etiqueta_modo }}</h1>
+            <p>Fecha: {{ target_date|date:"d/m/Y" }} | Generado: {% now "H:i" %}</p>
+        </div>
+        
+        <div class="section">
+            <h2>1. Situación general del sistema</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Circuitos</th><th>Apagables</th><th>Total Clientes</th>
+                        <th>Clientes Apagados</th><th>Circuitos Apagados</th>
+                        <th>10:00-20:00h</th><th>>20:00h</th><th>T. Promedio</th><th>T. Máximo</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td style="text-align: center;">{{ total_sistema_circuitos }}</td>
+                        <td style="text-align: center;">{{ circuitos_apagables }}</td>
+                        <td style="text-align: center;">{{ total_sistema_clientes|intcomma }}</td>
+                        <td style="text-align: center; color: #dc2626; font-weight: 800;">{{ clientes_apagados|intcomma }}</td>
+                        <td style="text-align: center; color: #dc2626; font-weight: 800;">{{ circuitos_apagados }}</td>
+                        <td style="text-align: center;">{{ conteo_10_20 }}</td>
+                        <td style="text-align: center;">{{ conteo_mayor_20 }}</td>
+                        <td style="text-align: center; font-family: monospace;">{{ tiempo_promedio }}</td>
+                        <td style="text-align: center; font-family: monospace;">{{ tiempo_maximo }}</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="section" style="background: #f8fafc;">
+            <h2>2. Resumen de afectaciones</h2>
+            {% if data %}
+            <table>
+                <thead>
+                    <tr style="background: #1e293b; color: white;">
+                        <th>Circuito</th><th>Interruptor</th><th>Municipio</th><th>Bloque</th>
+                        <th>Desde</th><th>Hasta</th><th>H/Min</th><th>T. Corte</th><th>Población</th><th>Zona</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for fila in data %}
+                    <tr style="background: {% cycle '#ffffff' '#f8fafc' %};">
+                        <td style="font-weight: 700; color: #2563eb;">{{ fila.circuito }}{% if fila.marca_herencia %}<span style="color: #6b7280; font-size: 9px;">{{ fila.marca_herencia }}</span>{% endif %}</td>
+                        <td style="font-family: monospace;">{{ fila.interruptor }}</td>
+                        <td>{{ fila.municipio }}</td>
+                        <td style="text-align: center;">{{ fila.bloque }}</td>
+                        <td style="text-align: center; font-family: monospace;">{{ fila.desde }}</td>
+                        <td style="text-align: center; font-family: monospace;">{{ fila.hasta }}</td>
+                        <td style="text-align: center; font-family: monospace;">{{ fila.h_min }}</td>
+                        <td style="text-align: center; font-family: monospace;">{{ fila.tiempo_corte }}</td>
+                        <td style="text-align: right;">{{ fila.poblacion_afectada|intcomma }}</td>
+                        <td style="font-size: 11px;">{{ fila.zona_afectada }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <p style="text-align: center; padding: 30px; color: #888;">No se registraron afectaciones para esta fecha.</p>
+            {% endif %}
+        </div>
+
+        <div class="footer">
+            <p style="margin: 0;">📊 <strong>SIGERE - UNE Holguín</strong> | Generado automáticamente</p>
+        </div>
+    </div>
+</body>
+</html>

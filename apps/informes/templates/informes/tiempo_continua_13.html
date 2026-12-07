@@ -1,0 +1,808 @@
+{% extends "base.html" %}
+{% load static %}
+{% load humanize %}
+
+{% block title %}Tiempo Continuo Ctos 13 | SIGERE{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* ═══════════════════════════════════════════════════════════ */
+    /* PÁGINA                                                      */
+    /* ═══════════════════════════════════════════════════════════ */
+    .tc-page {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 20px;
+    }
+
+    .tc-header {
+        background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+        color: #fff;
+        border-radius: 16px;
+        padding: 25px 30px;
+        margin-bottom: 25px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
+    }
+
+    .tc-header h2 {
+        margin: 0 0 6px 0;
+        font-weight: 800;
+        font-size: 1.7rem;
+    }
+
+    .tc-header p {
+        margin: 0;
+        opacity: .85;
+    }
+
+    .tc-kpis {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 16px;
+        margin-bottom: 25px;
+    }
+
+    @media (max-width: 992px) {
+        .tc-kpis {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media (max-width: 576px) {
+        .tc-kpis {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    .tc-kpi {
+        color: #fff;
+        border-radius: 16px;
+        padding: 20px;
+        text-align: center;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.16);
+    }
+
+    .tc-kpi.blue { background: linear-gradient(135deg, #667eea, #764ba2); }
+    .tc-kpi.green { background: linear-gradient(135deg, #11998e, #38ef7d); }
+    .tc-kpi.orange { background: linear-gradient(135deg, #f5af19, #f12711); }
+    .tc-kpi.cyan { background: linear-gradient(135deg, #4facfe, #00f2fe); }
+
+    .tc-kpi-value {
+        font-size: 2rem;
+        font-weight: 900;
+        line-height: 1.1;
+        word-break: break-word;
+    }
+
+    .tc-kpi-label {
+        margin-top: 6px;
+        font-size: .9rem;
+        opacity: .92;
+    }
+
+    .tc-toolbar {
+        background: #fff;
+        border-radius: 16px;
+        padding: 18px;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+        margin-bottom: 25px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        align-items: flex-end;
+    }
+
+    .tc-toolbar label {
+        display: block;
+        font-weight: 700;
+        margin-bottom: 6px;
+        color: #334155;
+    }
+
+    .tc-toolbar input[type="date"] {
+        min-width: 220px;
+        padding: 10px 12px;
+        border-radius: 10px;
+        border: 2px solid #dbe2ea;
+        font-size: 1rem;
+        background: #fff;
+    }
+
+    .tc-btn {
+        border: 0;
+        border-radius: 10px;
+        padding: 10px 16px;
+        font-weight: 700;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        transition: transform .15s ease, box-shadow .15s ease;
+    }
+
+    .tc-btn:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 8px 18px rgba(0, 0, 0, 0.16);
+    }
+
+    .tc-btn-primary {
+        background: linear-gradient(135deg, #2563eb, #60a5fa);
+        color: #fff;
+    }
+
+    .tc-btn-success {
+        background: linear-gradient(135deg, #16a34a, #4ade80);
+        color: #fff;
+    }
+
+    .tc-btn-mail {
+        background: linear-gradient(135deg, #f5576c, #f093fb);
+        color: #fff;
+    }
+
+    .tc-btn-secondary {
+        background: #64748b;
+        color: #fff;
+    }
+
+    .tc-table-card {
+        background: #fff;
+        border-radius: 16px;
+        padding: 20px;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+        overflow: auto;
+    }
+
+    .tc-table-title {
+        margin: 0 0 4px 0;
+        font-size: 1.15rem;
+        font-weight: 900;
+        color: #0f172a;
+    }
+
+    .tc-table-subtitle {
+        margin: 0 0 16px 0;
+        color: #64748b;
+        font-size: .92rem;
+    }
+
+    .tc-table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 900px;
+    }
+
+    .tc-table thead th {
+        background: #0f172a;
+        color: #fff;
+        padding: 12px 10px;
+        font-size: .86rem;
+        text-transform: uppercase;
+        letter-spacing: .4px;
+        border: 1px solid #1e293b;
+    }
+
+    .tc-table tbody td {
+        padding: 12px 10px;
+        border: 1px solid #e2e8f0;
+        vertical-align: middle;
+        color: #1f2937;
+    }
+
+    .tc-table tbody tr:nth-child(even) {
+        background: #f8fafc;
+    }
+
+    .tc-table tbody tr:hover {
+        background: #eef6ff;
+    }
+
+    .tc-badge {
+        display: inline-block;
+        background: #fff3cd;
+        color: #d97706;
+        border: 1px solid #ffc107;
+        border-radius: 999px;
+        font-size: .72rem;
+        font-weight: 900;
+        padding: 3px 8px;
+        margin-left: 6px;
+        white-space: nowrap;
+    }
+
+    .tc-footer-row td {
+        background: #dbeafe;
+        font-weight: 900;
+        color: #1d4ed8;
+    }
+
+    .tc-empty {
+        text-align: center;
+        padding: 35px 15px;
+        color: #64748b;
+    }
+
+    /* ═══════════════════════════════════════════════════════════ */
+    /* MODAL PROPIO: NO USA BOOTSTRAP MODAL                        */
+    /* ═══════════════════════════════════════════════════════════ */
+    #tcEmailOverlay {
+        position: fixed !important;
+        inset: 0 !important;
+        z-index: 2147483647 !important;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        background: rgba(15, 23, 42, 0.58) !important;
+        pointer-events: auto !important;
+        visibility: visible !important;
+    }
+
+    #tcEmailOverlay.tc-open {
+        display: flex !important;
+    }
+
+    #tcEmailPanel {
+        width: 100%;
+        max-width: 580px;
+        background: #fff;
+        border-radius: 18px;
+        box-shadow: 0 30px 80px rgba(0, 0, 0, 0.35);
+        overflow: hidden;
+        pointer-events: auto !important;
+        visibility: visible !important;
+    }
+
+    .tc-modal-header {
+        background: linear-gradient(135deg, #2563eb, #7c3aed);
+        color: #fff;
+        padding: 18px 22px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+    }
+
+    .tc-modal-header h5 {
+        margin: 0;
+        font-size: 1.05rem;
+        font-weight: 900;
+    }
+
+    .tc-close {
+        border: 0;
+        background: transparent;
+        color: #fff;
+        font-size: 1.8rem;
+        line-height: 1;
+        cursor: pointer;
+        padding: 0;
+        opacity: .85;
+    }
+
+    .tc-close:hover {
+        opacity: 1;
+    }
+
+    .tc-modal-body {
+        padding: 22px;
+        pointer-events: auto !important;
+    }
+
+    .tc-note {
+        margin: 0 0 18px 0;
+        color: #64748b;
+        font-size: .9rem;
+    }
+
+    .tc-field {
+        margin-bottom: 16px;
+    }
+
+    .tc-field label {
+        display: block;
+        font-weight: 800;
+        color: #334155;
+        margin-bottom: 6px;
+    }
+
+    .tc-field input,
+    .tc-field textarea {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 11px 13px;
+        border: 2px solid #dbe2ea;
+        border-radius: 12px;
+        font-size: 1rem;
+        background: #fff;
+        color: #111827;
+        pointer-events: auto !important;
+        user-select: text !important;
+        -webkit-user-select: text !important;
+        caret-color: #000 !important;
+        visibility: visible !important;
+    }
+
+    .tc-field input:focus,
+    .tc-field textarea:focus {
+        outline: none;
+        border-color: #2563eb;
+        box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.14);
+    }
+
+    .tc-help {
+        font-size: .8rem;
+        color: #64748b;
+        margin-top: 5px;
+    }
+
+    .tc-modal-footer {
+        padding: 16px 22px;
+        border-top: 1px solid #e5e7eb;
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="tc-page">
+
+    <!-- ENCABEZADO -->
+    <div class="tc-header">
+        <h2 class="text-white">⏱️ Tiempo Continuo Ctos 13</h2>
+        <p>Reporte de tiempos continuos completos (con herencias e igualdades).</p>
+    </div>
+
+    <!-- KPIs -->
+    <div class="tc-kpis">
+        <div class="tc-kpi blue">
+            <div class="tc-kpi-value">{{ total_registros }}</div>
+            <div class="tc-kpi-label">Eventos Totales</div>
+        </div>
+
+        <div class="tc-kpi green">
+            <div class="tc-kpi-value">{{ promedios.general }}</div>
+            <div class="tc-kpi-label">Promedio General</div>
+        </div>
+
+        <div class="tc-kpi orange">
+            <div class="tc-kpi-value">{{ promedios.3h }}</div>
+            <div class="tc-kpi-label">Promedio ≥ 3h ({{ promedios.count_3h }})</div>
+        </div>
+
+        <div class="tc-kpi cyan">
+            <div class="tc-kpi-value">{{ promedios.6h }}</div>
+            <div class="tc-kpi-label">Promedio ≥ 6h ({{ promedios.count_6h }})</div>
+        </div>
+    </div>
+
+    <!-- FILTROS Y ACCIONES -->
+    <div class="tc-toolbar">
+        <div>
+            <label for="fechaFiltro">📅 Fecha:</label>
+            <input type="date"
+                   id="fechaFiltro"
+                   name="fechaFiltro"
+                   value="{{ fecha_seleccionada|date:'Y-m-d' }}"
+                   max="{% now 'Y-m-d' %}"
+            >
+        </div>
+
+        <button type="button" id="btnFiltrarFecha" class="tc-btn tc-btn-primary">
+            🔍 Filtrar
+        </button>
+
+        {% if user.is_authenticated and user.is_active and user.is_staff %}
+        <a class="tc-btn tc-btn-success"
+           href="{% url 'informes:descargar_tiempo_continua' %}?fecha={{ fecha_seleccionada|date:'Y-m-d' }}">
+            📄 Exportar DOC
+        </a>
+
+        <button type="button" id="btnAbrirEmailTiempo" class="tc-btn tc-btn-mail">
+            📧 Enviar por Correo
+        </button>
+        {% endif %}
+
+    </div>
+
+    <!-- TABLA -->
+    <div class="tc-table-card">
+        <h5 class="tc-table-title">Listado de Desconectivos</h5>
+        <p class="tc-table-subtitle">Ordenado por Tiempo (Descendente)</p>
+
+        <table class="tc-table">
+            <thead>
+                <tr>
+                    <th>DESC</th>
+                    <th>Circuito</th>
+                    <th>Hora Abierto</th>
+                    <th>Hora Cerrado</th>
+                    <th>Tiempo Continuo</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for reg in datos %}
+                <tr>
+                    <td><strong>{{ reg.desconectivo }}</strong></td>
+                    <td>{{ reg.circuito }}</td>
+                    <td>
+                        {{ reg.hora_abierto }}
+                        <small>{{ reg.fecha_abierto }}</small>
+                        {% if reg.es_cruce %}
+                            <span class="tc-badge">Cruce</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {{ reg.hora_cerrado }}
+                        <small>{{ reg.fecha_cerrado }}</small>
+                    </td>
+                    <td>
+                        <strong>{{ reg.tiempo_str }}</strong>
+                        {% if reg.es_cruce %}
+                            <span class="tc-badge">Cruce de día</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="tc-empty">
+                        No hay eventos registrados para esta fecha.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+
+            {% if datos %}
+            <tfoot>
+                <tr class="tc-footer-row">
+                    <td colspan="4" style="text-align: right;">PROMEDIO GENERAL:</td>
+                    <td>{{ promedios.general }}</td>
+                </tr>
+            </tfoot>
+            {% endif %}
+        </table>
+    </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- OVERLAY PROPIO PARA CORREO. NO ES MODAL DE BOOTSTRAP.       -->
+<!-- El JS lo mueve al <body> para evitar bloqueos de base.html. -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<div id="tcEmailOverlay" style="display:none;" aria-hidden="true">
+    <div id="tcEmailPanel" role="dialog" aria-modal="true" aria-labelledby="tcEmailTitle">
+
+        <div class="tc-modal-header">
+            <h5 id="tcEmailTitle">📧 Enviar Tiempo Continua por Correo</h5>
+            <button type="button" id="tcCerrarEmail" class="tc-close" aria-label="Cerrar">
+                &times;
+            </button>
+        </div>
+
+        <div class="tc-modal-body">
+            {% csrf_token %}
+
+            <p class="tc-note">Documento Word adjunto automáticamente.</p>
+
+            <div class="tc-field">
+                <label for="tc_email_user">Tu correo electrónico</label>
+                <input type="email"
+                       id="tc_email_user"
+                       name="tc_email_user"
+                       placeholder="usuario@ene.cu"
+                       autocomplete="off"
+                       data-lpignore="true"
+                       data-1p-ignore="true"
+                       spellcheck="false">
+                <div class="tc-help">Usa tu correo institucional (Zimbra).</div>
+            </div>
+
+            <div class="tc-field">
+                <label for="tc_email_password">Contraseña</label>
+                <input type="password"
+                       id="tc_email_password"
+                       name="tc_email_password"
+                       autocomplete="new-password"
+                       data-lpignore="true"
+                       data-1p-ignore="true">
+                <div class="tc-help">La contraseña no se almacena, solo se usa para enviar el correo.</div>
+            </div>
+
+            <div class="tc-field">
+                <label for="tc_destinatarios">Destinatarios (separados por coma)</label>
+                <textarea id="tc_destinatarios"
+                          name="tc_destinatarios"
+                          rows="2"
+                          placeholder="correo1@ene.cu, correo2@ene.cu"
+                          autocomplete="off"
+                          data-lpignore="true"
+                          data-1p-ignore="true"
+                          spellcheck="false"></textarea>
+                <div class="tc-help">Si se deja vacío, se usará tu correo como destinatario.</div>
+            </div>
+        </div>
+
+        <div class="tc-modal-footer">
+            <button type="button" id="tcCancelarEmail" class="tc-btn tc-btn-secondary">
+                Cancelar
+            </button>
+
+            <button type="button" id="tcEnviarEmail" class="tc-btn tc-btn-primary">
+                📤 Enviar
+            </button>
+        </div>
+
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+    function init() {
+        var overlay = document.getElementById('tcEmailOverlay');
+        var panel = document.getElementById('tcEmailPanel');
+        var btnAbrir = document.getElementById('btnAbrirEmailTiempo');
+        var btnCerrar = document.getElementById('tcCerrarEmail');
+        var btnCancelar = document.getElementById('tcCancelarEmail');
+        var btnEnviar = document.getElementById('tcEnviarEmail');
+        var btnFiltrar = document.getElementById('btnFiltrarFecha');
+        var fechaFiltro = document.getElementById('fechaFiltro');
+
+        var urlTiempo = "{% url 'informes:tiempo_continua_13' %}";
+        var urlEnviar = "{% url 'informes:enviar_tiempo_continua_email' %}";
+
+        // Movemos el overlay directamente al body para escapar de cualquier
+        // container de base.html que tenga overflow, transform, inert, z-index, etc.
+        if (overlay && overlay.parentNode !== document.body) {
+            document.body.appendChild(overlay);
+        }
+
+        function getCampos() {
+            return [
+                document.getElementById('tc_email_user'),
+                document.getElementById('tc_email_password'),
+                document.getElementById('tc_destinatarios')
+            ].filter(function (campo) {
+                return campo !== null;
+            });
+        }
+
+        function getCookie(name) {
+            var value = null;
+            if (document.cookie && document.cookie !== '') {
+                var cookies = document.cookie.split(';');
+                for (var i = 0; i < cookies.length; i++) {
+                    var cookie = cookies[i].trim();
+                    if (cookie.indexOf(name + '=') === 0) {
+                        value = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return value;
+        }
+
+        function desbloquearCampos() {
+            getCampos().forEach(function (campo) {
+                campo.disabled = false;
+                campo.readOnly = false;
+                campo.removeAttribute('disabled');
+                campo.removeAttribute('readonly');
+                campo.removeAttribute('inert');
+                campo.tabIndex = 0;
+
+                campo.style.setProperty('pointer-events', 'auto', 'important');
+                campo.style.setProperty('user-select', 'text', 'important');
+                campo.style.setProperty('-webkit-user-select', 'text', 'important');
+                campo.style.setProperty('visibility', 'visible', 'important');
+                campo.style.setProperty('caret-color', '#000000', 'important');
+                campo.style.setProperty('opacity', '1', 'important');
+
+                var fieldset = campo.closest ? campo.closest('fieldset') : null;
+                if (fieldset) {
+                    fieldset.disabled = false;
+                }
+            });
+
+            if (overlay) {
+                overlay.removeAttribute('hidden');
+                overlay.removeAttribute('inert');
+            }
+
+            if (panel) {
+                panel.removeAttribute('inert');
+            }
+        }
+
+        function abrirModal() {
+            if (!overlay) return;
+
+            desbloquearCampos();
+
+            overlay.classList.add('tc-open');
+            overlay.setAttribute('aria-hidden', 'false');
+            overlay.style.setProperty('display', 'flex', 'important');
+            overlay.style.setProperty('pointer-events', 'auto', 'important');
+            overlay.style.setProperty('visibility', 'visible', 'important');
+
+            document.body.style.overflow = 'hidden';
+
+            setTimeout(function () {
+                var first = document.getElementById('tc_email_user');
+                if (first) {
+                    try {
+                        first.focus({ preventScroll: false });
+                    } catch (e) {
+                        first.focus();
+                    }
+                }
+            }, 80);
+        }
+
+        function cerrarModal() {
+            if (!overlay) return;
+
+            overlay.classList.remove('tc-open');
+            overlay.setAttribute('aria-hidden', 'true');
+            overlay.style.setProperty('display', 'none', 'important');
+
+            document.body.style.overflow = '';
+        }
+
+        if (btnAbrir) {
+            btnAbrir.addEventListener('click', function (event) {
+                event.preventDefault();
+                event.stopPropagation();
+                abrirModal();
+            });
+        }
+
+        if (btnCerrar) {
+            btnCerrar.addEventListener('click', function (event) {
+                event.preventDefault();
+                event.stopPropagation();
+                cerrarModal();
+            });
+        }
+
+        if (btnCancelar) {
+            btnCancelar.addEventListener('click', function (event) {
+                event.preventDefault();
+                event.stopPropagation();
+                cerrarModal();
+            });
+        }
+
+        if (overlay) {
+            overlay.addEventListener('mousedown', function (event) {
+                if (event.target === overlay) {
+                    cerrarModal();
+                }
+            });
+        }
+
+        document.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape' && overlay && overlay.classList.contains('tc-open')) {
+                cerrarModal();
+            }
+        });
+
+        // Evitar que atajos globales o scripts de base roben eventos de teclado.
+        getCampos().forEach(function (campo) {
+            ['keydown', 'keypress', 'keyup', 'beforeinput', 'input', 'click', 'mousedown', 'mouseup', 'focus'].forEach(function (eventName) {
+                campo.addEventListener(eventName, function (event) {
+                    event.stopPropagation();
+                }, { capture: true });
+            });
+        });
+
+        if (btnFiltrar) {
+            btnFiltrar.addEventListener('click', function () {
+                var fecha = fechaFiltro ? fechaFiltro.value : '';
+                if (!fecha) {
+                    alert('⚠️ Selecciona una fecha.');
+                    return;
+                }
+                window.location.href = urlTiempo + '?fecha=' + encodeURIComponent(fecha);
+            });
+        }
+
+        if (btnEnviar) {
+            var textoOriginalEnviar = btnEnviar.innerHTML;
+
+            btnEnviar.addEventListener('click', function () {
+                desbloquearCampos();
+
+                var email_user = document.getElementById('tc_email_user').value.trim();
+                var email_password = document.getElementById('tc_email_password').value;
+                var destinatarios = document.getElementById('tc_destinatarios').value.trim();
+                var fecha = fechaFiltro ? fechaFiltro.value : '';
+
+                if (!email_user || !email_password) {
+                    alert('⚠️ Usuario y contraseña son obligatorios.');
+                    return;
+                }
+
+                var csrfInput = overlay
+                    ? overlay.querySelector('[name=csrfmiddlewaretoken]')
+                    : document.querySelector('[name=csrfmiddlewaretoken]');
+
+                if (!csrfInput) {
+                    csrfInput = document.querySelector('[name=csrfmiddlewaretoken]');
+                }
+
+                var csrfToken = csrfInput ? csrfInput.value : getCookie('csrftoken');
+
+                btnEnviar.disabled = true;
+                btnEnviar.innerHTML = '<span>⏳ Enviando…</span>';
+
+                fetch(urlEnviar, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': csrfToken
+                    },
+                    body: JSON.stringify({
+                        email_user: email_user,
+                        email_password: email_password,
+                        destinatarios: destinatarios,
+                        fecha: fecha
+                    })
+                })
+                .then(function (response) {
+                    return response.text().then(function (raw) {
+                        var parsed = null;
+
+                        try {
+                            parsed = JSON.parse(raw);
+                        } catch (e) {
+                            throw new Error(raw || ('HTTP ' + response.status));
+                        }
+
+                        if (!response.ok) {
+                            throw new Error(parsed.error || ('HTTP ' + response.status));
+                        }
+
+                        return parsed;
+                    });
+                })
+                .then(function (data) {
+                    if (data.success) {
+                        alert('✅ ' + data.message);
+                        cerrarModal();
+
+                        document.getElementById('tc_email_user').value = '';
+                        document.getElementById('tc_email_password').value = '';
+                        document.getElementById('tc_destinatarios').value = '';
+                    } else {
+                        alert('❌ ' + (data.error || 'Error desconocido.'));
+                    }
+                })
+                .catch(function (error) {
+                    console.error('Error enviando Tiempo Continua:', error);
+                    alert('❌ ' + error.message);
+                })
+                .finally(function () {
+                    btnEnviar.disabled = false;
+                    btnEnviar.innerHTML = textoOriginalEnviar;
+                });
+            });
+        }
+
+        // Al cargar, asegurar que ningún campo quede bloqueado.
+        desbloquearCampos();
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+    } else {
+        init();
+    }
+})();
+</script>
+{% endblock %}

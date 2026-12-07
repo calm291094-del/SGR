@@ -1,0 +1,556 @@
+{% extends "funcionamientolinea/base_funcionamiento_linea.html" %}
+{% load static %}
+
+{% block title %}Interrupciones por Circuitos - FL{% endblock %}
+
+{% block fl_content %}
+
+<!-- HEADER -->
+<div class="fl-alert fl-alert-info">
+    <div class="fl-alert-icon">
+        <i class="fas fa-project-diagram"></i>
+    </div>
+    <div style="flex: 1;">
+        <div class="fl-alert-title">Interrupciones del Mes {{ mes }} por Circuitos</div>
+        <div class="fl-alert-text">
+            Detalle mensual y acumulado por circuitos de transmisión (220KV, 110KV, 33KV), incluyendo disparos, voluntades, interrupciones y averías.
+        </div>
+    </div>
+    <button class="fl-btn fl-btn-outline" onclick="window.print()">
+        <i class="fas fa-print"></i> Imprimir
+    </button>
+</div>
+
+<!-- FILTROS -->
+<div class="fl-card">
+    <div class="fl-card-header">
+        <div class="fl-card-title">
+            <i class="fas fa-filter"></i>
+            Selección de Período
+        </div>
+    </div>
+    
+    <form method="get" class="fl-filters" style="background: transparent; border: none; padding: 0; margin: 0;">
+        <div class="fl-filter-group">
+            <label class="fl-filter-label">Seleccionar Mes</label>
+            <select name="mes" class="fl-filter-select">
+                {% for m in meses %}
+                <option value="{{ m }}" {% if mes == m %}selected{% endif %}>
+                    {{ m|stringformat:"02d" }} - 
+                    {% if m == 1 %}Enero{% elif m == 2 %}Febrero{% elif m == 3 %}Marzo{% elif m == 4 %}Abril{% elif m == 5 %}Mayo{% elif m == 6 %}Junio{% elif m == 7 %}Julio{% elif m == 8 %}Agosto{% elif m == 9 %}Septiembre{% elif m == 10 %}Octubre{% elif m == 11 %}Noviembre{% elif m == 12 %}Diciembre{% endif %}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="fl-filter-group" style="justify-content: flex-end;">
+            <button type="submit" class="fl-btn fl-btn-primary">
+                <i class="fas fa-search"></i>
+                Seleccionar
+            </button>
+        </div>
+    </form>
+</div>
+
+<!-- ============================================
+     TABLA 220 KV
+     ============================================ -->
+<div class="fl-card">
+    <div class="fl-card-header">
+        <div class="fl-card-title">
+            <i class="fas fa-bolt" style="color: #dc2626;"></i>
+            Líneas 220 KV
+        </div>
+        {% if fl220 %}
+        <span class="fl-pill fl-pill-danger">
+            <span class="fl-pill-dot"></span>
+            {{ fl220|length }} circuito{{ fl220|length|pluralize }}
+        </span>
+        {% endif %}
+    </div>
+
+    {% if fl220 %}
+    <!-- TOTALES PROVINCIALES -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-bottom: 20px; padding: 16px; background: linear-gradient(135deg, #fef2f2, #fee2e2); border-radius: 12px; border: 1px solid #fecaca;">
+        <div style="text-align: center;">
+            <div style="font-size: 10px; color: #991b1b; text-transform: uppercase; font-weight: 700; margin-bottom: 4px;">Disparos Mes</div>
+            <div style="font-size: 24px; font-weight: 900; color: #dc2626; font-family: 'SF Mono', monospace;">{{ fl220.0.DisProv|default:"0" }}</div>
+        </div>
+        <div style="text-align: center;">
+            <div style="font-size: 10px; color: #991b1b; text-transform: uppercase; font-weight: 700; margin-bottom: 4px;">Disparos Acum</div>
+            <div style="font-size: 24px; font-weight: 900; color: #dc2626; font-family: 'SF Mono', monospace;">{{ fl220.0.DisAProv|default:"0" }}</div>
+        </div>
+        <div style="text-align: center;">
+            <div style="font-size: 10px; color: #991b1b; text-transform: uppercase; font-weight: 700; margin-bottom: 4px;">Voluntad Mes</div>
+            <div style="font-size: 24px; font-weight: 900; color: #dc2626; font-family: 'SF Mono', monospace;">{{ fl220.0.VolProv|default:"0" }}</div>
+        </div>
+        <div style="text-align: center;">
+            <div style="font-size: 10px; color: #991b1b; text-transform: uppercase; font-weight: 700; margin-bottom: 4px;">Voluntad Acum</div>
+            <div style="font-size: 24px; font-weight: 900; color: #dc2626; font-family: 'SF Mono', monospace;">{{ fl220.0.VolAProv|default:"0" }}</div>
+        </div>
+        <div style="text-align: center;">
+            <div style="font-size: 10px; color: #991b1b; text-transform: uppercase; font-weight: 700; margin-bottom: 4px;">Afectaciones Mes</div>
+            <div style="font-size: 24px; font-weight: 900; color: #dc2626; font-family: 'SF Mono', monospace;">{{ fl220.0.AfeProv|default:"0" }}</div>
+        </div>
+        <div style="text-align: center;">
+            <div style="font-size: 10px; color: #991b1b; text-transform: uppercase; font-weight: 700; margin-bottom: 4px;">Afectaciones Acum</div>
+            <div style="font-size: 24px; font-weight: 900; color: #dc2626; font-family: 'SF Mono', monospace;">{{ fl220.0.AfeAProv|default:"0" }}</div>
+        </div>
+        <div style="text-align: center;">
+            <div style="font-size: 10px; color: #991b1b; text-transform: uppercase; font-weight: 700; margin-bottom: 4px;">Averías Mes</div>
+            <div style="font-size: 24px; font-weight: 900; color: #dc2626; font-family: 'SF Mono', monospace;">{{ fl220.0.AveProv|default:"0" }}</div>
+        </div>
+        <div style="text-align: center;">
+            <div style="font-size: 10px; color: #991b1b; text-transform: uppercase; font-weight: 700; margin-bottom: 4px;">Averías Acum</div>
+            <div style="font-size: 24px; font-weight: 900; color: #dc2626; font-family: 'SF Mono', monospace;">{{ fl220.0.AveAProv|default:"0" }}</div>
+        </div>
+        <div style="text-align: center;">
+            <div style="font-size: 10px; color: #991b1b; text-transform: uppercase; font-weight: 700; margin-bottom: 4px;">Total Mes</div>
+            <div style="font-size: 24px; font-weight: 900; color: #dc2626; font-family: 'SF Mono', monospace;">{{ fl220.0.MesProv|default:"0" }}</div>
+        </div>
+        <div style="text-align: center;">
+            <div style="font-size: 10px; color: #991b1b; text-transform: uppercase; font-weight: 700; margin-bottom: 4px;">Total Acum</div>
+            <div style="font-size: 24px; font-weight: 900; color: #dc2626; font-family: 'SF Mono', monospace;">{{ fl220.0.AcuProv|default:"0" }}</div>
+        </div>
+    </div>
+
+    <!-- TABLA -->
+    <div class="fl-table-wrapper">
+        <table class="fl-table">
+            <thead>
+                <tr>
+                    <th rowspan="2" style="vertical-align: middle; border-right: 2px solid #fecaca; background: linear-gradient(135deg, #fef2f2, #fee2e2); color: #991b1b;">Circuitos</th>
+                    <th colspan="2" style="text-align: center; border-right: 1px solid #fecaca; background: linear-gradient(135deg, #fef2f2, #fee2e2); color: #991b1b;">
+                        <i class="fas fa-bolt"></i> Disparos
+                    </th>
+                    <th colspan="2" style="text-align: center; border-right: 1px solid #fecaca; background: linear-gradient(135deg, #fef2f2, #fee2e2); color: #991b1b;">
+                        <i class="fas fa-hand-paper"></i> Voluntad
+                    </th>
+                    <th colspan="2" style="text-align: center; border-right: 1px solid #fecaca; background: linear-gradient(135deg, #fef2f2, #fee2e2); color: #991b1b;">
+                        <i class="fas fa-users"></i> Afectaciones
+                    </th>
+                    <th colspan="2" style="text-align: center; border-right: 1px solid #fecaca; background: linear-gradient(135deg, #fef2f2, #fee2e2); color: #991b1b;">
+                        <i class="fas fa-wrench"></i> Averías
+                    </th>
+                    <th colspan="2" style="text-align: center; background: linear-gradient(135deg, #fef2f2, #fee2e2); color: #991b1b;">
+                        <i class="fas fa-chart-bar"></i> Total
+                    </th>
+                </tr>
+                <tr>
+                    <th style="text-align: center; background: #fee2e2; color: #991b1b;">Mes</th>
+                    <th style="text-align: center; border-right: 1px solid #fecaca; background: #fee2e2; color: #991b1b;">Acum</th>
+                    <th style="text-align: center; background: #fee2e2; color: #991b1b;">Mes</th>
+                    <th style="text-align: center; border-right: 1px solid #fecaca; background: #fee2e2; color: #991b1b;">Acum</th>
+                    <th style="text-align: center; background: #fee2e2; color: #991b1b;">Mes</th>
+                    <th style="text-align: center; border-right: 1px solid #fecaca; background: #fee2e2; color: #991b1b;">Acum</th>
+                    <th style="text-align: center; background: #fee2e2; color: #991b1b;">Mes</th>
+                    <th style="text-align: center; border-right: 1px solid #fecaca; background: #fee2e2; color: #991b1b;">Acum</th>
+                    <th style="text-align: center; background: #fee2e2; color: #991b1b;">Mes</th>
+                    <th style="text-align: center; background: #fee2e2; color: #991b1b;">Acum</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in fl220 %}
+                {% if row.Cto %}
+                <tr>
+                    <td style="font-weight: 700; color: #1e293b; border-right: 2px solid #fecaca;">
+                        <span style="font-family: 'SF Mono', monospace; background: #fef2f2; color: #dc2626; padding: 4px 10px; border-radius: 6px; font-size: 12px;">
+                            {{ row.Cto }}
+                        </span>
+                    </td>
+                    <td style="text-align: center;">
+                        {% if row.Disp > 0 %}
+                        <span class="fl-pill fl-pill-danger">{{ row.Disp }}</span>
+                        {% else %}
+                        <span style="color: #94a3b8;">0</span>
+                        {% endif %}
+                    </td>
+                    <td style="text-align: center; border-right: 1px solid #fecaca;">
+                        <span style="font-weight: 700; color: #dc2626; font-family: 'SF Mono', monospace;">{{ row.DispAcum }}</span>
+                    </td>
+                    <td style="text-align: center;">
+                        {% if row.Volt > 0 %}
+                        <span class="fl-pill fl-pill-warning">{{ row.Volt }}</span>
+                        {% else %}
+                        <span style="color: #94a3b8;">0</span>
+                        {% endif %}
+                    </td>
+                    <td style="text-align: center; border-right: 1px solid #fecaca;">
+                        <span style="font-weight: 700; color: #dc2626; font-family: 'SF Mono', monospace;">{{ row.VoltAcum }}</span>
+                    </td>
+                    <td style="text-align: center;">
+                        {% if row.Afect > 0 %}
+                        <span class="fl-pill fl-pill-info">{{ row.Afect }}</span>
+                        {% else %}
+                        <span style="color: #94a3b8;">0</span>
+                        {% endif %}
+                    </td>
+                    <td style="text-align: center; border-right: 1px solid #fecaca;">
+                        <span style="font-weight: 700; color: #dc2626; font-family: 'SF Mono', monospace;">{{ row.AfectAcum }}</span>
+                    </td>
+                    <td style="text-align: center;">
+                        {% if row.Averia > 0 %}
+                        <span class="fl-pill fl-pill-purple">{{ row.Averia }}</span>
+                        {% else %}
+                        <span style="color: #94a3b8;">0</span>
+                        {% endif %}
+                    </td>
+                    <td style="text-align: center; border-right: 1px solid #fecaca;">
+                        <span style="font-weight: 700; color: #dc2626; font-family: 'SF Mono', monospace;">{{ row.AveriaAcum }}</span>
+                    </td>
+                    <td style="text-align: center;">
+                        <span style="font-weight: 900; color: #dc2626; font-size: 15px; font-family: 'SF Mono', monospace;">{{ row.Total }}</span>
+                    </td>
+                    <td style="text-align: center;">
+                        <span style="font-weight: 900; color: #dc2626; font-size: 15px; font-family: 'SF Mono', monospace;">{{ row.TotalAcum }}</span>
+                    </td>
+                </tr>
+                {% endif %}
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="fl-empty">
+        <div class="fl-empty-icon">⚡</div>
+        <div class="fl-empty-title">Sin circuitos 220 KV</div>
+        <div class="fl-empty-text">No hay datos para este nivel de voltaje.</div>
+    </div>
+    {% endif %}
+</div>
+
+<!-- ============================================
+     TABLA 110 KV
+     ============================================ -->
+<div class="fl-card">
+    <div class="fl-card-header">
+        <div class="fl-card-title">
+            <i class="fas fa-bolt" style="color: #ea580c;"></i>
+            Líneas 110 KV
+        </div>
+        {% if fl110 %}
+        <span class="fl-pill fl-pill-warning">
+            <span class="fl-pill-dot"></span>
+            {{ fl110|length }} circuito{{ fl110|length|pluralize }}
+        </span>
+        {% endif %}
+    </div>
+
+    {% if fl110 %}
+    <!-- TOTALES PROVINCIALES -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-bottom: 20px; padding: 16px; background: linear-gradient(135deg, #fff7ed, #ffedd5); border-radius: 12px; border: 1px solid #fed7aa;">
+        <div style="text-align: center;">
+            <div style="font-size: 10px; color: #9a3412; text-transform: uppercase; font-weight: 700; margin-bottom: 4px;">Disparos Mes</div>
+            <div style="font-size: 24px; font-weight: 900; color: #ea580c; font-family: 'SF Mono', monospace;">{{ fl110.0.DisProv|default:"0" }}</div>
+        </div>
+        <div style="text-align: center;">
+            <div style="font-size: 10px; color: #9a3412; text-transform: uppercase; font-weight: 700; margin-bottom: 4px;">Disparos Acum</div>
+            <div style="font-size: 24px; font-weight: 900; color: #ea580c; font-family: 'SF Mono', monospace;">{{ fl110.0.DisAProv|default:"0" }}</div>
+        </div>
+        <div style="text-align: center;">
+            <div style="font-size: 10px; color: #9a3412; text-transform: uppercase; font-weight: 700; margin-bottom: 4px;">Voluntad Mes</div>
+            <div style="font-size: 24px; font-weight: 900; color: #ea580c; font-family: 'SF Mono', monospace;">{{ fl110.0.VolProv|default:"0" }}</div>
+        </div>
+        <div style="text-align: center;">
+            <div style="font-size: 10px; color: #9a3412; text-transform: uppercase; font-weight: 700; margin-bottom: 4px;">Voluntad Acum</div>
+            <div style="font-size: 24px; font-weight: 900; color: #ea580c; font-family: 'SF Mono', monospace;">{{ fl110.0.VolAProv|default:"0" }}</div>
+        </div>
+        <div style="text-align: center;">
+            <div style="font-size: 10px; color: #9a3412; text-transform: uppercase; font-weight: 700; margin-bottom: 4px;">Afectaciones Mes</div>
+            <div style="font-size: 24px; font-weight: 900; color: #ea580c; font-family: 'SF Mono', monospace;">{{ fl110.0.AfeProv|default:"0" }}</div>
+        </div>
+        <div style="text-align: center;">
+            <div style="font-size: 10px; color: #9a3412; text-transform: uppercase; font-weight: 700; margin-bottom: 4px;">Afectaciones Acum</div>
+            <div style="font-size: 24px; font-weight: 900; color: #ea580c; font-family: 'SF Mono', monospace;">{{ fl110.0.AfeAProv|default:"0" }}</div>
+        </div>
+        <div style="text-align: center;">
+            <div style="font-size: 10px; color: #9a3412; text-transform: uppercase; font-weight: 700; margin-bottom: 4px;">Averías Mes</div>
+            <div style="font-size: 24px; font-weight: 900; color: #ea580c; font-family: 'SF Mono', monospace;">{{ fl110.0.AveProv|default:"0" }}</div>
+        </div>
+        <div style="text-align: center;">
+            <div style="font-size: 10px; color: #9a3412; text-transform: uppercase; font-weight: 700; margin-bottom: 4px;">Averías Acum</div>
+            <div style="font-size: 24px; font-weight: 900; color: #ea580c; font-family: 'SF Mono', monospace;">{{ fl110.0.AveAProv|default:"0" }}</div>
+        </div>
+        <div style="text-align: center;">
+            <div style="font-size: 10px; color: #9a3412; text-transform: uppercase; font-weight: 700; margin-bottom: 4px;">Total Mes</div>
+            <div style="font-size: 24px; font-weight: 900; color: #ea580c; font-family: 'SF Mono', monospace;">{{ fl110.0.MesProv|default:"0" }}</div>
+        </div>
+        <div style="text-align: center;">
+            <div style="font-size: 10px; color: #9a3412; text-transform: uppercase; font-weight: 700; margin-bottom: 4px;">Total Acum</div>
+            <div style="font-size: 24px; font-weight: 900; color: #ea580c; font-family: 'SF Mono', monospace;">{{ fl110.0.AcuProv|default:"0" }}</div>
+        </div>
+    </div>
+
+    <!-- TABLA -->
+    <div class="fl-table-wrapper">
+        <table class="fl-table">
+            <thead>
+                <tr>
+                    <th rowspan="2" style="vertical-align: middle; border-right: 2px solid #fed7aa; background: linear-gradient(135deg, #fff7ed, #ffedd5); color: #9a3412;">Circuitos</th>
+                    <th colspan="2" style="text-align: center; border-right: 1px solid #fed7aa; background: linear-gradient(135deg, #fff7ed, #ffedd5); color: #9a3412;">
+                        <i class="fas fa-bolt"></i> Disparos
+                    </th>
+                    <th colspan="2" style="text-align: center; border-right: 1px solid #fed7aa; background: linear-gradient(135deg, #fff7ed, #ffedd5); color: #9a3412;">
+                        <i class="fas fa-hand-paper"></i> Voluntad
+                    </th>
+                    <th colspan="2" style="text-align: center; border-right: 1px solid #fed7aa; background: linear-gradient(135deg, #fff7ed, #ffedd5); color: #9a3412;">
+                        <i class="fas fa-users"></i> Afectaciones
+                    </th>
+                    <th colspan="2" style="text-align: center; border-right: 1px solid #fed7aa; background: linear-gradient(135deg, #fff7ed, #ffedd5); color: #9a3412;">
+                        <i class="fas fa-wrench"></i> Averías
+                    </th>
+                    <th colspan="2" style="text-align: center; background: linear-gradient(135deg, #fff7ed, #ffedd5); color: #9a3412;">
+                        <i class="fas fa-chart-bar"></i> Total
+                    </th>
+                </tr>
+                <tr>
+                    <th style="text-align: center; background: #ffedd5; color: #9a3412;">Mes</th>
+                    <th style="text-align: center; border-right: 1px solid #fed7aa; background: #ffedd5; color: #9a3412;">Acum</th>
+                    <th style="text-align: center; background: #ffedd5; color: #9a3412;">Mes</th>
+                    <th style="text-align: center; border-right: 1px solid #fed7aa; background: #ffedd5; color: #9a3412;">Acum</th>
+                    <th style="text-align: center; background: #ffedd5; color: #9a3412;">Mes</th>
+                    <th style="text-align: center; border-right: 1px solid #fed7aa; background: #ffedd5; color: #9a3412;">Acum</th>
+                    <th style="text-align: center; background: #ffedd5; color: #9a3412;">Mes</th>
+                    <th style="text-align: center; border-right: 1px solid #fed7aa; background: #ffedd5; color: #9a3412;">Acum</th>
+                    <th style="text-align: center; background: #ffedd5; color: #9a3412;">Mes</th>
+                    <th style="text-align: center; background: #ffedd5; color: #9a3412;">Acum</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in fl110 %}
+                {% if row.Cto %}
+                <tr>
+                    <td style="font-weight: 700; color: #1e293b; border-right: 2px solid #fed7aa;">
+                        <span style="font-family: 'SF Mono', monospace; background: #fff7ed; color: #ea580c; padding: 4px 10px; border-radius: 6px; font-size: 12px;">
+                            {{ row.Cto }}
+                        </span>
+                    </td>
+                    <td style="text-align: center;">
+                        {% if row.Disp > 0 %}
+                        <span class="fl-pill fl-pill-danger">{{ row.Disp }}</span>
+                        {% else %}
+                        <span style="color: #94a3b8;">0</span>
+                        {% endif %}
+                    </td>
+                    <td style="text-align: center; border-right: 1px solid #fed7aa;">
+                        <span style="font-weight: 700; color: #ea580c; font-family: 'SF Mono', monospace;">{{ row.DispAcum }}</span>
+                    </td>
+                    <td style="text-align: center;">
+                        {% if row.Volt > 0 %}
+                        <span class="fl-pill fl-pill-warning">{{ row.Volt }}</span>
+                        {% else %}
+                        <span style="color: #94a3b8;">0</span>
+                        {% endif %}
+                    </td>
+                    <td style="text-align: center; border-right: 1px solid #fed7aa;">
+                        <span style="font-weight: 700; color: #ea580c; font-family: 'SF Mono', monospace;">{{ row.VoltAcum }}</span>
+                    </td>
+                    <td style="text-align: center;">
+                        {% if row.Afect > 0 %}
+                        <span class="fl-pill fl-pill-info">{{ row.Afect }}</span>
+                        {% else %}
+                        <span style="color: #94a3b8;">0</span>
+                        {% endif %}
+                    </td>
+                    <td style="text-align: center; border-right: 1px solid #fed7aa;">
+                        <span style="font-weight: 700; color: #ea580c; font-family: 'SF Mono', monospace;">{{ row.AfectAcum }}</span>
+                    </td>
+                    <td style="text-align: center;">
+                        {% if row.Averia > 0 %}
+                        <span class="fl-pill fl-pill-purple">{{ row.Averia }}</span>
+                        {% else %}
+                        <span style="color: #94a3b8;">0</span>
+                        {% endif %}
+                    </td>
+                    <td style="text-align: center; border-right: 1px solid #fed7aa;">
+                        <span style="font-weight: 700; color: #ea580c; font-family: 'SF Mono', monospace;">{{ row.AveriaAcum }}</span>
+                    </td>
+                    <td style="text-align: center;">
+                        <span style="font-weight: 900; color: #ea580c; font-size: 15px; font-family: 'SF Mono', monospace;">{{ row.Total }}</span>
+                    </td>
+                    <td style="text-align: center;">
+                        <span style="font-weight: 900; color: #ea580c; font-size: 15px; font-family: 'SF Mono', monospace;">{{ row.TotalAcum }}</span>
+                    </td>
+                </tr>
+                {% endif %}
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="fl-empty">
+        <div class="fl-empty-icon">⚡</div>
+        <div class="fl-empty-title">Sin circuitos 110 KV</div>
+        <div class="fl-empty-text">No hay datos para este nivel de voltaje.</div>
+    </div>
+    {% endif %}
+</div>
+
+<!-- ============================================
+     TABLA 33 KV
+     ============================================ -->
+<div class="fl-card">
+    <div class="fl-card-header">
+        <div class="fl-card-title">
+            <i class="fas fa-bolt" style="color: #059669;"></i>
+            Líneas 33 KV
+        </div>
+        {% if fl33 %}
+        <span class="fl-pill fl-pill-success">
+            <span class="fl-pill-dot"></span>
+            {{ fl33|length }} circuito{{ fl33|length|pluralize }}
+        </span>
+        {% endif %}
+    </div>
+
+    {% if fl33 %}
+    <!-- TOTALES PROVINCIALES -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-bottom: 20px; padding: 16px; background: linear-gradient(135deg, #ecfdf5, #d1fae5); border-radius: 12px; border: 1px solid #a7f3d0;">
+        <div style="text-align: center;">
+            <div style="font-size: 10px; color: #065f46; text-transform: uppercase; font-weight: 700; margin-bottom: 4px;">Disparos Mes</div>
+            <div style="font-size: 24px; font-weight: 900; color: #059669; font-family: 'SF Mono', monospace;">{{ fl33.0.DisProv|default:"0" }}</div>
+        </div>
+        <div style="text-align: center;">
+            <div style="font-size: 10px; color: #065f46; text-transform: uppercase; font-weight: 700; margin-bottom: 4px;">Disparos Acum</div>
+            <div style="font-size: 24px; font-weight: 900; color: #059669; font-family: 'SF Mono', monospace;">{{ fl33.0.DisAProv|default:"0" }}</div>
+        </div>
+        <div style="text-align: center;">
+            <div style="font-size: 10px; color: #065f46; text-transform: uppercase; font-weight: 700; margin-bottom: 4px;">Voluntad Mes</div>
+            <div style="font-size: 24px; font-weight: 900; color: #059669; font-family: 'SF Mono', monospace;">{{ fl33.0.VolProv|default:"0" }}</div>
+        </div>
+        <div style="text-align: center;">
+            <div style="font-size: 10px; color: #065f46; text-transform: uppercase; font-weight: 700; margin-bottom: 4px;">Voluntad Acum</div>
+            <div style="font-size: 24px; font-weight: 900; color: #059669; font-family: 'SF Mono', monospace;">{{ fl33.0.VolAProv|default:"0" }}</div>
+        </div>
+        <div style="text-align: center;">
+            <div style="font-size: 10px; color: #065f46; text-transform: uppercase; font-weight: 700; margin-bottom: 4px;">Afectaciones Mes</div>
+            <div style="font-size: 24px; font-weight: 900; color: #059669; font-family: 'SF Mono', monospace;">{{ fl33.0.AfeProv|default:"0" }}</div>
+        </div>
+        <div style="text-align: center;">
+            <div style="font-size: 10px; color: #065f46; text-transform: uppercase; font-weight: 700; margin-bottom: 4px;">Afectaciones Acum</div>
+            <div style="font-size: 24px; font-weight: 900; color: #059669; font-family: 'SF Mono', monospace;">{{ fl33.0.AfeAProv|default:"0" }}</div>
+        </div>
+        <div style="text-align: center;">
+            <div style="font-size: 10px; color: #065f46; text-transform: uppercase; font-weight: 700; margin-bottom: 4px;">Averías Mes</div>
+            <div style="font-size: 24px; font-weight: 900; color: #059669; font-family: 'SF Mono', monospace;">{{ fl33.0.AveProv|default:"0" }}</div>
+        </div>
+        <div style="text-align: center;">
+            <div style="font-size: 10px; color: #065f46; text-transform: uppercase; font-weight: 700; margin-bottom: 4px;">Averías Acum</div>
+            <div style="font-size: 24px; font-weight: 900; color: #059669; font-family: 'SF Mono', monospace;">{{ fl33.0.AveAProv|default:"0" }}</div>
+        </div>
+        <div style="text-align: center;">
+            <div style="font-size: 10px; color: #065f46; text-transform: uppercase; font-weight: 700; margin-bottom: 4px;">Total Mes</div>
+            <div style="font-size: 24px; font-weight: 900; color: #059669; font-family: 'SF Mono', monospace;">{{ fl33.0.MesProv|default:"0" }}</div>
+        </div>
+        <div style="text-align: center;">
+            <div style="font-size: 10px; color: #065f46; text-transform: uppercase; font-weight: 700; margin-bottom: 4px;">Total Acum</div>
+            <div style="font-size: 24px; font-weight: 900; color: #059669; font-family: 'SF Mono', monospace;">{{ fl33.0.AcuProv|default:"0" }}</div>
+        </div>
+    </div>
+
+    <!-- TABLA -->
+    <div class="fl-table-wrapper">
+        <table class="fl-table">
+            <thead>
+                <tr>
+                    <th rowspan="2" style="vertical-align: middle; border-right: 2px solid #a7f3d0; background: linear-gradient(135deg, #ecfdf5, #d1fae5); color: #065f46;">Circuitos</th>
+                    <th colspan="2" style="text-align: center; border-right: 1px solid #a7f3d0; background: linear-gradient(135deg, #ecfdf5, #d1fae5); color: #065f46;">
+                        <i class="fas fa-bolt"></i> Disparos
+                    </th>
+                    <th colspan="2" style="text-align: center; border-right: 1px solid #a7f3d0; background: linear-gradient(135deg, #ecfdf5, #d1fae5); color: #065f46;">
+                        <i class="fas fa-hand-paper"></i> Voluntad
+                    </th>
+                    <th colspan="2" style="text-align: center; border-right: 1px solid #a7f3d0; background: linear-gradient(135deg, #ecfdf5, #d1fae5); color: #065f46;">
+                        <i class="fas fa-users"></i> Afectaciones
+                    </th>
+                    <th colspan="2" style="text-align: center; border-right: 1px solid #a7f3d0; background: linear-gradient(135deg, #ecfdf5, #d1fae5); color: #065f46;">
+                        <i class="fas fa-wrench"></i> Averías
+                    </th>
+                    <th colspan="2" style="text-align: center; background: linear-gradient(135deg, #ecfdf5, #d1fae5); color: #065f46;">
+                        <i class="fas fa-chart-bar"></i> Total
+                    </th>
+                </tr>
+                <tr>
+                    <th style="text-align: center; background: #d1fae5; color: #065f46;">Mes</th>
+                    <th style="text-align: center; border-right: 1px solid #a7f3d0; background: #d1fae5; color: #065f46;">Acum</th>
+                    <th style="text-align: center; background: #d1fae5; color: #065f46;">Mes</th>
+                    <th style="text-align: center; border-right: 1px solid #a7f3d0; background: #d1fae5; color: #065f46;">Acum</th>
+                    <th style="text-align: center; background: #d1fae5; color: #065f46;">Mes</th>
+                    <th style="text-align: center; border-right: 1px solid #a7f3d0; background: #d1fae5; color: #065f46;">Acum</th>
+                    <th style="text-align: center; background: #d1fae5; color: #065f46;">Mes</th>
+                    <th style="text-align: center; border-right: 1px solid #a7f3d0; background: #d1fae5; color: #065f46;">Acum</th>
+                    <th style="text-align: center; background: #d1fae5; color: #065f46;">Mes</th>
+                    <th style="text-align: center; background: #d1fae5; color: #065f46;">Acum</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in fl33 %}
+                {% if row.Cto %}
+                <tr>
+                    <td style="font-weight: 700; color: #1e293b; border-right: 2px solid #a7f3d0;">
+                        <span style="font-family: 'SF Mono', monospace; background: #ecfdf5; color: #059669; padding: 4px 10px; border-radius: 6px; font-size: 12px;">
+                            {{ row.Cto }}
+                        </span>
+                    </td>
+                    <td style="text-align: center;">
+                        {% if row.Disp > 0 %}
+                        <span class="fl-pill fl-pill-danger">{{ row.Disp }}</span>
+                        {% else %}
+                        <span style="color: #94a3b8;">0</span>
+                        {% endif %}
+                    </td>
+                    <td style="text-align: center; border-right: 1px solid #a7f3d0;">
+                        <span style="font-weight: 700; color: #059669; font-family: 'SF Mono', monospace;">{{ row.DispAcum }}</span>
+                    </td>
+                    <td style="text-align: center;">
+                        {% if row.Volt > 0 %}
+                        <span class="fl-pill fl-pill-warning">{{ row.Volt }}</span>
+                        {% else %}
+                        <span style="color: #94a3b8;">0</span>
+                        {% endif %}
+                    </td>
+                    <td style="text-align: center; border-right: 1px solid #a7f3d0;">
+                        <span style="font-weight: 700; color: #059669; font-family: 'SF Mono', monospace;">{{ row.VoltAcum }}</span>
+                    </td>
+                    <td style="text-align: center;">
+                        {% if row.Afect > 0 %}
+                        <span class="fl-pill fl-pill-info">{{ row.Afect }}</span>
+                        {% else %}
+                        <span style="color: #94a3b8;">0</span>
+                        {% endif %}
+                    </td>
+                    <td style="text-align: center; border-right: 1px solid #a7f3d0;">
+                        <span style="font-weight: 700; color: #059669; font-family: 'SF Mono', monospace;">{{ row.AfectAcum }}</span>
+                    </td>
+                    <td style="text-align: center;">
+                        {% if row.Averia > 0 %}
+                        <span class="fl-pill fl-pill-purple">{{ row.Averia }}</span>
+                        {% else %}
+                        <span style="color: #94a3b8;">0</span>
+                        {% endif %}
+                    </td>
+                    <td style="text-align: center; border-right: 1px solid #a7f3d0;">
+                        <span style="font-weight: 700; color: #059669; font-family: 'SF Mono', monospace;">{{ row.AveriaAcum }}</span>
+                    </td>
+                    <td style="text-align: center;">
+                        <span style="font-weight: 900; color: #059669; font-size: 15px; font-family: 'SF Mono', monospace;">{{ row.Total }}</span>
+                    </td>
+                    <td style="text-align: center;">
+                        <span style="font-weight: 900; color: #059669; font-size: 15px; font-family: 'SF Mono', monospace;">{{ row.TotalAcum }}</span>
+                    </td>
+                </tr>
+                {% endif %}
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="fl-empty">
+        <div class="fl-empty-icon">⚡</div>
+        <div class="fl-empty-title">Sin circuitos 33 KV</div>
+        <div class="fl-empty-text">No hay datos para este nivel de voltaje.</div>
+    </div>
+    {% endif %}
+</div>
+
+{% endblock %}

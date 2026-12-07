@@ -1,0 +1,129 @@
+{% extends "funcionamientolinea/base_funcionamiento_linea.html" %}
+
+{% block fl_content %}
+
+<!-- DEBUG INFO (solo en desarrollo) -->
+{% if request.user.is_staff %}
+<div style="background: #fef3c7; padding: 10px; border-radius: 8px; margin-bottom: 16px; font-size: 12px;">
+    <strong>🔍 Debug Info:</strong>
+    Mes seleccionado: <code>{{ mes }}</code> | 
+    Total registros: <code>{{ total_registros }}</code> |
+    220KV: <code>{{ fl220|length }}</code> |
+    110KV: <code>{{ fl110|length }}</code> |
+    33KV: <code>{{ fl33|length }}</code> |
+    SubTrans: <code>{{ s110|length }}</code> |
+    SubDist: <code>{{ s33|length }}</code>
+    {% if errores %}
+    <br><strong style="color: #dc2626;">⚠️ Errores:</strong>
+    {% for err in errores %}<code>{{ err }}</code>{% if not forloop.last %}, {% endif %}{% endfor %}
+    {% endif %}
+</div>
+{% endif %}
+
+<!-- FILTROS -->
+<div class="fl-card">
+    <div class="fl-card-header">
+        <div class="fl-card-title">
+            <i class="fas fa-filter"></i>
+            Selección de Período
+        </div>
+    </div>
+    
+    <form method="get" class="fl-filters" style="background: transparent; border: none; padding: 0; margin: 0;">
+        <div class="fl-filter-group">
+            <label class="fl-filter-label">Seleccionar Mes</label>
+            <select name="mes" class="fl-filter-select">
+                {% for m in meses %}
+                <option value="{{ m }}" {% if mes == m %}selected{% endif %}>
+                    {{ m|stringformat:"02d" }} - 
+                    {% if m == 1 %}Enero{% elif m == 2 %}Febrero{% elif m == 3 %}Marzo{% elif m == 4 %}Abril{% elif m == 5 %}Mayo{% elif m == 6 %}Junio{% elif m == 7 %}Julio{% elif m == 8 %}Agosto{% elif m == 9 %}Septiembre{% elif m == 10 %}Octubre{% elif m == 11 %}Noviembre{% elif m == 12 %}Diciembre{% endif %}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="fl-filter-group" style="justify-content: flex-end;">
+            <button type="submit" class="fl-btn fl-btn-primary">
+                <i class="fas fa-search"></i>
+                Consultar
+            </button>
+        </div>
+    </form>
+</div>
+
+<!-- RESULTADOS -->
+{% if total_registros > 0 %}
+<div class="fl-card">
+    <div class="fl-card-header">
+        <div class="fl-card-title">
+            <i class="fas fa-table"></i>
+            Desglose por Nivel de Voltaje - Mes {{ mes|stringformat:"02d" }}
+        </div>
+        <span class="fl-pill fl-pill-purple">
+            <span class="fl-pill-dot"></span>
+            {{ total_registros }} registros
+        </span>
+    </div>
+
+    <div class="fl-table-wrapper">
+        <table class="fl-table">
+            <thead>
+                <tr>
+                    <th style="text-align: center; background: linear-gradient(135deg, #fee2e2, #fecaca); color: #991b1b;">
+                        <i class="fas fa-bolt" style="color: #dc2626;"></i> 220 KV
+                    </th>
+                    <th style="text-align: center; background: linear-gradient(135deg, #fee2e2, #fecaca); color: #991b1b;">
+                        <i class="fas fa-bolt" style="color: #dc2626;"></i> 110 KV
+                    </th>
+                    <th style="text-align: center; background: linear-gradient(135deg, #fef3c7, #fde68a); color: #92400e;">
+                        <i class="fas fa-bolt" style="color: #f59e0b;"></i> 33 KV
+                    </th>
+                    <th style="text-align: center; background: linear-gradient(135deg, #dbeafe, #bfdbfe); color: #1e40af;">
+                        <i class="fas fa-broadcast-tower" style="color: #3b82f6;"></i> Sub. Transmisión
+                    </th>
+                    <th style="text-align: center; background: linear-gradient(135deg, #d1fae5, #a7f3d0); color: #065f46;">
+                        <i class="fas fa-industry" style="color: #10b981;"></i> Sub. Distribución
+                    </th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td style="vertical-align: top; padding: 0;">
+                        {% include "funcionamientolinea/_tabla_causas.html" with datos=fl220 %}
+                    </td>
+                    <td style="vertical-align: top; padding: 0;">
+                        {% include "funcionamientolinea/_tabla_causas.html" with datos=fl110 %}
+                    </td>
+                    <td style="vertical-align: top; padding: 0;">
+                        {% include "funcionamientolinea/_tabla_causas.html" with datos=fl33 %}
+                    </td>
+                    <td style="vertical-align: top; padding: 0;">
+                        {% include "funcionamientolinea/_tabla_causas.html" with datos=s110 %}
+                    </td>
+                    <td style="vertical-align: top; padding: 0;">
+                        {% include "funcionamientolinea/_tabla_causas.html" with datos=s33 %}
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+{% else %}
+<div class="fl-empty">
+    <div class="fl-empty-icon">📊</div>
+    <div class="fl-empty-title">Sin datos para el mes {{ mes|stringformat:"02d" }}</div>
+    <div class="fl-empty-text">
+        No se encontraron interrupciones para el mes seleccionado.
+        {% if errores %}
+        <br><br><strong style="color: #dc2626;">⚠️ Errores detectados:</strong>
+        <ul style="text-align: left; display: inline-block; margin-top: 8px;">
+            {% for err in errores %}
+            <li>{{ err }}</li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,1795 @@
+{% extends "base.html" %}
+{% load static %}
+{% load humanize %}
+
+{% block title %}Parte Diario - UEB Despacho - Holguín{% endblock %}
+
+{% block extra_css %}
+<style>
+/* ═══════════════════════════════════════════════════════════════
+   PARTE DIARIO - DISEÑO PROFESIONAL
+   ═══════════════════════════════════════════════════════════════ */
+
+:root {
+    --pd-primary: #1e3a5f;
+    --pd-primary-light: #2c5282;
+    --pd-accent: #3b82f6;
+    --pd-accent-light: #60a5fa;
+    --pd-success: #059669;
+    --pd-warning: #d97706;
+    --pd-danger: #dc2626;
+    --pd-info: #0891b2;
+    --pd-purple: #7c3aed;
+    --pd-bg: #f0f4f8;
+    --pd-card: #ffffff;
+    --pd-border: #e2e8f0;
+    --pd-text: #1e293b;
+    --pd-text-muted: #64748b;
+}
+
+/* ✅ CORREGIDO: wrapper propio en vez de container-fluid + inline style */
+.pd-page {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 24px;
+}
+
+/* ✅ CORREGIDO: grid de 2 columnas propio en vez de Bootstrap .row .col-lg-6 */
+.pd-two-cols {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin-bottom: 24px;
+}
+
+/* ─── HERO ─── */
+.pd-hero {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 40%, #1e40af 100%);
+    border-radius: 20px;
+    padding: 32px 36px;
+    margin-bottom: 24px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 20px 60px -15px rgba(15, 23, 42, 0.5);
+}
+.pd-hero::before {
+    content: '';
+    position: absolute;
+    top: -60%;
+    right: -10%;
+    width: 420px;
+    height: 420px;
+    background: radial-gradient(circle, rgba(59,130,246,0.25) 0%, transparent 70%);
+    pointer-events: none;
+}
+.pd-hero::after {
+    content: '';
+    position: absolute;
+    bottom: -40%;
+    left: 20%;
+    width: 300px;
+    height: 300px;
+    background: radial-gradient(circle, rgba(124,58,237,0.18) 0%, transparent 70%);
+    pointer-events: none;
+}
+.pd-hero-content { position: relative; z-index: 2; }
+.pd-hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 16px;
+    background: rgba(255,255,255,0.12);
+    backdrop-filter: blur(10px);
+    border-radius: 50px;
+    color: #bfdbfe;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin-bottom: 16px;
+    border: 1px solid rgba(255,255,255,0.15);
+}
+.pd-hero-badge-dot {
+    width: 8px; height: 8px;
+    background: #34d399;
+    border-radius: 50%;
+    animation: pdPulse 2s infinite;
+}
+@keyframes pdPulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(1.3); }
+}
+.pd-hero-title {
+    font-size: clamp(26px, 4vw, 38px);
+    font-weight: 900;
+    color: #fff;
+    line-height: 1.15;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+}
+.pd-hero-icon {
+    width: 52px; height: 52px;
+    background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 26px;
+    box-shadow: 0 8px 24px rgba(59,130,246,0.4);
+    flex-shrink: 0;
+}
+.pd-hero-meta {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+.pd-hero-meta-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    background: rgba(255,255,255,0.1);
+    backdrop-filter: blur(8px);
+    border-radius: 8px;
+    font-size: 12px;
+    color: #dbeafe;
+    border: 1px solid rgba(255,255,255,0.1);
+}
+.pd-hero-meta-item strong { color: #fff; }
+
+/* ─── TOOLBAR ─── */
+.pd-toolbar {
+    background: var(--pd-card);
+    border-radius: 16px;
+    padding: 20px 24px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+    border: 1px solid var(--pd-border);
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 14px;
+}
+.pd-toolbar-info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+.pd-toolbar-info span {
+    font-size: 13px;
+    color: var(--pd-text-muted);
+}
+.pd-toolbar-info strong {
+    color: var(--pd-text);
+}
+.pd-toolbar-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+/* ─── BOTONES ─── */
+.pd-btn {
+    padding: 10px 20px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    border: none;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+    line-height: 1.4;
+}
+.pd-btn:hover { transform: translateY(-2px); }
+.pd-btn-word {
+    background: linear-gradient(135deg, #2b579a, #1e3f6f);
+    color: #fff;
+    box-shadow: 0 4px 14px rgba(43,87,154,0.3);
+}
+.pd-btn-word:hover { box-shadow: 0 8px 24px rgba(43,87,154,0.4); color: #fff; }
+.pd-btn-excel {
+    background: linear-gradient(135deg, #1d6f42, #16583a);
+    color: #fff;
+    box-shadow: 0 4px 14px rgba(29,111,66,0.3);
+}
+.pd-btn-excel:hover { box-shadow: 0 8px 24px rgba(29,111,66,0.4); color: #fff; }
+.pd-btn-email {
+    background: linear-gradient(135deg, #7c3aed, #a855f7);
+    color: #fff;
+    box-shadow: 0 4px 14px rgba(124,58,237,0.3);
+}
+.pd-btn-email:hover { box-shadow: 0 8px 24px rgba(124,58,237,0.4); color: #fff; }
+.pd-btn-print {
+    background: #f1f5f9;
+    color: #475569;
+    border: 1px solid #e2e8f0;
+}
+.pd-btn-print:hover { background: #e2e8f0; color: #334155; }
+
+/* ─── SECCIÓN / CARD ─── */
+.pd-section {
+    background: var(--pd-card);
+    border-radius: 16px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+    border: 1px solid var(--pd-border);
+    margin-bottom: 24px;
+    overflow: hidden;
+}
+.pd-section-header {
+    padding: 16px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+.pd-section-header h5 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 800;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.pd-section-body { padding: 20px 24px; }
+
+/* Colores de header */
+.pd-sh-blue    { background: linear-gradient(135deg, #1e40af, #3b82f6); }
+.pd-sh-green   { background: linear-gradient(135deg, #065f46, #10b981); }
+.pd-sh-amber   { background: linear-gradient(135deg, #92400e, #f59e0b); }
+.pd-sh-cyan    { background: linear-gradient(135deg, #155e75, #06b6d4); }
+.pd-sh-red     { background: linear-gradient(135deg, #991b1b, #ef4444); }
+.pd-sh-purple  { background: linear-gradient(135deg, #5b21b6, #8b5cf6); }
+.pd-sh-slate   { background: linear-gradient(135deg, #334155, #64748b); }
+.pd-sh-teal    { background: linear-gradient(135deg, #115e59, #14b8a6); }
+.pd-sh-indigo  { background: linear-gradient(135deg, #3730a3, #6366f1); }
+.pd-sh-rose    { background: linear-gradient(135deg, #9f1239, #f43f5e); }
+
+/* ─── TABLAS ─── */
+.pd-table-wrap { overflow-x: auto; border-radius: 10px; border: 1px solid var(--pd-border); }
+.pd-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    min-width: 600px;
+}
+.pd-table thead th {
+    background: linear-gradient(135deg, #f1f5f9, #e2e8f0);
+    padding: 12px 14px;
+    text-align: left;
+    font-weight: 700;
+    color: #334155;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border-bottom: 2px solid #cbd5e1;
+    white-space: nowrap;
+}
+.pd-table tbody td {
+    padding: 11px 14px;
+    border-bottom: 1px solid #f1f5f9;
+    color: #475569;
+    vertical-align: middle;
+}
+.pd-table tbody tr:hover { background: #f8fafc; }
+.pd-table tbody tr:last-child td { border-bottom: none; }
+.pd-table tfoot td {
+    background: linear-gradient(135deg, #eff6ff, #dbeafe);
+    font-weight: 800;
+    color: #1e40af;
+    padding: 13px 14px;
+    border-top: 2px solid #93c5fd;
+}
+.pd-table .pd-num {
+    font-family: 'SF Mono', 'Cascadia Code', Consolas, monospace;
+    font-weight: 600;
+}
+.pd-table input[type="text"] {
+    width: 100%;
+    padding: 7px 10px;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    font-size: 13px;
+    transition: border-color 0.2s;
+}
+.pd-table input[type="text"]:focus {
+    outline: none;
+    border-color: var(--pd-accent);
+    box-shadow: 0 0 0 3px rgba(59,130,246,0.1);
+}
+
+/* ─── SUBSECCIÓN ─── */
+.pd-subsection {
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--pd-primary);
+    margin: 18px 0 10px 0;
+    padding-bottom: 6px;
+    border-bottom: 2px solid #e2e8f0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.pd-subsection:first-child { margin-top: 0; }
+
+/* ─── BADGES / PILLS ─── */
+.pd-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 12px;
+    border-radius: 50px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+}
+.pd-pill-success { background: #d1fae5; color: #065f46; }
+.pd-pill-danger  { background: #fee2e2; color: #991b1b; }
+.pd-pill-warning { background: #fef3c7; color: #92400e; }
+.pd-pill-info    { background: #dbeafe; color: #1e40af; }
+.pd-pill-purple  { background: #ede9fe; color: #5b21b6; }
+.pd-pill-gray    { background: #f1f5f9; color: #475569; }
+
+/* ─── STATS GRID ─── */
+.pd-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 14px;
+    margin-bottom: 24px;
+}
+.pd-stat-card {
+    padding: 18px;
+    border-radius: 14px;
+    text-align: center;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+    border: 1px solid transparent;
+}
+.pd-stat-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 30px rgba(0,0,0,0.1);
+}
+.pd-stat-value {
+    font-size: 28px;
+    font-weight: 900;
+    font-family: 'SF Mono', Consolas, monospace;
+    line-height: 1.1;
+    margin-bottom: 6px;
+}
+.pd-stat-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    font-weight: 700;
+    opacity: 0.8;
+}
+
+/* ─── EMPTY STATE ─── */
+.pd-empty {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--pd-text-muted);
+}
+.pd-empty-icon { font-size: 40px; margin-bottom: 12px; }
+.pd-empty-text { font-size: 14px; }
+
+/* ─── OBSERVACIONES ─── */
+.pd-obs-textarea {
+    width: 100%;
+    min-height: 80px;
+    padding: 14px;
+    border: 2px solid #e2e8f0;
+    border-radius: 12px;
+    font-size: 14px;
+    font-family: inherit;
+    resize: vertical;
+    transition: border-color 0.2s;
+}
+.pd-obs-textarea:focus {
+    outline: none;
+    border-color: var(--pd-accent);
+    box-shadow: 0 0 0 4px rgba(59,130,246,0.1);
+}
+
+/* ─── FOOTER ─── */
+.pd-footer {
+    text-align: center;
+    padding: 20px;
+    color: var(--pd-text-muted);
+    font-size: 12px;
+    border-top: 1px solid var(--pd-border);
+    margin-top: 10px;
+}
+
+/* ─── ANIMACIÓN ─── */
+@keyframes pdFadeIn {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+.pd-animate { animation: pdFadeIn 0.5s ease-out; }
+
+/* ─── MODAL ENVÍO CORREO ─── */
+#pdEmailOverlay {
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 2147483647 !important;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(15, 23, 42, 0.6) !important;
+    backdrop-filter: blur(4px);
+}
+#pdEmailOverlay.pd-open { display: flex !important; }
+#pdEmailPanel {
+    width: 100%;
+    max-width: 540px;
+    background: #fff;
+    border-radius: 20px;
+    box-shadow: 0 30px 80px rgba(0,0,0,0.35);
+    overflow: hidden;
+    animation: pdFadeIn 0.3s ease-out;
+}
+.pd-modal-header {
+    background: linear-gradient(135deg, #1e40af, #7c3aed);
+    color: #fff;
+    padding: 20px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+.pd-modal-header h5 { margin: 0; font-weight: 800; font-size: 16px; }
+.pd-modal-close {
+    border: 0; background: rgba(255,255,255,0.15);
+    color: #fff; font-size: 1.4rem; cursor: pointer;
+    width: 36px; height: 36px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    transition: background 0.2s;
+}
+.pd-modal-close:hover { background: rgba(255,255,255,0.3); }
+.pd-modal-body { padding: 24px; }
+.pd-modal-note {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 14px;
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    border-radius: 10px;
+    color: #166534;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 20px;
+}
+.pd-field { margin-bottom: 16px; }
+.pd-field label {
+    display: block;
+    font-weight: 700;
+    color: #334155;
+    margin-bottom: 6px;
+    font-size: 13px;
+}
+.pd-field input, .pd-field textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 11px 14px;
+    border: 2px solid #e2e8f0;
+    border-radius: 10px;
+    font-size: 14px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+.pd-field input:focus, .pd-field textarea:focus {
+    outline: none;
+    border-color: var(--pd-accent);
+    box-shadow: 0 0 0 4px rgba(59,130,246,0.1);
+}
+.pd-field .pd-field-help {
+    font-size: 11px;
+    color: #94a3b8;
+    margin-top: 4px;
+}
+.pd-modal-footer {
+    padding: 16px 24px;
+    border-top: 1px solid #f1f5f9;
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+/* ─── RESPONSIVE ─── */
+@media (max-width: 992px) {
+    .pd-two-cols { grid-template-columns: 1fr; }
+}
+@media (max-width: 768px) {
+    .pd-page { padding: 14px; }
+    .pd-hero { padding: 24px 20px; }
+    .pd-hero-title { font-size: 22px; }
+    .pd-section-body { padding: 14px 16px; }
+    .pd-toolbar { flex-direction: column; align-items: stretch; }
+    .pd-toolbar-actions { justify-content: center; }
+    .pd-stats-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* ═══════════════════════════════════════════════════════════ */
+/* IMPRESIÓN DEFENSIVA - GANA A CUALQUIER @media print global */
+/* ═══════════════════════════════════════════════════════════ */
+@media print {
+    /* ═══ MATAR EL CARTEL "confidencial - No imprimir" ═══ */
+    body::before,
+    body::after {
+        content: none !important;
+        display: none !important;
+        visibility: hidden !important;
+    }
+
+    /* Si el body tiene la clase "pagina-protegida", quitársela de facto */
+    body.pagina-protegida {
+        display: block !important;
+        visibility: visible !important;
+    }
+    body.pagina-protegida::before {
+        content: none !important;
+        display: none !important;
+    }
+
+    /* Forzar que TODO sea visible */
+    html, body {
+        display: block !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        overflow: visible !important;
+        background: #fff !important;
+        color: #000 !important;
+        height: auto !important;
+        min-height: 0 !important;
+    }
+
+    /* Resucitar TODO el contenido del layout */
+    .app-container,
+    .main-content,
+    .content-area,
+    .pd-page {
+        display: block !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        overflow: visible !important;
+        height: auto !important;
+        min-height: 0 !important;
+        max-height: none !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        position: static !important;
+        transform: none !important;
+        filter: none !important;
+    }
+
+    .pd-page { padding: 10px !important; }
+
+    /* Mostrar todas las secciones del Parte Diario */
+    .pd-section,
+    .pd-section-body,
+    .pd-section-header,
+    .pd-table-wrap,
+    .pd-stats-grid,
+    .pd-stat-card,
+    .pd-hero,
+    .pd-two-cols,
+    .pd-subsection,
+    .pd-table,
+    .pd-table thead,
+    .pd-table tbody,
+    .pd-table tfoot,
+    .pd-footer,
+    .pd-obs-textarea {
+        display: revert !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        overflow: visible !important;
+        height: auto !important;
+        max-height: none !important;
+    }
+
+    /* Filas de tabla visibles */
+    .pd-table tr,
+    .pd-table th,
+    .pd-table td {
+        display: revert !important;
+        visibility: visible !important;
+    }
+
+    /* Ocultar SOLO lo que no queremos */
+    #electricNav,
+    .sidebar,
+    .sidebar-overlay,
+    .top-bar,
+    .footer-electric,
+    #scrollToTopBtn,
+    #toast-container,
+    .critical-alerts-container,
+    .loader-overlay,
+    .menu-toggle,
+    .user-profile-container,
+    #nav-toggle,
+    .dark-mode-btn,
+    .pd-toolbar,
+    .pd-btn,
+    #pdEmailOverlay,
+    .pd-hero-badge,
+    .pd-hero-icon {
+        display: none !important;
+        visibility: hidden !important;
+    }
+
+    /* Reset de colores para impresión (opcional, se ve más limpio) */
+    .pd-hero,
+    .pd-section-header {
+        background: #fff !important;
+        color: #000 !important;
+        border: 1px solid #000 !important;
+    }
+    .pd-hero *,
+    .pd-section-header * {
+        color: #000 !important;
+    }
+    .pd-table thead th {
+        background: #333 !important;
+        color: #fff !important;
+        border: 1px solid #000 !important;
+    }
+
+    @page {
+        size: A4 portrait;
+        margin: 1cm;
+    }
+}
+
+
+    .nota-btn {
+        border: 1px solid transparent;
+        border-radius: 8px;
+        padding: 4px 6px;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        transition: all .18s ease;
+        white-space: nowrap;
+    }
+
+    .nota-btn-primary {
+        background: #2563eb;
+        color: #fff;
+    }
+
+    .nota-btn-primary:hover {
+        background: #1d4ed8;
+    }
+
+    .nota-btn-danger {
+        background: #dc2626;
+        color: #fff;
+    }
+
+    .nota-btn-danger:hover {
+        background: #b91c1c;
+    }
+
+    .nota-btn-outline {
+        background: #fff;
+        border-color: #cbd5e1;
+        color: #0f172a;
+    }
+
+    .nota-btn-outline:hover {
+        background: #f1f5f9;
+    }
+
+    .nota-btn-primary {
+        background: #2563eb;
+        color: #fff;
+    }
+
+    .nota-btn-primary:hover {
+        background: #1d4ed8;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- ✅ CORREGIDO: pd-page propio en vez de container-fluid con inline style -->
+<div class="pd-page">
+
+    <!-- ═══════════════ HERO ═══════════════ -->
+    <div class="pd-hero pd-animate">
+        <div class="pd-hero-content">
+            <div class="pd-hero-badge">
+                <span class="pd-hero-badge-dot"></span>
+                UEB Despacho - Holguín · Parte Diario
+            </div>
+            <h1 class="pd-hero-title">
+                <div class="pd-hero-icon">📋</div>
+                <div>
+                    <div style="font-size: 13px; color: #93c5fd; font-weight: 600; margin-bottom: 2px;">Informe Operativo Diario</div>
+                    Parte Diario
+                </div>
+            </h1>
+            <div class="pd-hero-meta">
+                <span class="pd-hero-meta-item">
+                    📅 <strong>{{ fecha_reporte|date:"d/m/Y"|default:"__/__/____" }}</strong>
+                </span>
+                <span class="pd-hero-meta-item">
+                    👤 <strong>{{ despachador|default:user.get_full_name|default:user.username }}</strong>
+                </span>
+                <span class="pd-hero-meta-item">
+                    🕐 <strong>{% now "H:i" %} hrs</strong>
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════════ TOOLBAR ═══════════════ -->
+    <div class="pd-toolbar pd-animate">
+        <div class="pd-toolbar-info">
+            <span>
+                <div class="nota-action-group">
+                    <label for="fecha_selector" class="nota-label">📅 Fecha de consulta:</label>
+                    <input type="date" 
+                           id="fecha_selector"
+                           name="fecha" 
+                           value="{{ fecha_seleccionada|date:'Y-m-d' }}"
+                           class="nota-input"
+                           max="{% now 'Y-m-d' %}"
+                    >
+
+                    <button type="button" class="nota-btn nota-btn-primary" onclick="cambiarFecha()">
+                        🔍 Consultar
+                    </button>
+                    <span class="nota-muted">
+                        Reporta: <strong>{{ fecha_reporte|date:'d/m/Y' }}</strong>
+                    </span>
+                </div>
+            </span>
+            <span>👤 Despachador: <strong>{{ despachador|default:user.get_full_name|default:user.username }}</strong></span>
+        </div>
+
+        {% if user.is_authenticated and user.is_active and user.is_staff %}
+        <div class="pd-toolbar-actions">
+            <a href="{% url 'informes:exportar_parte_diario_word' %}?fecha={{ fecha_reporte|date:'Y-m-d' }}" class="pd-btn pd-btn-word">
+                📥 Exportar Word
+            </a>
+            <a href="{% url 'informes:exportar_parte_diario_excel' %}?fecha={{ fecha_reporte|date:'Y-m-d' }}" class="pd-btn pd-btn-excel">
+                📊 Exportar Excel
+            </a>
+            <button type="button" id="btnAbrirEmailParteDiario" class="pd-btn pd-btn-email">
+                📧 Enviar por Correo
+            </button>
+            <button type="button" class="pd-btn pd-btn-print d-print-none" onclick="window.print()">
+                🖨️ Imprimir
+            </button>
+        </div>
+        {% endif %}
+        
+    </div>
+
+    <!-- ═══════════════ STATS RÁPIDAS ═══════════════ -->
+    <div class="pd-stats-grid pd-animate">
+        <div class="pd-stat-card" style="background: linear-gradient(135deg, #eff6ff, #dbeafe); border-color: #bfdbfe;">
+            <div class="pd-stat-value" style="color: #1d4ed8;">{{ cobertura_comb }}</div>
+            <div class="pd-stat-label" style="color: #3b82f6;">Cobertura Comb.</div>
+        </div>
+        <div class="pd-stat-card" style="background: linear-gradient(135deg, #f0fdf4, #dcfce7); border-color: #bbf7d0;">
+            <div class="pd-stat-value" style="color: #15803d;">{{ disponibilidad }}</div>
+            <div class="pd-stat-label" style="color: #22c55e;">Disponibilidad</div>
+        </div>
+        <div class="pd-stat-card" style="background: linear-gradient(135deg, #fffbeb, #fef3c7); border-color: #fde68a;">
+            <div class="pd-stat-value" style="color: #b45309;">{{ indice_consumo }}</div>
+            <div class="pd-stat-label" style="color: #f59e0b;">Índice Consumo</div>
+        </div>
+        <div class="pd-stat-card" style="background: linear-gradient(135deg, #faf5ff, #f3e8ff); border-color: #e9d5ff;">
+            <div class="pd-stat-value" style="color: #7c3aed;">{{ sin_niquel|floatformat:2 }}</div>
+            <div class="pd-stat-label" style="color: #a855f7;">Sin Níquel</div>
+        </div>
+    </div>
+
+    <!-- ═══════════════ RESUMEN DISPONIBILIDAD GENERACIÓN ═══════════════ -->
+    <div class="pd-section pd-animate">
+        <div class="pd-section-header pd-sh-blue">
+            <h5>⚡ Resumen de Disponibilidad en Generación</h5>
+        </div>
+        <div class="pd-section-body">
+            <div class="pd-table-wrap">
+                <table class="pd-table">
+                    <thead>
+                        <tr>
+                            <th style="width:30%;">Unidad</th>
+                            <th style="width:20%;">E/L</th>
+                            <th>Causa</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Felton 1</strong></td>
+                            <td class="pd-num">{{ felton1_estado }}</td>
+                            <td><input type="text" name="causa_felton1" placeholder="Escribir causa..."></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Felton 2</strong></td>
+                            <td class="pd-num">{{ felton2_estado }}</td>
+                            <td><input type="text" name="causa_felton2" placeholder="Escribir causa..."></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════════ GENERACIÓN DISTRIBUIDA ═══════════════ -->
+    <div class="pd-section pd-animate">
+        <div class="pd-section-header pd-sh-green">
+            <h5>🔋 Generación Distribuida</h5>
+        </div>
+        <div class="pd-section-body">
+            <div class="pd-table-wrap">
+                <table class="pd-table">
+                    <thead>
+                        <tr><th>Generación Distribuida</th><th style="text-align:right;">MW</th><th style="text-align:right;">%</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Potencia disponible GEA</td>
+                            <td class="pd-num" style="text-align:right;">{{ potencia_gea|floatformat:2 }}</td>
+                            <td class="pd-num" style="text-align:right;">{{ potencia_gea|floatformat:2 }}</td>
+                        </tr>
+                        <tr>
+                            <td>Potencia disponible GEB</td>
+                            <td class="pd-num" style="text-align:right;">{{ potencia_geb|floatformat:2 }}</td>
+                            <td class="pd-num" style="text-align:right;">{{ potencia_geb|floatformat:2 }}</td>
+                        </tr>
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <td><strong>Potencia disponible total</strong></td>
+                            <td class="pd-num" style="text-align:right;"><strong>{{ potencia_total|floatformat:2 }}</strong></td>
+                            <td class="pd-num" style="text-align:right;"><strong>100.00</strong></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════════ PLAN CONSUMO DIESEL + CONSUMO FUEL ═══════════════ -->
+    <!-- ✅ CORREGIDO: pd-two-cols en vez de .row.g-4 con .col-lg-6 -->
+    <div class="pd-two-cols">
+        <div class="pd-section pd-animate" style="margin-bottom:0;">
+            <div class="pd-section-header pd-sh-amber">
+                <h5>⛽ Plan de Consumo DIESEL</h5>
+            </div>
+            <div class="pd-section-body">
+                <div class="pd-table-wrap">
+                    <table class="pd-table">
+                        <thead><tr><th>Concepto</th><th style="text-align:right;">Valor</th></tr></thead>
+                        <tbody>
+                            <tr>
+                                <td>Plan de consumo DIESEL del día</td>
+                                <td class="pd-num" style="text-align:right;">{{ plan_diesel|floatformat:2 }}</td>
+                            </tr>
+                            <tr>
+                                <td>Consumo real DIESEL del día</td>
+                                <td class="pd-num" style="text-align:right;">{{ consumo_diesel_real|floatformat:2 }}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div class="pd-section pd-animate" style="margin-bottom:0;">
+            <div class="pd-section-header pd-sh-amber">
+                <h5>⛽ Consumo de Fuel</h5>
+            </div>
+            <div class="pd-section-body">
+                <div class="pd-table-wrap">
+                    <table class="pd-table">
+                        <thead><tr><th>Concepto</th><th style="text-align:right;">Valor</th></tr></thead>
+                        <tbody>
+                            <tr>
+                                <td>Fuel Felton</td>
+                                <td class="pd-num" style="text-align:right;">{{ energia.fuel_felton|floatformat:2 }}</td>
+                            </tr>
+                            <tr>
+                                <td>Fuel Moa</td>
+                                <td class="pd-num" style="text-align:right;">{{ energia.fuel_moa|floatformat:2 }}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════════ INDICADORES ═══════════════ -->
+    <div class="pd-section pd-animate">
+        <div class="pd-section-header pd-sh-cyan">
+            <h5>📊 Indicadores</h5>
+        </div>
+        <div class="pd-section-body">
+            <div class="pd-table-wrap">
+                <table class="pd-table">
+                    <thead><tr><th>Indicador</th><th style="text-align:right;">Valor</th></tr></thead>
+                    <tbody>
+                        <tr>
+                            <td>Confiabilidad acumulada</td>
+                            <td class="pd-num" style="text-align:right;">{{ confiabilidad }}</td>
+                        </tr>
+                        <tr>
+                            <td>Sin Níquel</td>
+                            <td class="pd-num" style="text-align:right;">{{ sin_niquel|floatformat:2 }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════════ ENERGÍA ENTREGADA ═══════════════ -->
+    <div class="pd-section pd-animate">
+        <div class="pd-section-header pd-sh-green">
+            <h5>🔋 Energía Entregada</h5>
+        </div>
+        <div class="pd-section-body">
+
+            <!-- Generación de Emergencia -->
+            <div class="pd-subsection">⚡ Generación de Emergencia</div>
+            <div class="pd-table-wrap" style="margin-bottom:20px;">
+                <table class="pd-table">
+                    <thead><tr><th>Fuente</th><th style="text-align:right;">MWh</th><th style="text-align:right;">%</th></tr></thead>
+                    <tbody>
+                        <tr><td>GEA</td><td class="pd-num" style="text-align:right;">{{ energia.gea_mwh|floatformat:2 }}</td><td class="pd-num" style="text-align:right;">{{ energia.pct_gea|floatformat:2 }}</td></tr>
+                        <tr><td>GEB</td><td class="pd-num" style="text-align:right;">{{ energia.geb_mwh|floatformat:2 }}</td><td class="pd-num" style="text-align:right;">{{ energia.pct_geb|floatformat:2 }}</td></tr>
+                    </tbody>
+                    <tfoot>
+                        <tr><td><strong>SubTotal</strong></td><td class="pd-num" style="text-align:right;"><strong>{{ energia.subtotal_gea_geb|floatformat:2 }}</strong></td><td class="pd-num" style="text-align:right;"><strong>{{ energia.pct_subtotal|floatformat:2 }}</strong></td></tr>
+                    </tfoot>
+                </table>
+            </div>
+
+            <!-- Fuentes Renovables -->
+            <div class="pd-subsection">🌿 Fuentes Renovables</div>
+            <div class="pd-table-wrap" style="margin-bottom:20px;">
+                <table class="pd-table">
+                    <thead><tr><th>Fuente</th><th style="text-align:right;">MWh</th><th style="text-align:right;">%</th></tr></thead>
+                    <tbody>
+                        <tr><td>P. Eolico</td><td class="pd-num" style="text-align:right;">{{ energia.p_eolico|floatformat:2 }}</td><td class="pd-num" style="text-align:right;">{{ energia.pct_p_eolico|floatformat:2 }}</td></tr>
+                        <tr><td>PCHE Moa</td><td class="pd-num" style="text-align:right;">{{ energia.pche_moa|floatformat:2 }}</td><td class="pd-num" style="text-align:right;">{{ energia.pct_pche_moa|floatformat:2 }}</td></tr>
+                        <tr><td>PCHE Mayarí</td><td class="pd-num" style="text-align:right;">{{ energia.pche_mayari|floatformat:2 }}</td><td class="pd-num" style="text-align:right;">{{ energia.pct_pche_mayari|floatformat:2 }}</td></tr>
+                        <tr><td>PSFV Yuraguanal</td><td class="pd-num" style="text-align:right;">{{ energia.psfv_yuraguanal|floatformat:2 }}</td><td class="pd-num" style="text-align:right;">{{ energia.pct_psfv_yuraguanal|floatformat:2 }}</td></tr>
+                        <tr><td>PSFV Miramar</td><td class="pd-num" style="text-align:right;">{{ energia.psfv_miramar|floatformat:2 }}</td><td class="pd-num" style="text-align:right;">{{ energia.pct_psfv_miramar|floatformat:2 }}</td></tr>
+                        <tr><td>PSFV Corua</td><td class="pd-num" style="text-align:right;">{{ energia.psfv_corua|floatformat:2 }}</td><td class="pd-num" style="text-align:right;">{{ energia.pct_psfv_corua|floatformat:2 }}</td></tr>
+                        <tr><td>PSFV Providencia</td><td class="pd-num" style="text-align:right;">{{ energia.psfv_providencia|floatformat:2 }}</td><td class="pd-num" style="text-align:right;">{{ energia.pct_psfv_providencia|floatformat:2 }}</td></tr>
+                        <tr><td>PSFV Pilón</td><td class="pd-num" style="text-align:right;">{{ energia.psfv_pilon|floatformat:2 }}</td><td class="pd-num" style="text-align:right;">{{ energia.pct_psfv_pilon|floatformat:2 }}</td></tr>
+                        <tr><td>PSFV Caridad</td><td class="pd-num" style="text-align:right;">{{ energia.psfv_caridad|floatformat:2 }}</td><td class="pd-num" style="text-align:right;">{{ energia.pct_psfv_caridad|floatformat:2 }}</td></tr>
+                        <tr><td>PSFV Cueto</td><td class="pd-num" style="text-align:right;">{{ energia.psfv_cueto|floatformat:2 }}</td><td class="pd-num" style="text-align:right;">{{ energia.pct_psfv_cueto|floatformat:2 }}</td></tr>
+                        <tr><td>PSFV Cocal</td><td class="pd-num" style="text-align:right;">{{ energia.psfv_cocal|floatformat:2 }}</td><td class="pd-num" style="text-align:right;">{{ energia.pct_psfv_cocal|floatformat:2 }}</td></tr>
+                        <tr><td>PSFV Serones II</td><td class="pd-num" style="text-align:right;">{{ energia.psfv_serones_2|floatformat:2 }}</td><td class="pd-num" style="text-align:right;">{{ energia.pct_psfv_serones_2|floatformat:2 }}</td></tr>
+                        <tr><td>PSFV Los Guiros</td><td class="pd-num" style="text-align:right;">{{ energia.psfv_los_guiros|floatformat:2 }}</td><td class="pd-num" style="text-align:right;">{{ energia.pct_psfv_los_guiros|floatformat:2 }}</td></tr>
+                        <tr><td>PSFV Los Cocos</td><td class="pd-num" style="text-align:right;">{{ energia.psfv_los_cocos|floatformat:2 }}</td><td class="pd-num" style="text-align:right;">{{ energia.pct_psfv_los_cocos|floatformat:2 }}</td></tr>
+                        <tr><td>PSFV Serones I</td><td class="pd-num" style="text-align:right;">{{ energia.psfv_serones_1|floatformat:2 }}</td><td class="pd-num" style="text-align:right;">{{ energia.pct_psfv_serones_1|floatformat:2 }}</td></tr>
+                        <tr><td>PSFV Loma del Cedro</td><td class="pd-num" style="text-align:right;">{{ energia.psfv_loma_cedro|floatformat:2 }}</td><td class="pd-num" style="text-align:right;">{{ energia.pct_psfv_loma_cedro|floatformat:2 }}</td></tr>
+                    </tbody>
+                    <tfoot>
+                        <tr><td><strong>SubTotal Renovables</strong></td><td class="pd-num" style="text-align:right;"><strong>{{ energia.subtotal_renovables|floatformat:2 }}</strong></td><td class="pd-num" style="text-align:right;"><strong>{{ energia.pct_subtotal_renovables|floatformat:2 }}</strong></td></tr>
+                    </tfoot>
+                </table>
+            </div>
+
+            <!-- Fuel -->
+            <div class="pd-subsection">🛢️ Fuel</div>
+            <div class="pd-table-wrap" style="margin-bottom:20px;">
+                <table class="pd-table">
+                    <thead><tr><th>Fuente</th><th style="text-align:right;">MWh</th><th style="text-align:right;">%</th></tr></thead>
+                    <tbody>
+                        <tr><td>Fuel Felton</td><td class="pd-num" style="text-align:right;">{{ energia.fuel_felton|floatformat:2 }}</td><td class="pd-num" style="text-align:right;">{{ energia.pct_fuel_felton|floatformat:2 }}</td></tr>
+                        <tr><td>Fuel Moa</td><td class="pd-num" style="text-align:right;">{{ energia.fuel_moa|floatformat:2 }}</td><td class="pd-num" style="text-align:right;">{{ energia.pct_fuel_moa|floatformat:2 }}</td></tr>
+                    </tbody>
+                    <tfoot>
+                        <tr><td><strong>SubTotal Fuel</strong></td><td class="pd-num" style="text-align:right;"><strong>{{ energia.subtotal_fuel|floatformat:2 }}</strong></td><td class="pd-num" style="text-align:right;"><strong>{{ energia.pct_subtotal_fuel|floatformat:2 }}</strong></td></tr>
+                    </tfoot>
+                </table>
+            </div>
+
+            <!-- Total -->
+            <div class="pd-subsection">📈 Total</div>
+            <div class="pd-table-wrap">
+                <table class="pd-table">
+                    <thead><tr><th>Fuente</th><th style="text-align:right;">MWh</th><th style="text-align:right;">%</th></tr></thead>
+                    <tfoot>
+                        <tr><td><strong>Total Gen. Distribuida</strong></td><td class="pd-num" style="text-align:right;"><strong>{{ energia.total_gen_distribuida|floatformat:2 }}</strong></td><td></td></tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════════ COMPORTAMIENTO DEMANDA ═══════════════ -->
+    <div class="pd-section pd-animate">
+        <div class="pd-section-header pd-sh-indigo">
+            <h5>📈 Comportamiento de la Demanda de la Provincia</h5>
+        </div>
+        <div class="pd-section-body">
+            <div class="pd-table-wrap">
+                <table class="pd-table" style="min-width:900px;">
+                    <thead>
+                        <tr>
+                            <th rowspan="2">Concepto</th>
+                            <th colspan="6" style="text-align:center; background:linear-gradient(135deg,#dbeafe,#bfdbfe); color:#1e40af;">Con Níquel</th>
+                            <th colspan="6" style="text-align:center; background:linear-gradient(135deg,#fef3c7,#fde68a); color:#92400e;">Sin Níquel</th>
+                        </tr>
+                        <tr>
+                            <th>Madrugada MW</th><th>Hora</th>
+                            <th>Día MW</th><th>Hora</th>
+                            <th>Pico MW</th><th>Hora</th>
+                            <th>Madrugada MW</th><th>Hora</th>
+                            <th>Día MW</th><th>Hora</th>
+                            <th>Pico MW</th><th>Hora</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Máxima demanda de la Provincia</strong></td>
+                            <td class="pd-num">{{ demanda_data.max_con.Mad.mw|floatformat:0 }}</td>
+                            <td>{{ demanda_data.max_con.Mad.hora }}</td>
+                            <td class="pd-num">{{ demanda_data.max_con.Dia.mw|floatformat:0 }}</td>
+                            <td>{{ demanda_data.max_con.Dia.hora }}</td>
+                            <td class="pd-num">{{ demanda_data.max_con.Pic.mw|floatformat:0 }}</td>
+                            <td>{{ demanda_data.max_con.Pic.hora }}</td>
+                            <td class="pd-num">{{ demanda_data.max_sin.Mad.mw|floatformat:0 }}</td>
+                            <td>{{ demanda_data.max_sin.Mad.hora }}</td>
+                            <td class="pd-num">{{ demanda_data.max_sin.Dia.mw|floatformat:0 }}</td>
+                            <td>{{ demanda_data.max_sin.Dia.hora }}</td>
+                            <td class="pd-num">{{ demanda_data.max_sin.Pic.mw|floatformat:0 }}</td>
+                            <td>{{ demanda_data.max_sin.Pic.hora }}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Demanda Pronóstico</strong></td>
+                            <td class="pd-num">{{ demanda_data.pronostico_con.Mad|floatformat:0 }}</td><td></td>
+                            <td class="pd-num">{{ demanda_data.pronostico_con.Dia|floatformat:0 }}</td><td></td>
+                            <td class="pd-num">{{ demanda_data.pronostico_con.Pic|floatformat:0 }}</td><td></td>
+                            <td class="pd-num">{{ demanda_data.pronostico_sin.Mad|floatformat:0 }}</td><td></td>
+                            <td class="pd-num">{{ demanda_data.pronostico_sin.Dia|floatformat:0 }}</td><td></td>
+                            <td class="pd-num">{{ demanda_data.pronostico_sin.Pic|floatformat:0 }}</td><td></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Máxima demanda coincidente</strong></td>
+                            <td class="pd-num">{{ demanda_data.coincidente_con.mw|floatformat:0 }}</td><td></td>
+                            <td></td><td>Hora</td>
+                            <td>{{ demanda_data.coincidente_con.hora }}</td><td></td>
+                            <td class="pd-num">{{ demanda_data.coincidente_sin.mw|floatformat:0 }}</td><td></td>
+                            <td></td><td></td>
+                            <td>Hora</td>
+                            <td>{{ demanda_data.coincidente_sin.hora }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════════ INCIDENCIAS EN LAS REDES ═══════════════ -->
+    <div class="pd-section pd-animate">
+        <div class="pd-section-header pd-sh-red">
+            <h5>⚠️ Incidencias en las Redes</h5>
+        </div>
+        <div class="pd-section-body">
+
+            <!-- Transmisión -->
+            <div class="pd-subsection">🔴 Transmisión</div>
+            <div class="pd-table-wrap" style="margin-bottom:20px;">
+                <table class="pd-table" style="min-width:1000px;">
+                    <thead>
+                        <tr>
+                            <th>Tipo de red</th>
+                            <th>Línea o Circuito</th>
+                            <th>Zonas</th>
+                            <th>Relevadores</th>
+                            <th>Abierto</th>
+                            <th>Cerrado</th>
+                            <th>Tiempo</th>
+                            <th>MW Afect.</th>
+                            <th>Clientes Afect.</th>
+                            <th>Causas</th>                            
+                            <th>Explicación (>5hrs)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if incidencias_transmision %}
+                            {% for inc in incidencias_transmision %}
+                            <tr>
+                                <td>{% if forloop.first %}<span class="pd-pill pd-pill-danger">Transmisión</span>{% endif %}</td>
+                                <td><strong>{{ inc.linea }}</strong></td>
+                                <td>{{ inc.zonas }}</td>
+                                <td>{{ inc.relevadores }}</td>
+                                <td>{{ inc.abierto }}</td>
+                                <td>{{ inc.cerrado }}</td>
+                                <td class="pd-num">{{ inc.tiempo }}</td>
+                                <td class="pd-num">{{ inc.mw_afectados }}</td>
+                                <td class="pd-num">{{ inc.clientes_afectados }}</td>
+                                <td>{{ inc.causas }}</td>                                
+                                <td>{{ inc.explicacion }}</td>
+                            </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr><td colspan="11"><div class="pd-empty"><div class="pd-empty-icon">✅</div><div class="pd-empty-text">Sin incidencias de transmisión registradas.<br>Todo opera con normalidad.</div></div></td></tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Subtransmisión -->
+            <div class="pd-subsection">🟠 Subtransmisión</div>
+            <div class="pd-table-wrap" style="margin-bottom:20px;">
+                <table class="pd-table" style="min-width:1000px;">
+                    <thead>
+                        <tr>
+                            <th>Tipo de red</th>
+                            <th>Línea o Circuito</th>
+                            <th>Zonas</th>
+                            <th>Relevadores</th>
+                            <th>Abierto</th>
+                            <th>Cerrado</th>
+                            <th>Tiempo</th>
+                            <th>MW Afect.</th>
+                            <th>Clientes Afect.</th>
+                            <th>Causas</th>
+                            <th>Explicación (>5hrs)</th></tr>
+                    </thead>
+                    <tbody>
+                        {% if incidencias_subtransmision %}
+                            {% for inc in incidencias_subtransmision %}
+                            <tr>
+                                <td>{% if forloop.first %}<span class="pd-pill pd-pill-warning">Subtransmisión</span>{% endif %}</td>
+                                <td><strong>{{ inc.linea }}</strong></td>
+                                <td>{{ inc.zonas }}</td>
+                                <td>{{ inc.relevadores }}</td>
+                                <td>{{ inc.abierto }}</td>
+                                <td>{{ inc.cerrado }}</td>
+                                <td class="pd-num">{{ inc.tiempo }}</td>
+                                <td class="pd-num">{{ inc.mw_afectados }}</td>
+                                <td class="pd-num">{{ inc.clientes_afectados }}</td>
+                                <td>{{ inc.causas }}</td>
+                                <td>{{ inc.explicacion }}</td>
+                            </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr><td colspan="11"><div class="pd-empty"><div class="pd-empty-icon">✅</div><div class="pd-empty-text">Sin incidencias de subtransmisión registradas.<br>Todo opera con normalidad.</div></div></td></tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Primario -->
+            <div class="pd-subsection">🟡 Primario</div>
+            <div class="pd-table-wrap">
+                <table class="pd-table" style="min-width:1000px;">
+                    <thead>
+                        <tr>
+                            <th>Tipo de red</th>
+                            <th>Línea o Circuito</th>
+                            <th>Zonas</th>
+                            <th>Relevadores</th>
+                            <th>Abierto</th>
+                            <th>Cerrado</th>
+                            <th>Tiempo</th>
+                            <th>MW Afect.</th>
+                            <th>Clientes Afect.</th>
+                            <th>Causas</th>                            
+                            <th>Explicación (>5hrs)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if incidencias_primario %}
+                            {% for inc in incidencias_primario %}
+                            <tr>
+                                <td>{% if forloop.first %}<span class="pd-pill pd-pill-info">Primario</span>{% endif %}</td>
+                                <td><strong>{{ inc.linea }}</strong></td>
+                                <td>{{ inc.zonas }}</td>
+                                <td>{{ inc.relevadores }}</td>
+                                <td>{{ inc.abierto }}</td>
+                                <td>{{ inc.cerrado }}</td>
+                                <td class="pd-num">{{ inc.tiempo }}</td>
+                                <td class="pd-num">{{ inc.mw_afectados }}</td>
+                                <td class="pd-num">{{ inc.clientes_afectados }}</td>
+                                <td>{{ inc.causas }}</td>                                
+                                <td>{{ inc.explicacion }}</td>
+                            </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr><td colspan="11"><div class="pd-empty"><div class="pd-empty-icon">✅</div><div class="pd-empty-text">Sin incidencias primarias registradas.<br>Todo opera con normalidad.</div></div></td></tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════════ INTERRUPCIONES POR MUNICIPIO ═══════════════ -->
+    <div class="pd-section pd-animate">
+        <div class="pd-section-header pd-sh-purple">
+            <h5>🏙️ Interrupciones Realizadas por Municipio</h5>
+        </div>
+        <div class="pd-section-body">
+            <div class="pd-table-wrap">
+                <table class="pd-table" style="min-width:900px;">
+                    <thead>
+                        <tr>
+                            <th rowspan="2">Municipio</th>
+                            <th colspan="5" style="text-align:center; background:linear-gradient(135deg,#fee2e2,#fecaca); color:#991b1b;">Involuntarias</th>
+                            <th rowspan="2">Tiempo Prom.</th>
+                            <th rowspan="2">Totales</th>
+                            <th colspan="3" style="text-align:center; background:linear-gradient(135deg,#d1fae5,#a7f3d0); color:#065f46;">Voluntarias</th>
+                        </tr>
+                        <tr>
+                            <th>Primario</th><th>Secund.</th><th>Servicio</th><th>Cancel.</th><th>Tiempo Prom.</th>
+                            <th>Primarias</th><th>Secund.</th><th>Servicio</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if interrupciones_municipio %}
+                            {% for mun in interrupciones_municipio %}
+                            <tr>
+                                <td><strong>{{ mun.municipio }}</strong></td>
+                                <td class="pd-num">{{ mun.primario|default:"" }}</td>
+                                <td class="pd-num">{{ mun.secundarias|default:"" }}</td>
+                                <td class="pd-num">{{ mun.servicio|default:"" }}</td>
+                                <td class="pd-num">{{ mun.canceladas|default:"" }}</td>
+                                <td class="pd-num">{{ mun.tiempo_promedio }}</td>
+                                <td class="pd-num"><strong>{{ mun.totales }}</strong></td>
+                                <td class="pd-num">{{ mun.vol_primarias|default:"" }}</td>
+                                <td class="pd-num">{{ mun.vol_secundarias|default:"" }}</td>
+                                <td class="pd-num">{{ mun.vol_servicio|default:"" }}</td>
+                            </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr><td colspan="10"><div class="pd-empty"><div class="pd-empty-icon">🏙️</div><div class="pd-empty-text">Sin interrupciones registradas por municipio.<br>No hay datos disponibles para el período seleccionado.</div></div></td></tr>
+                        {% endif %}
+                    </tbody>
+                    {% if interrupciones_municipio %}
+                    <tfoot>
+                        <tr>
+                            <td><strong>Total</strong></td>
+                            <td class="pd-num">{{ total_interrupciones.primario|default:"0" }}</td>
+                            <td class="pd-num">{{ total_interrupciones.secundarias|default:"0" }}</td>
+                            <td class="pd-num">{{ total_interrupciones.servicio|default:"0" }}</td>
+                            <td class="pd-num">{{ total_interrupciones.canceladas|default:"0" }}</td>
+                            <td class="pd-num">{{ total_interrupciones.tiempo_promedio|default:"0.00" }}</td>
+                            <td class="pd-num"><strong>{{ total_interrupciones.totales|default:"0" }}</strong></td>
+                            <td class="pd-num">{{ total_interrupciones.vol_primarias|default:"0" }}</td>
+                            <td class="pd-num">{{ total_interrupciones.vol_secundarias|default:"0" }}</td>
+                            <td class="pd-num">{{ total_interrupciones.vol_servicio|default:"0" }}</td>
+                        </tr>
+                    </tfoot>
+                    {% endif %}
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════════ INTERRUPCIONES POR HORA ═══════════════ -->
+    <div class="pd-section pd-animate">
+        <div class="pd-section-header pd-sh-teal">
+            <h5>🕐 Interrupciones por Rango de Hora</h5>
+        </div>
+        <div class="pd-section-body">
+            <div class="pd-table-wrap">
+                <table class="pd-table">
+                    <thead>
+                        <tr><th>Municipio</th><th style="text-align:center;">🌙 Madrugada</th><th style="text-align:center;">☀️ Mañana</th><th style="text-align:center;">🌅 Tarde</th><th style="text-align:center;">🌃 Noche</th><th style="text-align:center;">Total</th></tr>
+                    </thead>
+                    <tbody>
+                        {% if interrupciones_hora %}
+                            {% for mun in interrupciones_hora %}
+                            <tr>
+                                <td><strong>{{ mun.municipio }}</strong></td>
+                                <td class="pd-num" style="text-align:center;">{{ mun.madrugada|default:"0" }}</td>
+                                <td class="pd-num" style="text-align:center;">{{ mun.mania|default:"0" }}</td>
+                                <td class="pd-num" style="text-align:center;">{{ mun.tarde|default:"0" }}</td>
+                                <td class="pd-num" style="text-align:center;">{{ mun.noche|default:"0" }}</td>
+                                <td class="pd-num" style="text-align:center;"><strong>{{ mun.total }}</strong></td>
+                            </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr><td colspan="6"><div class="pd-empty"><div class="pd-empty-icon">🕐</div><div class="pd-empty-text">Sin datos de interrupciones por hora.<br>No hay registros disponibles.</div></div></td></tr>
+                        {% endif %}
+                    </tbody>
+                    {% if interrupciones_hora %}
+                    <tfoot>
+                        <tr>
+                            <td><strong>Total</strong></td>
+                            <td class="pd-num" style="text-align:center;">{{ total_horas.madrugada|default:"0" }}</td>
+                            <td class="pd-num" style="text-align:center;">{{ total_horas.mania|default:"0" }}</td>
+                            <td class="pd-num" style="text-align:center;">{{ total_horas.tarde|default:"0" }}</td>
+                            <td class="pd-num" style="text-align:center;">{{ total_horas.noche|default:"0" }}</td>
+                            <td class="pd-num" style="text-align:center;"><strong>{{ total_horas.total|default:"0" }}</strong></td>
+                        </tr>
+                    </tfoot>
+                    {% endif %}
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════════ TIU MENSUAL ═══════════════ -->
+    <div class="pd-section pd-animate">
+        <div class="pd-section-header pd-sh-indigo">
+            <h5>📊 TIU Mensual y Acumulado del Mes</h5>
+        </div>
+        <div class="pd-section-body">
+
+            <div class="pd-subsection">🏛️ Resultado Provincial</div>
+            <div class="pd-table-wrap" style="margin-bottom:20px;">
+                <table class="pd-table">
+                    <thead>
+                        <tr>
+                            <th></th>
+                            <th colspan="3" style="text-align:center; background:linear-gradient(135deg,#dbeafe,#bfdbfe); color:#1e40af;">Mes (minutos)</th>
+                            <th colspan="4" style="text-align:center; background:linear-gradient(135deg,#d1fae5,#a7f3d0); color:#065f46;">Acumulado (horas)</th>
+                        </tr>
+                        <tr>
+                            <th></th><th>Plan</th><th>Real</th><th>%</th>
+                            <th>Plan</th><th>Real</th><th>Diferencia</th><th>%</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Provincia</strong></td>
+                            <td class="pd-num">{{ tiu_provincial.mes_plan|floatformat:2 }}</td>
+                            <td class="pd-num">{{ tiu_provincial.mes_real|floatformat:2 }}</td>
+                            <td class="pd-num">
+                                {% if tiu_provincial.mes_porc > 100 %}
+                                    <span class="pd-pill pd-pill-danger">{{ tiu_provincial.mes_porc|floatformat:2 }}%</span>
+                                {% else %}
+                                    <span class="pd-pill pd-pill-success">{{ tiu_provincial.mes_porc|floatformat:2 }}%</span>
+                                {% endif %}
+                            </td>
+                            <td class="pd-num">{{ tiu_provincial.acum_plan|floatformat:2 }}</td>
+                            <td class="pd-num">{{ tiu_provincial.acum_real|floatformat:2 }}</td>
+                            <td class="pd-num">
+                                {% if tiu_provincial.diferencia < 0 %}
+                                    <span class="pd-pill pd-pill-danger">{{ tiu_provincial.diferencia|floatformat:2 }}</span>
+                                {% else %}
+                                    <span class="pd-pill pd-pill-success">{{ tiu_provincial.diferencia|floatformat:2 }}</span>
+                                {% endif %}
+                            </td>
+                            <td class="pd-num">
+                                {% if tiu_provincial.porcentaje > 100 %}
+                                    <span class="pd-pill pd-pill-danger">{{ tiu_provincial.porcentaje|floatformat:2 }}%</span>
+                                {% else %}
+                                    <span class="pd-pill pd-pill-success">{{ tiu_provincial.porcentaje|floatformat:2 }}%</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="pd-subsection">📋 Detalle por Unidad</div>
+            <div class="pd-table-wrap">
+                <table class="pd-table" style="min-width:900px;">
+                    <thead>
+                        <tr>
+                            <th>Unidad</th>
+                            <th colspan="3" style="text-align:center; background:linear-gradient(135deg,#dbeafe,#bfdbfe); color:#1e40af;">Mes (minutos)</th>
+                            <th colspan="4" style="text-align:center; background:linear-gradient(135deg,#d1fae5,#a7f3d0); color:#065f46;">Acumulado (horas)</th>
+                            <th>Hasta</th>
+                        </tr>
+                        <tr>
+                            <th>Unidad</th><th>Plan</th><th>Real</th><th>%</th>
+                            <th>Plan</th><th>Real</th><th>Diferencia</th><th>%</th><th>Hasta</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if tiu_unidades %}
+                            {% for unidad in tiu_unidades %}
+                            <tr>
+                                <td><strong>{{ unidad.unidad }}</strong></td>
+                                <td class="pd-num">{{ unidad.mes_plan|floatformat:2 }}</td>
+                                <td class="pd-num">{{ unidad.mes_real|floatformat:2 }}</td>
+                                <td class="pd-num">
+                                    {% if unidad.mes_porc > 100 %}
+                                        <span class="pd-pill pd-pill-danger">{{ unidad.mes_porc|floatformat:2 }}%</span>
+                                    {% else %}
+                                        <span class="pd-pill pd-pill-success">{{ unidad.mes_porc|floatformat:2 }}%</span>
+                                    {% endif %}
+                                </td>
+                                <td class="pd-num">{{ unidad.acum_plan|floatformat:2 }}</td>
+                                <td class="pd-num">{{ unidad.acum_real|floatformat:2 }}</td>
+                                <td class="pd-num">
+                                    {% if unidad.diferencia < 0 %}
+                                        <span class="pd-pill pd-pill-danger">{{ unidad.diferencia|floatformat:2 }}</span>
+                                    {% else %}
+                                        <span class="pd-pill pd-pill-success">{{ unidad.diferencia|floatformat:2 }}</span>
+                                    {% endif %}
+                                </td>
+                                <td class="pd-num">
+                                    {% if unidad.porcentaje > 100 %}
+                                        <span class="pd-pill pd-pill-danger">{{ unidad.porcentaje|floatformat:2 }}%</span>
+                                    {% else %}
+                                        <span class="pd-pill pd-pill-success">{{ unidad.porcentaje|floatformat:2 }}%</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ unidad.ultima }}</td>
+                            </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr><td colspan="9"><div class="pd-empty"><div class="pd-empty-icon">📊</div><div class="pd-empty-text">Sin datos de TIU por unidad.<br>No hay información disponible para el período seleccionado.</div></div></td></tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════════ TRANSFORMADORES DAÑADOS ═══════════════ -->
+    <div class="pd-section pd-animate">
+        <div class="pd-section-header pd-sh-amber">
+            <h5>⚡ Transformadores Dañados
+                {% if transformadores_danados %}
+                    <span class="pd-pill pd-pill-danger" style="margin-left:8px;">{{ transformadores_danados|length }}</span>
+                {% endif %}
+            </h5>
+        </div>
+        <div class="pd-section-body">
+            <div class="pd-table-wrap">
+                <table class="pd-table" style="min-width:800px;">
+                    <thead>
+                        <tr><th>Código</th><th>Capacidad</th><th>Voltaje</th><th>Fecha</th><th>Municipio</th><th>Tipo Cliente</th><th>Cliente Afectado</th></tr>
+                    </thead>
+                    <tbody>
+                        {% if transformadores_danados %}
+                            {% for trafo in transformadores_danados %}
+                            <tr>
+                                <td><strong>{{ trafo.codigo }}</strong></td>
+                                <td>{{ trafo.capacidad }}</td>
+                                <td>{{ trafo.voltaje }}</td>
+                                <td>{{ trafo.fecha }}</td>
+                                <td>{{ trafo.municipio }}</td>
+                                <td>{{ trafo.tipo_cliente }}</td>
+                                <td>{{ trafo.cliente_afectado }}</td>
+                            </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr><td colspan="7"><div class="pd-empty"><div class="pd-empty-icon">⚡</div><div class="pd-empty-text">Sin transformadores dañados registrados.<br>Todo opera con normalidad.</div></div></td></tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════════ DAÑO A LA PROPIEDAD ═══════════════ -->
+    <div class="pd-section pd-animate">
+        <div class="pd-section-header pd-sh-rose">
+            <h5>🔧 Daño a la Propiedad
+                {% if danos_propiedad %}
+                    <span class="pd-pill pd-pill-danger" style="margin-left:8px;">{{ danos_propiedad|length }}</span>
+                {% endif %}
+            </h5>
+        </div>
+        <div class="pd-section-body">
+            <div class="pd-table-wrap">
+                <table class="pd-table" style="min-width:800px;">
+                    <thead>
+                        <tr><th>Informante</th><th>ID Defecto</th><th>Queja</th><th>Fecha</th><th>Instalación</th><th>Pueblo</th><th>Observaciones</th></tr>
+                    </thead>
+                    <tbody>
+                        {% if danos_propiedad %}
+                            {% for dano in danos_propiedad %}
+                            <tr>
+                                <td>{{ dano.informante }}</td>
+                                <td>{{ dano.id_defecto }}</td>
+                                <td>{{ dano.queja }}</td>
+                                <td>{{ dano.fecha }}</td>
+                                <td>{{ dano.instalacion }}</td>
+                                <td>{{ dano.pueblo }}</td>
+                                <td>{{ dano.observaciones }}</td>
+                            </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr><td colspan="7"><div class="pd-empty"><div class="pd-empty-icon">🔧</div><div class="pd-empty-text">Sin daños a la propiedad registrados.<br>No hay reportes disponibles.</div></div></td></tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════════ PARQUES EÓLICOS ═══════════════ -->
+    <div class="pd-section pd-animate">
+        <div class="pd-section-header pd-sh-cyan">
+            <h5>🌬️ Disponibilidad Parque Eólicos
+                {% if parques_eolicos %}
+                    <span class="pd-pill pd-pill-success" style="margin-left:8px;">Disponibilidad: {{ porciento_disponibilidad|default:"0.00" }}%</span>
+                {% endif %}
+            </h5>
+        </div>
+        <div class="pd-section-body">
+            <div class="pd-table-wrap">
+                <table class="pd-table" style="min-width:800px;">
+                    <thead>
+                        <tr><th>Parque Eólico</th><th>Máquina</th><th>Fecha</th><th>Disponibilidad</th><th>Último Evento</th><th>Potencia</th><th>Observaciones</th></tr>
+                    </thead>
+                    <tbody>
+                        {% if parques_eolicos %}
+                            {% for parque in parques_eolicos %}
+                            <tr>
+                                <td><strong>{{ parque.parque }}</strong></td>
+                                <td>{{ parque.maquina }}</td>
+                                <td>{{ parque.fecha }}</td>
+                                <td>
+                                    {% if parque.disponibilidad == 'Indisponible' %}
+                                        <span class="pd-pill pd-pill-danger">⛔ {{ parque.disponibilidad }}</span>
+                                    {% else %}
+                                        <span class="pd-pill pd-pill-success">✅ {{ parque.disponibilidad }}</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ parque.ultimo_evento }}</td>
+                                <td class="pd-num">{{ parque.potencia }}</td>
+                                <td>{{ parque.observaciones }}</td>
+                            </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr><td colspan="7"><div class="pd-empty"><div class="pd-empty-icon">🌬️</div><div class="pd-empty-text">Sin datos de parques eólicos.<br>No hay información disponible.</div></div></td></tr>
+                        {% endif %}
+                    </tbody>
+                    {% if parques_eolicos %}
+                    <tfoot>
+                        <tr>
+                            <td colspan="2"><strong>Porciento Disponibilidad</strong></td>
+                            <td colspan="5" style="text-align:center;"><strong>{{ porciento_disponibilidad|default:"0.00" }}%</strong></td>
+                        </tr>
+                    </tfoot>
+                    {% endif %}
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════════ DETALLES DE AFECTACIONES ═══════════════ -->
+    <div class="pd-section pd-animate">
+        <div class="pd-section-header pd-sh-blue">
+            <h5>📋 Detalles de Afectaciones
+                {% if detalles_afectaciones %}
+                    <span class="pd-pill pd-pill-info" style="margin-left:8px;">{{ detalles_afectaciones|length }}</span>
+                {% endif %}
+            </h5>
+        </div>
+        <div class="pd-section-body">
+            <div class="pd-table-wrap">
+                <table class="pd-table" style="min-width:1000px;">
+                    <thead>
+                        <tr><th>Instalación</th><th>Voltaje kV</th><th>Zonas Afectadas</th><th>Fecha Inicio</th><th>Causa</th><th>Tiempo (HH:MM)</th><th>Tiempo Afectación</th><th>Total Clientes</th><th>Explicación</th></tr>
+                    </thead>
+                    <tbody>
+                        {% if detalles_afectaciones %}
+                            {% for det in detalles_afectaciones %}
+                            <tr>
+                                <td><strong>{{ det.instalacion }}</strong></td>
+                                <td>{{ det.voltaje }}</td>
+                                <td>{{ det.zonas_afectadas }}</td>
+                                <td>{{ det.fecha_inicio }}</td>
+                                <td>{{ det.causa }}</td>
+                                <td class="pd-num">{{ det.tiempo_afectacion_hhmm }}</td>
+                                <td>{{ det.tiempo_afectacion }}</td>
+                                <td class="pd-num">{{ det.total_clientes }}</td>
+                                <td>{{ det.explicacion }}</td>
+                            </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr><td colspan="9"><div class="pd-empty"><div class="pd-empty-icon">📋</div><div class="pd-empty-text">Sin detalles de afectaciones registrados.<br>No hay información disponible.</div></div></td></tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════════ OBSERVACIONES ═══════════════ -->
+    <div class="pd-section pd-animate">
+        <div class="pd-section-header pd-sh-slate">
+            <h5>📝 Observaciones</h5>
+        </div>
+        <div class="pd-section-body">
+            <textarea class="pd-obs-textarea" name="observaciones" placeholder="Escribir observaciones...">{{ observaciones|default:"" }}</textarea>
+        </div>
+    </div>
+
+    <!-- ═══════════════ FOOTER ═══════════════ -->
+    <div class="pd-footer">
+        Sistema SIGERE - UNE Holguín | Parte Diario | Generado el {% now "d/m/Y H:i:s" %}
+    </div>
+</div>
+{% endblock %}
+
+<!-- ✅ CORREGIDO: modal movido FUERA del block content, dentro de extra_js -->
+{% block extra_js %}
+<div id="pdEmailOverlay" style="display:none;" aria-hidden="true">
+    <div id="pdEmailPanel" role="dialog" aria-modal="true" aria-labelledby="pdEmailTitle">
+        <div class="pd-modal-header">
+            <h5 id="pdEmailTitle">📧 Enviar Parte Diario por Correo</h5>
+            <button type="button" id="pdCerrarEmail" class="pd-modal-close">&times;</button>
+        </div>
+        <div class="pd-modal-body">
+            {% csrf_token %}
+            <div class="pd-modal-note">
+                📊 Excel adjunto automáticamente.
+            </div>
+            <div class="pd-field">
+                <label for="pd_email_user">Tu correo electrónico</label>
+                <input type="email" id="pd_email_user" placeholder="usuario@ene.cu" autocomplete="off">
+                <div class="pd-field-help">Usa tu correo institucional (Zimbra).</div>
+            </div>
+            <div class="pd-field">
+                <label for="pd_email_password">Contraseña</label>
+                <input type="password" id="pd_email_password" autocomplete="new-password">
+                <div class="pd-field-help">La contraseña no se almacena, solo se usa para enviar el correo.</div>
+            </div>
+            <div class="pd-field">
+                <label for="pd_destinatarios">Destinatarios (separados por coma)</label>
+                <textarea id="pd_destinatarios" rows="2" placeholder="correo1@ene.cu, correo2@ene.cu"></textarea>
+                <div class="pd-field-help">Si se deja vacío, se usará tu correo como destinatario.</div>
+            </div>
+        </div>
+        <div class="pd-modal-footer">
+            <button type="button" id="pdCancelarEmail" class="pd-btn pd-btn-print">Cancelar</button>
+            <button type="button" id="pdEnviarEmail" class="pd-btn pd-btn-email">📤 Enviar</button>
+        </div>
+    </div>
+</div>
+
+<script>
+(function () {
+    function init() {
+        var overlay = document.getElementById('pdEmailOverlay');
+        var btnAbrir = document.getElementById('btnAbrirEmailParteDiario');
+        var btnCerrar = document.getElementById('pdCerrarEmail');
+        var btnCancelar = document.getElementById('pdCancelarEmail');
+        var btnEnviar = document.getElementById('pdEnviarEmail');
+        var urlEnviar = "{% url 'informes:enviar_parte_diario_email' %}";
+
+        if (overlay && overlay.parentNode !== document.body) {
+            document.body.appendChild(overlay);
+        }
+
+        function getCookie(name) {
+            var value = null;
+            if (document.cookie && document.cookie !== '') {
+                var cookies = document.cookie.split(';');
+                for (var i = 0; i < cookies.length; i++) {
+                    var cookie = cookies[i].trim();
+                    if (cookie.indexOf(name + '=') === 0) {
+                        value = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return value;
+        }
+
+        function abrirModal() {
+            if (!overlay) return;
+            overlay.classList.add('pd-open');
+            overlay.setAttribute('aria-hidden', 'false');
+            overlay.style.setProperty('display', 'flex', 'important');
+            document.body.style.overflow = 'hidden';
+            setTimeout(function () {
+                var f = document.getElementById('pd_email_user');
+                if (f) f.focus();
+            }, 100);
+        }
+
+        function cerrarModal() {
+            if (!overlay) return;
+            overlay.classList.remove('pd-open');
+            overlay.setAttribute('aria-hidden', 'true');
+            overlay.style.setProperty('display', 'none', 'important');
+            document.body.style.overflow = '';
+        }
+
+        if (btnAbrir) btnAbrir.addEventListener('click', function (e) { e.preventDefault(); abrirModal(); });
+        if (btnCerrar) btnCerrar.addEventListener('click', function (e) { e.preventDefault(); cerrarModal(); });
+        if (btnCancelar) btnCancelar.addEventListener('click', function (e) { e.preventDefault(); cerrarModal(); });
+        if (overlay) overlay.addEventListener('mousedown', function (e) { if (e.target === overlay) cerrarModal(); });
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && overlay && overlay.classList.contains('pd-open')) cerrarModal();
+        });
+
+        if (btnEnviar) {
+            var textoOriginal = btnEnviar.innerHTML;
+            btnEnviar.addEventListener('click', function () {
+                var email_user = document.getElementById('pd_email_user').value.trim();
+                var email_password = document.getElementById('pd_email_password').value;
+                var destinatarios = document.getElementById('pd_destinatarios').value.trim();
+                var fecha = "{{ fecha_reporte|date:'Y-m-d' }}";
+
+                if (!email_user || !email_password) {
+                    alert('⚠️ Usuario y contraseña son obligatorios.');
+                    return;
+                }
+
+                var csrfInput = overlay.querySelector('[name=csrfmiddlewaretoken]') || document.querySelector('[name=csrfmiddlewaretoken]');
+                var csrfToken = csrfInput ? csrfInput.value : getCookie('csrftoken');
+
+                btnEnviar.disabled = true;
+                btnEnviar.innerHTML = '⏳ Enviando…';
+
+                fetch(urlEnviar, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrfToken },
+                    body: JSON.stringify({
+                        email_user: email_user,
+                        email_password: email_password,
+                        destinatarios: destinatarios,
+                        fecha: fecha
+                    })
+                })
+                .then(function (response) {
+                    return response.text().then(function (raw) {
+                        var parsed = null;
+                        try { parsed = JSON.parse(raw); } catch (e) { throw new Error(raw || ('HTTP ' + response.status)); }
+                        if (!response.ok) throw new Error(parsed.error || ('HTTP ' + response.status));
+                        return parsed;
+                    });
+                })
+                .then(function (data) {
+                    if (data.success) {
+                        alert('✅ ' + data.message);
+                        cerrarModal();
+                        document.getElementById('pd_email_user').value = '';
+                        document.getElementById('pd_email_password').value = '';
+                        document.getElementById('pd_destinatarios').value = '';
+                    } else {
+                        alert('❌ ' + (data.error || 'Error desconocido.'));
+                    }
+                })
+                .catch(function (error) {
+                    console.error('Error enviando Parte Diario:', error);
+                    alert('❌ ' + error.message);
+                })
+                .finally(function () {
+                    btnEnviar.disabled = false;
+                    btnEnviar.innerHTML = textoOriginal;
+                });
+            });
+        }
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+    } else {
+        init();
+    }
+})();
+
+
+// ============================================================
+// 1. Lógica del modal de correo (existente)
+// ============================================================
+function cambiarFecha() {
+    const fecha = document.getElementById('fecha_selector');
+    if (fecha && fecha.value) {
+        window.location.href = '?fecha=' + encodeURIComponent(fecha.value);
+    }
+}
+</script>
+{% endblock %}

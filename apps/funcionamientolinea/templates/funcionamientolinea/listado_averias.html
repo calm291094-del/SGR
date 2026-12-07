@@ -1,0 +1,249 @@
+{% extends "funcionamientolinea/base_funcionamiento_linea.html" %}
+{% load static %}
+
+{% block title %}Listado de Averías - FL{% endblock %}
+
+{% block fl_content %}
+
+<!-- HEADER -->
+<div class="fl-alert fl-alert-info">
+    <div class="fl-alert-icon">
+        <i class="fas fa-search"></i>
+    </div>
+    <div style="flex: 1;">
+        <div class="fl-alert-title">Consulta Detallada de Averías</div>
+        <div class="fl-alert-text">
+            Búsqueda avanzada de averías con filtros por fecha, unidad, voltaje, causa y subcausa.
+        </div>
+    </div>
+    <button class="fl-btn fl-btn-outline" onclick="window.print()">
+        <i class="fas fa-print"></i> Imprimir
+    </button>
+</div>
+
+<!-- FILTROS -->
+<div class="fl-card">
+    <div class="fl-card-header">
+        <div class="fl-card-title">
+            <i class="fas fa-filter"></i>
+            Filtros de Búsqueda
+        </div>
+        <a href="{% url 'funcionamientolinea:listado_averias' %}" class="fl-btn fl-btn-outline">
+            <i class="fas fa-redo"></i>
+            Limpiar
+        </a>
+    </div>
+    
+    <form method="get" class="fl-filters" style="background: transparent; border: none; padding: 0; margin: 0;">
+        <div class="fl-filter-group">
+            <label class="fl-filter-label">Provincia</label>
+            <select name="provincia" class="fl-filter-select">
+                <option value="">Todas</option>
+                {% for p in provincias %}
+                <option value="{{ p.id }}" {% if request.GET.provincia == p.id|stringformat:"s" %}selected{% endif %}>
+                    {{ p.Nombre }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="fl-filter-group">
+            <label class="fl-filter-label">UEB</label>
+            <select name="unidad" class="fl-filter-select">
+                <option value="">Todas</option>
+                {% for u in unidades %}
+                <option value="{{ u.id }}" {% if request.GET.unidad == u.id|stringformat:"s" %}selected{% endif %}>
+                    {{ u.Nombre }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="fl-filter-group">
+            <label class="fl-filter-label">Fecha Inicio</label>
+            <input type="date" name="fecha_inicio" class="fl-filter-input" value="{{ request.GET.fecha_inicio }}">
+        </div>
+
+        <div class="fl-filter-group">
+            <label class="fl-filter-label">Fecha Fin</label>
+            <input type="date" name="fecha_fin" class="fl-filter-input" value="{{ request.GET.fecha_fin }}">
+        </div>
+
+        <div class="fl-filter-group">
+            <label class="fl-filter-label">Voltaje</label>
+            <select name="voltaje" class="fl-filter-select">
+                <option value="">Todas</option>
+                <option value="220" {% if request.GET.voltaje == '220' %}selected{% endif %}>Línea 220 KV</option>
+                <option value="110" {% if request.GET.voltaje == '110' %}selected{% endif %}>Línea 110 KV</option>
+                <option value="33" {% if request.GET.voltaje == '33' %}selected{% endif %}>Línea 33 KV</option>
+                <option value="sub_trans" {% if request.GET.voltaje == 'sub_trans' %}selected{% endif %}>Sub Transmisión</option>
+                <option value="sub_dist" {% if request.GET.voltaje == 'sub_dist' %}selected{% endif %}>Sub Distribución</option>
+            </select>
+        </div>
+
+        <div class="fl-filter-group">
+            <label class="fl-filter-label">Tipo</label>
+            <select name="tipo" class="fl-filter-select">
+                <option value="">Interrupciones</option>
+                <option value="disparos" {% if request.GET.tipo == 'disparos' %}selected{% endif %}>Disparos</option>
+                <option value="averias" {% if request.GET.tipo == 'averias' %}selected{% endif %}>Averías</option>
+                <option value="averias_indice" {% if request.GET.tipo == 'averias_indice' %}selected{% endif %}>Averías Índice</option>
+            </select>
+        </div>
+
+        <div class="fl-filter-group">
+            <label class="fl-filter-label">Causa</label>
+            <select name="causa" class="fl-filter-select">
+                <option value="">Todas</option>
+                {% for c in causas_list %}
+                <option value="{{ c.id }}" {% if request.GET.causa == c.id|stringformat:"s" %}selected{% endif %}>
+                    {{ c.Causa }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="fl-filter-group">
+            <label class="fl-filter-label">SubCausa</label>
+            <select name="subcausa" class="fl-filter-select">
+                <option value="">Todas</option>
+                {% for sc in subcausas_list %}
+                <option value="{{ sc.id }}" {% if request.GET.subcausa == sc.id|stringformat:"s" %}selected{% endif %}>
+                    {{ sc.Subcausa }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="fl-filter-group" style="justify-content: flex-end;">
+            <button type="submit" class="fl-btn fl-btn-primary">
+                <i class="fas fa-search"></i>
+                Buscar
+            </button>
+        </div>
+    </form>
+</div>
+
+<!-- RESULTADOS -->
+{% if listado %}
+<!-- RESUMEN -->
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 24px;">
+    <div style="padding: 20px; background: linear-gradient(135deg, #f5f3ff, #ede9fe); border-radius: 14px; border: 1px solid #ddd6fe; text-align: center;">
+        <div style="font-size: 11px; color: #5b21b6; text-transform: uppercase; font-weight: 700; margin-bottom: 8px;">
+            <i class="fas fa-list"></i> Total Afectaciones
+        </div>
+        <div style="font-size: 32px; font-weight: 900; color: #7c3aed; font-family: 'SF Mono', monospace;">
+            {{ total_registros }}
+        </div>
+    </div>
+    <div style="padding: 20px; background: linear-gradient(135deg, #fef3c7, #fde68a); border-radius: 14px; border: 1px solid #fcd34d; text-align: center;">
+        <div style="font-size: 11px; color: #92400e; text-transform: uppercase; font-weight: 700; margin-bottom: 8px;">
+            <i class="fas fa-clock"></i> Tiempo Total
+        </div>
+        <div style="font-size: 32px; font-weight: 900; color: #d97706; font-family: 'SF Mono', monospace;">
+            {{ tiempo_total }}
+        </div>
+        <div style="font-size: 11px; color: #92400e; margin-top: 4px;">minutos</div>
+    </div>
+</div>
+
+<div class="fl-card">
+    <div class="fl-card-header">
+        <div class="fl-card-title">
+            <i class="fas fa-list-alt"></i>
+            Detalle de Averías
+        </div>
+        <span class="fl-pill fl-pill-purple">
+            <span class="fl-pill-dot"></span>
+            {{ listado|length }} registro{{ listado|length|pluralize }}
+        </span>
+    </div>
+
+    <div class="fl-table-wrapper">
+        <table class="fl-table">
+            <thead>
+                <tr>
+                    <th style="text-align: center; width: 40px;">No</th>
+                    <th>Unidad</th>
+                    <th>Circuito</th>
+                    <th>Fecha Inicio</th>
+                    <th>Fecha Fin</th>
+                    <th style="text-align: center;">Tiempo (min)</th>
+                    <th style="text-align: center;">Km</th>
+                    <th style="text-align: center;">Poste</th>
+                    <th style="text-align: center;">Fase</th>
+                    <th>Causa</th>
+                    <th>SubCausa</th>
+                    <th>Observaciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in listado %}
+                <tr>
+                    <td style="text-align: center;">
+                        <div style="width: 28px; height: 28px; margin: 0 auto; border-radius: 50%; background: linear-gradient(135deg, #ede9fe, #ddd6fe); color: #7c3aed; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 11px;">
+                            {{ forloop.counter }}
+                        </div>
+                    </td>
+                    <td style="font-weight: 600; color: #1e293b;">
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            <i class="fas fa-city" style="color: #7c3aed; font-size: 12px;"></i>
+                            {{ row.Nombre }}
+                        </div>
+                    </td>
+                    <td>
+                        <span style="font-family: 'SF Mono', monospace; font-weight: 600; color: #7c3aed; background: #f5f3ff; padding: 4px 10px; border-radius: 6px; font-size: 12px;">
+                            {{ row.Circuito }}
+                        </span>
+                    </td>
+                    <td>
+                        <div style="display: flex; align-items: center; gap: 6px;">
+                            <i class="fas fa-calendar-day" style="color: #7c3aed; font-size: 11px;"></i>
+                            <span style="color: #475569; font-size: 12px;">{{ row.FechaInicio }}</span>
+                        </div>
+                    </td>
+                    <td>
+                        <div style="display: flex; align-items: center; gap: 6px;">
+                            <i class="fas fa-calendar-check" style="color: #10b981; font-size: 11px;"></i>
+                            <span style="color: #475569; font-size: 12px;">{{ row.FechaFin }}</span>
+                        </div>
+                    </td>
+                    <td style="text-align: center;">
+                        <span style="font-weight: 900; color: #d97706; font-size: 14px; font-family: 'SF Mono', monospace;">{{ row.Tiempo }}</span>
+                    </td>
+                    <td style="text-align: center;">
+                        <span style="font-weight: 700; color: #6d28d9; font-family: 'SF Mono', monospace;">{{ row.Km }}</span>
+                    </td>
+                    <td style="text-align: center;">
+                        <span style="font-weight: 700; color: #6d28d9; font-family: 'SF Mono', monospace;">{{ row.Poste }}</span>
+                    </td>
+                    <td style="text-align: center;">
+                        <span class="fl-pill fl-pill-info">{{ row.Fase }}</span>
+                    </td>
+                    <td>
+                        <span class="fl-pill fl-pill-warning">
+                            <i class="fas fa-exclamation-triangle" style="font-size: 9px;"></i>
+                            {{ row.Causa }}
+                        </span>
+                    </td>
+                    <td style="color: #475569; font-size: 12px;">{{ row.Subcausa }}</td>
+                    <td>
+                        <div style="max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="{{ row.Observaciones }}">
+                            <span style="font-size: 12px; color: #64748b;">{{ row.Observaciones|truncatechars:50 }}</span>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% else %}
+<div class="fl-empty">
+    <div class="fl-empty-icon">🔍</div>
+    <div class="fl-empty-title">Sin resultados</div>
+    <div class="fl-empty-text">Haga una selección de parámetros para ver un listado de averías. Use los filtros superiores para refinar su búsqueda.</div>
+</div>
+{% endif %}
+
+{% endblock %}

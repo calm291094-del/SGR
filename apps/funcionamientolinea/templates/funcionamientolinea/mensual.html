@@ -1,0 +1,294 @@
+{% extends "funcionamientolinea/base_funcionamiento_linea.html" %}
+{% load static %}
+
+{% block title %}Interrupciones Mensuales - FL{% endblock %}
+
+{% block fl_content %}
+
+<!-- HEADER -->
+<div class="fl-alert fl-alert-info">
+    <div class="fl-alert-icon">
+        <i class="fas fa-calendar"></i>
+    </div>
+    <div style="flex: 1;">
+        <div class="fl-alert-title">Interrupciones del Mes {{ mes }} por Instalaciones</div>
+        <div class="fl-alert-text">
+            Análisis mensual comparativo: año anterior, plan y año actual por nivel de voltaje (110KV, 33KV, Sub Transmisión, Sub Distribución).
+        </div>
+    </div>
+    <div style="display: flex; gap: 10px;">
+        <a href="{% url 'funcionamientolinea:acumulado' %}?Mes={{ mes }}" class="fl-btn fl-btn-outline">
+            <i class="fas fa-chart-line"></i>
+            Ver Acumulado
+        </a>
+        <button class="fl-btn fl-btn-outline" onclick="window.print()">
+            <i class="fas fa-print"></i>
+            Imprimir
+        </button>
+    </div>
+</div>
+
+<!-- FILTROS -->
+<div class="fl-card">
+    <div class="fl-card-header">
+        <div class="fl-card-title">
+            <i class="fas fa-filter"></i>
+            Selección de Período
+        </div>
+    </div>
+    
+    <form method="get" class="fl-filters" style="background: transparent; border: none; padding: 0; margin: 0;">
+        <div class="fl-filter-group">
+            <label class="fl-filter-label">Seleccionar Mes</label>
+            <select name="Mes" class="fl-filter-select">
+                {% for m in meses %}
+                <option value="{{ m }}" {% if mes == m %}selected{% endif %}>
+                    {{ m|stringformat:"02d" }} - 
+                    {% if m == 1 %}Enero{% elif m == 2 %}Febrero{% elif m == 3 %}Marzo{% elif m == 4 %}Abril{% elif m == 5 %}Mayo{% elif m == 6 %}Junio{% elif m == 7 %}Julio{% elif m == 8 %}Agosto{% elif m == 9 %}Septiembre{% elif m == 10 %}Octubre{% elif m == 11 %}Noviembre{% elif m == 12 %}Diciembre{% endif %}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="fl-filter-group" style="justify-content: flex-end;">
+            <button type="submit" class="fl-btn fl-btn-primary">
+                <i class="fas fa-search"></i>
+                Consultar
+            </button>
+        </div>
+    </form>
+</div>
+
+<!-- RESULTADOS -->
+{% if listado %}
+<div class="fl-card">
+    <div class="fl-card-header">
+        <div class="fl-card-title">
+            <i class="fas fa-table"></i>
+            Detalle Mensual por Instalaciones
+        </div>
+        <span class="fl-pill fl-pill-purple">
+            <span class="fl-pill-dot"></span>
+            {{ listado|length }} unidad{{ listado|length|pluralize }}
+        </span>
+    </div>
+
+    <div class="fl-table-wrapper">
+        <table class="fl-table">
+            <thead>
+                <tr>
+                    <th rowspan="2" style="vertical-align: middle; border-right: 2px solid #ddd6fe; background: linear-gradient(135deg, #f5f3ff, #ede9fe); color: #5b21b6;">Unidades</th>
+                    <th colspan="4" style="text-align: center; border-right: 2px solid #ddd6fe; background: linear-gradient(135deg, #fee2e2, #fecaca); color: #991b1b;">
+                        <i class="fas fa-bolt" style="color: #dc2626;"></i> 110 KV
+                    </th>
+                    <th colspan="4" style="text-align: center; border-right: 2px solid #ddd6fe; background: linear-gradient(135deg, #fef3c7, #fde68a); color: #92400e;">
+                        <i class="fas fa-bolt" style="color: #f59e0b;"></i> 33 KV
+                    </th>
+                    <th colspan="4" style="text-align: center; border-right: 2px solid #ddd6fe; background: linear-gradient(135deg, #dbeafe, #bfdbfe); color: #1e40af;">
+                        <i class="fas fa-broadcast-tower" style="color: #3b82f6;"></i> Sub Transmisión
+                    </th>
+                    <th colspan="4" style="text-align: center; background: linear-gradient(135deg, #d1fae5, #a7f3d0); color: #065f46;">
+                        <i class="fas fa-industry" style="color: #10b981;"></i> Sub Distribución
+                    </th>
+                </tr>
+                <tr>
+                    <th style="text-align: center; background: #fee2e2; color: #991b1b;">{{ ano_anterior }}</th>
+                    <th style="text-align: center; background: #fee2e2; color: #991b1b;">Plan</th>
+                    <th style="text-align: center; background: #fee2e2; color: #991b1b;">{{ ano_actual }}</th>
+                    <th style="text-align: center; border-right: 2px solid #ddd6fe; background: #fee2e2; color: #991b1b;">%</th>
+                    <th style="text-align: center; background: #fef3c7; color: #92400e;">{{ ano_anterior }}</th>
+                    <th style="text-align: center; background: #fef3c7; color: #92400e;">Plan</th>
+                    <th style="text-align: center; background: #fef3c7; color: #92400e;">{{ ano_actual }}</th>
+                    <th style="text-align: center; border-right: 2px solid #ddd6fe; background: #fef3c7; color: #92400e;">%</th>
+                    <th style="text-align: center; background: #dbeafe; color: #1e40af;">{{ ano_anterior }}</th>
+                    <th style="text-align: center; background: #dbeafe; color: #1e40af;">Plan</th>
+                    <th style="text-align: center; background: #dbeafe; color: #1e40af;">{{ ano_actual }}</th>
+                    <th style="text-align: center; border-right: 2px solid #ddd6fe; background: #dbeafe; color: #1e40af;">%</th>
+                    <th style="text-align: center; background: #d1fae5; color: #065f46;">{{ ano_anterior }}</th>
+                    <th style="text-align: center; background: #d1fae5; color: #065f46;">Plan</th>
+                    <th style="text-align: center; background: #d1fae5; color: #065f46;">{{ ano_actual }}</th>
+                    <th style="text-align: center; background: #d1fae5; color: #065f46;">%</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in listado %}
+                <tr>
+                    <td style="font-weight: 700; color: #1e293b; border-right: 2px solid #ddd6fe;">
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <div style="width: 32px; height: 32px; border-radius: 8px; background: linear-gradient(135deg, #f5f3ff, #ede9fe); display: flex; align-items: center; justify-content: center; font-size: 14px;">
+                                <i class="fas fa-city" style="color: #7c3aed;"></i>
+                            </div>
+                            {{ row.Unidad }}
+                        </div>
+                    </td>
+                    <!-- 110 KV -->
+                    <td style="text-align: center; font-family: 'SF Mono', monospace; color: #64748b;">{{ row.T110A }}</td>
+                    <td style="text-align: center; font-family: 'SF Mono', monospace; color: #3b82f6;">{{ row.PT110 }}</td>
+                    <td style="text-align: center;">
+                        {% if row.T110 > 0 %}
+                        <a href="{% url 'funcionamientolinea:listado_averias' %}?Ueb={{ row.Obe }}&Voltaje=2&Tipo=3&Fecha1={{ ano_actual }}.01.01&Fecha2={{ ano_actual }}.{{ mes|stringformat:"02d" }}.01" style="font-weight: 700; color: #dc2626; font-family: 'SF Mono', monospace; text-decoration: none;">
+                            {{ row.T110 }}
+                        </a>
+                        {% else %}
+                        <span style="color: #94a3b8;">&nbsp;</span>
+                        {% endif %}
+                    </td>
+                    <td style="text-align: center; border-right: 2px solid #ddd6fe;">
+                        {% if row.T110P > 0 %}
+                        <span class="fl-pill {% if row.T110P >= 100 %}fl-pill-success{% elif row.T110P >= 80 %}fl-pill-warning{% else %}fl-pill-danger{% endif %}" style="font-family: 'SF Mono', monospace;">
+                            {{ row.T110P }}%
+                        </span>
+                        {% else %}
+                        <span style="color: #94a3b8;">—</span>
+                        {% endif %}
+                    </td>
+                    <!-- 33 KV -->
+                    <td style="text-align: center; font-family: 'SF Mono', monospace; color: #64748b;">{{ row.S33A }}</td>
+                    <td style="text-align: center; font-family: 'SF Mono', monospace; color: #3b82f6;">{{ row.PS33 }}</td>
+                    <td style="text-align: center;">
+                        {% if row.S33 > 0 %}
+                        <a href="{% url 'funcionamientolinea:listado_averias' %}?Ueb={{ row.Obe }}&Voltaje=3&Tipo=3&Fecha1={{ ano_actual }}.01.01&Fecha2={{ ano_actual }}.{{ mes|stringformat:"02d" }}.01" style="font-weight: 700; color: #dc2626; font-family: 'SF Mono', monospace; text-decoration: none;">
+                            {{ row.S33 }}
+                        </a>
+                        {% else %}
+                        <span style="color: #94a3b8;">&nbsp;</span>
+                        {% endif %}
+                    </td>
+                    <td style="text-align: center; border-right: 2px solid #ddd6fe;">
+                        {% if row.S33P > 0 %}
+                        <span class="fl-pill {% if row.S33P >= 100 %}fl-pill-success{% elif row.S33P >= 80 %}fl-pill-warning{% else %}fl-pill-danger{% endif %}" style="font-family: 'SF Mono', monospace;">
+                            {{ row.S33P }}%
+                        </span>
+                        {% else %}
+                        <span style="color: #94a3b8;">—</span>
+                        {% endif %}
+                    </td>
+                    <!-- Sub Transmisión -->
+                    <td style="text-align: center; font-family: 'SF Mono', monospace; color: #64748b;">{{ row.Se110A }}</td>
+                    <td style="text-align: center; font-family: 'SF Mono', monospace; color: #3b82f6;">{{ row.PSe110 }}</td>
+                    <td style="text-align: center;">
+                        {% if row.Se110 > 0 %}
+                        <a href="{% url 'funcionamientolinea:listado_averias' %}?Ueb={{ row.Obe }}&Voltaje=4&Tipo=3&Fecha1={{ ano_actual }}.01.01&Fecha2={{ ano_actual }}.{{ mes|stringformat:"02d" }}.01" style="font-weight: 700; color: #dc2626; font-family: 'SF Mono', monospace; text-decoration: none;">
+                            {{ row.Se110 }}
+                        </a>
+                        {% else %}
+                        <span style="color: #94a3b8;">&nbsp;</span>
+                        {% endif %}
+                    </td>
+                    <td style="text-align: center; border-right: 2px solid #ddd6fe;">
+                        {% if row.Se110P > 0 %}
+                        <span class="fl-pill {% if row.Se110P >= 100 %}fl-pill-success{% elif row.Se110P >= 80 %}fl-pill-warning{% else %}fl-pill-danger{% endif %}" style="font-family: 'SF Mono', monospace;">
+                            {{ row.Se110P }}%
+                        </span>
+                        {% else %}
+                        <span style="color: #94a3b8;">—</span>
+                        {% endif %}
+                    </td>
+                    <!-- Sub Distribución -->
+                    <td style="text-align: center; font-family: 'SF Mono', monospace; color: #64748b;">{{ row.Se33A }}</td>
+                    <td style="text-align: center; font-family: 'SF Mono', monospace; color: #3b82f6;">{{ row.PSe33 }}</td>
+                    <td style="text-align: center;">
+                        {% if row.Se33 > 0 %}
+                        <a href="{% url 'funcionamientolinea:listado_averias' %}?Ueb={{ row.Obe }}&Voltaje=5&Tipo=3&Fecha1={{ ano_actual }}.01.01&Fecha2={{ ano_actual }}.{{ mes|stringformat:"02d" }}.01" style="font-weight: 700; color: #dc2626; font-family: 'SF Mono', monospace; text-decoration: none;">
+                            {{ row.Se33 }}
+                        </a>
+                        {% else %}
+                        <span style="color: #94a3b8;">&nbsp;</span>
+                        {% endif %}
+                    </td>
+                    <td style="text-align: center;">
+                        {% if row.Se33P > 0 %}
+                        <span class="fl-pill {% if row.Se33P >= 100 %}fl-pill-success{% elif row.Se33P >= 80 %}fl-pill-warning{% else %}fl-pill-danger{% endif %}" style="font-family: 'SF Mono', monospace;">
+                            {{ row.Se33P }}%
+                        </span>
+                        {% else %}
+                        <span style="color: #94a3b8;">—</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+            {% if total %}
+            <tfoot>
+                <tr>
+                    <td style="font-weight: 900; font-size: 14px;">
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <div style="width: 32px; height: 32px; border-radius: 8px; background: #5b21b6; color: white; display: flex; align-items: center; justify-content: center;">
+                                <i class="fas fa-calculator"></i>
+                            </div>
+                            TOTAL
+                        </div>
+                    </td>
+                    <!-- 110 KV -->
+                    <td style="text-align: center; font-family: 'SF Mono', monospace;">{{ total.T110A }}</td>
+                    <td style="text-align: center; font-family: 'SF Mono', monospace;">{{ total.PT110 }}</td>
+                    <td style="text-align: center; font-family: 'SF Mono', monospace; font-size: 15px;">{{ total.T110 }}</td>
+                    <td style="text-align: center; border-right: 2px solid #5b21b6;">
+                        {% if total.T110P > 0 %}
+                        <span class="fl-pill {% if total.T110P >= 100 %}fl-pill-success{% elif total.T110P >= 80 %}fl-pill-warning{% else %}fl-pill-danger{% endif %}" style="font-family: 'SF Mono', monospace;">
+                            {{ total.T110P }}%
+                        </span>
+                        {% endif %}
+                    </td>
+                    <!-- 33 KV -->
+                    <td style="text-align: center; font-family: 'SF Mono', monospace;">{{ total.S33A }}</td>
+                    <td style="text-align: center; font-family: 'SF Mono', monospace;">{{ total.PS33 }}</td>
+                    <td style="text-align: center; font-family: 'SF Mono', monospace; font-size: 15px;">{{ total.S33 }}</td>
+                    <td style="text-align: center; border-right: 2px solid #5b21b6;">
+                        {% if total.S33P > 0 %}
+                        <span class="fl-pill {% if total.S33P >= 100 %}fl-pill-success{% elif total.S33P >= 80 %}fl-pill-warning{% else %}fl-pill-danger{% endif %}" style="font-family: 'SF Mono', monospace;">
+                            {{ total.S33P }}%
+                        </span>
+                        {% endif %}
+                    </td>
+                    <!-- Sub Transmisión -->
+                    <td style="text-align: center; font-family: 'SF Mono', monospace;">{{ total.Se110A }}</td>
+                    <td style="text-align: center; font-family: 'SF Mono', monospace;">{{ total.PSe110 }}</td>
+                    <td style="text-align: center; font-family: 'SF Mono', monospace; font-size: 15px;">{{ total.Se110 }}</td>
+                    <td style="text-align: center; border-right: 2px solid #5b21b6;">
+                        {% if total.Se110P > 0 %}
+                        <span class="fl-pill {% if total.Se110P >= 100 %}fl-pill-success{% elif total.Se110P >= 80 %}fl-pill-warning{% else %}fl-pill-danger{% endif %}" style="font-family: 'SF Mono', monospace;">
+                            {{ total.Se110P }}%
+                        </span>
+                        {% endif %}
+                    </td>
+                    <!-- Sub Distribución -->
+                    <td style="text-align: center; font-family: 'SF Mono', monospace;">{{ total.Se33A }}</td>
+                    <td style="text-align: center; font-family: 'SF Mono', monospace;">{{ total.PSe33 }}</td>
+                    <td style="text-align: center; font-family: 'SF Mono', monospace; font-size: 15px;">{{ total.Se33 }}</td>
+                    <td style="text-align: center;">
+                        {% if total.Se33P > 0 %}
+                        <span class="fl-pill {% if total.Se33P >= 100 %}fl-pill-success{% elif total.Se33P >= 80 %}fl-pill-warning{% else %}fl-pill-danger{% endif %}" style="font-family: 'SF Mono', monospace;">
+                            {{ total.Se33P }}%
+                        </span>
+                        {% endif %}
+                    </td>
+                </tr>
+            </tfoot>
+            {% endif %}
+        </table>
+    </div>
+
+    <!-- LEYENDA -->
+    <div style="margin-top: 20px; padding: 16px; background: #f8fafc; border-radius: 12px; border: 1px solid #e2e8f0;">
+        <div style="font-weight: 700; color: #1e293b; margin-bottom: 12px; font-size: 13px;">
+            <i class="fas fa-info-circle" style="color: #7c3aed;"></i>
+            Leyenda de Columnas
+        </div>
+        <div style="display: flex; gap: 20px; flex-wrap: wrap; font-size: 12px; color: #64748b;">
+            <div><strong style="color: #64748b;">{{ ano_anterior }}:</strong> Año anterior</div>
+            <div><strong style="color: #3b82f6;">Plan:</strong> Planificado</div>
+            <div><strong style="color: #dc2626;">{{ ano_actual }}:</strong> Año actual (clickeable)</div>
+            <div><strong style="color: #10b981;">%:</strong> Porcentaje de cumplimiento</div>
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="fl-empty">
+    <div class="fl-empty-icon">📅</div>
+    <div class="fl-empty-title">Sin datos disponibles</div>
+    <div class="fl-empty-text">No se encontraron datos que mostrar. Seleccione un mes para consultar las interrupciones mensuales.</div>
+</div>
+{% endif %}
+
+{% endblock %}

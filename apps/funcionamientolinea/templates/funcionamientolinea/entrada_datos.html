@@ -1,0 +1,219 @@
+{% extends "funcionamientolinea/base_funcionamiento_linea.html" %}
+{% load static %}
+
+{% block title %}Entrada de Datos - FL{% endblock %}
+
+{% block fl_content %}
+
+<!-- HEADER -->
+<div class="fl-alert fl-alert-info">
+    <div class="fl-alert-icon">
+        <i class="fas fa-plus-circle"></i>
+    </div>
+    <div style="flex: 1;">
+        <div class="fl-alert-title">Registro de Nuevos Eventos de Funcionamiento de Línea</div>
+        <div class="fl-alert-text">
+            Complete el formulario para registrar una nueva avería o interrupción en el sistema. Los campos marcados con * son obligatorios.
+        </div>
+    </div>
+</div>
+
+<!-- MENSAJES -->
+{% if mensaje %}
+<div class="fl-alert" style="background: linear-gradient(135deg, #d1fae5, #a7f3d0); border-color: #6ee7b7; color: #065f46;">
+    <div class="fl-alert-icon" style="background: #10b981; color: white;">
+        <i class="fas fa-check-circle"></i>
+    </div>
+    <div>
+        <div class="fl-alert-title">Registro Exitoso</div>
+        <div class="fl-alert-text">{{ mensaje }}</div>
+    </div>
+</div>
+{% endif %}
+
+{% if error %}
+<div class="fl-alert" style="background: linear-gradient(135deg, #fee2e2, #fecaca); border-color: #fca5a5; color: #991b1b;">
+    <div class="fl-alert-icon" style="background: #ef4444; color: white;">
+        <i class="fas fa-exclamation-circle"></i>
+    </div>
+    <div>
+        <div class="fl-alert-title">Error en el Registro</div>
+        <div class="fl-alert-text">{{ error }}</div>
+    </div>
+</div>
+{% endif %}
+
+<!-- FORMULARIO -->
+<div class="fl-card">
+    <div class="fl-card-header">
+        <div class="fl-card-title">
+            <i class="fas fa-edit"></i>
+            Formulario de Registro
+        </div>
+    </div>
+
+    <form method="post">
+        {% csrf_token %}
+        
+        <!-- SECCIÓN 1: UBICACIÓN -->
+        <div class="fl-section-title">
+            <div class="fl-section-icon">
+                <i class="fas fa-map-marker-alt"></i>
+            </div>
+            <h3>Ubicación del Evento</h3>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; margin-bottom: 24px;">
+            <div class="fl-filter-group">
+                <label class="fl-filter-label">OBE Provincial *</label>
+                <select name="Obe" class="fl-filter-select" required>
+                    <option value="">-- Seleccione --</option>
+                    {% for o in provincias %}
+                    <option value="{{ o.id }}">{{ o.Nombre }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="fl-filter-group">
+                <label class="fl-filter-label">Tipo de Instalación *</label>
+                <select name="TipoInstalacion" class="fl-filter-select" required>
+                    <option value="">-- Seleccione --</option>
+                    {% for t in tipos_instalacion %}
+                    <option value="{{ t.id }}">{{ t.NombreInstalacion }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="fl-filter-group">
+                <label class="fl-filter-label">Circuito / Subestación *</label>
+                <select name="Circuito" class="fl-filter-select" required>
+                    <option value="">-- Seleccione --</option>
+                    {% for c in instalaciones %}
+                    <option value="{{ c.id }}">{{ c.Cto }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="fl-filter-group">
+                <label class="fl-filter-label">Km</label>
+                <input type="text" name="Km" class="fl-filter-input" placeholder="Ej: 15.5">
+            </div>
+
+            <div class="fl-filter-group">
+                <label class="fl-filter-label">Poste</label>
+                <input type="text" name="Poste" class="fl-filter-input" placeholder="Ej: 125">
+            </div>
+
+            <div class="fl-filter-group">
+                <label class="fl-filter-label">Fase *</label>
+                <select name="Fase" class="fl-filter-select" required>
+                    <option value="">-- Seleccione --</option>
+                    <option value="A">A</option>
+                    <option value="B">B</option>
+                    <option value="C">C</option>
+                    <option value="AB">AB</option>
+                    <option value="AC">AC</option>
+                    <option value="BC">BC</option>
+                    <option value="ABC">ABC</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- SECCIÓN 2: TIEMPO -->
+        <div class="fl-section-title">
+            <div class="fl-section-icon">
+                <i class="fas fa-clock"></i>
+            </div>
+            <h3>Información de Tiempo</h3>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; margin-bottom: 24px;">
+            <div class="fl-filter-group">
+                <label class="fl-filter-label">Fecha Inicio *</label>
+                <input type="date" name="FechaInicio" class="fl-filter-input" required>
+            </div>
+
+            <div class="fl-filter-group">
+                <label class="fl-filter-label">Hora Inicio *</label>
+                <input type="time" name="HoraInicio" class="fl-filter-input" required>
+            </div>
+
+            <div class="fl-filter-group">
+                <label class="fl-filter-label">Fecha Fin *</label>
+                <input type="date" name="FechaFin" class="fl-filter-input" required>
+            </div>
+
+            <div class="fl-filter-group">
+                <label class="fl-filter-label">Hora Fin *</label>
+                <input type="time" name="HoraFin" class="fl-filter-input" required>
+            </div>
+        </div>
+
+        <!-- SECCIÓN 3: CAUSA -->
+        <div class="fl-section-title">
+            <div class="fl-section-icon">
+                <i class="fas fa-exclamation-triangle"></i>
+            </div>
+            <h3>Causa del Evento</h3>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; margin-bottom: 24px;">
+            <div class="fl-filter-group">
+                <label class="fl-filter-label">Causa *</label>
+                <select name="Causa" class="fl-filter-select" required>
+                    <option value="">-- Seleccione --</option>
+                    {% for c in causas_list %}
+                    <option value="{{ c.id }}">{{ c.Causa }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="fl-filter-group">
+                <label class="fl-filter-label">SubCausa *</label>
+                <select name="SubCausa" class="fl-filter-select" required>
+                    <option value="">-- Seleccione --</option>
+                    {% for sc in subcausas_list %}
+                    <option value="{{ sc.id }}">{{ sc.Subcausa }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="fl-filter-group">
+                <label class="fl-filter-label">MW Afectados</label>
+                <input type="text" name="MW" class="fl-filter-input" placeholder="Ej: 2.5">
+            </div>
+
+            <div class="fl-filter-group">
+                <label class="fl-filter-label">Clientes Afectados</label>
+                <input type="number" name="Afectados" class="fl-filter-input" placeholder="Ej: 150">
+            </div>
+        </div>
+
+        <!-- SECCIÓN 4: OBSERVACIONES -->
+        <div class="fl-section-title">
+            <div class="fl-section-icon">
+                <i class="fas fa-comment-alt"></i>
+            </div>
+            <h3>Observaciones</h3>
+        </div>
+
+        <div class="fl-filter-group" style="margin-bottom: 24px;">
+            <label class="fl-filter-label">Descripción del Evento</label>
+            <textarea name="Observaciones" class="fl-filter-input" style="height: 120px; resize: vertical;" placeholder="Describa detalladamente el evento, acciones tomadas, personal asignado, etc.">{{ filtros.observaciones }}</textarea>
+        </div>
+
+        <!-- BOTONES -->
+        <div style="display: flex; gap: 12px; justify-content: flex-end; padding-top: 20px; border-top: 1px solid #f1f5f9;">
+            <button type="reset" class="fl-btn fl-btn-outline">
+                <i class="fas fa-undo"></i>
+                Limpiar Formulario
+            </button>
+            <button type="submit" class="fl-btn fl-btn-primary">
+                <i class="fas fa-save"></i>
+                Guardar Registro
+            </button>
+        </div>
+    </form>
+</div>
+
+{% endblock %}

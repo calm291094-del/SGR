@@ -1,0 +1,130 @@
+{% extends "generacion/base_generacion.html" %}
+{% load static %}
+
+{% block title %}Generación Histórica - Generación{% endblock %}
+
+{% block gen_content %}
+
+<!-- HEADER -->
+<div class="gen-alert gen-alert-info">
+    <div class="gen-alert-icon">
+        <i class="fas fa-history"></i>
+    </div>
+    <div style="flex: 1;">
+        <div class="gen-alert-title">Generación Histórica</div>
+        <div class="gen-alert-text">MW Sincronizados históricos por fecha.</div>
+    </div>
+</div>
+
+<!-- FILTRO -->
+<div class="gen-card">
+    <div class="gen-card-header">
+        <div class="gen-card-title">
+            <i class="fas fa-calendar-alt"></i>
+            Período de Consulta
+        </div>
+    </div>
+
+    <form method="get" class="gen-filters" style="background: transparent; border: none; padding: 0; margin: 0;">
+        <div class="gen-filter-group">
+            <label class="gen-filter-label">Fecha</label>
+            <input type="date" name="Fecha1" class="gen-filter-input" value="{{ fecha1_iso }}">
+        </div>
+
+        <div class="gen-filter-group" style="justify-content: flex-end;">
+            <button type="submit" class="gen-btn gen-btn-primary">
+                <i class="fas fa-search"></i>
+                Consultar
+            </button>
+        </div>
+    </form>
+</div>
+
+<!-- TABLA HISTÓRICA -->
+<div class="gen-card">
+    <div class="gen-card-header">
+        <div class="gen-card-title">
+            <i class="fas fa-chart-line"></i>
+            MW Sincronizados por Fecha
+        </div>
+        <div style="display: flex; gap: 10px; align-items: center;">
+            {% if listado %}
+            <span class="gen-pill gen-pill-info">
+                {{ listado.paginator.count }} registro{{ listado.paginator.count|pluralize }}
+            </span>
+            {% endif %}
+            <button class="gen-btn gen-btn-outline" onclick="window.print()">
+                <i class="fas fa-print"></i> Imprimir
+            </button>
+        </div>
+    </div>
+
+    <div class="gen-table-wrapper">
+        <table class="gen-table">
+            <thead>
+                <tr>
+                    <th>Fecha</th>
+                    <th style="text-align: right;">MW Sincronizados</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in listado %}
+                <tr>
+                    <td>
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <div style="width: 32px; height: 32px; border-radius: 8px; background: linear-gradient(135deg, #d1fae5, #a7f3d0); display: flex; align-items: center; justify-content: center; font-size: 14px;">
+                                <i class="fas fa-calendar-day" style="color: #059669;"></i>
+                            </div>
+                            <span style="font-weight: 600; color: #1e293b;">{{ row.Fecha|date:"d/m/Y" }}</span>
+                        </div>
+                    </td>
+                    <td style="text-align: right;">
+                        <span style="font-weight: 900; color: #059669; font-size: 16px; font-family: 'SF Mono', monospace;">
+                            {{ row.MW_Sinc|floatformat:2 }}
+                        </span>
+                        <span style="color: #64748b; font-size: 12px; margin-left: 4px;">MW</span>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="2">
+                        <div class="gen-empty">
+                            <div class="gen-empty-icon">📊</div>
+                            <div class="gen-empty-title">Sin datos históricos</div>
+                            <div class="gen-empty-text">No se encontraron datos para la fecha seleccionada.</div>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% if listado.has_other_pages %}
+    <div style="display: flex; justify-content: center; align-items: center; gap: 8px; margin-top: 20px; flex-wrap: wrap;">
+        {% if listado.has_previous %}
+        <a href="?page=1{% if querystring %}&{{ querystring }}{% endif %}" class="gen-btn gen-btn-outline" style="padding: 8px 14px;">
+            <i class="fas fa-angle-double-left"></i>
+        </a>
+        <a href="?page={{ listado.previous_page_number }}{% if querystring %}&{{ querystring }}{% endif %}" class="gen-btn gen-btn-outline" style="padding: 8px 14px;">
+            <i class="fas fa-angle-left"></i>
+        </a>
+        {% endif %}
+
+        <span style="padding: 8px 16px; background: #ecfdf5; border-radius: 8px; font-weight: 600; color: #065f46;">
+            Página {{ listado.number }} de {{ listado.paginator.num_pages }}
+        </span>
+
+        {% if listado.has_next %}
+        <a href="?page={{ listado.next_page_number }}{% if querystring %}&{{ querystring }}{% endif %}" class="gen-btn gen-btn-outline" style="padding: 8px 14px;">
+            <i class="fas fa-angle-right"></i>
+        </a>
+        <a href="?page={{ listado.paginator.num_pages }}{% if querystring %}&{{ querystring }}{% endif %}" class="gen-btn gen-btn-outline" style="padding: 8px 14px;">
+            <i class="fas fa-angle-double-right"></i>
+        </a>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+
+{% endblock %}
