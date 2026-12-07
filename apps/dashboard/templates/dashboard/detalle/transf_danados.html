@@ -1,0 +1,328 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Transformadores Dañados | SIGERE UNE Holguín{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/bootstrap.min.css' %}">
+<link rel="stylesheet" href="{% static 'css/all.min.css' %}">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+<style>
+:root {
+    --rojo: #dc2626; --rojo-oscuro: #b91c1c;
+    --verde: #059669; --azul: #2563eb;
+    --gris-claro: #f9fafb; --gris: #e5e7eb;
+    --gris-medio: #9ca3af; --gris-oscuro: #374151;
+    --sombra: 0 4px 12px rgba(0,0,0,0.08);
+    --sombra-md: 0 8px 24px rgba(0,0,0,0.12);--radio-sm: 8px;--radio-md: 12px;--radio-lg: 16px;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: linear-gradient(135deg, #fff1f2 0%, #fee2e2 30%, #fef3c7 100%);
+    min-height: 100vh; padding: 16px;
+    color: var(--gris-oscuro); line-height: 1.5;
+}
+.contenedor { max-width: 1480px; margin: 0 auto; }
+
+/* ═══════════════════════════════════ */
+.cabecera {
+    background: linear-gradient(135deg, var(--rojo), #ef4444 50%, #f97316 100%);
+    color: white; padding: 32px; border-radius: var(--radio-lg);
+    margin-bottom: 24px; box-shadow: 0 16px 48px rgba(220,38,38,0.2);
+}
+.cabecera h1 { font-size: 28px; font-weight: 900; margin: 0 0 8px; display: flex; align-items: center; gap: 12px; }
+.cabecera p { opacity: 0.95; margin: 0; font-size: 14px; }
+.meta-badges { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.badge { display: inline-flex; align-items: center; gap: 6px; padding: 6px 16px; background: rgba(255,255,255,0.18); backdrop-filter: blur(10px); border-radius: 50px; font-size: 12px; font-weight: 600; border: 1px solid rgba(255,255,255,0.25); }
+
+/* ═══════════════════════════════════ */
+.filtros-card { background: white; border-radius: var(--radio-md); padding: 24px; margin-bottom: 24px; box-shadow: var(--sombra-md); border: 1px solid var(--gris); }
+.filtros-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; align-items: end; }
+.campo { display: flex; flex-direction: column; gap: 6px; }
+.campo label { font-size: 13px; font-weight: 700; color: var(--gris-oscuro); display: flex; align-items: center; gap: 8px; }
+.select-filtro { width: 100%; padding: 13px 16px; border: 2px solid var(--gris); border-radius: var(--radio-sm); font-size: 14px; font-weight: 500; cursor: pointer; transition: all 0.2s; }
+.boton { width: 100%; padding: 14px 28px; background: linear-gradient(135deg, var(--rojo), #f97316); color: white; border: none; border-radius: var(--radio-sm); font-weight: 700; font-size: 15px; cursor: pointer; transition: all 0.3s; }
+.boton:hover { transform: translateY(-3px); box-shadow: 0 10px 25px rgba(220,38,38,0.35); }
+
+/* ═══════════════════════════════════ */
+.tabla-wrap { background: white; border-radius: var(--radio-lg); box-shadow: var(--sombra-md); overflow-x: auto; border: 1px solid var(--gris); }
+.tabla { width: 100%; min-width: 1100px; border-collapse: collapse; font-size: 14px; }
+.tabla thead th { background: linear-gradient(135deg, #0369a1, #0ea5e9); color: white; padding: 16px 10px; text-align: center; font-weight: 700; font-size: 13px; text-transform: uppercase; letter-spacing: 0.05em; white-space: nowrap; }
+.tabla thead th.sub th { background: linear-gradient(135deg, #0369a1, #0ea5e9); }
+.tabla tbody td { padding: 14px 8px; border-bottom: 1px solid var(--gris); text-align: center; vertical-align: middle; font-family: 'SF Mono', Consolas, monospace; font-size: 15px; font-weight: 600; transition: all 0.15s; }
+.tabla tbody tr:nth-child(even) { background: var(--gris-claro); }
+.tabla tbody tr:hover { background: linear-gradient(90deg, #fef2f2, #fff7ed); }
+.tabla tbody td:first-child { text-align: left !important; padding-left: 20px !important; font-weight: 800; font-size: 17px !important; font-family: 'Inter', sans-serif !important; color: var(--gris-oscuro); }
+.valor { display: inline-block; padding: 7px 14px; border-radius: 8px; font-weight: 700; text-decoration: none; cursor: pointer; transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.valor-peligroso { color: white !important; background: linear-gradient(135deg, var(--rojo), #f97316); box-shadow: 0 3px 10px rgba(220,38,38,0.3); }
+.valor-peligroso:hover { transform: scale(1.15) rotate(-2deg); box-shadow: 0 6px 20px rgba(220,38,38,0.45); }
+.valor-recup { color: var(--verde); background: linear-gradient(135deg, #dbeafe, #bfdbfe); border: 2px solid #93c5fd; }
+.valor-recup:hover { background: var(--azul); color: white; transform: scale(1.15); }
+.vacio { color: var(--gris-medio); font-style: italic; }
+.fila-actual { background: linear-gradient(135deg, #ecfdf5, #d1fae5) !important; box-shadow: inset 0 3px 0 #22c55e; }
+.fila-actual td { color: #166534 !important; font-weight: 800 !important; }
+.fila-actual td:first-child { font-size: 19px !important; color: #15803d !important; }
+.fila-total { background: linear-gradient(135deg, #fecaca, #fca5a5) !important; }
+.fila-total td { color: #991b1b !important; font-weight: 900 !important; font-size: 16px !important; }
+.pie { text-align: center; padding: 24px 20px; color: var(--gris-medio); font-size: 13px; margin-top: 24px; background: white; border-radius: 0 0 var(--radio-lg); border-top: 2px dashed var(--gris); }
+.badge-verde { display: inline-flex; align-items: center; gap: 6px; padding: 6px 16px; background: linear-gradient(135deg, #ecfdf5, #d1fae5); color: #166534; border-radius: 50px; font-weight: 700; font-size: 11px; }
+@media(max-width:1200px){.tabla{font-size:12px;min-width:900px;}.valor{min-width:36px;padding:5px 10px;font-size:13px}}@media(max-width:768px){body{padding:8px}.cabecera{padding:20px}.cabecera h1{font-size:22px;flex-direction:column;align-items:flex-start;}.filtros-grid{grid-template-columns:1fr 1fr;}}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="contenedor">
+
+    <!-- ═════════════════════════════════ -->
+    <div class="cabecera">
+        <h1><span style="font-size:30px;">🔥</span> Transformadores Dañados por Años</h1>
+        <p>Datos históricos actualizados desde WebSigere</p>
+        <div class="meta-badges">
+            <span class="badge"><i class="fas fa-database"></i> Fuente: <strong>{{ fuente_datos|default:"WebSigere" }}</strong></span>
+            <span class="badge"><i class="fas fa-clock"></i> {% now "d/m/Y H:i" %}</span>
+        </div>
+    </div>
+
+    <!-- ═════════════════════════════════ -->
+    <div class="filtros-card">
+        <form method="GET" action="{% url 'dashboard:detalle-transf-danados' %}" id="frmFiltros">
+            <div class="filtros-grid">
+                <div class="campo">
+                    <label><i class="fas fa-building"></i> Unidad:</label>
+                    <select name="unidad" class="select-filtro" onchange="document.getElementById('frmFiltros').submit();">
+                        <option value="%">🌐 Todas</option>
+                        {% for u in unidades %}
+                        <option value="{{ u.valor }}" {% if u.valor == filtro_unidad %}selected{% endif %}>{{ u.nombre }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="campo">
+                    <label><i class="fas fa-project-diagram"></i> Circuito:</label>
+                    <select name="cto" class="select-filtro" onchange="document.getElementById('frmFiltros').submit();">
+                        <option value="">📡 Todos</option>
+                        {% for c in circuitos %}
+                        <option value="{{ c.codigo }}" {% if c.codigo == filtro_circuito %}selected{% endif %}>{{ c.nombre|default:c.codigo }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="campo">
+                    <label><i class="fas fa-exclamation-triangle"></i> Causa:</label>
+                    <select name="causa" class="select-filtro" onchange="document.getElementById('frmFiltros').submit();">
+                        {% for val, label in causas_opciones %}
+                        <option value="{{ val }}" {% if val == filtro_causa %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <button type="submit" class="boton"><i class="fas fa-search"></i> Consultar</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- ═══════════════════════════════════ -->
+    {% if datos %}
+    <div class="tabla-wrap">
+        <table class="tabla">
+            <thead>
+                <tr>
+                    <th rowspan="2">📅 Año</th>
+                    <th colspan="24">📆 Meses</th>
+                    <th colspan="3">📊 Totales</th>
+                </tr>
+                <tr class="sub">
+                    <th colspan="2">Ene</th>
+                    <th colspan="2">Feb</th>
+                    <th colspan="2">Mar</th>
+                    <th colspan="2">Abr</th>
+                    <th colspan="2">May</th>
+                    <th colspan="2">Jun</th>
+                    <th colspan="2">Jul</th>
+                    <th colspan="2">Ago</th>
+                    <th colspan="2">Sep</th>
+                    <th colspan="2">Oct</th>
+                    <th colspan="2">Nov</th>
+                    <th colspan="2">Dic</th>
+                    <th style="background:#991b1b;">Dañ.</th>
+                    <th style="background:#059669;">Recup.</th>
+                    <th style="background:#1f2937;">Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for ano in datos %}
+                <tr class="{% if ano.ano == anio_actual %}fila-actual{% endif %}">
+                    <td><strong>{{ ano.ano }}</strong></td>
+                    
+                    {% for mes_num, mes_data in ano.meses.items %}
+                    <td>
+                        {% if mes_data.danados > 0 %}
+                        <a href="javascript:void(0);" class="valor valor-peligroso"
+                           onclick="modal({{ ano.ano }},{{ mes_num }},'dañados',{{ mes_data.danados }})">
+                            {{ mes_data.danados }}
+                        </a>
+                        {% else %}
+                        <span class="vacio">—</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if mes_data.recuperados > 0 %}
+                        <a href="javascript:void(0);" class="valor valor-recup"
+                           onclick="modal({{ ano.ano }},{{ mes_num }},'recuperados',{{ mes_data.recuperados }})">
+                            {{ mes_data.recuperados }}
+                        </a>
+                        {% else %}
+                        <span class="vacio">—</span>
+                        {% endif %}
+                    </td>
+                    {% empty %}
+                    {% for i in '123456789012345678901234567890'|make_list %}
+                    <td><span class="vacio">—</span></td>
+                    <td><span class="vacio">—</span></td>
+                    {% endfor %}
+                    {% endfor %}
+                    
+                    <td style="color:var(--rojo);font-weight:900;font-size:17px;">{{ ano.totales.total_danados }}</td>
+                    <td style="color:var(--verde);font-weight:700;">{{ ano.totales.total_recuperados }}</td>
+                    <td style="font-weight:900;font-size:17px;">{{ ano.totales.total_reportado }}</td>
+                </tr>
+                {% endfor %}
+                
+                {% if totales_fila %}
+                <tr class="fila-total">
+                    <td><strong>TOTAL</strong></td>
+                    {% for i in '123456789012345678901234'|make_list %}
+                    <td><span class="vacio">—</span></td>
+                    {% endfor %}
+                    <td>{{ totales_fila.total_danados }}</td>
+                    <td>{{ totales_fila.total_recuperados }}</td>
+                    <td><strong>{{ totales_fila.total_reportado }}</strong></td>
+                </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="pie">
+        <p><i class="fas fa-info-circle"></i> Click en valores rojos/verdes para ver detalles</p>
+        <div style="margin-top:12px;">
+            <span class="badge-verde"><i class="fas fa-check-double"></i> Sistema SIGERE v7.0</span>
+            &nbsp;&nbsp;
+            <span class="badge-verde" style="background:linear-gradient(135deg,#eff6ff,#dbeafe);color:#1d4ed8;">
+                <i class="fas fa-plug"></i> Django + SQL Server + WebSigere
+            </span>
+        </div>
+    </div>
+
+    {% else %}
+    <div style="text-align:center;padding:60px 20px;background:white;border-radius:var(--radio-lg);box-shadow:var(--sombra-md);">
+        <div style="font-size:72px;margin-bottom:16px;">📭</div>
+        <h2 style="color:var(--gris-oscuro);margin-bottom:8px;">Sin Datos Disponibles</h2>
+        <p style="color:var(--gris-medio);">No hay registros para estos filtros.</p>
+    </div>
+    {% endif %}
+
+</div>
+
+<!-- MODAL -->
+<script>
+function modal(ano, mes, tipo, cantidad) {
+    const meses = ['Enero','Febrero','Marzo','Abril','Mayo','Junio',
+                  'Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+    const nombreMes = meses[mes - 1];
+    const esDanado = tipo === 'dañados';
+    const colores = esDanado ? 
+        { bgIcono:'linear-gradient(135deg,#fecaca,#fca5a5)',bgCaja:'#fef2f2',txt:'#dc2626',btnBg:'linear-gradient(135deg,#dc2626,#ef4444)',icono:'🔴' } :
+        { bgIcono:'linear-gradient(135deg,#d1fae5,#a7f3d0)',bgCaja:'#f0fdf4',txt:'#059669',btnBg:'linear-gradient(135deg,#059669,#10b981)',icono:'🟢' };
+    
+    const m = document.createElement('div');
+    m.id = 'mdl'; m.style.cssText = `
+        position:fixed;top:0;left:0;width:100%;height:100%;
+        background:rgba(0,0,0,0.6);backdrop-filter:blur(6px);
+        display:flex;align-items:center;justify-content:center;z-index:999999;
+        animation: fadeIn .3s ease-out;
+    `;
+    m.innerHTML = `
+        <div style="
+            background:${colores.bgIcono};border-radius:24px;padding:40px;
+            max-width:520px;width:92%;box-shadow:0 25px 80px rgba(0,0,0,0.45);
+            animation: slideUp .4s cubic-bezier(.34,1.56,.64,1);
+            position:relative;
+        ">
+            <button onclick="this.closest('div').remove()" style="
+                position:absolute;top:16px;right:16px;width:40px;height:40px;
+                background:#f3f4f6;border:none;border-radius:50%;
+                font-size:18px;cursor:pointer;color:#6b7280;
+                display:flex;align-items:center;justify-content:center;
+                transition:all .2s;
+            " onmouseover="this.style.background='#e5e7eb';this.style.color='#374151'"
+               onmouseout="this.style.background='#f3f4f6';this.style.color='#6b7280'">✕</button>
+            
+            <div style="text-align:center;margin-bottom:32px;">
+                <div style="width:88px;height:88px;border-radius:50%;
+                    background:${colores.bgIcono};display:flex;
+                    align-items:center;justify-content:center;
+                    margin:0 auto 24px;font-size:42px;
+                    box-shadow:0 8px 24px ${esDanado?'rgba(220,38,38,0.3)':'rgba(5,150,105,0.25)'};
+                ">${colores.icono}</div>
+                <h2 style="margin:0;font-size:26px;color:${colores.txt};font-weight:800;">
+                    ${esDanado?'Transformadores Dañados':'Transformadores Recuperados'}
+                </h2>
+                <p style="color:#6b7280;margin:8px 0 0;font-size:15px;">Detalle del período</p>
+            </div>
+            
+            <div style="
+                background:${colores.bgCaja};padding:28px;border-radius:16px;
+                text-align:center;margin:28px 0;
+                box-shadow:inset 0 4px 12px rgba(0,0,0,0.06);
+            ">
+                <div style="
+                    font-size:56px;font-weight:900;color:${colores.txt};
+                    line-height:1;
+                ">${cantidad}</div>
+                <div style="
+                    font-size:14px;color:${colores.txt};
+                    text-transform:uppercase;
+                    letter-spacing:2px;margin-top:8px;font-weight:600;
+                ">${tipo}</div>
+            </div>
+            
+            <div style="
+                display:flex;justify-content:space-around;text-align:center;
+                padding:24px;background:#f9fafb;border-radius:12px;margin:24px 0;
+            ">
+                <div>
+                    <div style="font-size:32px;font-weight:800;color:#1f2937;">${nombreMes}</div>
+                    <div style="font-size:12px;color:#9ca3af;text-transform:uppercase;
+                        letter-spacing:1px;margin-top:4px;font-weight:600;">Mes</div>
+                </div>
+                <div style="width:2px;background:#e5e7eb;"></div>
+                <div>
+                    <div style="font-size:32px;font-weight:800;color:#1f2937;">${ano}</div>
+                    <div style="font-size:12px;color:#9ca3af;text-transform:uppercase;
+                        letter-spacing:1px;margin-top:4px;font-weight:600;">Año</div>
+                </div>
+            </div>
+            
+            <button onclick="this.closest('div').remove()"
+                style="width:100%;padding:18px;
+                background:${colores.btnBg};color:white;
+                border:none;border-radius:12px;
+                font-weight:700;font-size:16px;cursor:pointer;
+                transition:all .3s;"
+            >Cerrar Ventana
+            </button>
+        </div>
+    `;
+    
+    document.body.appendChild(m);
+    m.addEventListener('click', e => { if(e.target === m) m.remove(); });
+    document.addEventListener('keydown', e => { if(e.key === 'Escape') m.remove(); });
+}
+
+const s = document.createElement('style');
+s.textContent = `@keyframes fadeIn{from{opacity:0;transform:translateY(30px) scale(.95);}to{opacity:1;transform:translateY(0) scale(1);}}
+@keyframes slideUp{from{transform:translateY(60px) scale(.95);opacity:0;}to{transform:translateY(0) scale(1);opacity:1;}}
+@keyframes fadeOut{from{opacity:1;}to{opacity;}}`;
+document.head.appendChild(s);
+</script>
+{% endblock %}

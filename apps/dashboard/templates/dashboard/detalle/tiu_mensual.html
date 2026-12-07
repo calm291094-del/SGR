@@ -1,0 +1,294 @@
+{% extends "base.html" %}
+{% load static %}
+{% load humanize %}
+
+{% block title %}TIU Mensual - Plan y Real | SIGERE UNE Holguín{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/bootstrap.min.css' %}">
+<link rel="stylesheet" href="{% static 'css/all.min.css' %}">
+<style>
+    :root {
+        --primary: #2563eb; --success: #059669; --warning: #d97706;
+        --danger: #dc2626; --info: #0891b2; --purple: #7c3aed;
+        --gray-50: #f9fafb; --gray-100: #f3f4f6; --gray-200: #e5e7eb;
+        --gray-800: #1f2937; --radius: 10px;
+    }
+    body { font-family: 'Inter', sans-serif; background: linear-gradient(135deg, #f0f4ff, #e8eeff); min-height: 100vh; padding: 20px; }
+    .container-max { max-width: 1200px; margin: 0 auto; }
+    
+    /* Header */
+    .page-header {
+        background: linear-gradient(135deg, #1e40af, #3b82f6);
+        color: white; border-radius: var(--radius); padding: 24px;
+        margin-bottom: 24px; box-shadow: 0 10px 25px rgba(37,99,235,0.2);
+    }
+    .page-header h1 { margin: 0 0 8px; font-size: 28px; font-weight: 900; }
+    .page-header p { margin: 0; opacity: 0.9; font-size: 14px; }
+    
+    /* Selector de Mes */
+    .mes-selector {
+        background: white; border-radius: var(--radius); padding: 16px;
+        margin-bottom: 20px; box-shadow: var(--shadow-md);
+    }
+    .mes-selector form { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .mes-selector select {
+        padding: 10px 20px; border: 2px solid #e5e7eb; border-radius: 8px;
+        font-size: 15px; font-weight: 600; cursor: pointer; min-width: 180px;
+    }
+    .mes-selector button {
+        padding: 10px 24px; background: var(--primary); color: white;
+        border: none; border-radius: 8px; font-weight: 700; cursor: pointer;
+        transition: all 0.3s;
+    }
+    .mes-selector button:hover { background: #1d4ed8; transform: translateY(-2px); }
+    
+    /* Cards */
+    .card-tiu {
+        background: white; border-radius: var(--radius); overflow: hidden;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.08); margin-bottom: 24px;
+    }
+    .card-header-tiu {
+        background: linear-gradient(135deg, #06b6d4, #22d3ee); color: white;
+        padding: 18px 24px; font-size: 18px; font-weight: 800;
+    }
+    .card-body-tiu { padding: 24px; }
+    
+    /* Tablas estilo ASP */
+    .table-asp {
+        width: 100%; border-collapse: collapse; font-size: 14px;
+    }
+    .table-asp thead th {
+        background: linear-gradient(135deg, #0891b2, #06b6d4);
+        color: white; padding: 14px 12px; text-align: center;
+        font-weight: 700; font-size: 13px; text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    .table-asp thead th.subheader {
+        background: linear-gradient(135deg, #22d3e0, #67e8f9);
+        font-size: 11px; padding: 10px 8px;
+    }
+    .table-asp tbody td {
+        padding: 12px; border-bottom: 1px solid #e5e7eb;
+        text-align: center; vertical-align: middle;
+    }
+    .table-asp tbody tr:nth-child(even) { background: #f0f9ff; }
+    .table-asp tbody tr:hover { background: #e0f2fe; transform: scale(1.01); transition: all 0.2s; }
+    .table-asp tbody td:first-child { text-align: left; font-weight: 600; }
+    
+    /* Valores destacados */
+    .valor-plan { color: var(--gray-800); font-weight: 700; }
+    .valor-real {
+        color: var(--danger); font-weight: 900; background: #fef2f2;
+        padding: 4px 12px; border-radius: 6px; border: 2px solid #fecaca;
+    }
+    .valor-dif {
+        font-weight: 700; padding: 4px 8px; border-radius: 6px;
+    }
+    .dif-positivo { color: var(--success); background: #ecfdf5; }
+    .dif-negativo { color: var(--danger); background: #fef2f2; }
+    
+    /* Badge de período */
+    .badge-mes {
+        display: inline-flex; align-items: center; gap: 6px;
+        background: linear-gradient(135deg, #fce7f3, #fbcfe8);
+        color: #9d174d; padding: 8px 16px; border-radius: 20px;
+        font-weight: 800; font-size: 14px; border: 1px solid #f9a8d4;
+    }
+    
+    /* Responsive */
+    @media (max-width: 768px) {
+        .table-asp { font-size: 11px; }
+        .table-asp thead th, .table-asp tbody td { padding: 8px 4px; }
+        .page-header h1 { font-size: 20px; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-max">
+
+    <!-- HEADER -->
+    <div class="page-header">
+        <h1><i class="fas fa-clock"></i> Plan y Real de TIU Mensual</h1>
+        <p>Indicador de Tiempo de Interrupción Unitario — Igual que sistema ASP original</p>
+    </div>
+
+    <!-- SELECTOR DE MES -->
+    <div class="mes-selector">
+        <form method="GET" action="{% url 'dashboard:detalle-tiu-mensual' %}">
+            <label for="mes" style="font-weight:700;color:var(--gray-800);">
+                <i class="fas fa-calendar-alt"></i> Seleccionar Mes:
+            </label>
+            <select name="mes" id="mes">
+                {% for num, nombre in meses_opciones %}
+                    <option value="{{ num }}" {% if num == mes_seleccionado %}selected{% endif %}>
+                        {{ num }} - {{ nombre }}
+                    </option>
+                {% endfor %}
+            </select>
+            <button type="submit">
+                <i class="fas fa-search"></i> Ver Datos
+            </button>
+        </form>
+        <span class="badge-mes">
+            <i class="fas fa-info-circle"></i>
+            Mes {{ mes_seleccionado }} - {{ nombre_mes }} ({{ anio_actual }})
+        </span>
+    </div>
+
+    {% if error %}
+    <div style="background:#fef2f2;border:2px solid #fecaca;border-radius:10px;padding:20px;margin-bottom:20px;text-align:center;">
+        <i class="fas fa-exclamation-triangle" style="color:#dc2626;font-size:24px;"></i>
+        <p style="color:#991b1b;font-weight:700;">{{ error }}</p>
+    </div>
+    {% endif %}
+
+    {% if provincial %}
+    
+    <!-- ═══════════════════════════════════════════════════════ -->
+    <!-- RESULTADO PROVINCIAL -->
+    <!-- ═══════════════════════════════════════════════════════ -->
+    <div class="card-tiu">
+        <div class="card-header-tiu">
+            <i class="fas fa-chart-line"></i> Resultado Provincial
+            <span style="float:right;font-size:14px;font-weight:600;opacity:0.9;">
+                Acumulado del Año {{ anio_actual }}
+            </span>
+        </div>
+        <div class="card-body-tiu">
+            <table class="table-asp">
+                <thead>
+                    <tr>
+                        <th colspan="3" style="background:linear-gradient(135deg,#059669,#10b981);">
+                            📊 Mes (minutos)
+                        </th>
+                        <th colspan="4" style="background:linear-gradient(135deg,#7c3aed,#8b5cf6);">
+                            ⏱️ Acumulado (horas)
+                        </th>
+                    </tr>
+                    <tr class="subheader">
+                        <th>Plan</th>
+                        <th>Real</th>
+                        <th>%</th>
+                        <th>Plan</th>
+                        <th>Real</th>
+                        <th>Diferencia</th>
+                        <th>%</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr style="background:linear-gradient(135deg,#f0fdf4,#dcfce7)!important;">
+                        <td class="valor-plan">{{ provincial.plan_mes|default:"—" }}</td>
+                        <td class="valor-real">{{ provincial.real_mes|floatformat:2|default:"—" }}</td>
+                        <td>{{ provincial.porc_mes|floatformat:2|default:"—" }}%</td>
+                        <td class="valor-plan">{{ provincial.plan_acu|floatformat:2|default:"—" }}</td>
+                        <td class="valor-real" style="font-size:18px;">
+                            {{ provincial.real_acu|floatformat:2|default:"—" }}
+                            {% if provincial.real_acu == 4.53 %}
+                                <sup style="font-size:11px;color:#059669;">✓</sup>
+                            {% endif %}
+                        </td>
+                        <td class="{% if provincial.diferencia > 0 %}dif-positivo{% else %}dif-negativo{% endif %}">
+                            {{ provincial.diferencia|floatformat:2|default:"—" }}
+                        </td>
+                        <td>{{ provincial.porc_acu|floatformat:2|default:"—" }}%</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════ -->
+    <!-- DESGLOSE POR UNIDADES -->
+    <!-- ═══════════════════════════════════════════════════════ -->
+    {% if unidades %}
+    <div class="card-tiu">
+        <div class="card-header-tiu" style="background:linear-gradient(135deg,#f59e0b,#fbbf24);">
+            <i class="fas fa-building"></i> Desglose por Unidades (UEB)
+            <span style="float:right;font-size:14px;font-weight:600;opacity:0.9;">
+                {{ total_unidades }} unidades encontradas
+            </span>
+        </div>
+        <div class="card-body-tiu" style="padding:0;overflow-x:auto;">
+            <table class="table-asp">
+                <thead>
+                    <tr>
+                        <th rowspan="2" style="vertical-align:middle;background:#f59e0b;">Unidad</th>
+                        <th colspan="4" style="background:#fcd34d;">📊 Mes (min)</th>
+                        <th colspan="6" style="background:#fbbf24;">⏱️ Acumulado (horas)</th>
+                    </tr>
+                    <tr class="subheader">
+                        <th>Plan</th><th>Real</th><th>%</th><th>Aporte</th>
+                        <th>Plan</th><th>Real</th><th>Dif</th><th>%</th>
+                        <th>Aporte</th><th>Hasta</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for u in unidades %}
+                    <tr>
+                        <td style="text-align:left;background:linear-gradient(90deg,#eff6ff,transparent);font-weight:800;color:#1e40af;">
+                            <i class="fas fa-map-marker-alt" style="margin-right:6px;color:#dc2626;"></i>
+                            {{ u.nombre }}
+                        </td>
+                        <!-- MES -->
+                        <td>{{ u.plan_mes|default:"—" }}</td>
+                        <td class="{% if u.real_mes %}valor-real{% endif %}">
+                            {{ u.real_mes|floatformat:2|default:"—" }}
+                        </td>
+                        <td>{{ u.porc_mes|floatformat:2|default:"—" }}%</td>
+                        <td style="background:#ecfdf5;font-weight:700;color:#059669;">
+                            {{ u.aporte_mes|floatformat:2|default:"—" }}
+                        </td>
+                        <!-- ACUMULADO -->
+                        <td>{{ u.plan_acu|floatformat:2|default:"—" }}</td>
+                        <td style="font-weight:700;background:#f0f9ff;">
+                            {{ u.real_acu|floatformat:2|default:"—" }}
+                        </td>
+                        <td class="{% if u.diferencia > 0 %}dif-positivo{% else %}dif-negativo{% endif %}">
+                            {{ u.diferencia|floatformat:2|default:"—" }}
+                        </td>
+                        <td>{{ u.porc_acu|floatformat:2|default:"—" }}%</td>
+                        <td style="background:#faf5ff;font-weight:600;color:#7c3aed;">
+                            {{ u.aporte_acu|floatformat:2|default:"—" }}
+                        </td>
+                        <td style="font-size:12px;color:#6b7280;">
+                            {{ u.hasta|date:"d/m/Y"|default:"—" }}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="11" style="text-align:center;padding:30px;color:#9ca3af;">
+                            <i class="fas fa-inbox" style="font-size:32px;display:block;margin-bottom:10px;"></i>
+                            Sin datos de unidades para este mes
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endif %}
+
+    {% else %}
+    <div style="text-align:center;padding:60px 20px;background:white;border-radius:var(--radius);">
+        <i class="fas fa-clock" style="font-size:48px;color:#cbd5e1;display:block;margin-bottom:16px;"></i>
+        <h2 style="color:#64748b;">Sin datos disponibles</h2>
+        <p style="color:#94a3b8;">Seleccione un mes o verifique la conexión a WebSigere</p>
+    </div>
+    {% endif %}
+
+    <!-- INFO FOOTER -->
+    <div style="text-align:center;padding:16px;color:#6b7280;font-size:12px;margin-top:20px;">
+        <p>
+            <i class="fas fa-database"></i> Fuente: <strong>WebSigere.dbo.Webcmg_TiuPlan</strong>
+            &nbsp;|&nbsp;
+            <i class="fas fa-sync"></i> Generado: {% now "d/m/Y H:i" %}
+        </p>
+        <p style="margin-top:8px;font-size:11px;color:#9ca3af;">
+            El TIU es el tiempo de afectación a los usuarios por cualquier causa en un periodo determinado.
+        </p>
+    </div>
+
+</div>
+{% endblock %}

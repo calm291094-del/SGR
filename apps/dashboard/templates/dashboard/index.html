@@ -1,0 +1,841 @@
+{% extends "base.html" %}
+{% load static %}
+{% load humanize %}
+
+{% block title %}Dashboard SIGERE UNE Holguín | Sistema Inteligente{% endblock %}
+
+{% block extra_css %}
+
+<link rel="stylesheet" href="{% static 'css/base.unified.css' %}">
+<link rel="stylesheet" href="{% static 'css/bootstrap.min.css' %}">
+<link rel="stylesheet" href="{% static 'css/all.min.css' %}">
+<link rel="stylesheet" href="{% static 'css/styles.css' %}">
+
+<style>
+/* ============================================
+DESIGN SYSTEM ENTERPRISE 2026 - DASHBOARD 
+============================================ */
+:root {
+    --primary-50:  #eef4fb;
+    --primary-100: #d7e6f5;
+    --primary-200: #b0cde9;
+    --primary-300: #7aa9d4;
+    --primary-400: #4a80b5;
+    --primary-500: #1e5f8e;
+    --primary-600: #0a3d62;
+    --primary-700: #082e4a;
+    --primary-800: #052235;
+    --primary-900: #031824;
+
+    --success-50:  #eff8f1;
+    --success-500: #2f8f4e;
+    --success-700: #1f6b3a;
+
+    --warning-50:  #fef8ec;
+    --warning-500: #d68c1c;
+    --warning-600: #b07316;
+
+    --danger-50:   #fdf0f0;
+    --danger-500:  #b93333;
+    --danger-600:  #992626;
+
+    --info-50:  #eff7fb;
+    --info-500: #2b7a9e;
+
+    --purple-50:  #f5f2fa;
+    --purple-500: #5c4a8a;
+
+    --gray-50:  #f9fafb;
+    --gray-100: #f3f4f6;
+    --gray-200: #e5e7eb;
+    --gray-300: #d1d5db;
+    --gray-400: #9ca3af;
+    --gray-500: #6b7280;
+    --gray-600: #4b5563;
+    --gray-700: #374151;
+    --gray-800: #1f2937;
+    --gray-900: #111827;
+
+    --shadow-xs: 0 1px 2px rgba(10, 61, 98, 0.06);
+    --shadow-sm: 0 1px 3px rgba(10, 61, 98, 0.08), 0 1px 2px rgba(10, 61, 98, 0.04);
+    --shadow-md: 0 4px 8px -1px rgba(10, 61, 98, 0.10), 0 2px 4px -1px rgba(10, 61, 98, 0.06);
+    --shadow-lg: 0 10px 20px -3px rgba(10, 61, 98, 0.12), 0 4px 8px -2px rgba(10, 61, 98, 0.06);
+
+    --radius-sm: 4px;
+    --radius-md: 6px;
+    --radius-lg: 10px;
+    --radius-xl: 16px;
+    --radius-full: 9999px;
+
+    --font-family-base: 'Lato', 'Segoe UI', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Roboto', 'Arial', sans-serif;
+    --bg-page: #eef2f6;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+
+body {
+    font-family: var(--font-family-base);
+    background: var(--bg-page);
+    min-height: 100vh;
+    color: var(--gray-900);
+    line-height: 1.6;
+    font-size: 14.5px;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+.dashboard-container { max-width: 1600px; margin: 0 auto; padding: 20px; }
+
+@keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes pulse-dot { 0%, 100% { opacity: 1; transform: scale(1); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.5); } 50% { opacity: 0.8; transform: scale(1.3); box-shadow: 0 0 0 10px rgba(16, 185, 129, 0); } }
+@keyframes wave { 0%, 100% { transform: rotate(0deg); } 25% { transform: rotate(20deg); } 75% { transform: rotate(-18deg); } }
+@keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+
+.animate-fade-in-up { animation: fadeInUp 0.6s ease-out forwards; }
+.delay-1 { animation-delay: 0.1s; opacity: 0; }
+.delay-2 { animation-delay: 0.2s; opacity: 0; }
+.delay-3 { animation-delay: 0.3s; opacity: 0; }
+.delay-4 { animation-delay: 0.4s; opacity: 0; }
+
+/* Hero Section */
+.hero-section {
+    background: linear-gradient(135deg, #0a3d62 0%, #1e5f8e 60%, #2b7a9e 100%);
+    backdrop-filter: blur(20px);
+    border-radius: var(--radius-xl);
+    padding: 36px;
+    margin-bottom: 24px;
+    position: relative;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 0 20px 60px -15px rgba(10, 61, 98, 0.4);
+}
+
+.hero-bg-pattern { position: absolute; inset: 0; opacity: 0.03; background-image: radial-gradient(circle at 2px 2px, white 1px, transparent 0); background-size: 50px 50px; }
+.hero-content { position: relative; z-index: 2; }
+
+.status-badge {
+    display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px;
+    background: rgba(255,255,255,0.08); backdrop-filter: blur(12px); border-radius: var(--radius-full);
+    color: #60a5fa; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.2px;
+    margin-bottom: 18px; border: 1px solid rgba(255,255,255,0.1);
+}
+
+.status-dot { width: 8px; height: 8px; background: linear-gradient(135deg, #34d399, #10b981); border-radius: 50%; animation: pulse-dot 2s infinite; }
+
+.hero-title {
+    font-size: clamp(26px, 3.8vw, 38px);
+    font-weight: 700;
+    color: white;
+    line-height: 1.2;
+    letter-spacing: 0.3px;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+}
+.user-name {
+    background: linear-gradient(135deg, #93c5fd, #bfdbfe, #ffffff);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    font-weight: 700;
+}
+.wave-emoji { animation: wave 2.5s ease-in-out infinite; display: inline-block; transform-origin: 70% bottom; font-size: 0.85em; }
+
+.hero-subtitle { font-size: 15px; color: #94a3b8; display: flex; align-items: center; gap: 8px; margin-bottom: 24px; }
+.hero-subtitle strong { color: #e2e8f0; font-weight: 600; }
+
+.hero-stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 14px; padding: 22px; background: rgba(255,255,255,0.04); backdrop-filter: blur(12px); border-radius: var(--radius-lg); border: 1px solid rgba(255,255,255,0.07); }
+.stat-item { text-align: center; padding: 12px; transition: all 0.3s; border-radius: var(--radius-md); }
+.stat-item:hover { background: rgba(255,255,255,0.05); transform: translateY(-2px); }
+.stat-value { font-size: 28px; font-weight: 900; color: white; display: block; line-height: 1; margin-bottom: 6px; }
+.stat-label { font-size: 10px; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.8px; font-weight: 600; }
+
+/* Live Banner */
+.live-banner { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 22px; background: linear-gradient(135deg, #ecfdf5, #d1fae5); border: 1px solid #bbf7d0; border-radius: var(--radius-lg); margin-bottom: 24px; box-shadow: var(--shadow-sm); }
+.live-indicator { display: flex; align-items: center; gap: 8px; font-weight: 700; color: #059669; font-size: 13px; }
+.live-dot { width: 10px; height: 10px; background: #10b981; border-radius: 50%; animation: pulse-dot 2s infinite; }
+.live-info { flex: 1; font-size: 13px; color: var(--gray-600); display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.live-info code { background: white; padding: 5px 12px; border-radius: var(--radius-sm); font-family: 'SF Mono', Consolas, monospace; font-size: 12px; color: #059669; font-weight: 700; border: 1px solid #a7f3d0; }
+.refresh-btn { width: 44px; height: 44px; border: none; background: white; border-radius: var(--radius-md); color: #059669; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 17px; transition: all 0.4s; box-shadow: var(--shadow-xs); }
+.refresh-btn:hover { transform: rotate(360deg) scale(1.1); box-shadow: var(--shadow-md); }
+
+/* Main Layout */
+.main-layout { display: grid; grid-template-columns: 340px 1fr 360px; gap: 20px; align-items: start; }
+.col-left, .col-center, .col-right { display: flex; flex-direction: column; gap: 18px; }
+
+/* Card Components */
+.card { background: white; border-radius: var(--radius-lg); box-shadow: var(--shadow-md); overflow: hidden; border: 1px solid var(--gray-100); transition: all 0.35s ease; }
+.card:hover { box-shadow: var(--shadow-lg); transform: translateY(-3px); }
+
+.card-header { padding: 18px 22px; background: linear-gradient(135deg, #f8fafc, #f1f5f9); border-bottom: 1px solid var(--gray-100); display: flex; justify-content: space-between; align-items: center; }
+.card-header.compact { padding: 16px 18px; }
+
+.card-title-group { display: flex; align-items: center; gap: 12px; }
+.card-icon { width: 46px; height: 46px; border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; font-size: 20px; color: white; transition: all 0.35s; }
+.card:hover .card-icon { transform: rotate(-6deg) scale(1.08); }
+
+.icon-blue { background: linear-gradient(135deg, #3b82f6, #60a5fa); }
+.icon-green { background: linear-gradient(135deg, #10b981, #34d399); }
+.icon-orange { background: linear-gradient(135deg, #f59e0b, #fbbf24); }
+.icon-purple { background: linear-gradient(135deg, #8b5cf6, #a78bfa); }
+.icon-red { background: linear-gradient(135deg, #ef4444, #f87171); }
+.icon-cyan { background: linear-gradient(135deg, #06b6d4, #22d3ee); }
+
+.card-title { font-size: 16px; font-weight: 800; color: var(--gray-900); margin: 0; line-height: 1.3; letter-spacing: -0.01em; }
+.card-subtitle { font-size: 12px; color: var(--gray-500); margin: 4px 0 0; font-weight: 500; }
+
+.badge { padding: 6px 12px; background: linear-gradient(135deg, #ede9fe, #ddd6fe); border: 1px solid #c4b5fd; border-radius: var(--radius-full); font-size: 11px; font-weight: 700; color: #7c3aed; }
+
+.card-body { padding: 22px; }
+
+/* Metric Tiles */
+.metric-tile { display: flex; align-items: center; gap: 12px; padding: 16px; background: var(--gray-50); border-radius: var(--radius-md); border: 1px solid var(--gray-200); transition: all 0.3s; }
+.metric-tile:hover { background: white; transform: translateY(-3px); box-shadow: var(--shadow-md); border-color: transparent; }
+.metric-tile > i { font-size: 20px; width: 42px; height: 42px; display: flex; align-items: center; justify-content: center; border-radius: var(--radius-sm); background: white; box-shadow: var(--shadow-xs); }
+
+.metric-data { display: flex; flex-direction: column; flex: 1; }
+.metric-val { font-size: 24px; font-weight: 900; color: var(--gray-900); line-height: 1.2; }
+.metric-lbl { font-size: 10px; color: var(--gray-500); text-transform: uppercase; letter-spacing: 0.6px; font-weight: 600; margin-top: 3px; }
+
+.metrics-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.metric-card { background: var(--gray-50); padding: 14px; border-radius: var(--radius-md); text-align: center; border: 1px solid var(--gray-200); transition: all 0.3s; }
+.metric-card:hover { background: white; transform: translateY(-4px); box-shadow: var(--shadow-md); border-color: transparent; }
+.metric-label { font-size: 10px; color: var(--gray-500); text-transform: uppercase; letter-spacing: 0.6px; font-weight: 700; margin-bottom: 6px; }
+.metric-value { font-size: 24px; font-weight: 900; color: var(--gray-900); }
+
+/* Section Headers */
+.section-header { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; }
+.section-header h5 { font-size: 12px; color: var(--gray-600); text-transform: uppercase; letter-spacing: 0.8px; font-weight: 800; margin: 0; }
+.section-header i { font-size: 14px; }
+
+.section-divider { height: 1px; background: linear-gradient(90deg, transparent, var(--gray-300), transparent); margin: 18px 0; border-radius: var(--radius-full); }
+
+/* Módulos */
+.modules-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 18px;
+    margin-bottom: 24px;
+}
+
+.module-card {
+    background: white;
+    border-radius: var(--radius-lg);
+    padding: 0;
+    box-shadow: var(--shadow-md);
+    overflow: hidden;
+    transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    border: 1px solid var(--gray-100);
+}
+
+.module-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 4px;
+    transition: all 0.35s;
+}
+
+.module-card:hover { transform: translateY(-6px); box-shadow: 0 20px 40px -10px rgba(0,0,0,0.15); }
+.module-card:hover::before { height: 6px; }
+
+.module-card.apagon::before { background: linear-gradient(90deg, #ef4444, #f87171); }
+.module-card.informes::before { background: linear-gradient(90deg, #3b82f6, #60a5fa); }
+.module-card.switching::before { background: linear-gradient(90deg, #8b5cf6, #a78bfa); }
+.module-card.generacion::before { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
+.module-card.tiu::before { background: linear-gradient(90deg, #06b6d4, #22d3ee); }
+.module-card.func-linea::before { background: linear-gradient(90deg, #8b5cf6, #a78bfa); }
+.module-card.desconectivos::before { background: linear-gradient(90deg, #f43f5e, #fb7185); }
+.module-card.demanda::before { background: linear-gradient(90deg, #14b8a6, #2dd4bf); }
+
+.module-header { padding: 20px 20px 16px; display: flex; align-items: center; gap: 14px; }
+
+.module-icon-wrapper {
+    width: 52px; height: 52px;
+    border-radius: var(--radius-md);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px; color: white; flex-shrink: 0;
+    transition: all 0.35s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+}
+
+.module-card:hover .module-icon-wrapper { transform: rotate(-8deg) scale(1.1); }
+
+.module-icon-wrapper.apagon { background: linear-gradient(135deg, #ef4444, #dc2626); }
+.module-icon-wrapper.informes { background: linear-gradient(135deg, #3b82f6, #2563eb); }
+.module-icon-wrapper.switching { background: linear-gradient(135deg, #8b5cf6, #7c3aed); }
+.module-icon-wrapper.generacion { background: linear-gradient(135deg, #f59e0b, #d97706); }
+.module-icon-wrapper.tiu { background: linear-gradient(135deg, #06b6d4, #0891b2); }
+.module-icon-wrapper.func-linea { background: linear-gradient(135deg, #8b5cf6, #7c3aed); }
+.module-icon-wrapper.desconectivos { background: linear-gradient(135deg, #f43f5e, #e11d48); }
+.module-icon-wrapper.demanda { background: linear-gradient(135deg, #14b8a6, #0d9488); }
+
+.module-info { flex: 1; min-width: 0; }
+.module-title { font-size: 15px; font-weight: 800; color: var(--gray-900); margin: 0 0 2px 0; letter-spacing: -0.01em; }
+.module-subtitle { font-size: 11px; color: var(--gray-500); font-weight: 500; }
+
+.module-stats { padding: 0 20px 16px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.module-stat { background: var(--gray-50); padding: 12px; border-radius: var(--radius-sm); text-align: center; border: 1px solid var(--gray-200); transition: all 0.3s; }
+.module-stat:hover { background: white; transform: translateY(-2px); box-shadow: var(--shadow-sm); }
+.module-stat-value { font-size: 20px; font-weight: 900; color: var(--gray-900); line-height: 1; margin-bottom: 4px; }
+.module-stat-label { font-size: 9px; color: var(--gray-500); text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; }
+
+.module-footer { padding: 14px 20px; background: linear-gradient(135deg, #f8fafc, #f1f5f9); border-top: 1px solid var(--gray-100); }
+.module-link { display: flex; align-items: center; justify-content: center; gap: 8px; color: var(--primary-600); text-decoration: none; font-size: 13px; font-weight: 700; transition: all 0.3s; padding: 8px; border-radius: var(--radius-sm); }
+.module-link:hover { background: var(--primary-50); color: var(--primary-700); gap: 12px; }
+.module-link i { transition: transform 0.3s; }
+.module-link:hover i { transform: translateX(4px); }
+
+/* Responsive */
+@media (max-width: 1400px) {
+    .main-layout { grid-template-columns: 320px 1fr; gap: 18px; }
+    .col-right { grid-column: span 2; display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+}
+
+@media (max-width: 1100px) {
+    .main-layout { grid-template-columns: 1fr; gap: 18px; }
+    .col-right { grid-column: span 1; grid-template-columns: 1fr; }
+}
+
+@media (max-width: 768px) {
+    .dashboard-container { padding: 14px; }
+    .hero-section { padding: 28px 20px; border-radius: var(--radius-lg); }
+    .hero-title { font-size: 26px; flex-direction: column; align-items: flex-start; }
+    .hero-stats-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; padding: 16px; }
+    .modules-grid { grid-template-columns: 1fr; gap: 14px; }
+    .live-banner { flex-direction: column; text-align: center; gap: 12px; }
+    .card-header { flex-direction: column; align-items: flex-start; gap: 12px; }
+    .card-body { padding: 16px; }
+}
+
+/* Badges de período */
+.periodo-badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 5px 12px; border-radius: var(--radius-full);
+    font-size: 10px; font-weight: 800; text-transform: uppercase;
+    letter-spacing: 0.8px; margin-left: 10px; vertical-align: middle;
+    box-shadow: var(--shadow-xs); transition: all 0.3s ease;
+}
+.periodo-badge:hover { transform: scale(1.05); box-shadow: var(--shadow-sm); }
+.periodo-hoy { background: linear-gradient(135deg, #d1fae5, #a7f3d0); color: #065f46; border: 1px solid #6ee7b7; }
+.periodo-mes { background: linear-gradient(135deg, #fce7f3, #fbcfe8); color: #9d174d; border: 1px solid #f9a8d4; }
+.periodo-semana { background: linear-gradient(135deg, #dbeafe, #bfdbfe); color: #1e40af; border: 1px solid #93c5fd; }
+.periodo-actual { background: linear-gradient(135deg, #fef3c7, #fde68a); color: #92400e; border: 1px solid #fcd34d; }
+.periodo-dias30 { background: linear-gradient(135deg, #fee2e2, #fecaca); color: #991b1b; border: 1px solid #fca5a5; }
+.periodo-total { background: linear-gradient(135deg, #ede9fe, #ddd6fe); color: #5b21b6; border: 1px solid #c4b5fd; }
+
+/* Quick Actions Bar */
+.quick-actions {
+    background: white;
+    border-radius: var(--radius-lg);
+    padding: 16px 20px;
+    margin-bottom: 24px;
+    box-shadow: var(--shadow-md);
+    border: 1px solid var(--gray-100);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+}
+.quick-actions-title {
+    font-size: 13px; font-weight: 800; color: var(--gray-700);
+    margin-right: 8px;
+    display: flex; align-items: center; gap: 6px;
+}
+.quick-action-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 8px 14px;
+    background: var(--gray-50);
+    border: 1px solid var(--gray-200);
+    border-radius: var(--radius-md);
+    font-size: 12px; font-weight: 600;
+    color: var(--gray-700);
+    text-decoration: none;
+    transition: all 0.2s;
+}
+.quick-action-btn:hover {
+    background: var(--primary-50);
+    border-color: var(--primary-300);
+    color: var(--primary-700);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-sm);
+}
+.quick-action-btn i { font-size: 14px; }
+
+@media (max-width: 768px) {
+    .quick-actions { flex-direction: column; align-items: stretch; }
+}
+
+/* Skeleton loader para slots AJAX (sobre fondo blanco) */
+.slot-skeleton {
+    background: linear-gradient(90deg, #f3f4f6 25%, #e5e7eb 50%, #f3f4f6 75%);
+    background-size: 200% 100%;
+    border-radius: var(--radius-lg);
+    animation: shimmer 1.6s linear infinite;
+}
+.slot-skeleton-dark {
+    background: linear-gradient(90deg, rgba(255,255,255,0.06) 25%, rgba(255,255,255,0.15) 50%, rgba(255,255,255,0.06) 75%);
+    background-size: 200% 100%;
+    border-radius: var(--radius-md);
+    animation: shimmer 1.6s linear infinite;
+}
+</style>
+
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+
+    <!-- HERO SECTION -->
+    <section class="hero-section animate-fade-in-up">
+        <div class="hero-bg-pattern"></div>
+        <div class="hero-content">
+            <div class="status-badge">
+                <span class="status-dot"></span>
+                <span>Sistema Activo · Tiempo Real</span>
+            </div>
+            <h1 class="hero-title">
+                <span style="color:#cbd5e1; font-weight: 700;">Bienvenido(a),</span>
+                <span class="user-name">{{ user.get_full_name|default:user.username }}</span>
+                <span class="wave-emoji">👋</span>
+            </h1>
+            <p class="hero-subtitle">
+                <i class="fas fa-bolt" style="color:#34d399;"></i>
+                Panel de Gestión Eléctrica UNE Holguín — SIGERE
+                <strong>Actualizado: <span id="valor-fecha">{{ info_dia.fecha }}</span> <span id="valor-hora">{{ info_dia.hora }}</span></strong>
+            </p>
+
+            <!-- Slot: HERO STATS (AJAX) -->
+            <div id="slot-hero-stats">
+                <div class="hero-stats-grid">
+                    <div class="slot-skeleton-dark" style="height:80px;"></div>
+                    <div class="slot-skeleton-dark" style="height:80px;"></div>
+                    <div class="slot-skeleton-dark" style="height:80px;"></div>
+                    <div class="slot-skeleton-dark" style="height:80px;"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- LIVE BANNER -->
+    <div class="live-banner animate-fade-in-up delay-1">
+        <div class="live-indicator">
+            <span class="live-dot"></span>
+            <span>Datos en tiempo real</span>
+        </div>
+        <div class="live-info">
+            <span>Origen:</span>
+            <code>{{ metadata.fuente_datos|default:"SQL Server - SIGERE" }}</code>
+        </div>
+        <button class="refresh-btn" onclick="location.reload()" title="Actualizar ahora">
+            <i class="fas fa-sync-alt"></i>
+        </button>
+    </div>
+
+    <!-- Info footer del dashboard -->
+    <div style="font-size: 11px; color: #6b7280; margin-top: 10px; padding: 8px 12px; background: #f9fafb; border-radius: 6px; display: flex; gap: 16px; flex-wrap: wrap;">
+        <span><i class="fas fa-tachometer-alt"></i> Cargado en <strong>{{ metadata.tiempo_consulta_seg }}s</strong></span>
+        <span><i class="fas fa-tasks"></i> Tareas: <strong>{{ metadata.tareas_ejecutadas }}</strong></span>
+        <span><i class="fas fa-clock"></i> <strong>Modo:</strong> Estado actual — no histórico</span>
+        {% if metadata.tareas_con_error > 0 %}
+        <span style="color: #ef4444;"><i class="fas fa-exclamation-triangle"></i> Errores: <strong>{{ metadata.tareas_con_error }}</strong></span>
+        {% endif %}
+        <span><i class="fas fa-server"></i> {{ metadata.fuente_datos }}</span>
+    </div>
+
+    <!-- QUICK ACTIONS BAR -->
+    <div class="quick-actions animate-fade-in-up delay-1">
+        <span class="quick-actions-title">
+            <i class="fas fa-rocket"></i> Accesos Rápidos:
+        </span>
+        <a href="{% url 'apagon:home' %}" class="quick-action-btn" onclick="showLoader('Cargando Módulo Apagón...')">
+            <i class="fas fa-power-off" style="color:#dc2626;"></i> Monitor Apagones
+        </a>
+        <a href="{% url 'informes:cuadro_mando' %}" class="quick-action-btn" onclick="showLoader('Cargando Cuadro de Mando...')">
+            <i class="fas fa-chart-line" style="color:#2563eb;"></i> Cuadro de Mando
+        </a>
+        <a href="{% url 'switching:malla' %}" class="quick-action-btn" onclick="showLoader('Cargando Switching...')">
+            <i class="fas fa-project-diagram" style="color:#7c3aed;"></i> Switching
+        </a>
+        <a href="{% url 'generacion:estado' %}" class="quick-action-btn" onclick="showLoader('Cargando Generación...')">
+            <i class="fas fa-bolt" style="color:#d97706;"></i> Estado Generación
+        </a>
+        <a href="{% url 'informes:parte_cd' %}" class="quick-action-btn" onclick="showLoader('Cargando Parte CD...')">
+            <i class="fas fa-file-alt" style="color:#059669;"></i> Parte Consejo Dirección
+        </a>
+    </div>
+
+    <!-- Slot: MODULE CARDS (AJAX) -->
+    <div id="slot-module-cards">
+        <div class="modules-grid">
+            <div class="slot-skeleton" style="height:340px;"></div>
+            <div class="slot-skeleton" style="height:340px;"></div>
+            <div class="slot-skeleton" style="height:340px;"></div>
+            <div class="slot-skeleton" style="height:340px;"></div>
+        </div>
+        <div class="modules-grid">
+            <div class="slot-skeleton" style="height:340px;"></div>
+            <div class="slot-skeleton" style="height:340px;"></div>
+            <div class="slot-skeleton" style="height:340px;"></div>
+            <div class="slot-skeleton" style="height:340px;"></div>
+        </div>
+    </div>
+
+    <!-- Slot: TOP CIRCUITOS (AJAX) -->
+    <div id="slot-top-circuitos">
+        <div class="row mb-4">
+            <div class="col-md-6 mb-3"><div class="slot-skeleton" style="height:320px;"></div></div>
+            <div class="col-md-6 mb-3"><div class="slot-skeleton" style="height:320px;"></div></div>
+        </div>
+    </div>
+
+    <!-- MAIN LAYOUT -->
+    <main class="main-layout">
+
+        <!-- Slot: COLUMNA IZQUIERDA (AJAX) -->
+        <div class="col-left" id="slot-col-left">
+            <div class="slot-skeleton" style="height:420px;margin-bottom:18px;"></div>
+            <div class="slot-skeleton" style="height:420px;"></div>
+        </div>
+
+        <!-- Slot: COLUMNA CENTRAL (AJAX) -->
+        <div class="col-center" id="slot-col-center">
+            <div class="slot-skeleton" style="height:280px;margin-bottom:18px;"></div>
+            <div class="slot-skeleton" style="height:400px;margin-bottom:18px;"></div>
+            <div class="slot-skeleton" style="height:350px;"></div>
+        </div>
+
+        <!-- Slot: COLUMNA DERECHA (AJAX) -->
+        <div class="col-right" id="slot-col-right">
+            <div class="slot-skeleton" style="height:300px;margin-bottom:18px;"></div>
+            <div class="slot-skeleton" style="height:400px;margin-bottom:18px;"></div>
+            <div class="slot-skeleton" style="height:400px;"></div>
+        </div>
+
+    </main>
+</div>
+
+<!-- JAVASCRIPT -->
+<script type="module" src="{% static 'js/chart.umd.min.js' %}"></script>
+{% endblock %}
+
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('🚀 Dashboard SIGERE cargado - Datos en tiempo real');
+});
+</script>
+
+<!-- ============================================================
+     🚀 LAZY LOADING — carga diferida de secciones del dashboard
+     ============================================================ -->
+<script>
+(function() {
+    'use strict';
+
+    // ─────────────────────────────────────────────────────────────
+    // Slots que se cargan vía AJAX (sin la tarjeta de demanda,
+    // que va por endpoint separado por su lentitud)
+    // ─────────────────────────────────────────────────────────────
+    const SLOTS = [
+        { id: 'slot-hero-stats',    url: "{% url 'dashboard:ajax-hero-stats' %}",    priority: 1 },
+        { id: 'slot-module-cards',  url: "{% url 'dashboard:ajax-module-cards' %}",  priority: 2 },
+        { id: 'slot-col-right',     url: "{% url 'dashboard:ajax-col-right' %}",     priority: 2 },
+        { id: 'slot-col-left',      url: "{% url 'dashboard:ajax-col-left' %}",      priority: 3 },
+        { id: 'slot-col-center',    url: "{% url 'dashboard:ajax-col-center' %}",    priority: 3 },
+        { id: 'slot-top-circuitos', url: "{% url 'dashboard:ajax-top-circuitos' %}", priority: 4 },
+    ];
+
+    async function cargarSlot(slot) {
+        const el = document.getElementById(slot.id);
+        if (!el) return;
+        try {
+            const resp = await fetch(slot.url, {
+                headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                credentials: 'same-origin',
+            });
+            if (!resp.ok) throw new Error('HTTP ' + resp.status);
+            const data = await resp.json();
+
+            if (data.ok && data.html) {
+                el.innerHTML = data.html;
+                el.style.opacity = '0';
+                el.style.transition = 'opacity .4s ease';
+                requestAnimationFrame(() => { el.style.opacity = '1'; });
+
+                if (data.meta && data.meta.errores && data.meta.errores.length) {
+                    console.warn(`⚠️ [${slot.id}] errores:`, data.meta.errores);
+                }
+            } else {
+                el.innerHTML = `<div style="padding:12px;background:#fef3c7;border-radius:8px;color:#92400e;font-size:12px;">⚠️ ${data.error || 'Sin datos'}</div>`;
+            }
+        } catch (err) {
+            console.error(`❌ [${slot.id}]`, err);
+            el.innerHTML = `<div style="padding:12px;background:#fee2e2;border-radius:8px;color:#991b1b;font-size:12px;">❌ Error al cargar</div>`;
+        }
+    }
+
+    // ═══════════════════════════════════════════════════════════════════════
+    // CARGA DIFERIDA DE LA TARJETA "DEMANDA ELÉCTRICA"
+    // - Lee los valores del JSON (no solo HTML) para máxima robustez
+    // - Si el HTML llega vacío pero el JSON tiene datos, reconstruye en cliente
+    // - Reintenta cada 25 s hasta que llegue un valor real (máx 20 intentos)
+    // ═══════════════════════════════════════════════════════════════════════
+function reconstruirTarjetaDemanda(valores) {
+    const fmt = (v, sufijo = '') => {
+        if (v === null || v === undefined || v === '') return '—';
+        return String(v) + sufijo;
+    };
+    const urlDemanda = "{% url 'demanda:real' %}";
+    return `
+<div class="module-card demanda" id="slot-demanda-card"
+     data-demanda-real="${valores.demanda_real ?? ''}"
+     data-pico-hoy="${valores.pico_hoy ?? ''}"
+     data-pronostico="${valores.pronostico ?? ''}"
+     data-factor-potencia="${valores.factor_potencia ?? ''}"
+     data-sin-datos="${valores.sin_datos ? '1' : '0'}">
+    <div class="module-header">
+        <div class="module-icon-wrapper demanda"><i class="fas fa-chart-area"></i></div>
+        <div class="module-info">
+            <h3 class="module-title">Demanda Eléctrica</h3>
+            <p class="module-subtitle">Hoy — Promedio últimas 3 h</p>
+        </div>
+    </div>
+    <div class="module-stats">
+        <div class="module-stat">
+            <div class="module-stat-value" style="color:#0d9488;">${fmt(valores.demanda_real)}</div>
+            <div class="module-stat-label">Demanda Real (MW)</div>
+        </div>
+        <div class="module-stat">
+            <div class="module-stat-value" style="color:#3b82f6;">${fmt(valores.pronostico)}</div>
+            <div class="module-stat-label">Pronóstico (MW)</div>
+        </div>
+        <div class="module-stat">
+            <div class="module-stat-value" style="color:#f59e0b;">${fmt(valores.pico_hoy)}</div>
+            <div class="module-stat-label">Pico Hoy (MW)</div>
+        </div>
+        <div class="module-stat">
+            <div class="module-stat-value" style="color:#8b5cf6;">${fmt(valores.factor_potencia)}</div>
+            <div class="module-stat-label">Factor Potencia</div>
+        </div>
+    </div>
+    <div class="module-footer">
+        <a href="${urlDemanda}" class="module-link" onclick="showLoader('Cargando Demanda...')">
+            Ver Detalle de Demanda <i class="fas fa-arrow-right"></i>
+        </a>
+    </div>
+</div>`;
+}
+
+function cargarDemandaCard() {
+    const slot = document.getElementById('slot-demanda-card');
+    if (!slot) {
+        console.warn('⚠️ No existe #slot-demanda-card');
+        return;
+    }
+
+    let intentos = 0;
+    const maxIntentos = 20;
+    const intervaloReintento = 25000;
+
+    async function intentar() {
+        intentos++;
+        try {
+            const resp = await fetch("{% url 'dashboard:ajax-demanda-card' %}", {
+                headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                credentials: 'same-origin',
+            });
+            if (!resp.ok) throw new Error('HTTP ' + resp.status);
+            const data = await resp.json();
+
+            console.log(`📥 Demanda (intento ${intentos}):`, {
+                sin_datos: data.sin_datos,
+                demanda_real: data.demanda_real,
+                pico_hoy: data.pico_hoy,
+                html_len: data.html_len,
+            });
+
+            // ✅ FIX: siempre reconstruir en cliente. La fuente de verdad es el JSON,
+            // no el tamaño del HTML del servidor.
+            if (data.ok && data.demanda_real !== null && data.demanda_real !== undefined) {
+                const htmlCliente = reconstruirTarjetaDemanda({
+                    demanda_real: data.demanda_real,
+                    pico_hoy: data.pico_hoy,
+                    pronostico: data.pronostico,
+                    factor_potencia: data.factor_potencia,
+                    sin_datos: !!data.sin_datos,
+                });
+                const temp = document.createElement('div');
+                temp.innerHTML = htmlCliente.trim();
+                const nuevaCard = temp.firstElementChild;
+                const slotActual = document.getElementById('slot-demanda-card');
+                if (nuevaCard && slotActual) {
+                    slotActual.replaceWith(nuevaCard);
+                }
+                console.log(`✅ Demanda reconstruida: ${data.demanda_real} MW`);
+                if (!data.sin_datos) return;  // detener reintentos
+            } else {
+                console.warn(`⚠️ Demanda sin datos (intento ${intentos}/${maxIntentos}). Reintento en 25 s...`);
+            }
+        } catch (err) {
+            console.error(`❌ Error cargando demanda (intento ${intentos}):`, err);
+        }
+
+        if (intentos < maxIntentos) {
+            setTimeout(intentar, intervaloReintento);
+        }
+    }
+
+    intentar();
+}
+
+    async function bootstrap() {
+        const t0 = performance.now();
+
+        // 1) Cargar en paralelo todos los slots del dashboard
+        const promesas = SLOTS.map(s => cargarSlot(s));
+        await Promise.allSettled(promesas);
+
+        const ms = (performance.now() - t0).toFixed(0);
+        console.log(`🚀 Dashboard lazy-loaded en ${ms}ms`);
+
+        const elTiempo = document.querySelector('.live-info strong');
+        if (elTiempo) elTiempo.textContent = (ms / 1000).toFixed(2) + 's';
+
+        // 2) Disparar carga diferida de la tarjeta de demanda
+        //    (no se espera; corre en segundo plano con reintentos)
+        cargarDemandaCard();
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', bootstrap);
+    } else {
+        bootstrap();
+    }
+})();
+</script>
+
+<!-- AUTO-REFRESH CADA 120 SEGUNDOS -->
+<script>
+class DashboardAutoRefresh {
+    constructor(options = {}) {
+        this.intervaloSegundos = options.intervalo || 120;
+        this.endpointURL = options.url || '/api/refresh/';
+        this.enabled = true;
+        this.timer = null;
+        this.ultimaActualizacion = null;
+        this.contadorFallos = 0;
+        this.maxFallosAntesDePausar = 3;
+        this.init();
+    }
+
+    init() {
+        console.log(`🔄 Auto-Refresh inicializado (cada ${this.intervaloSegundos}s)`);
+        this.iniciarTimer();
+        this.configurarVisibilidad();
+    }
+
+    iniciarTimer() {
+        if (this.timer) clearInterval(this.timer);
+        this.timer = setInterval(() => {
+            if (this.enabled && !this.paginaOculta()) {
+                this.actualizarDatos();
+            }
+        }, this.intervaloSegundos * 1000);
+        setTimeout(() => this.actualizarDatos(), 5000);
+    }
+
+    async actualizarDatos() {
+        const indicador = document.getElementById('refresh-indicator');
+        const horaActualizacion = document.getElementById('ultima-actualizacion');
+        try {
+            if (indicador) {
+                indicador.innerHTML = '<i class="fas fa-sync fa-spin"></i> Actualizando...';
+                indicador.style.color = '#f59e0b';
+            }
+            const respuesta = await fetch(this.endpointURL);
+            const datos = await respuesta.json();
+            if (!datos.exito) throw new Error(datos.error || 'Error desconocido');
+            this.actualizarElemento('valor-fecha', datos.fecha);
+            this.actualizarElemento('valor-hora', datos.hora);
+            this.actualizarElemento('quejas-recibidas', datos.quejas.recibidas_hoy);
+            this.actualizarElemento('quejas-pendientes', datos.quejas.pendientes);
+            this.actualizarElemento('int-primarias', datos.interrupciones.primarias);
+            this.actualizarElemento('int-secundarias', datos.interrupciones.secundarias);
+            this.actualizarElemento('int-servicio', datos.interrupciones.servicio);
+            this.actualizarElemento('tiu-horas', datos.interrupciones.tiu_horas);
+            this.actualizarElemento('visitas-clientes', datos.visitas?.clientes);
+            this.contadorFallos = 0;
+            this.ultimaActualizacion = new Date();
+            if (indicador) {
+                indicador.innerHTML = `<i class="fas fa-check-circle"></i> ${datos.hora}`;
+                indicador.style.color = '#10b981';
+            }
+            if (horaActualizacion) horaActualizacion.textContent = `Última act.: ${datos.hora}`;
+            console.log(`✅ Datos actualizados: ${datos.hora}`);
+        } catch (error) {
+            console.error('❌ Error actualizando:', error);
+            this.contadorFallos++;
+            if (indicador) {
+                indicador.innerHTML = '<i class="fas fa-exclamation-triangle"></i> Error';
+                indicador.style.color = '#ef4444';
+            }
+            if (this.contadorFallos >= this.maxFallosAntesDePausar) {
+                this.enabled = false;
+                setTimeout(() => { this.enabled = true; this.contadorFallos = 0; }, 5 * 60 * 1000);
+            }
+        }
+    }
+
+    actualizarElemento(id, valor) {
+        const el = document.getElementById(id);
+        if (el && valor !== null && valor !== undefined) {
+            el.style.transition = 'opacity 0.3s';
+            el.style.opacity = '0.5';
+            setTimeout(() => { el.textContent = valor; el.style.opacity = '1'; }, 150);
+        }
+    }
+
+    paginaOculta() { return document.hidden; }
+
+    configurarVisibilidad() {
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) {
+                this.enabled = false;
+            } else {
+                this.enabled = true;
+                this.actualizarDatos();
+            }
+        });
+        const btnManual = document.getElementById('btn-refresh-manual');
+        if (btnManual) btnManual.addEventListener('click', () => this.actualizarDatos());
+    }
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    if (document.querySelector('.dashboard-container')) {
+        window.dashboardRefresh = new DashboardAutoRefresh({
+            intervalo: 120,
+            url: '/api/refresh/'
+        });
+    }
+});
+</script>
+
+<!-- Indicador visual de estado -->
+<div id="refresh-status" style="display:flex; align-items:center; gap:8px; font-size:11px; color:#6b7280; margin-top:10px;">
+    <span id="refresh-indicator" style="color:#10b981;">
+        <i class="fas fa-clock"></i> Conectado
+    </span>
+    <span id="ultima-actualizacion"></span>
+    <button id="btn-refresh-manual" style="background:none; border:1px solid #d1d5db; border-radius:4px; padding:2px 8px; cursor:pointer; font-size:10px;" title="Actualizar ahora">
+        <i class="fas fa-sync-alt"></i> Actualizar
+    </button>
+</div>
+
+{% endblock %}

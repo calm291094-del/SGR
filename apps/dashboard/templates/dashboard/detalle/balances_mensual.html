@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% load static %}
+{% load custom_filters %}
+
+{% block title %}Balance Mensual Comparativo | SigeDe{% endblock %}
+
+{% block content %}
+<div class="dashboard-container animate-fade-in-up">
+    
+    <section class="page-header">
+        <h1><i class="{{ icono }}"></i> {{ titulo }}</h1>
+    </section>
+
+    <article class="card mb-4">
+        <div class="card-body">
+            <form method="get" action="{% url 'dashboard:detalle-balances-mensual' %}">
+                <div class="row g-3 align-items-end">
+                    <div class="col-md-6">
+                        <label class="form-label">Unidad</label>
+                        <select name="obe" class="form-select">
+                            <option value="%">Todas</option>
+                            {% for u in unidades %}
+                            <option value="{{ u.valor }}" {% if obe == u.valor %}selected{% endif %}>{{ u.texto }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Mes</label>
+                        <select name="mes" class="form-select">
+                            <option value="1" {% if mes == '1' %}selected{% endif %}>Enero</option>
+                            <option value="2" {% if mes == '2' %}selected{% endif %}>Febrero</option>
+                            <option value="3" {% if mes == '3' %}selected{% endif %}>Marzo</option>
+                            <option value="4" {% if mes == '4' %}selected{% endif %}...
+                            <!-- Puedes usar un helper para generar los años dinámicamente si prefieres -->
+                            <option value="10" {% if mes == '10' %}selected{% endif %}>Octubre</option>
+                            <option value="11" {% if mes == '11' %}selected{% endif %}>Noviembre</option>
+                            <option value="12" {% if mes == '12' %}selected{% endif %}>Diciembre</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                         <button type="submit" class="btn btn-primary w-100">Seleccionar</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </article>
+
+    <article class="card">
+        <div class="card-body p-0">
+            {% if datos %}
+            <div class="table-responsive">
+                <table class="table table-bordered table-sm">
+                    <thead class="table-dark text-white">
+                        <tr>
+                            <th style="width: 20%;">Concepto</th>
+                            <th colspan="5" style="width: 20%;">Años (Años anteriores)</th>
+                            <th colspan="6" style="width: 60%;">Comparativo (%)</th>
+                        </tr>
+                        <tr class="table-light">
+                            <th colspan="2">&nbsp;</th>
+                            <th>Actual</th>
+                            <th colspan="5" style="background: #FF0000;"><font color="#FFFFCC">Anteriores</font></th>
+                        </tr>
+                        <tr class="table-light">
+                            <th colspan="7">&nbsp;</th>
+                            <th colspan="5" style="background: #FF0000;"><font color="#FFFFCC">Evolutivo</font></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for fila in datos %}
+                        <tr class="{{ fila.row_class }}">
+                            <td class="text-start fw-bold {{ fila.text_class }}">{{ fila.nombre }}</td>
+                            
+                            <!-- Años Anteriores -->
+                            <td>{{ fila.valores.A1 }}</td>
+                            <td>{{ fila.valores.A2 }}</td>
+                            <td>{{ fila.valores.P2 }}%</td>
+                            <td>{{ fila.valores.A3 }}</td>
+                            <td>{{ fila.valores.A4 }}</td>
+                            <td>{{ fila.valores.A5 }}</td>
+                            
+                            <!-- Actual -->
+                            <td class="fw-bold text-primary">{{ fila.valores.P5 }}%</td>
+                            
+                            <!-- Ajustes (si es año móvil) -->
+                            {% if fila.mivil > 0 %}
+                            <td class="text-muted">({{ fila.mivil }} km)</td>
+                            {% else %}
+                            <td>-</td>
+                            {% endif %}
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                    <tfoot class="table-light">
+                        <tr class="table-info fw-bold">
+                            <td colspan="7" class="text-start">Total Provincial</td>
+                            <td colspan="5">...</td> <!-- Aquí podrías poner totales si el SP los devuelve -->
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+            {% else %}
+            <div class="alert alert-info text-center">No se encontraron datos para la selección.</div>
+            {% endif %}
+        </div>
+    </article>
+</div>
+{% endblock %}

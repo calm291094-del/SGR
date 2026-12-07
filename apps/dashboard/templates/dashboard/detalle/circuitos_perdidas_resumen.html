@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% load static %}
+{% load custom_filters %}
+
+{% block title %}Perdidas por Circuitos | SigeDe{% endblock %}
+
+{% block content %}
+<div class="dashboard-container animate-fade-in-up">
+    <section class="page-header">
+        <h1><i class="{{ icono }}"></i> {{ titulo }}</h1>
+    </section>
+
+    <article class="card mb-4">
+        <div class="card-body">
+            <form method="get" action="{% url 'dashboard:detalle-circuitos-perdidas' %}">
+                <div class="row g-3 align-items-end">
+                    <div class="col-md-6">
+                        <label class="form-label">Unidad</label>
+                        <select name="Obe" class="form-select">
+                            <option value="%">Todas</option>
+                            {% for u in unidades %}
+                            <option value="{{ u.valor }}" {% if obe == u.valor %}selected{% endif %}>{{ u.texto }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Año</label>
+                        <select name="ano" class="form-select">
+                            {% for a in anios %}
+                            <option value="{{ a }}" {% if ano == a|stringformat:"s" %}selected{% endif %}>{{ a }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <button type="submit" class="btn btn-primary w-100">Seleccionar</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </article>
+
+    <article class="card">
+        <div class="card-body p-0">
+            {% if datos %}
+            <div class="table-responsive">
+                <table class="table table-bordered table-sm text-center mb-0 small">
+                    <thead class="table-light">
+                        <tr>
+                            <th rowspan="2" class="align-middle bg-light">Unidad</th>
+                            <th rowspan="2" class="align-middle bg-light">Circuitos</th>
+                            <th rowspan="2" class="align-middle bg-light">Alimentador</th>
+                            <th rowspan="2" class="align-middle bg-light">Tipo</th>
+                            <th colspan="13" class="bg-primary text-white">Porciento de Pérdidas Mensuales</th>
+                        </tr>
+                        <tr class="bg-primary text-white small">
+                            <th>Ene</th><th>Feb</th><th>Mar</th><th>Abr</th><th>May</th>
+                            <th>Jun</th><th>Jul</th><th>Ago</th><th>Sep</th><th>Oct</th>
+                            <th>Nov</th><th>Dic</th><th>Acumulado</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in datos %}
+                        <tr>
+                            <td class="text-start">{{ row.Unidad }}</td>
+                            <td class="text-start">
+                                <a href="{% url 'dashboard:detalle-circuitos-perdidas-detalle' %}?Codigo={{ row.Codigo }}&ano={{ ano }}" class="fw-bold text-danger">
+                                    {{ row.Cto }}
+                                </a>
+                                {% if row.Nulec == 1 %}<span class="badge bg-danger ms-1">N</span>{% endif %}
+                            </td>
+                            <td>{{ row.Alimentador }}</td>
+                            <td class="text-start">{{ row.Tipo }}</td>
+                            
+                            {% for mes in meses %}
+                            <td>
+                                {% with data=row.processed|get_item:mes %}
+                                    {% if data.val == 100 %}
+                                        <span class="text-danger">{{ data.display }}</span>
+                                    {% elif data.val == 0 %}
+                                        {{ data.display }}
+                                    {% else %}
+                                        {{ data.display }}
+                                    {% endif %}
+                                {% endwith %}
+                            </td>
+                            {% endfor %}
+                            
+                            <td class="fw-bold">{{ row.processed.Acu.display }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="alert alert-info m-3 text-center">No se encontraron datos.</div>
+            {% endif %}
+        </div>
+    </article>
+</div>
+{% endblock %}

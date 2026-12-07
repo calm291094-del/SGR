@@ -1,0 +1,328 @@
+{% load humanize %}
+
+<!-- ============================================
+NUEVAS TARJETAS DE MÓDULOS PRINCIPALES
+============================================ -->
+<div class="modules-grid animate-fade-in-up delay-2">
+
+    <!-- MÓDULO APAGÓN -->
+    <div class="module-card apagon">
+        <div class="module-header">
+            <div class="module-icon-wrapper apagon">
+                <i class="fas fa-power-off"></i>
+            </div>
+            <div class="module-info">
+                <h3 class="module-title">Módulo Apagón</h3>
+                <p class="module-subtitle">Estado AHORA — Malla en tiempo real</p>
+            </div>
+        </div>
+        <div class="module-stats">
+            <div class="module-stat">
+                <div class="module-stat-value" style="color: #dc2626;">{{ stats_malla.abiertos|default:"0" }}</div>
+                <div class="module-stat-label">Abiertos</div>
+            </div>
+            <div class="module-stat">
+                <div class="module-stat-value" style="color: #10b981;">{{ stats_malla.cerrados|default:"0" }}</div>
+                <div class="module-stat-label">Cerrados</div>
+            </div>
+            <div class="module-stat">
+                <div class="module-stat-value" style="color: #f59e0b;">{{ stats_malla.clientes_abiertos|default:"0"|intcomma }}</div>
+                <div class="module-stat-label">Clientes Afectados</div>
+            </div>
+            <div class="module-stat">
+                <div class="module-stat-value">{{ stats_malla.total_circuitos|default:"0" }}</div>
+                <div class="module-stat-label">Circuitos 13kV</div>
+            </div>
+        </div>
+        <div class="module-footer">
+            <a href="{% url 'apagon:home' %}" class="module-link" onclick="showLoader('Cargando Módulo Apagón...')">
+                Ver Dashboard Completo <i class="fas fa-arrow-right"></i>
+            </a>
+        </div>
+    </div>
+
+    <!-- MÓDULO INFORMES -->
+    <div class="module-card informes">
+        <div class="module-header">
+            <div class="module-icon-wrapper informes">
+                <i class="fas fa-chart-line"></i>
+            </div>
+            <div class="module-info">
+                <h3 class="module-title">Módulo Informes</h3>
+                <p class="module-subtitle">Ayer — Día cerrado</p>
+            </div>
+        </div>
+        <div class="module-stats">
+            <div class="module-stat">
+                <div class="module-stat-value" style="color: #dc2626;">{{ stats_informes.clientes_afectados|default:"0"|intcomma }}</div>
+                <div class="module-stat-label">Clientes Afectados (AYER)</div>
+            </div>
+            <div class="module-stat">
+                <div class="module-stat-value" style="color: #f59e0b;">{{ stats_informes.circuitos_afectados|default:"0" }}</div>
+                <div class="module-stat-label">Circuitos Afectados</div>
+            </div>
+            <div class="module-stat">
+                <div class="module-stat-value" style="color: #3b82f6;">{{ stats_informes.tiempo_promedio|default:"00:00" }}</div>
+                <div class="module-stat-label">Tiempo Promedio</div>
+            </div>
+            <div class="module-stat">
+                <div class="module-stat-value">{{ stats_informes.total_circuitos|default:"0" }}</div>
+                <div class="module-stat-label">Total Circuitos</div>
+            </div>
+        </div>
+        <div class="module-footer">
+            <a href="{% url 'informes:cuadro_mando' %}" class="module-link" onclick="showLoader('Cargando Cuadro de Mando...')">
+                Ver Cuadro de Mando <i class="fas fa-arrow-right"></i>
+            </a>
+        </div>
+    </div>
+
+    <!-- MÓDULO SWITCHING -->
+    <div class="module-card switching">
+        <div class="module-header">
+            <div class="module-icon-wrapper switching">
+                <i class="fas fa-random"></i>
+            </div>
+            <div class="module-info">
+                <h3 class="module-title">Módulo Switching</h3>
+                <p class="module-subtitle">Operaciones y Maniobras</p>
+            </div>
+        </div>
+        <div class="module-stats">
+            <div class="module-stat">
+                <div class="module-stat-value" style="color: #8b5cf6;">{{ stats_switching.bancos_abiertos|default:"0" }}</div>
+                <div class="module-stat-label">Bancos Abiertos</div>
+            </div>
+            <div class="module-stat">
+                <div class="module-stat-value" style="color: #ef4444;">{{ stats_switching.desconectivos_anormales|default:"0" }}</div>
+                <div class="module-stat-label">Desc. Anormales</div>
+            </div>
+            <div class="module-stat">
+                <div class="module-stat-value" style="color: #f59e0b;">{{ stats_switching.problemas_malla|default:"0" }}</div>
+                <div class="module-stat-label">Problemas Malla</div>
+            </div>
+            <div class="module-stat">
+                <div class="module-stat-value" style="color: #10b981;">{{ stats_switching.manipulaciones_hoy|default:"0" }}</div>
+                <div class="module-stat-label">Manipulaciones Hoy</div>
+            </div>
+        </div>
+        <div class="module-footer">
+            <a href="{% url 'switching:malla' %}" class="module-link" onclick="showLoader('Cargando Problemas de Malla...')">
+                Ver Problemas de Malla <i class="fas fa-arrow-right"></i>
+            </a>
+        </div>
+    </div>
+
+    <!-- MÓDULO GENERACIÓN -->
+    <div class="module-card generacion">
+        <div class="module-header">
+            <div class="module-icon-wrapper generacion">
+                <i class="fas fa-bolt"></i>
+            </div>
+            <div class="module-info">
+                <h3 class="module-title">Módulo Generación</h3>
+                <p class="module-subtitle">Estado AHORA — MW disponibles</p>
+            </div>
+        </div>
+        <div class="module-stats">
+            <div class="module-stat">
+                <div class="module-stat-value" style="color: #10b981;">{{ stats_generacion.mw_disponibles|default:"0" }}</div>
+                <div class="module-stat-label">MW Disponibles</div>
+            </div>
+            <div class="module-stat">
+                <div class="module-stat-value" style="color: #3b82f6;">{{ stats_generacion.mw_sincronizados|default:"0" }}</div>
+                <div class="module-stat-label">MW Sincronizados</div>
+            </div>
+            <div class="module-stat">
+                <div class="module-stat-value" style="color: #ef4444;">{{ stats_generacion.mw_averia|default:"0" }}</div>
+                <div class="module-stat-label">MW en Avería</div>
+            </div>
+            <div class="module-stat">
+                <div class="module-stat-value" style="color: #f59e0b;">{{ stats_generacion.mw_mantenimiento|default:"0" }}</div>
+                <div class="module-stat-label">MW Mantenimiento</div>
+            </div>
+        </div>
+        <div class="module-footer">
+            <a href="{% url 'generacion:estado' %}" class="module-link" onclick="showLoader('Cargando Estado de Generación...')">
+                Ver Estado Completo <i class="fas fa-arrow-right"></i>
+            </a>
+        </div>
+    </div>
+
+</div>
+
+
+<!-- ============================================
+NUEVAS TARJETAS DE MÓDULOS ADICIONALES
+============================================ -->
+<div class="modules-grid animate-fade-in-up delay-2">
+
+    <!-- MÓDULO TIU -->
+    <div class="module-card tiu">
+        <div class="module-header">
+            <div class="module-icon-wrapper tiu">
+                <i class="fas fa-clock"></i>
+            </div>
+            <div class="module-info">
+                <h3 class="module-title">Indicadores TIU</h3>
+                <p class="module-subtitle">TMes en curso — Acumulado</p>
+            </div>
+        </div>
+        <div class="module-stats">
+            <div class="module-stat">
+                <div class="module-stat-value" style="color: #0891b2;">{{ stats_tiu.plan_mes|floatformat:2|default:"0.00" }}</div>
+                <div class="module-stat-label">Plan Mes (min, real)</div>
+            </div>
+            <div class="module-stat">
+                <div class="module-stat-value" style="color: #dc2626;">{{ stats_tiu.real_mes|floatformat:2|default:"0.00" }}</div>
+                <div class="module-stat-label">Real Mes (min)</div>
+            </div>
+            <div class="module-stat">
+                <div class="module-stat-value" style="color: #3b82f6;">{{ stats_tiu.plan_acum|floatformat:2|default:"0.00" }}</div>
+                <div class="module-stat-label">Plan Acum (h)</div>
+            </div>
+            <div class="module-stat">
+                <div class="module-stat-value" style="color: #10b981;">{{ stats_tiu.real_acum|floatformat:2|default:"0.00" }}</div>
+                <div class="module-stat-label">Real Acum (h)</div>
+            </div>
+        </div>
+        <div class="module-footer">
+            <a href="{% url 'dashboard:detalle-tiu-mensual' %}?mes={{ info_dia.mes }}" class="module-link" onclick="showLoader('Cargando Detalle TIU...')">
+                Ver Detalle Mensual <i class="fas fa-arrow-right"></i>
+            </a>
+        </div>
+    </div>
+
+    <!-- MÓDULO FUNCIONAMIENTO LÍNEA -->
+    <div class="module-card func-linea">
+        <div class="module-header">
+            <div class="module-icon-wrapper func-linea">
+                <i class="fas fa-broadcast-tower"></i>
+            </div>
+            <div class="module-info">
+                <h3 class="module-title">Funcionamiento Línea</h3>
+                <p class="module-subtitle">Interrupciones Transmisión</p>
+            </div>
+        </div>
+        <div class="module-stats">
+            <div class="module-stat">
+                <div class="module-stat-value" style="color: #dc2626;">{{ stats_funcionamiento_linea.averias_110kv|default:"0" }}</div>
+                <div class="module-stat-label">Averías 110kV</div>
+            </div>
+            <div class="module-stat">
+                <div class="module-stat-value" style="color: #f59e0b;">{{ stats_funcionamiento_linea.averias_33kv|default:"0" }}</div>
+                <div class="module-stat-label">Averías 33kV</div>
+            </div>
+            <div class="module-stat">
+                <div class="module-stat-value" style="color: #8b5cf6;">{{ stats_funcionamiento_linea.averias_sub|default:"0" }}</div>
+                <div class="module-stat-label">Averías Sub</div>
+            </div>
+            <div class="module-stat">
+                <div class="module-stat-value" style="color: #10b981;">{{ stats_funcionamiento_linea.tiempo_prom|default:"0" }}</div>
+                <div class="module-stat-label">Tiempo Prom (min)</div>
+            </div>
+        </div>
+        <div class="module-footer">
+            <a href="{% url 'funcionamientolinea:causas' %}" class="module-link" onclick="showLoader('Cargando Causas...')">
+                Ver Detalle de Causas <i class="fas fa-arrow-right"></i>
+            </a>
+        </div>
+    </div>
+
+    <!-- MÓDULO DESCONECTIVOS -->
+    <div class="module-card desconectivos">
+        <div class="module-header">
+            <div class="module-icon-wrapper desconectivos">
+                <i class="fas fa-toggle-on"></i>
+            </div>
+            <div class="module-info">
+                <h3 class="module-title">Desconectivos</h3>
+                <p class="module-subtitle">Estado y Mediciones</p>
+            </div>
+        </div>
+        <div class="module-stats">
+            <div class="module-stat">
+                <div class="module-stat-value" style="color: #111827;">{{ stats_desconectivos.total_desc|default:"0" }}</div>
+                <div class="module-stat-label">Total Desc</div>
+            </div>
+            <div class="module-stat">
+                <div class="module-stat-value" style="color: #dc2626;">{{ stats_desconectivos.con_defectos|default:"0" }}</div>
+                <div class="module-stat-label">Con Defectos</div>
+            </div>
+            <div class="module-stat">
+                <div class="module-stat-value" style="color: #d97706;">{{ stats_desconectivos.pasados_fecha|default:"0" }}</div>
+                <div class="module-stat-label">Pasados Fecha</div>
+            </div>
+            <div class="module-stat">
+                <div class="module-stat-value" style="color: #10b981;">{{ stats_desconectivos.medicion_ok|default:"0" }}</div>
+                <div class="module-stat-label">Medición OK</div>
+            </div>
+        </div>
+        <div class="module-footer">
+            <a href="{% url 'desconectivos:resumen' %}" class="module-link" onclick="showLoader('Cargando Resumen...')">
+                Ver Resumen Completo <i class="fas fa-arrow-right"></i>
+            </a>
+        </div>
+    </div>
+
+<!-- MÓDULO DEMANDA ELÉCTRICA -->
+<div class="module-card demanda">
+    <div class="module-header">
+        <div class="module-icon-wrapper demanda">
+            <i class="fas fa-chart-area"></i>
+        </div>
+        <div class="module-info">
+            <h3 class="module-title">Demanda Eléctrica</h3>
+            <p class="module-subtitle">Hoy — Promedio últimas 3 h</p>
+        </div>
+    </div>
+    <div class="module-stats">
+        <div class="module-stat">
+            <div class="module-stat-value" style="color: #0d9488;">
+                {% if stats_demanda.demanda_real %}
+                    {{ stats_demanda.demanda_real }}
+                {% else %}
+                    <span title="Sin datos del SP webHO_RealDemanda">—</span>
+                {% endif %}
+            </div>
+            <div class="module-stat-label">Demanda Real (MW)</div>
+        </div>
+        <div class="module-stat">
+            <div class="module-stat-value" style="color: #3b82f6;">
+                {% if stats_demanda.pronostico %}
+                    {{ stats_demanda.pronostico }}
+                {% else %}
+                    <span title="Sin datos del SP webHO_PronosticoDemanda">—</span>
+                {% endif %}
+            </div>
+            <div class="module-stat-label">Pronóstico (MW)</div>
+        </div>
+        <div class="module-stat">
+            <div class="module-stat-value" style="color: #f59e0b;">
+                {% if stats_demanda.pico_hoy %}
+                    {{ stats_demanda.pico_hoy }}
+                {% else %}
+                    <span title="Sin dato de pico">—</span>
+                {% endif %}
+            </div>
+            <div class="module-stat-label">Pico Hoy (MW)</div>
+        </div>
+        <div class="module-stat">
+            <div class="module-stat-value" style="color: #8b5cf6;">
+                {% if stats_demanda.factor_potencia %}
+                    {{ stats_demanda.factor_potencia }}
+                {% else %}
+                    <span title="Sin dato de factor de potencia">—</span>
+                {% endif %}
+            </div>
+            <div class="module-stat-label">Factor Potencia</div>
+        </div>
+    </div>
+    <div class="module-footer">
+        <a href="{% url 'demanda:real' %}" class="module-link" onclick="showLoader('Cargando Demanda...')">
+            Ver Detalle de Demanda <i class="fas fa-arrow-right"></i>
+        </a>
+    </div>
+</div>
+
+</div>

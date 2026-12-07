@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Perdidas Mensuales de un Cto | SigeDe{% endblock %}
+
+{% block content %}
+<div class="dashboard-container animate-fade-in-up">
+    <div class="mb-3">
+        <a href="{% url 'dashboard:detalle-circuitos-perdidas' %}?ano={{ ano }}" class="btn btn-outline-secondary btn-sm">
+            <i class="fas fa-arrow-left"></i> Volver al Resumen
+        </a>
+    </div>
+
+    <section class="page-header">
+        <h1><i class="{{ icono }}"></i> Pérdidas Mensuales del Circuito <span class="text-danger">{{ codigo }}</span></h1>
+    </section>
+
+    <article class="card">
+        <div class="card-body p-0">
+            {% if datos %}
+            <div class="table-responsive">
+                <table class="table table-bordered table-striped text-end mb-0">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Mes</th>
+                            <th>Año</th>
+                            <th>Clientes</th>
+                            <th>Energía</th>
+                            <th>Consumo</th>
+                            <th>Pérdidas</th>
+                            <th>%</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in datos %}
+                        <tr {% if row.display.is_critical %}style="background-color: #0000FF; color: #ccffff;"{% endif %}>
+                            <td class="text-center">{{ row.Mes }}</td>
+                            <td>{{ row.Ano }}</td>
+                            <td class="text-center">{{ row.Clientes }}</td>
+                            <td>{{ row.display.energia|safe }}</td>
+                            <td>{{ row.display.consumo }}</td>
+                            <td>{{ row.display.perdidas }}</td>
+                            <td>{{ row.display.porc }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="alert alert-danger m-3 text-center">No se encontraron datos.</div>
+            {% endif %}
+        </div>
+    </article>
+</div>
+{% endblock %}

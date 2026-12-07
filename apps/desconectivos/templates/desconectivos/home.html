@@ -1,0 +1,60 @@
+{% extends "desconectivos/base_desconectivos.html" %}
+
+{% block desc_content %}
+<div class="desc-card-grid">
+    <a href="{% url 'desconectivos:resumen' %}" class="desc-card desc-card-blue">
+        <div class="desc-card-header">
+            <i class="fas fa-chart-bar"></i>
+            <h5>Resumen</h5>
+        </div>
+        <div class="desc-card-body">
+            <p>Resumen consolidado de desconectivos por tipo de instalación y unidad.</p>
+            <span class="desc-card-link">Ver Resumen <i class="fas fa-arrow-right"></i></span>
+        </div>
+    </a>
+
+    <a href="{% url 'desconectivos:buscar' %}" class="desc-card desc-card-green">
+        <div class="desc-card-header">
+            <i class="fas fa-search"></i>
+            <h5>Buscar</h5>
+        </div>
+        <div class="desc-card-body">
+            <p>Búsqueda avanzada con filtros por unidad, instalación, función y estado.</p>
+            <span class="desc-card-link">Buscar Desconectivos <i class="fas fa-arrow-right"></i></span>
+        </div>
+    </a>
+
+    <a href="{% url 'desconectivos:reporte_disparos' %}" class="desc-card desc-card-orange">
+        <div class="desc-card-header">
+            <i class="fas fa-bolt"></i>
+            <h5>Reporte Disparos</h5>
+        </div>
+        <div class="desc-card-body">
+            <p>Reporte de disparos por rango de fechas con índice de afectación.</p>
+            <span class="desc-card-link">Ver Reporte <i class="fas fa-arrow-right"></i></span>
+        </div>
+    </a>
+
+    <a href="{% url 'desconectivos:mediciones_tierra' %}" class="desc-card desc-card-red">
+        <div class="desc-card-header">
+            <i class="fas fa-bolt"></i>
+            <h5>Mediciones Tierra</h5>
+        </div>
+        <div class="desc-card-body">
+            <p>Control de caducidad de las mediciones de tierra registradas.</p>
+            <span class="desc-card-link">Ver Mediciones <i class="fas fa-arrow-right"></i></span>
+        </div>
+    </a>
+
+    <a href="{% url 'desconectivos:ho_buscar' %}" class="desc-card desc-card-purple">
+        <div class="desc-card-header">
+            <i class="fas fa-list"></i>
+            <h5>Buscar (HO)</h5>
+        </div>
+        <div class="desc-card-body">
+            <p>Búsqueda alternativa sobre la base de datos de operaciones (HO).</p>
+            <span class="desc-card-link">Buscar HO <i class="fas fa-arrow-right"></i></span>
+        </div>
+    </a>
+</div>
+{% endblock %}

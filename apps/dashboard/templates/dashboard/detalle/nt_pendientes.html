@@ -1,0 +1,233 @@
+{% extends "base.html" %}
+{% load static %}
+{% load humanize %}
+
+{% block title %}Defectos Pendientes - SIGERE UNE Holguín{% endblock %}
+
+{% block extra_css %}
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{% static 'css/bootstrap.min.css' %}">
+<link rel="stylesheet" href="{% static 'css/all.min.css' %}">
+<style>
+    :root {
+        --primary-50: #eff6ff; --primary-500: #3b82f6;
+        --success-50: #ecfdf5; --success-500: #10b981;
+        --warning-50: #fffbeb; --warning-500: #f59e0b;
+        --danger-50: #fef2f2; --danger-500: #ef4444;
+        --gray-50: #f9fafb; --gray-800: #1f2937;
+        --radius-lg: 16px; --shadow-md: 0 4px 6px rgba(0,0,0,0.1);
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+        font-family: 'Inter', sans-serif;
+        background: linear-gradient(135deg, #f0f4ff 0%, #e8eeff 50%, #f5f3ff 100%);
+        padding: 20px; min-height: 100vh;
+    }
+    .container-max { max-width: 1600px; margin: 0 auto; }
+    
+    .page-header {
+        background: linear-gradient(135deg, rgba(15,23,42,0.95), rgba(30,41,59,0.92));
+        border-radius: var(--radius-lg); padding: 32px; margin-bottom: 24px;
+        color: white; text-align: center;
+    }
+    .page-header h1 { font-size: 28px; font-weight: 900; }
+    
+    .card {
+        background: white; border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-md); margin-bottom: 24px;
+        border: 1px solid #e5e7eb; overflow: hidden;
+    }
+    .card-header {
+        background: linear-gradient(135deg, #f8fafc, #f1f5f9);
+        padding: 18px 24px; border-bottom: 2px solid #e5e7eb;
+        font-weight: 800; color: #111827;
+    }
+    .card-body { padding: 24px; overflow-x: auto; }
+    
+    /* Tabla estilo ASP */
+    .table-asp {
+        width: 100%; border-collapse: collapse; font-size: 12px;
+        background: white; box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+    .table-asp thead th {
+        background: linear-gradient(135deg, #00cccc, #00a0a0);
+        color: #003366; padding: 12px 10px; font-weight: 800;
+        text-align: center; border: 1px solid #009999;
+        font-size: 11px;
+    }
+    .table-asp thead th.colspan-header {
+        background: linear-gradient(135deg, #00cccc, #00a0a0);
+        font-size: 14px; color: #0000ff;
+    }
+    .table-asp tbody td {
+        padding: 10px 8px; border: 1px solid #e5e7eb;
+        text-align: center; vertical-align: middle;
+    }
+    .table-asp tbody tr:nth-child(even) { background: #ccffff; }
+    .table-asp tbody tr:hover { background: #ffffcc; transition: all 0.2s; }
+    .table-asp tbody td.text-left { text-align: left; font-weight: 600; }
+    
+    /* Celdas destacadas */
+    .cell-highlight {
+        background: linear-gradient(135deg, #ffffcc, #ffeebb) !important;
+        border-color: #ff0000 !important;
+        font-weight: 800 !important;
+    }
+    .cell-highlight a { color: #cc0000; text-decoration: none; font-weight: 800; }
+    
+    /* Totales */
+    .totals-row {
+        background: #ccffff !important;
+        font-weight: 900; font-size: 13px;
+    }
+    
+    @media(max-width:1200px) { .table-asp { font-size: 10px; } }
+    @media(max-width:768px) { .card-body { overflow-x: auto; } .table-asp { min-width: 1200px; } }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-max">
+
+    <header class="page-header">
+        <h1><i class="fas fa-exclamation-triangle"></i> Defectos Pendientes por Unidades</h1>
+        <p style="color:#94a3b8;">En el Despacho — Total: <strong style="color:#ef4444;">{{ total_pendientes|intcomma }}</strong></p>
+    </header>
+
+    {% if error %}
+    <div class="card">
+        <div class="card-body" style="text-align:center;padding:48px;">
+            <i class="fas fa-exclamation-triangle" style="font-size:64px;color:#f59e0b;margin-bottom:16px;"></i>
+            <h2>Error al cargar</h2>
+            <p>{{ error }}</p>
+        </div>
+    </div>
+    
+    {% elif not unidades_data %}
+    <div class="card">
+        <div class="card-body" style="text-align:center;padding:48px;">
+            <i class="fas fa-inbox" style="font-size:64px;color:#94a3b8;margin-bottom:16px;"></i>
+            <h2>No hay datos</h2>
+        </div>
+    </div>
+
+    {% else %}
+
+    <!-- TABLA PRINCIPAL -->
+    <div class="card">
+        <div class="card-header">
+            <i class="fas fa-sitemap"></i> Desglose por Unidades (UEBs)
+        </div>
+        <div class="card-body">
+            <table class="table-asp">
+                <thead>
+                    <tr>
+                        <th rowspan="2">Unidad</th>
+                        <th colspan="2">Total Pendientes</th>
+                        <th colspan="3">Subestaciones</th>
+                        <th colspan="7">Circuitos y Líneas</th>
+                        <th rowspan="2">Desconectivos</th>
+                        <th colspan="4">Otras Instalaciones</th>
+                    </tr>
+                    <tr class="subheader">
+                            <th>Cantidad</th>
+                            <th>Días Prom.</th>
+                            <th>110KV</th>
+                            <th>33KV</th>
+                            <th>Protec.</th>
+                            <th>110KV</th>
+                            <th>33KV</th>
+                            <th>4.16KV</th>
+                            <th>13.2KV</th>
+                            <th>Secund.</th>
+                            <th>Alumbr.</th>
+                            <th>Postes</th>
+                            <th>Transform.</th>
+                            <th>Capacit.</th>
+                            <th>Servicios</th>
+                            <th>Gener.</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for unidad in unidades_data %}
+                    <tr>
+                        <td class="text-left"><strong>{{ unidad.nombre }}</strong></td>
+                        <td>{{ unidad.total_pendientes|intcomma }}</td>
+                        <td>{{ unidad.dias_promedio }}</td>
+                        
+                        {% if unidad.sub_110kv > 0 %}
+                        <td class="cell-highlight"><a href="{% url 'dashboard:detalle-nt-emitidos' %}?unidad={{ unidad.eadm }}&instalacion=R">{{ unidad.sub_110kv }}</a></td>
+                        {% else %}<td>{% endif %}
+                        
+                        {% if unidad.sub_33kv > 0 %}
+                        <td class="cell-highlight"><a href="{% url 'dashboard:detalle-nt-emitidos' %}?unidad={{ unidad.eadm }}&instalacion=E">{{ unidad.sub_33kv }}</a></td>
+                        {% else %}<td>{% endif %}
+                        
+                        <td>{{ unidad.sub_protecciones|default:"0" }}</td>
+                        
+                        {% if unidad.cir_110kv > 0 %}
+                        <td class="cell-highlight"><a href="{% url 'dashboard:detalle-nt-emitidos' %}?unidad={{ unidad.eadm }}&instalacion=X">{{ unidad.cir_110kv }}</a></td>
+                        {% else %}<td>{% endif %}
+                        
+                        {% if unidad.cir_33kv > 0 %}
+                        <td class="cell-highlight"><a href="{% url 'dashboard:detalle-nt-emitidos' %}?unidad={{ unidad.eadm }}&instalacion=U">{{ unidad.cir_33kv }}</a></td>
+                        {% else %}<td>{% endif %}
+                        
+                        <td>{{ unidad.cir_416kv|default:"0" }}</td>
+                        <td>{{ unidad.cir_132kv|default:"0" }}</td>
+                        <td>{{ unidad.cir_secundario|default:"0" }}</td>
+                        <td>{{ unidad.cir_alumbrado|default:"0" }}</td>
+                        <td>{{ unidad.cir_postes|default:"0" }}</td>
+                        
+                        {% if unidad.desconectivos > 0 %}
+                        <td class="cell-highlight"><a href="{% url 'dashboard:detalle-desconectivos' %}?tipo=no_operativos">{{ unidad.desconectivos }}</a></td>
+                        {% else %}<td>{% endif %}
+                        
+                        {% if unidad.transformadores > 0 %}
+                        <td class="cell-highlight"><a href="{% url 'dashboard:detalle-equipos-fs' %}">{{ unidad.transformadores|intcomma }}</a></td>
+                        {% else %}<td>{% endif %}
+                        
+                        <td>{{ unidad.capacitores|default:"0" }}</td>
+                        <td>{{ unidad.servicios|default:"0" }}</td>
+                        <td>{{ unidad.generadores|default:"0" }}</td>
+                    </tr>
+                    {% endfor %}
+                    
+                    <!-- FILA DE TOTALES -->
+                    {% if totales %}
+                    <tr class="totals-row">
+                        <td class="text-left"><strong>Totales</strong></td>
+                        <td>{{ totales.total|default:"0"|intcomma }}</td>
+                        <td>{{ totales.dias_promedio|default:"-"|floatformat:1 }}</td>
+                        <td>{{ totales.sub_110kv|default:"0"|intcomma }}</td>
+                        <td>{{ totales.sub_33kv|default:"0"|intcomma }}</td>
+                        <td>{{ totales.sub_prot|default:"0"|intcomma }}</td>
+                        <td>{{ totales.cir_110kv|default:"0"|intcomma }}</td>
+                        <td>{{ totales.cir_33kv|default:"0"|intcomma }}</td>
+                        <td>{{ totales.cir_4kv|default:"0"|intcomma }}</td>
+                        <td>{{ totales.cir_13kv|default:"0"|intcomma }}</td>
+                        <td>{{ totales.cir_sec|default:"0"|intcomma }}</td>
+                        <td>{{ totales.alum|default:"0"|intcomma }}</td>
+                        <td>{{ totales.postes|default:"0"|intcomma }}</td>
+                        <td>{{ totales.descon|default:"0"|intcomma }}</td>
+                        <td>{{ totales.transf|default:"0"|intcomma }}</td>
+                        <td>{{ totales.cap|default:"0"|intcomma }}</td>
+                        <td>{{ totales.serv|default:"0"|intcomma }}</td>
+                        <td>{{ totales.gen|default:"0"|intcomma }}</td>
+                    </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- BOTÓN VOLVER -->
+    <div style="text-align:center;margin-top:24px;">
+        <a href="{% url 'dashboard:home' %}" style="display:inline-flex;align-items:center;gap:8px;padding:12px 28px;background:linear-gradient(135deg,#3b82f6,#2563eb);color:white;border-radius:25px;text-decoration:none;font-weight:700;box-shadow:0 4px 12px rgba(59,130,246,0.3);">
+            <i class="fas fa-arrow-left"></i> Volver al Dashboard
+        </a>
+    </div>
+
+    {% endif %}
+</div>
+{% endblock %}

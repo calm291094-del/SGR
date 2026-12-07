@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% load static %}
+{% load humanize %}
+{% load custom_filters %}
+
+{% block title %}Pérdidas por Circuitos | SigeDe{% endblock %}
+
+{% block content %}
+<div class="dashboard-container animate-fade-in-up">
+    
+    <section class="page-header mb-4">
+        <h2 class="fw-bold text-dark"><i class="{{ icono }} text-danger me-2"></i> {{ titulo }}</h2>
+    </section>
+
+    <article class="card shadow-sm mb-4">
+        <div class="card-body bg-light bg-opacity-50">
+            <form method="get" action="{% url 'dashboard:detalle-circuitos-perdidas' %}">
+                <div class="row g-3 align-items-end">
+                    <div class="col-md-4">
+                        <label class="form-label text-muted small fw-bold text-uppercase">Unidad</label>
+                        <select name="obe" class="form-select border-0 bg-white shadow-sm">
+                            <option value="%">Todas</option>
+                            {% for u in unidades %}
+                            <option value="{{ u.valor }}" {% if obe == u.valor %}selected{% endif %}>{{ u.texto }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label text-muted small fw-bold text-uppercase">Año</label>
+                        <input type="number" name="ano" class="form-control border-0 bg-white shadow-sm" value="{{ ano }}" min="2020" max="2030">
+                    </div>
+                    <div class="col-md-2">
+                        <button type="submit" class="btn btn-danger w-100 shadow-sm">
+                            <i class="fas fa-chart-line me-1"></i> Filtrar
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </article>
+
+    <article class="card shadow-sm">
+        <div class="card-body p-0">
+            {% if datos %}
+            <div class="table-responsive">
+                <table class="table table-bordered table-sm table-hover mb-0 align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="text-start bg-dark text-white">Circuito</th>
+                            <th class="text-center bg-dark text-white">Ene</th>
+                            <th class="text-center bg-dark text-white">Feb</th>
+                            <th class="text-center bg-dark text-white">Mar</th>
+                            <th class="text-center bg-dark text-white">Abr</th>
+                            <th class="text-center bg-dark text-white">May</th>
+                            <th class="text-center bg-dark text-white">Jun</th>
+                            <th class="text-center bg-dark text-white">Jul</th>
+                            <th class="text-center bg-dark text-white">Ago</th>
+                            <th class="text-center bg-dark text-white">Sep</th>
+                            <th class="text-center bg-dark text-white">Oct</th>
+                            <th class="text-center bg-dark text-white">Nov</th>
+                            <th class="text-center bg-dark text-white">Dic</th>
+                            <th class="text-center bg-danger text-white">Prom %</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for fila in datos %}
+                        <tr>
+                            <td class="text-start fw-bold ps-3">{{ fila.cto }}</td>
+                            {# Usamos índices simples para los meses del 1 al 12 #}
+                            {% for i in "123456789012" %}
+                            <td class="text-end pe-2 small">
+                                {{ fila.meses|get_item:i|default:"-" }}
+                            </td>
+                            {% endfor %}
+                            <td class="text-center fw-bold bg-light bg-opacity-25 pe-2">
+                                <span class="badge {% if fila.porcentaje > 12 %}bg-danger{% elif fila.porcentaje > 10 %}bg-warning{% else %}bg-success{% endif %}">
+                                    {{ fila.porcentaje|floatformat:1 }}%
+                                </span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="alert alert-info m-4 text-center">No se encontraron registros de pérdidas.</div>
+            {% endif %}
+        </div>
+    </article>
+</div>
+{% endblock %}

@@ -1,0 +1,144 @@
+{% load humanize %}
+
+<!-- Información del Día -->
+<section class="card animate-fade-in-up delay-1">
+    <header class="card-header compact">
+        <div class="card-title-group">
+            <div class="card-icon icon-green"><i class="fas fa-info-circle"></i></div>
+            <h3 class="card-title">
+                Información del Día
+                <span class="periodo-badge periodo-hoy">📅 Hoy</span>
+            </h3>
+        </div>
+        <span style="font-size:11px;color:#059669;font-weight:700;background:#ecfdf5;padding:6px 12px;border-radius:var(--radius-sm);">
+            <i class="fas fa-clock" style="margin-right:4px;"></i>{{ info_dia.fecha }} {{ info_dia.hora }}
+        </span>
+    </header>
+    <div class="card-body">
+        <div style="text-align:center;margin-bottom:18px;padding:18px;background:linear-gradient(135deg,#ecfdf5,#d1fae5);border-radius:var(--radius-md);border:1px solid #bbf7d0;">
+            <div style="font-size:11px;color:#059669;text-transform:uppercase;font-weight:800;margin-bottom:12px;letter-spacing:0.5px;">
+                <i class="fas fa-globe-americas" style="font-size:16px;margin-right:6px;"></i> Visitas al Portal Web
+            </div>
+            <div style="display:flex;justify-content:center;gap:24px;">
+                <div>
+                    <div style="font-size:10px;color:#6b7280;margin-bottom:4px;font-weight:600;">Clientes</div>
+                    <div style="font-size:28px;font-weight:900;color:#2563eb;">
+                        <span id="visitas-clientes">{{ info_dia.visitas.clientes|default:"0" }}</span>
+                    </div>
+                </div>
+                <div style="width:1px;background:rgba(0,0,0,0.08);"></div>
+                <div>
+                    <div style="font-size:10px;color:#6b7280;margin-bottom:4px;font-weight:600;">Páginas</div>
+                    <div style="font-size:28px;font-weight:900;color:#059669;">{{ info_dia.visitas.paginas|default:"0" }}</div>
+                </div>
+                <div style="width:1px;background:rgba(0,0,0,0.08);"></div>
+                <div>
+                    <div style="font-size:10px;color:#6b7280; margin-bottom:4px; font-weight:600;">Consultas</div>
+                    <div style="font-size:28px;font-weight:900;color:#d97706;">{{ info_dia.visitas.consultas|default:"0"|intcomma }}</div>
+                </div>
+            </div>
+        </div>
+        <div class="metrics-row">
+            <div class="metric-card">
+                <div class="metric-label">DIP Acciones</div>
+                <div class="metric-value">{{ dip.acciones|default:"0" }}</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-label">Reportes OBE</div>
+                <div class="metric-value">{{ dip.reportes_obe|default:"0" }}</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Quejas & Interrupciones -->
+<section class="card animate-fade-in-up delay-2">
+    <header class="card-header compact">
+        <div class="card-title-group">
+            <div class="card-icon icon-purple"><i class="fas fa-phone-alt"></i></div>
+            <h3 class="card-title">Quejas & Interrupciones<span class="periodo-badge periodo-hoy">📅 Hoy (real)</span></h3>
+        </div>
+    </header>
+    <div class="card-body">
+        <div class="section-header"><i class="fas fa-phone-volume" style="color:#8b5cf6;"></i><h5>Gestión de Quejas</h5></div>
+        <div style="display:flex; flex-direction:column; gap:10px; margin-bottom:18px;">
+            <a href="{% url 'dashboard:detalle-quejas' %}?fecha={{ info_dia.anio }}-{{ info_dia.mes|stringformat:"02d" }}-{{ info_dia.dia|stringformat:"02d" }}" style="display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:linear-gradient(135deg,#eff6ff,#dbeafe);border-radius:var(--radius-md);border:1px solid #bfdbfe;text-decoration:none;transition:all 0.3s;" onmouseover="this.style.boxShadow='0 4px 12px rgba(37,99,235,0.3)';this.style.transform='translateX(4px)'" onmouseout="this.style.boxShadow='none';this.style.transform='none'">
+                <span style="font-weight:700;font-size:12px;color:#1e40af;"><i class="fas fa-inbox" style="margin-right:8px;color:#2563eb;"></i>Recibidas Hoy</span>
+                <span id="quejas-recibidas" style="font-size:22px;font-weight:900;color:#2563eb;">{{ quejas.recibidas|default:"0" }} 🔗</span>
+            </a>
+            <a href="{% url 'dashboard:detalle-quejas' %}?fecha={{ info_dia.anio }}-{{ info_dia.mes|stringformat:"02d" }}-{{ info_dia.dia|stringformat:"02d" }}&estado=Pendiente" style="display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:linear-gradient(135deg,#fef3c7,#fde68a);border-radius:var(--radius-md);border:1px solid #fde68a;text-decoration:none;transition:all 0.3s;" onmouseover="this.style.boxShadow='0 4px 12px rgba(217,119,6,0.3)';this.style.transform='translateX(4px)'" onmouseout="this.style.boxShadow='none';this.style.transform='none'">
+                <span style="font-weight:700;font-size:12px;color:#92400e;"><i class="fas fa-hourglass-half" style="margin-right:8px;color:#d97706;"></i>Pendientes</span>
+                <span id="quejas-pendientes" style="font-size:22px;font-weight:900;color:#d97706;">{{ quejas.pendientes|default:"0"|intcomma }} 🔗</span>
+            </a>
+            <a href="{% url 'dashboard:detalle-quejas' %}?fecha={{ info_dia.anio }}-{{ info_dia.mes|stringformat:"02d" }}-{{ info_dia.dia|stringformat:"02d" }}" style="display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:linear-gradient(135deg,#fee2e2,#fecaca);border-radius:var(--radius-md);border:1px solid #fecaca;text-decoration:none;transition:all 0.3s;" onmouseover="this.style.boxShadow='0 4px 12px rgba(220,38,38,0.3)';this.style.transform='translateX(4px)'" onmouseout="this.style.boxShadow='none';this.style.transform='none'">
+                <span style="font-weight:700;font-size:12px;color:#991b1b;"><i class="fas fa-car" style="margin-right:8px;color:#dc2626;"></i>Carros Guardia</span>
+                <span style="font-size:22px;font-weight:900;color:#dc2626;">{{ quejas.carros|default:"0" }} 🔗</span>
+            </a>
+        </div>
+        <div class="section-divider"></div>
+
+        <div class="section-header"><i class="fas fa-bolt" style="color:#f59e0b;"></i><h5>Interrupciones del Día</h5></div>
+        <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:10px;">
+            <a href="{% url 'dashboard:detalle-interrupciones' %}?fecha={{ info_dia.anio }}-{{ info_dia.mes|stringformat:"02d" }}-{{ info_dia.dia|stringformat:"02d" }}&tipo=Primaria" class="metric-card" style="border-top:3px solid #dc2626;text-decoration:none;transition:all 0.3s;" onmouseover="this.style.transform='translateY(-4px)';this.style.boxShadow='0 4px 12px rgba(220,38,38,0.2)'" onmouseout="this.style.transform='none';this.style.boxShadow='none'">
+                <div class="metric-label">Primarias</div>
+                <div id="int-primarias" class="metric-value" style="color:#dc2626;">{{ interrupciones.primarias|default:"0" }} 🔗</div>
+            </a>
+            <a href="{% url 'dashboard:detalle-interrupciones' %}?fecha={{ info_dia.anio }}-{{ info_dia.mes|stringformat:"02d" }}-{{ info_dia.dia|stringformat:"02d" }}&tipo=Secundaria" class="metric-card" style="border-top:3px solid #d97706;text-decoration:none;transition:all 0.3s;" onmouseover="this.style.transform='translateY(-4px)';this.style.boxShadow='0 4px 12px rgba(217,119,6,0.2)'" onmouseout="this.style.transform='none';this.style.boxShadow='none'">
+                <div class="metric-label">Secundarias</div>
+                <div id="int-secundarias" class="metric-value" style="color:#d97706;">{{ interrupciones.secundarias|default:"-" }} 🔗</div>
+            </a>
+            <a href="{% url 'dashboard:detalle-interrupciones' %}?fecha={{ info_dia.anio }}-{{ info_dia.mes|stringformat:"02d" }}-{{ info_dia.dia|stringformat:"02d" }}&tipo=Servicio" class="metric-card" style="border-top:3px solid #2563eb;text-decoration:none;transition:all 0.3s;" onmouseover="this.style.transform='translateY(-4px)';this.style.boxShadow='0 4px 12px rgba(37,99,235,0.2)'" onmouseout="this.style.transform='none';this.style.boxShadow='none'">
+                <div class="metric-label">Servicio</div>
+                <div id="int-servicio" class="metric-value" style="color:#2563eb;">{{ interrupciones.servicio|default:"0" }} 🔗</div>
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Vías Libres & Permisos -->
+<section class="card animate-fade-in-up delay-3">
+    <header class="card-header compact">
+        <div class="card-title-group">
+            <div class="card-icon icon-green"><i class="fas fa-road"></i></div>
+            <h3 class="card-title">Vías Libres & Permisos<span class="periodo-badge periodo-hoy">📅 Hoy</span></h3>
+        </div>
+    </header>
+    <div class="card-body">
+        <div style="margin-bottom:20px;">
+            <div class="section-header"><i class="fas fa-check-double" style="color:#059669;"></i><h5>Vías Libres</h5></div>
+            <div style="display:flex; flex-direction:column; gap:10px;">
+                <a href="{% url 'dashboard:detalle-vias-libres' %}?dias=7" style="display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:linear-gradient(135deg,#eff6ff,#dbeafe);border-radius:var(--radius-md);border:1px solid #bfdbfe;text-decoration:none;transition:all 0.3s;" onmouseover="this.style.transform='translateX(4px)';this.style.boxShadow='0 2px 8px rgba(37,99,235,0.2)'" onmouseout="this.style.transform='none';this.style.boxShadow='none'">
+                    <span style="font-weight:700;font-size:12px;color:#1e40af;"><i class="fas fa-clipboard-list" style="margin-right:8px;color:#2563eb;"></i>Planificadas</span>
+                    <span style="font-size:22px;font-weight:900;color:#2563eb;">{{ vias_libres.planificadas|default:"0" }} 🔗</span>
+                </a>
+                <a href="{% url 'dashboard:detalle-vias-libres' %}?dias=7&estado=Concedida%20(3)" style="display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:linear-gradient(135deg,#d1fae5,#a7f3d0);border-radius:var(--radius-md);border:1px solid #bbf7d0;text-decoration:none;transition:all 0.3s;" onmouseover="this.style.transform='translateX(4px)';this.style.boxShadow='0 2px 8px rgba(5,150,105,0.2)'" onmouseout="this.style.transform='none';this.style.boxShadow='none'">
+                    <span style="font-weight:700;font-size:12px;color:#059669;"><i class="fas fa-check-circle" style="margin-right:8px;color:#059669;"></i>Concedidas</span>
+                    <span style="font-size:22px;font-weight:900;color:#059669;">{{ vias_libres.concedidas|default:"0" }} 🔗</span>
+                </a>
+                <a href="{% url 'dashboard:detalle-vias-libres' %}?dias=7&estado=Cancelada%20(11)" style="display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:linear-gradient(135deg,#fee2e2,#fecaca);border-radius:var(--radius-md);border:1px solid #fca5a5;text-decoration:none;transition:all 0.3s;" onmouseover="this.style.transform='translateX(4px)';this.style.boxShadow='0 2px 8px rgba(220,38,38,0.2)'" onmouseout="this.style.transform='none';this.style.boxShadow='none'">
+                    <span style="font-weight:700;font-size:12px;color:#991b1b;"><i class="fas fa-times-circle" style="margin-right:8px;color:#dc2626;"></i>Canceladas</span>
+                    <span style="font-size:22px;font-weight:900;color:#dc2626;">{{ vias_libres.canceladas|default:"0" }} 🔗</span>
+                </a>
+            </div>
+        </div>
+        <div class="section-divider"></div>
+
+        <div>
+            <div class="section-header"><i class="fas fa-file-signature" style="color:#8b5cf6;"></i><h5>Permisos de Trabajo</h5></div>
+            <div style="display:flex; flex-direction:column; gap:10px;">
+                <a href="{% url 'dashboard:detalle-permisos' %}?dias=7" style="display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:linear-gradient(135deg,#f5f3ff,#ede9fe);border-radius:var(--radius-md);border:1px solid #ddd6fe;text-decoration:none;transition:all 0.3s;" onmouseover="this.style.transform='translateX(4px)';this.style.boxShadow='0 2px 8px rgba(139,92,246,0.2)'" onmouseout="this.style.transform='none';this.style.boxShadow='none'">
+                    <span style="font-weight:700;font-size:12px;color:#7c3aed;"><i class="fas fa-file-alt" style="margin-right:8px;color:#8b5cf6;"></i>Planificados</span>
+                    <span style="font-size:22px;font-weight:900;color:#8b5cf6;">{{ permisos.planificados|default:"0" }} 🔗</span>
+                </a>
+                <a href="{% url 'dashboard:detalle-permisos' %}?dias=7&estado=Concedido%20(3)" style="display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:linear-gradient(135deg,#d1fae5,#a7f3d0);border-radius:var(--radius-md);border:1px solid #bbf7d0;text-decoration:none;transition:all 0.3s;" onmouseover="this.style.transform='translateX(4px)';this.style.boxShadow='0 2px 8px rgba(5,150,105,0.2)'" onmouseout="this.style.transform='none';this.style.boxShadow='none'">
+                    <span style="font-weight:700;font-size:12px;color:#059669;"><i class="fas fa-user-check" style="margin-right:8px;color:#059669;"></i>Concedidos</span>
+                    <span style="font-size:22px;font-weight:900;color:#059669;">{{ permisos.concedidos|default:"0" }} 🔗</span>
+                </a>
+                <a href="{% url 'dashboard:detalle-permisos' %}?dias=7&estado=Cancelado%20(11)" style="display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:linear-gradient(135deg,#fee2e2,#fecaca);border-radius:var(--radius-md);border:1px solid #fca5a5;text-decoration:none;transition:all 0.3s;" onmouseover="this.style.transform='translateX(4px)';this.style.boxShadow='0 2px 8px rgba(220,38,38,0.2)'" onmouseout="this.style.transform='none';this.style.boxShadow='none'">
+                    <span style="font-weight:700;font-size:12px;color:#991b1b;"><i class="fas fa-ban" style="margin-right:8px;color:#dc2626;"></i>Cancelados</span>
+                    <span style="font-size:22px;font-weight:900;color:#dc2626;">{{ permisos.cancelados|default:"0" }} 🔗</span>
+                </a>
+            </div>
+        </div>
+    </div>
+</section>

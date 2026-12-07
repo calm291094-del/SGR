@@ -1,0 +1,147 @@
+{% extends "desconectivos/base_desconectivos.html" %}
+
+{% block desc_content %}
+<form method="get" class="desc-filter-card">
+    <h6 class="desc-filter-title"><i class="fas fa-calendar-alt"></i> Filtros del Reporte</h6>
+
+    <div class="row g-3">
+        <div class="col-md-3">
+            <label class="desc-form-label">Unidad</label>
+            <select name="Unidades" class="desc-form-select">
+                <option value="%">Todas</option>
+                {% for u in unidades %}
+                <option value="{{ u.Id_EAdministrativa }}" {% if filtros.unidad == u.Id_EAdministrativa|stringformat:"s" %}selected{% endif %}>{{ u.Nombre }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="col-md-3">
+            <label class="desc-form-label">Fecha Desde</label>
+            <select name="Fecha1" class="desc-form-select" {% if not fechas_disponibles %}disabled title="Sin fechas disponibles en Int_CuentaDisparos_cmg"{% endif %}>
+                <option value="">-- Seleccione --</option>
+                {% for f in fechas_disponibles %}
+                <option value="{{ f.FechaE }}"
+                    {% if request.GET.Fecha1 == f.FechaE or request.GET.Fecha1 == f.Fecha or filtros.fecha1 == f.FechaE %}selected{% endif %}>
+                    {{ f.Fecha }}
+                </option>
+                {% empty %}
+                <option value="" disabled>Sin fechas disponibles</option>
+                {% endfor %}
+            </select>
+            {% if request.GET.Fecha1 %}
+            <small style="color:#6b7280;font-size:11px;display:block;margin-top:4px;">
+                Enviado: <code>{{ request.GET.Fecha1 }}</code>
+            </small>
+            {% endif %}
+        </div>
+
+        <div class="col-md-3">
+            <label class="desc-form-label">Fecha Hasta</label>
+            <select name="Fecha2" class="desc-form-select" {% if not fechas_disponibles %}disabled title="Sin fechas disponibles en Int_CuentaDisparos_cmg"{% endif %}>
+                <option value="">-- Seleccione --</option>
+                {% for f in fechas_disponibles %}
+                <option value="{{ f.FechaE }}"
+                    {% if request.GET.Fecha2 == f.FechaE or request.GET.Fecha2 == f.Fecha or filtros.fecha2 == f.FechaE %}selected{% endif %}>
+                    {{ f.Fecha }}
+                </option>
+                {% empty %}
+                <option value="" disabled>Sin fechas disponibles</option>
+                {% endfor %}
+            </select>
+            {% if request.GET.Fecha2 %}
+            <small style="color:#6b7280;font-size:11px;display:block;margin-top:4px;">
+                Enviado: <code>{{ request.GET.Fecha2 }}</code>
+            </small>
+            {% endif %}
+        </div>
+
+        <div class="col-md-2">
+            <div class="desc-form-check" style="padding-top:30px;">
+                <input type="checkbox" name="Nule" value="n" id="nuleChk" {% if filtros.nule == "n" %}checked{% endif %}>
+                <label for="nuleChk">Solo Nulec</label>
+            </div>
+        </div>
+
+        <div class="col-md-1 d-flex align-items-end">
+            <button type="submit" class="desc-btn desc-btn-primary desc-btn-block">
+                <i class="fas fa-search"></i>
+            </button>
+        </div>
+    </div>
+
+    {% if not fechas_disponibles %}
+    <div class="desc-alert desc-alert-warning" style="margin-top:16px;margin-bottom:0;">
+        <i class="fas fa-exclamation-triangle"></i>
+        <span>
+            No hay fechas disponibles en <code>dbo.Int_CuentaDisparos_cmg</code> para el año actual.
+            Verifique que la tabla tenga datos o que la conexión <code>websigere</code> esté funcionando.
+        </span>
+    </div>
+    {% endif %}
+</form>
+
+{% if datos %}
+<div class="desc-alert desc-alert-info">
+    <i class="fas fa-info-circle"></i>
+    Lecturas de <strong>{{ total_registros }}</strong> interruptores
+    {% if filtros.nule == "n" %}<span class="desc-badge desc-badge-danger">Nulec</span>{% endif %}
+</div>
+
+<div class="desc-table-card">
+    <div class="desc-table-responsive">
+        <table class="desc-table">
+            <thead>
+                <tr>
+                    <th>Circuito</th>
+                    <th>Interruptor</th>
+                    <th>Días</th>
+                    <th>Averías</th>
+                    <th>Disparos</th>
+                    <th>Índice</th>
+                    <th>Acumulado</th>
+                    <th>Última Lectura</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in datos %}
+                <tr class="{% if row.Indice > 0.72 %}desc-row-danger{% endif %}">
+                    <td>
+                        {% if row.Indice > 0.72 %}
+                        <strong>Orden de recorrido Cto {{ row.Circuito }}</strong>
+                        {% else %}
+                        {{ row.Circuito }} con <span style="color:#dc2626;font-weight:700;">{{ row.Lecturas }}</span> lecturas
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a href="{% url 'desconectivos:historico' row.Codigo %}" class="desc-code">
+                            <strong>{{ row.Codigo }}</strong>
+                        </a>
+                    </td>
+                    <td>{{ row.Dias }}</td>
+                    <td><span class="desc-badge desc-badge-primary">{{ row.Averias }}</span></td>
+                    <td>{{ row.Disparos }}</td>
+                    <td>{{ row.Indice|floatformat:2 }}</td>
+                    <td>{{ row.Acumulado }}</td>
+                    <td>{{ row.Fecha }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% else %}
+<div class="desc-empty">
+    <span class="icon">📅</span>
+    <p>
+        {% if not fechas_disponibles %}
+            No se puede ejecutar la consulta porque no hay fechas disponibles.
+            Contacte al administrador para verificar la tabla <code>Int_CuentaDisparos_cmg</code>.
+        {% elif not request.GET.Fecha1 or not request.GET.Fecha2 %}
+            Haga una selección de Fecha Desde y Fecha Hasta para ver el reporte.
+        {% else %}
+            No existen datos que mostrar para la selección.
+        {% endif %}
+    </p>
+</div>
+{% endif %}
+{% endblock %}

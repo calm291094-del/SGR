@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Ajustes Mensuales | SigeDe{% endblock %}
+
+{% block content %}
+<div class="dashboard-container animate-fade-in-up">
+    
+    <section class="page-header">
+        <h1><i class="fas fa-tools"></i> {{ titulo }}</h1>
+    </section>
+
+    <article class="card mb-4">
+        <div class="card-body">
+            <form method="get" action="{% url 'dashboard:detalle-balances-ajustes' %}">
+                <div class="row g-3 align-items-end">
+                    <div class="col-md-4">
+                        <label class="form-label">Unidad</label>
+                        <select name="obe" class="form-select">
+                            <option value="%">Todas</option>
+                            {% for u in unidades %}
+                            <option value="{{ u.valor }}" {% if obe == u.valor %}selected{% endif %}>{{ u.texto }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Año</label>
+                        <input type="number" name="ano" class="form-control" value="{{ ano }}" min="2020" max="2030">
+                    </div>
+                    <div class="col-md-3">
+                        <button type="submit" class="btn btn-primary w-100">Seleccionar</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </article>
+
+    <article class="card">
+        <div class="card-body p-0">
+            {% if datos %}
+            <div class="table-responsive">
+                <table class="table table-sm table-bordered">
+                    <thead class="table-light">
+                        <tr>
+                            <td style="background: #eef2ff;">&nbsp;</td>
+                            {% for mes in "Ene,Feb,Mar,Abr,May,Jun,Jul,Ago,Sep,Oct,Nov,Dic"|split:',' %}
+                                <th>{{ mes }}</th>
+                            {% endfor %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for fila in datos %}
+                        <tr class="{{ fila.row_class }}">
+                            <td class="text-start">
+                                <span style="font-size: 12px; font-weight:600;">{{ fila.nombre }}</span>
+                            </td>
+                            
+                            {% for mes in "Ene,Feb,Mar,Abr,May,Jun,Jul,Ago,Sep,Oct,Nov,Dic"|split:',' %}
+                                <td>
+                                    {% if fila.meses[mes] < 0 %}
+                                        <td class="bg-danger text-white">
+                                            {{ fila.meses[mes]|default:"-" }}
+                                        </td>
+                                    {% else %}
+                                        <td>{{ fila.meses[mes]|default:"-" }}</td>
+                                    {% endif %}
+                                </td>
+                            {% endfor %}
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+            <div class="alert alert-info text-center">No hay datos para mostrar para la selección.</div>
+            {% endif %}
+        </div>
+    </article>
+</div>
+{% endblock %}

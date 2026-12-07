@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% load static %}
+{% load humanize %}
+{% load custom_filters_dashboard %}
+
+{% block title %}Puntos Fronteras | SigeDe{% endblock %}
+
+{% block content %}
+<div class="dashboard-container animate-fade-in-up">
+    
+    <section class="page-header mb-4">
+        <h2 class="fw-bold text-dark"><i class="{{ icono }} text-teal me-2"></i> {{ titulo }}</h2>
+    </section>
+
+    <article class="card shadow-sm mb-4">
+        <div class="card-body bg-light bg-opacity-50">
+            <form method="get" action="{% url 'dashboard:detalle-balances-fronteras' %}">
+                <div class="row g-3 align-items-end">
+                    <div class="col-md-4">
+                        <label class="form-label text-muted small fw-bold text-uppercase">Unidad</label>
+                        <select name="obe" class="form-select border-0 bg-white shadow-sm">
+                            <option value="%">Todas</option>
+                            {% for u in unidades %}
+                            <option value="{{ u.valor }}" {% if obe == u.valor %}selected{% endif %}>{{ u.texto }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label text-muted small fw-bold text-uppercase">Año</label>
+                        <input type="number" name="ano" class="form-control border-0 bg-white shadow-sm" value="{{ ano }}" min="2020" max="2030">
+                    </div>
+                    <div class="col-md-2">
+                        <button type="submit" class="btn btn-primary w-100 shadow-sm">
+                            <i class="fas fa-bolt me-1"></i> Ver
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </article>
+
+    <article class="card shadow-sm">
+        <div class="card-body p-0">
+            {% if datos %}
+            <div class="table-responsive">
+                <table class="table table-bordered table-sm mb-0 align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="text-start bg-primary text-white" width="15%">Punto Frontera</th>
+                            <th class="text-center bg-primary text-white" width="10%">Desde</th>
+                            <th class="text-center bg-primary text-white" width="10%">Hacia</th>
+                            {% for mes in "Ene,Feb,Mar,Abr,May,Jun,Jul,Ago,Sep,Oct,Nov,Dic"|split_string:',' %}
+                            <th class="text-center small text-uppercase bg-primary text-white">{{ mes }}</th>
+                            {% endfor %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for fila in datos %}
+                        <tr>
+                            <td class="text-start fw-bold ps-3">{{ fila.punto }}</td>
+                            <td class="text-center text-muted">{{ fila.desde }}</td>
+                            <td class="text-center text-muted">{{ fila.hacia }}</td>
+                            {% for mes in "Ene,Feb,Mar,Abr,May,Jun,Jul,Ago,Sep,Oct,Nov,Dic"|split_string:',' %}
+                            <td class="text-end pe-2">
+                                {{ fila.datos|get_item:mes|default:"-"|floatformat:1 }}
+                            </td>
+                            {% endfor %}
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="alert alert-info m-4 text-center">No se encontraron datos de transferencia.</div>
+            {% endif %}
+        </div>
+    </article>
+</div>
+{% endblock %}

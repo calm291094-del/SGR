@@ -1,0 +1,11 @@
+{# apps/desconectivos/templates/desconectivos/base_desconectivos.html #}
+{% extends "desconectivos/desconectivos.html" %}
+
+{% block desc_content %}
+{# Los hijos sobrescriben este bloque con su contenido específico. #}
+{# Este contenido vacío solo se vería si algún template extendiera #}
+{# base_desconectivos.html y NO definiera {% block desc_content %} #}
+<div class="alert alert-warning text-center">
+    <i class="fas fa-exclamation-triangle"></i> No se ha definido contenido para esta página.
+</div>
+{% endblock %}

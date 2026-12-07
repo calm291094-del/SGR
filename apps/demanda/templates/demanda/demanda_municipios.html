@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% load demanda_extras %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <div class="card shadow">
+        <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
+            <h5 class="mb-0"><i class="fas fa-map-marked-alt"></i> Demanda por Municipios</h5>
+        </div>
+        <div class="card-body">
+            <form method="GET" class="row g-3 align-items-end mb-4">
+                <div class="col-md-4">
+                    <label class="form-label fw-bold">Fecha Inicial:</label>
+                    {# FIX: usar fecha1_iso (YYYY-MM-DD) para <input type="date"> #}
+                    <input type="date" name="Fecha1" class="form-control" value="{{ fecha1_iso }}">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label fw-bold">Fecha Final:</label>
+                    {# FIX: usar fecha2_iso (YYYY-MM-DD) para <input type="date"> #}
+                    <input type="date" name="Fecha2" class="form-control" value="{{ fecha2_iso }}">
+                </div>
+                <div class="col-md-4">
+                    <button type="submit" class="btn btn-success w-100">Consultar</button>
+                </div>
+            </form>
+
+            {# FIX: mostrar error real si el SP falla #}
+            {% if error %}
+            <div class="alert alert-warning">
+                <i class="fas fa-exclamation-triangle"></i> {{ error }}
+            </div>
+            {% endif %}
+
+            <div class="table-responsive">
+                <table class="table table-bordered table-striped table-sm text-center align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            {% for col in columns %}
+                                <th>{{ col|title }}</th>
+                            {% endfor %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in data %}
+                        <tr>
+                            {% for col in columns %}
+                                <td>{{ row|lookup:col }}</td>
+                            {% endfor %}
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="{{ columns|length }}" class="text-center">Sin datos en el rango de fechas.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

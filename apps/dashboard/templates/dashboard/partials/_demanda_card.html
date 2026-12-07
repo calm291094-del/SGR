@@ -1,0 +1,64 @@
+{% load humanize %}
+
+<div class="module-card demanda"
+     id="slot-demanda-card"
+     data-demanda-real="{{ demanda_real|default_if_none:'' }}"
+     data-pico-hoy="{{ pico_hoy|default_if_none:'' }}"
+     data-pronostico="{{ pronostico|default_if_none:'' }}"
+     data-factor-potencia="{{ factor_potencia|default_if_none:'' }}"
+     data-sin-datos="{% if sin_datos %}1{% else %}0{% endif %}">
+
+    <div class="module-header">
+        <div class="module-icon-wrapper demanda"><i class="fas fa-chart-area"></i></div>
+        <div class="module-info">
+            <h3 class="module-title">Demanda Eléctrica</h3>
+            <p class="module-subtitle">
+                {% if sin_datos %}
+                    Esperando SP — reintentando…
+                {% else %}
+                    Hoy — Promedio últimas 3 h
+                {% endif %}
+            </p>
+        </div>
+    </div>
+
+    <div class="module-stats">
+        <div class="module-stat">
+            <div class="module-stat-value" style="color:#0d9488;">
+                {% if demanda_real is not None %}
+                    {{ demanda_real }}
+                {% else %}
+                    <span title="SP en proceso..." style="color:#9ca3af;">—</span>
+                {% endif %}
+            </div>
+            <div class="module-stat-label">Demanda Real (MW)</div>
+        </div>
+        <div class="module-stat">
+            <div class="module-stat-value" style="color:#3b82f6;">
+                {% if pronostico is not None %}{{ pronostico }}{% else %}—{% endif %}
+            </div>
+            <div class="module-stat-label">Pronóstico (MW)</div>
+        </div>
+        <div class="module-stat">
+            <div class="module-stat-value" style="color:#f59e0b;">
+                {% if pico_hoy is not None %}{{ pico_hoy }}{% else %}—{% endif %}
+            </div>
+            <div class="module-stat-label">Pico Hoy (MW)</div>
+        </div>
+        <div class="module-stat">
+            <div class="module-stat-value" style="color:#8b5cf6;">
+                {% if factor_potencia is not None %}{{ factor_potencia }}{% else %}—{% endif %}
+            </div>
+            <div class="module-stat-label">Factor Potencia</div>
+            {% if factor_potencia_periodo %}
+            <div style="font-size:9px;color:#9ca3af;margin-top:2px;">({{ factor_potencia_periodo }})</div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="module-footer">
+        <a href="{% url 'demanda:real' %}" class="module-link" onclick="showLoader('Cargando Demanda...')">
+            Ver Detalle de Demanda <i class="fas fa-arrow-right"></i>
+        </a>
+    </div>
+</div>

@@ -1,0 +1,175 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Transformadores Probables | SIGERE{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/bootstrap.min.css' %}">
+<link rel="stylesheet" href="{% static 'css/all.min.css' %}">
+<style>
+    :root {
+        --warning: #d97706; --danger: #dc2626; --success: #059669;
+        --orange: #ea580c; --purple: #7c3aed;
+    }
+    body { font-family: 'Inter', sans-serif; font-size: 14px; background: linear-gradient(135deg, #fffbeb, #fef3c7); min-height: 100vh; padding: 20px; }
+    .container-max { max-width: 1100px; margin: 0 auto; }
+    
+    .header-card {
+        background: linear-gradient(135deg, #ea580c, #f59e0b);
+        color: white; border-radius: 16px; padding: 30px;
+        margin-bottom: 30px; text-align: center;
+        box-shadow: 0 10px 30px rgba(234,88,12,0.2);
+    }
+    .header-card h1 { margin: 0 0 12px; font-size: 28px; font-weight: 900; }
+    .header-card p { opacity: 0.9; margin: 0; font-size: 15px; }
+    
+    .table-prob {
+        width: 100%; border-collapse: collapse; background: white;
+        border-radius: 12px; overflow: hidden;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+    }
+    .table-prob thead th {
+        background: linear-gradient(135deg, #0369a1, #0ea5e9);
+        color: white; padding: 16px 12px; text-align: center;
+        font-weight: 800; font-size: 14px;
+    }
+    .table-prob tbody td {
+        padding: 14px 12px; border-bottom: 1px solid #e5e7eb;
+        text-align: center; vertical-align: middle;
+    }
+    .table-prob tbody td:first-child { 
+        text-align: left; font-weight: 700; font-size: 15px;
+        color: var(--gray-800);
+    }
+    .table-prob tbody tr:nth-child(even) { background: #f8fafc; }
+    .table-prob tbody tr:hover { background: #fef3c7; }
+    
+    .stat-highlight {
+        background: linear-gradient(135deg, #fef2f2, #fecaca);
+        padding: 8px 16px; border-radius: 8px;
+        font-weight: 700; font-size: 18px;
+        display: inline-block; margin: 4px;
+    }
+    .stat-value { color: var(--danger); font-size: 22px; font-weight: 900; }
+    .stat-label { color: var(--gray-600); font-size: 12px; margin-top: 4px; }
+    
+    .row-total {
+        background: linear-gradient(135deg, #ecfdf5, #d1fae5) !important;
+        font-weight: 900 !important;
+    }
+    .row-total td { color: #065f46 !important; font-size: 16px !important; }
+    
+    @media (max-width: 768px) {
+        .table-prob { font-size: 11px; }
+        .header-card h1 { font-size: 22px; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-max">
+
+    <div class="header-card">
+        <h1><i class="fas fa-exclamation-triangle"></i> Transformadores Probables a Dañarse</h1>
+        <p>Transformadores Probables a Dañarse por Unidades</p>
+    </div>
+
+    {% if error %}
+    <div style="background:#fef2f2;border:2px solid #fecaca;border-radius:12px;padding:20px;text-align:center;margin-bottom:24px;">
+        <i class="fas fa-times-circle" style="font-size:32px;color:#dc2626;"></i>
+        <p style="color:#991b1b;font-size:16px;">{{ error }}</p>
+    </div>
+    {% endif %}
+
+    {% if unidades or totales %}
+    
+    <!-- ESTADÍSTICAS RÁPIDAS -->
+    {% if totales %}
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin-bottom:30px;">
+        <div style="background:linear-gradient(135deg,#eff6ff,#dbeafe);padding:20px;border-radius:12px;text-align:center;">
+            <span class="stat-label">Total Pendientes</span>
+            <span class="stat-value">{{ totales.total_pendientes }}</span>
+        </div>
+        <div style="background:linear-gradient(135deg,#fef3c7,#fde68a);padding:20px;border-radius:12px;text-align:center;">
+            <span class="stat-label">Días Promedio</span>
+            <span class="stat-value">{{ totales.total_dias_promedio }}</span>
+        </div>
+        <div style="background:linear-gradient(135deg,#fecaca,#fef2f2);padding:20px;border-radius:12px;text-align:center;">
+            <span class="stat-label">Bajo Aislamiento</span>
+            <span class="stat-value">{{ totales.total_bajo_aislamiento }}</span>
+        </div>
+        <div style="background:linear-gradient(135deg,#fed7aa,#fee2e2);padding:20px;border-radius:12px;text-align:center;">
+            <span class="stat-label">Sobrecargados</span>
+            <span class="stat-value">{{ totales.total_sobrecargados }}</span>
+        </div>
+        <div style="background:linear-gradient(135deg,#fef3c7,#fde68a);padding:20px;border-radius:12px;text-align:center;">
+            <span class="stat-label">Salidero Aceite</span>
+            <span class="stat-value">{{ totales.total_salidero_aceite }}</span>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- TABLA DE UNIDADES -->
+    <table class="table-prob">
+        <thead>
+            <tr>
+                <th>Unidad (OBE)</th>
+                <th>Pendientes</th>
+                <th>Días Promedio</th>
+                <th>Bajo Aisl.</th>
+                <th>Sobrecargados</th>
+                <th>Salidero Aceite</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for u in unidades %}
+            <tr>
+                <td><strong>{{ u.nombre }}</strong></td>
+                <td>
+                    <span class="stat-highlight">{{ u.pendientes }}</span>
+                </td>
+                <td>{{ u.dias_promedio }}</td>
+                <td>{{ u.bajo_aisl }}</td>
+                <td>{{ u.sobrecargados }}</td>
+                <td>
+                    <a href="{{ u.link_salidero }}" style="color:var(--orange);font-weight:600;">
+                        {{ u.salidero }}
+                    </a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="6" style="text-align:center;padding:20px;color:#94a3b8;">
+                Sin datos de transformadores probables
+            </td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    
+    {% if totales %}
+    <tfoot>
+        <tr class="row-total">
+            <td><strong>TOTAL PROVINCIAL</strong></td>
+            <td><strong>{{ totales.total_pendientes }}</strong></td>
+            <td>{{ totales.total_dias_promedio }}</td>
+            <td>{{ totales.total_bajo_aislamiento }}</td>
+            <td>{{ totales.total_sobrecargados }}</td>
+            <td>{{ totales.total_salidero_aceite }}</td>
+        </tr>
+    </tfoot>
+    {% endif %}
+
+    <div style="text-align:center;padding:20px;color:#6b7280;font-size:12px;margin-top:30px;border-top:1px solid #e5e7eb;">
+        <p><i class="fas fa-database"></i> Fuente: <strong>WebSigere.dbo.Webcmg_BancosNTPendientes</strong></p>
+        <p>Generado: {% now "d/m/Y H:i" %}</p>
+    </div>
+
+    {% else %}
+    <div style="text-align:center;padding:60px 20px;background:white;border-radius:16px;">
+        <i class="fas fa-inbox" style="font-size:48px;color:#cbd5e1;display:block;margin-bottom:16px;"></i>
+        <h2 style="color:#64748b;">Sin datos disponibles</h2>
+        <p style="color:#94a3b8;">Intenta más tarde o verifica la conexión.</p>
+    </div>
+    {% endif %}  {# ✅ CIERRA EL IF PRINCIPAL "unidades or totales" #}
+
+</div>
+{% endblock %}

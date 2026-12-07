@@ -1,0 +1,92 @@
+{% extends "desconectivos/base_desconectivos.html" %}
+
+{% block desc_content %}
+<form method="get" class="desc-filter-card">
+    <div class="row g-3">
+        <div class="col-md-4">
+            <label class="desc-form-label">Unidad</label>
+            <select name="Unidades" class="desc-form-select">
+                <option value="%">Todas</option>
+                {% for u in unidades %}
+                <option value="{{ u.Nombre }}" {% if filtros.unidad == u.Nombre %}selected{% endif %}>{{ u.Nombre }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-4">
+            <label class="desc-form-label">Tipo de Instalación</label>
+            <select name="TInst" class="desc-form-select">
+                <option value="%">Todas</option>
+                {% for t in tipos_inst %}
+                <option value="{{ t.NombreInstalacion }}" {% if filtros.tinst == t.NombreInstalacion %}selected{% endif %}>{{ t.NombreInstalacion }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-4 d-flex align-items-end">
+            <button type="submit" class="desc-btn desc-btn-primary desc-btn-block">
+                <i class="fas fa-search"></i> Seleccionar
+            </button>
+        </div>
+    </div>
+</form>
+
+{% if datos %}
+<div class="desc-alert desc-alert-info">
+    <i class="fas fa-info-circle"></i>
+    Se encontraron <strong>{{ total_registros }}</strong> desconectivos.
+</div>
+
+<div class="desc-table-card">
+    <div class="desc-table-responsive">
+        <table class="desc-table">
+            <thead>
+                <tr>
+                    <th>Código</th>
+                    <th>Instalación</th>
+                    <th>Función</th>
+                    <th>Dirección</th>
+                    <th>Entre Calles</th>
+                    <th>Pueblo/Rpto</th>
+                    <th>Meses Caduca</th>
+                    <th>Defectuoso</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in datos %}
+                <tr>
+                    <td><span class="desc-code">{{ row.Codigo }}</span></td>
+                    <td>{{ row.Instalacion }}</td>
+                    <td>{{ row.Funcion }}</td>
+                    <td>{{ row.Calle }}</td>
+                    <td>{% if row.Entre2 %}{{ row.Entre1 }} y {{ row.Entre2 }}{% else %}{{ row.Entre1 }}{% endif %}</td>
+                    <td>{{ row.Barrio }}</td>
+                    <td>
+                        {% if row.Meses == -9999 %}
+                        <span class="desc-badge desc-badge-danger">Sin Medición</span>
+                        {% elif row.Meses < 0 %}
+                        <span class="desc-badge desc-badge-danger">Caducó hace {{ row.Meses|cut:"-" }} meses</span>
+                        {% elif row.Meses < 3 %}
+                        <span class="desc-badge desc-badge-warning">{{ row.Meses }} meses</span>
+                        {% else %}
+                        <span class="desc-badge desc-badge-success">{{ row.Meses }} meses</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if row.Defecto == "1" %}
+                        <span class="desc-badge desc-badge-danger">Sí</span>
+                        {% else %}
+                        <span class="desc-badge desc-badge-success">No</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% else %}
+<div class="desc-empty">
+    <span class="icon">⚡</span>
+    <p>No existen datos que mostrar para la selección.</p>
+</div>
+{% endif %}
+{% endblock %}

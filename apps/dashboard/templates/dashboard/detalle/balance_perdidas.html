@@ -1,0 +1,239 @@
+{% extends "base.html" %}
+{% load static %}
+{% load humanize %}
+
+{% block title %}Balance de Pérdidas | SIGERE UNE Holguín{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/bootstrap.min.css' %}">
+<link rel="stylesheet" href="{% static 'css/all.min.css' %}">
+<style>
+    :root {
+        --primary: #2563eb; --success: #059669; --warning: #d97706;
+        --danger: #dc2626; --info: #0891b2; --purple: #7c3aed;
+        --gray-50: #f9fafb; --gray-100: #f3f4f6; --gray-200: #e5e7eb;
+        --gray-800: #1f2937; --radius: 10px;
+    }
+    body { font-family: 'Inter', sans-serif; background: linear-gradient(135deg, #fffbeb, #fef3c7); min-height: 100vh; padding: 20px; }
+    .container-max { max-width: 1300px; margin: 0 auto; }
+    
+    /* Header */
+    .page-header {
+        background: linear-gradient(135deg, #b45309, #f59e0b);
+        color: white; border-radius: var(--radius); padding: 24px;
+        margin-bottom: 24px; box-shadow: 0 10px 25px rgba(180,83,9,0.25);
+    }
+    .page-header h1 { margin: 0 0 8px; font-size: 28px; font-weight: 900; }
+    
+    /* Selector */
+    .selector-box {
+        background: white; border-radius: var(--radius); padding: 18px;
+        margin-bottom: 24px; box-shadow: var(--shadow-md);
+    }
+    .selector-box form { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .selector-box select {
+        padding: 10px 16px; border: 2px solid #e5e7eb; border-radius: 8px;
+        font-weight: 600; cursor: pointer;
+    }
+    .selector-box button {
+        padding: 10px 28px; background: linear-gradient(135deg, #d97706, #f59e0b);
+        color: white; border: none; border-radius: 8px; font-weight: 700;
+        cursor: pointer; transition: all 0.3s;
+    }
+    .selector-box button:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(217,119,6,0.35); }
+    
+    /* Tabla estilo ASP */
+    .table-balance {
+        width: 100%; border-collapse: collapse; font-size: 14px;
+        background: white; border-radius: var(--radius); overflow: hidden;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+    }
+    .table-balance thead th {
+        background: linear-gradient(135deg, #0369a1, #0ea5e9);
+        color: white; padding: 14px 12px; text-align: center;
+        font-weight: 800; font-size: 13px; text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    .table-balance tbody td {
+        padding: 13px 12px; border-bottom: 1px solid #e5e7eb;
+        text-align: right; vertical-align: middle; font-family: 'SF Mono', monospace;
+    }
+    .table-balance tbody td:first-child { text-align: left; font-weight: 700; font-family: 'Inter', sans-serif; }
+    .table-balance tbody tr:nth-child(even) { background: #f8fafc; }
+    .table-balance tbody tr:hover { background: #fef3c7; }
+    
+    /* Fila de totales */
+    .row-total {
+        background: linear-gradient(135deg, #67e8f9, #22d3ee) !important;
+        font-weight: 900 !important; font-size: 15px !important;
+    }
+    .row-total td { color: #0c4a6e !important; }
+    
+    /* Colores condicionales */
+    .valor-perdida-negativa { color: #dc2626; font-weight: 700; }
+    .valor-dif-positivo { color: #059669; background: #ecfdf5; padding: 4px 10px; border-radius: 6px; }
+    .valor-dif-negativa { color: #dc2626; background: #fef2f2; padding: 4px 10px; border-radius: 6px; font-weight: 700; }
+    .celda-roja { background: #fecaca !important; color: #991b1b !important; font-weight: 900 !important; }
+    
+    /* Badge */
+    .badge-periodo {
+        display: inline-flex; align-items: center; gap: 6px;
+        background: linear-gradient(135deg, #fef3c7, #fde68a);
+        color: #92400e; padding: 8px 16px; border-radius: 20px;
+        font-weight: 800; border: 1px solid #fcd34d;
+    }
+    
+    @media (max-width: 768px) {
+        .table-balance { font-size: 11px; }
+        .table-balance thead th, .table-balance tbody td { padding: 8px 4px; }
+        .selector-box form { flex-direction: column; align-items: stretch; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-max">
+
+    <!-- HEADER -->
+    <div class="page-header">
+        <h1><i class="fas fa-chart-line"></i> Balance de Pérdidas de Distribución</h1>
+        <p>Cumplimiento del Plan Acumulado por Unidades — Igual que sistema ASP original</p>
+    </div>
+
+    <!-- SELECTOR DE PERÍODO -->
+    <div class="selector-box">
+        <form method="GET" action="{% url 'dashboard:detalle-balance-plan' %}">
+            <label style="font-weight:700;color:#78350f;">
+                <i class="fas fa-calendar-alt"></i> Mes:
+            </label>
+            <select name="mes">
+                {% for num, nombre in meses_opciones %}
+                    <option value="{{ num }}" {% if num == mes_seleccionado %}selected{% endif %}>
+                        {{ nombre }}
+                    </option>
+                {% endfor %}
+            </select>
+            
+            <label style="font-weight:700;color:#78350f;">
+                <i class="fas fa-calendar"></i> Año:
+            </label>
+            <select name="anio">
+                {% for anio in anios_disponibles %}
+                    <option value="{{ anio }}" {% if anio == anio_seleccionado %}selected{% endif %}>
+                        {{ anio }}
+                    </option>
+                {% endfor %}
+            </select>
+            
+            <button type="submit">
+                <i class="fas fa-search"></i> Consultar
+            </button>
+        </form>
+        
+        <span class="badge-periodo" style="margin-left:auto;">
+            <i class="fas fa-info-circle"></i>
+            {{ nombre_mes }} {{ anio_seleccionado }}
+        </span>
+    </div>
+
+    {% if error %}
+
+    {% if debug_info %}
+    <div style="background:#fef3c7;border:2px solid #fde68a;border-radius:10px;padding:16px;margin-bottom:20px;font-family:monospace;font-size:12px;">
+        <strong>🔍 Información de Depuración:</strong>
+        <pre style="margin:8px 0 0;color:#92400e;white-space:pre-wrap;">{{ debug_info }}</pre>
+        {% if debug_columnas %}
+        <br><strong>Columnas disponibles:</strong>
+        <code>{{ debug_columnas|join:", " }}</code>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    <div style="background:#fef2f2;border:2px solid #fecaca;border-radius:10px;padding:20px;margin-bottom:20px;text-align:center;">
+        <i class="fas fa-exclamation-triangle" style="color:#dc2626;font-size:24px;"></i>
+        <p style="color:#991b1b;font-weight:700;">{{ error }}</p>
+    </div>
+    {% endif %}
+
+    {% if unidades or totales %}
+    
+    <!-- TABLA PRINCIPAL -->
+    <table class="table-balance">
+        <thead>
+            <tr>
+                <th colspan="8" style="background:linear-gradient(135deg,#0369a1,#0ea5e9);">
+                    📊 Cumplimiento del Plan de Pérdidas de Distribución Acumulado por Unidades
+                </th>
+            </tr>
+            <tr>
+                <th style="background:#0891b2;">O B E</th>
+                <th>Enegía<br>(MWh)</th>
+                <th>Facturación<br>(MWh)</th>
+                <th>Pérdidas<br>(MWh)</th>
+                <th>%<br>Pérdidas</th>
+                <th>%<br>Plan</th>
+                <th>Diferencia<br>%</th>
+                <th>Dif.<br>Energía</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for u in unidades %}
+            <tr>
+                <td><i class="fas fa-building" style="color:#b45309;margin-right:6px;"></i>{{ u.nombre }}</td>
+                <td>{{ u.energia|floatformat:1|default:"—" }}</td>
+                <td>{{ u.facturacion|floatformat:1|default:"—" }}</td>
+                <td class="{% if u.perdida_negativa %}valor-perdida-negativa{% endif %}">
+                    {{ u.perdidas|floatformat:1|default:"—" }}
+                </td>
+                <td>{{ u.porc_perdidas|floatformat:2|default:"—" }}%</td>
+                <td>{{ u.porc_plan|floatformat:2|default:"—" }}%</td>
+                <td class="{% if u.dif_positiva %}valor-dif-positivo{% elif u.dif_negativa %}valor-dif-negativa{% elif u.dif_negativa is not None %}celda-roja{% endif %}">
+                    {{ u.dif_porcentaje|floatformat:2|default:"—" }}
+                </td>
+                <td>{{ u.dif_energia|floatformat:1|default:"—" }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="8" style="text-align:center;padding:30px;color:#9ca3af;">
+                    Sin datos de unidades
+                </td>
+            </tr>
+            {% endfor %}
+            
+            {% if totales %}
+            <!-- FILA DE TOTALES PROVINCIALES -->
+            <tr class="row-total">
+                <td><strong>⭐ {{ totales.nombre|default:"PROVINCIAL" }}</strong></td>
+                <td>{{ totales.energia|floatformat:1|default:"—" }}</td>
+                <td>{{ totales.facturacion|floatformat:1|default:"—" }}</td>
+                <td>{{ totales.perdidas|floatformat:1|default:"—" }}</td>
+                <td>{{ totales.porc_perdidas|floatformat:2|default:"—" }}%</td>
+                <td>{{ totales.porc_plan|floatformat:2|default:"—" }}%</td>
+                <td class="{% if totales.dif_porcentaje > 0 %}valor-dif-positivo{% else %}celda-roja{% endif %}">
+                    {{ totales.dif_porcentaje|floatformat:2|default:"—" }}
+                </td>
+                <td>{{ totales.dif_energia|floatformat:1|default:"—" }}</td>
+            </tr>
+            {% endif %}
+        </tbody>
+    </table>
+
+    {% else %}
+    <div style="text-align:center;padding:60px 20px;background:white;border-radius:var(--radius);">
+        <i class="fas fa-chart-pie" style="font-size:48px;color:#cbd5e1;display:block;margin-bottom:16px;"></i>
+        <h2 style="color:#64748b;">Sin datos disponibles</h2>
+        <p style="color:#94a3b8;">Seleccione otro período o verifique la conexión a WebSigere</p>
+    </div>
+    {% endif %}
+
+    <!-- INFO FOOTER -->
+    <div style="text-align:center;padding:16px;color:#6b7280;font-size:12px;margin-top:20px;">
+        <p>
+            <i class="fas fa-database"></i> Fuente: <strong>WebSigere.dbo.Web_BalancePerd_Plan</strong>
+            &nbsp;|&nbsp;
+            <i class="fas fa-sync"></i> Generado: {% now "d/m/Y H:i" %}
+        </p>
+    </div>
+
+</div>
+{% endblock %}

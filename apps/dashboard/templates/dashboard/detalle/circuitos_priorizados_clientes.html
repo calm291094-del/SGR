@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Clientes Priorizados | SigeDe{% endblock %}
+
+{% block content %}
+<div class="dashboard-container animate-fade-in-up">
+    <section class="page-header">
+        <h1><i class="{{ icono }}"></i> {{ titulo }}</h1>
+    </section>
+
+    <article class="card mb-4">
+        <div class="card-body">
+            <form method="get" action="{% url 'dashboard:detalle-circuitos-priorizados-clientes' %}">
+                <div class="row g-3 align-items-end">
+                    <div class="col-md-3">
+                        <label class="form-label">Unidad</label>
+                        <select name="Unidad" class="form-select">
+                            <option value="%" {% if filtros.unidad == '%' %}selected{% endif %}>Todas</option>
+                            {% for u in listas.unidades %}
+                            <option value="{{ u.valor }}" {% if filtros.unidad|stringformat:"s" == u.valor|stringformat:"s" %}selected{% endif %}>{{ u.texto }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Sector</label>
+                        <select name="Sector" class="form-select">
+                            {% for s in listas.sectores %}
+                            <option value="{{ s.valor }}" {% if filtros.sector|stringformat:"s" == s.valor|stringformat:"s" %}selected{% endif %}>{{ s.texto }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Cto 33 kV</label>
+                        <select name="C33" class="form-select">
+                            <option value="%" {% if filtros.cto33 == '%' %}selected{% endif %}>Todos</option>
+                            {% for c in listas.cto33 %}
+                            <option value="{{ c.valor }}" {% if filtros.cto33|stringformat:"s" == c.valor|stringformat:"s" %}selected{% endif %}>{{ c.texto }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Cto Primario</label>
+                        <select name="CP" class="form-select">
+                            <option value="%" {% if filtros.cto_prim == '%' %}selected{% endif %}>Todos</option>
+                            {% for c in listas.ctoprim %}
+                            <option value="{{ c.valor }}" {% if filtros.cto_prim|stringformat:"s" == c.valor|stringformat:"s" %}selected{% endif %}>{{ c.texto }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-12 text-end">
+                        <button type="submit" class="btn btn-primary">Seleccionar</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </article>
+
+    <article class="card">
+        <div class="card-body p-0">
+            {% if clientes %}
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>No</th>
+                            <th>Cliente</th>
+                            <th>Sector</th>
+                            <th>Cto 33 kV</th>
+                            <th>Subestación</th>
+                            <th>Cto Primario</th>
+                            <th>Banco</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in clientes %}
+                        <tr>
+                            <td class="text-center">{{ row.Numero }}</td>
+                            <td>{{ row.Cliente }}</td>
+                            <td class="text-center">{{ row.Sector }}</td>
+                            <td>{{ row.C33 }}</td>
+                            
+                            {% if row.Bco == "-" %}
+                            <td>
+                                <a href="{% url 'dashboard:detalle-circuitos-priorizados-afectaciones' %}?Codigo={{ row.CodSub }}" class="badge bg-warning text-dark">
+                                    {{ row.Sub }}
+                                </a>
+                            </td>
+                            {% else %}
+                            <td>{{ row.Sub }}</td>
+                            {% endif %}
+
+                            <td>{{ row.CP }}</td>
+
+                            {% if row.Bco != "-" %}
+                            <td>
+                                <a href="{% url 'dashboard:detalle-circuitos-priorizados-afectaciones' %}?Codigo={{ row.Bco }}" class="badge bg-warning text-dark">
+                                    {{ row.Bco }}
+                                </a>
+                            </td>
+                            {% else %}
+                            <td class="text-center">-</td>
+                            {% endif %}
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="alert alert-info m-3 text-center">No existen datos para la selección.</div>
+            {% endif %}
+        </div>
+    </article>
+</div>
+{% endblock %}

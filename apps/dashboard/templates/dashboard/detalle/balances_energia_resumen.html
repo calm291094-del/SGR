@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% load static %}
+{% load humanize %}
+{% load custom_filters %} {# IMPORTANTE #}
+
+{% block title %}Desglose de Energía Mensual | SigeDe{% endblock %}
+
+{% block content %}
+<div class="dashboard-container animate-fade-in-up">
+    
+    <section class="page-header mb-4">
+        <h2 class="fw-bold text-dark"><i class="{{ icono }} text-info me-2"></i> {{ titulo }}</h2>
+    </section>
+
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card shadow-sm border-0 bg-primary bg-opacity-10 text-primary p-3 rounded">
+                <div class="d-flex justify-content-between">
+                    <span class="fw-bold">Total Provincial (Acumulado)</span>
+                    {% if totales %}
+                    <span class="h4 mb-0">{{ totales.energia_resumen|floatformat:2 }} MWh</span>
+                    {% else %}
+                    <span class="h4 mb-0">-</span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <article class="card shadow-sm">
+        <div class="card-body p-0">
+            {% if datos %}
+            <div class="table-responsive">
+                <table class="table table-bordered table-striped table-hover table-sm mb-0 align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="bg-primary text-white" rowspan="2">Unidad</th>
+                            <th class="bg-primary text-white" colspan="12" class="text-center">Desglose Mensual (MWh)</th>
+                            <th class="bg-success text-white" rowspan="2">Total</th>
+                        </tr>
+                        <tr>
+                            {# Usamos una lista simple de strings o meses desde el contexto si está disponible #}
+                            {% for i in "123456789012" %}
+                            <th class="small text-uppercase text-center">{{ i }}</th>
+                            {% endfor %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for fila in datos %}
+                        <tr>
+                            <td class="text-start fw-bold ps-3">{{ fila.nombre }}</td>
+                            {% for mes in "123456789012" %}
+                            <td class="text-end pe-2">
+                                <small>{{ fila.meses|get_item:mes|default:"0"|floatformat:1 }}</small>
+                            </td>
+                            {% endfor %}
+                            <td class="text-end fw-bold bg-light bg-opacity-50 pe-3">
+                                {{ fila.energia_resumen|default:"0"|floatformat:1 }}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="alert alert-info m-4 text-center">No existen datos para el año seleccionado.</div>
+            {% endif %}
+        </div>
+    </article>
+</div>
+{% endblock %}

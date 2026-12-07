@@ -1,0 +1,135 @@
+{% extends "desconectivos/base_desconectivos.html" %}
+
+{% block desc_content %}
+<form method="get" class="desc-filter-card">
+    <div class="row g-3 align-items-end">
+        <div class="col-md-8">
+            <label class="desc-form-label">Tipo de Desconectivo</label>
+            <select name="Desc" class="desc-form-select">
+                {% for t in tipos %}
+                <option value="{{ t.TipoDesconectivo }}" {% if tipo_desc == t.TipoDesconectivo %}selected{% endif %}>{{ t.TipoDesconectivo }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-4">
+            <button type="submit" class="desc-btn desc-btn-primary desc-btn-block">
+                <i class="fas fa-search"></i> Seleccionar
+            </button>
+        </div>
+    </div>
+</form>
+
+{% if datos %}
+<h5 class="desc-text-center desc-mb-3" style="color:#1e3a8a;font-weight:700;">
+    Total de Desconectivos del Tipo <span style="color:#dc2626;">{{ tipo_desc }}</span>
+</h5>
+
+<div class="desc-table-card desc-mb-3">
+    <div class="desc-table-responsive">
+        <table class="desc-table">
+            <thead>
+                <tr>
+                    <th colspan="11" class="desc-th-group-blue">Subestaciones</th>
+                    <th colspan="3" class="desc-th-group-green">Circuitos</th>
+                </tr>
+                <tr>
+                    <th>Totalizador</th>
+                    <th>Desc por Alta</th>
+                    <th>Enlace Barra</th>
+                    <th>Entrada</th>
+                    <th>Salida</th>
+                    <th>Desvío</th>
+                    <th>Tierra</th>
+                    <th>Medición</th>
+                    <th>Uso Planta</th>
+                    <th>Grounding Bank</th>
+                    <th>Auxiliar</th>
+                    <th>Alimentadores</th>
+                    <th>Secciones</th>
+                    <th>Enlaces</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if total %}
+                <tr class="desc-row-total">
+                    <td>{{ total.TotalizadorT|default:"0" }}</td>
+                    <td>{{ total.SubAltaT|default:"0" }}</td>
+                    <td>{{ total.EnlaceBarraT|default:"0" }}</td>
+                    <td>{{ total.EntradaT|default:"0" }}</td>
+                    <td>{{ total.SalidaT|default:"0" }}</td>
+                    <td>{{ total.DesvioT|default:"0" }}</td>
+                    <td>{{ total.TierraT|default:"0" }}</td>
+                    <td>{{ total.MedicionT|default:"0" }}</td>
+                    <td>{{ total.UsoPlantaT|default:"0" }}</td>
+                    <td>{{ total.GroundingBankT|default:"0" }}</td>
+                    <td>{{ total.AuxiliarT|default:"0" }}</td>
+                    <td>{{ total.AlimentadoresT|default:"0" }}</td>
+                    <td>{{ total.SeccionesT|default:"0" }}</td>
+                    <td>{{ total.EnlacesT|default:"0" }}</td>
+                </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<h6 style="color:#1e3a8a;font-weight:700;margin-bottom:12px;">Desglose por Unidades</h6>
+<div class="desc-table-card">
+    <div class="desc-table-responsive">
+        <table class="desc-table">
+            <thead>
+                <tr>
+                    <th rowspan="2">Unidades</th>
+                    <th colspan="11" class="desc-th-group-blue">Subestaciones</th>
+                    <th colspan="3" class="desc-th-group-green">Circuitos</th>
+                </tr>
+                <tr>
+                    <th>Totalizador</th>
+                    <th>Desc por Alta</th>
+                    <th>Enlace Barra</th>
+                    <th>Entrada</th>
+                    <th>Salida</th>
+                    <th>Desvío</th>
+                    <th>Tierra</th>
+                    <th>Medición</th>
+                    <th>Uso Planta</th>
+                    <th>Grounding Bank</th>
+                    <th>Auxiliar</th>
+                    <th>Alimentadores</th>
+                    <th>Secciones</th>
+                    <th>Enlaces</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in datos %}
+                {% if row.Nombre %}
+                <tr>
+                    <td><strong>{{ row.Nombre }}</strong></td>
+                    <td>{% if row.Totalizador > 0 %}<span class="desc-badge desc-badge-warning">{{ row.Totalizador }}</span>{% else %}0{% endif %}</td>
+                    <td>{% if row.SubAlta > 0 %}<span class="desc-badge desc-badge-warning">{{ row.SubAlta }}</span>{% else %}0{% endif %}</td>
+                    <td>{% if row.EnlaceBarra > 0 %}<span class="desc-badge desc-badge-warning">{{ row.EnlaceBarra }}</span>{% else %}0{% endif %}</td>
+                    <td>{% if row.Entrada > 0 %}<span class="desc-badge desc-badge-warning">{{ row.Entrada }}</span>{% else %}0{% endif %}</td>
+                    <td>{% if row.Salida > 0 %}<span class="desc-badge desc-badge-warning">{{ row.Salida }}</span>{% else %}0{% endif %}</td>
+                    <td>{% if row.Desvio > 0 %}<span class="desc-badge desc-badge-warning">{{ row.Desvio }}</span>{% else %}0{% endif %}</td>
+                    <td>{% if row.Tierra > 0 %}<span class="desc-badge desc-badge-warning">{{ row.Tierra }}</span>{% else %}0{% endif %}</td>
+                    <td>{% if row.Medicion > 0 %}<span class="desc-badge desc-badge-warning">{{ row.Medicion }}</span>{% else %}0{% endif %}</td>
+                    <td>{% if row.UsoPlanta > 0 %}<span class="desc-badge desc-badge-warning">{{ row.UsoPlanta }}</span>{% else %}0{% endif %}</td>
+                    <td>{% if row.GroundingBank > 0 %}<span class="desc-badge desc-badge-warning">{{ row.GroundingBank }}</span>{% else %}0{% endif %}</td>
+                    <td>{% if row.Auxiliar > 0 %}<span class="desc-badge desc-badge-warning">{{ row.Auxiliar }}</span>{% else %}0{% endif %}</td>
+                    <td>{% if row.Alimentadores > 0 %}<span class="desc-badge desc-badge-warning">{{ row.Alimentadores }}</span>{% else %}0{% endif %}</td>
+                    <td>{% if row.Secciones > 0 %}<span class="desc-badge desc-badge-warning">{{ row.Secciones }}</span>{% else %}0{% endif %}</td>
+                    <td>{% if row.Enlaces > 0 %}<span class="desc-badge desc-badge-warning">{{ row.Enlaces }}</span>{% else %}0{% endif %}</td>
+                </tr>
+                {% endif %}
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% else %}
+<div class="desc-empty">
+    <span class="icon">📊</span>
+    <p>No existen datos que mostrar para la selección.</p>
+</div>
+{% endif %}
+{% endblock %}

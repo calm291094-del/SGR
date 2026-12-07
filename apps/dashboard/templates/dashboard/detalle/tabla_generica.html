@@ -1,0 +1,311 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ titulo }} | Dashboard SIGERE{% endblock %}
+
+{% block extra_css %}
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+    :root {
+        --primary: #3b82f6; --success: #10b981; --warning: #f59e0b;
+        --danger: #ef4444; --purple: #8b5cf6;
+        --gray-50: #f9fafb; --gray-100: #f3f4f6; --gray-200: #e5e7eb;
+        --gray-500: #6b7280; --gray-700: #374151; --gray-900: #111827;
+    }
+    body { font-family: 'Inter', sans-serif; background: linear-gradient(135deg, #f0f4ff 0%, #e8eeff 100%); min-height: 100vh; }
+    .detalle-container { max-width: 1400px; margin: 0 auto; padding: 24px; }
+    
+    .detalle-header {
+        background: white; border-radius: 16px; padding: 28px; margin-bottom: 24px;
+        box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+        display: flex; justify-content: space-between; align-items: center;
+    }
+    .header-left { display: flex; align-items: center; gap: 16px; }
+    .header-icon {
+        width: 60px; height: 60px; border-radius: 12px;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 28px; color: white;
+    }
+    .icon-blue { background: linear-gradient(135deg, #3b82f6, #60a5fa); }
+    .icon-green { background: linear-gradient(135deg, #10b981, #34d399); }
+    .icon-orange { background: linear-gradient(135deg, #f59e0b, #fbbf24); }
+    .icon-red { background: linear-gradient(135deg, #ef4444, #f87171); }
+    .icon-purple { background: linear-gradient(135deg, #8b5cf6, #a78bfa); }
+    .icon-yellow { background: linear-gradient(135deg, #f59e0b, #fde68a); color: #78350f; }
+    
+    .header-title h1 { font-size: 24px; font-weight: 800; color: var(--gray-900); margin: 0 0 4px 0; }
+    .header-title p { font-size: 13px; color: var(--gray-500); margin: 0; }
+    
+    .back-btn {
+        display: inline-flex; align-items: center; gap: 8px; padding: 10px 20px;
+        background: white; border: 2px solid var(--gray-200); border-radius: 8px;
+        color: var(--gray-700); text-decoration: none; font-weight: 700; font-size: 13px;
+        transition: all 0.3s;
+    }
+    .back-btn:hover { border-color: var(--primary); color: var(--primary); transform: translateX(-4px); }
+    
+    .stats-bar { display: flex; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; }
+    .stat-badge {
+        background: white; padding: 12px 20px; border-radius: 10px;
+        display: flex; align-items: center; gap: 10px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.05); border: 1px solid var(--gray-100);
+    }
+    .stat-badge strong { font-size: 20px; font-weight: 900; color: var(--gray-900); }
+    .stat-badge span { font-size: 12px; color: var(--gray-500); text-transform: uppercase; font-weight: 600; }
+    
+    .filters-bar {
+        background: white; border-radius: 12px; padding: 20px; margin-bottom: 20px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        display: flex; gap: 16px; flex-wrap: wrap; align-items: center;
+    }
+    .filter-group { display: flex; flex-direction: column; gap: 6px; }
+    .filter-group label {
+        font-size: 11px; font-weight: 700; color: var(--gray-500);
+        text-transform: uppercase; letter-spacing: 0.5px;
+    }
+    .filter-group select, .filter-group input {
+        padding: 10px 14px; border: 2px solid var(--gray-200); border-radius: 8px;
+        font-size: 13px; font-weight: 600; color: var(--gray-700);
+        transition: all 0.3s; min-width: 180px;
+    }
+    .filter-group select:focus, .filter-group input:focus {
+        outline: none; border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+    }
+    .btn-filter {
+        padding: 10px 24px; background: linear-gradient(135deg, #3b82f6, #2563eb);
+        color: white; border: none; border-radius: 8px; font-weight: 700;
+        cursor: pointer; transition: all 0.3s; align-self: flex-end;
+    }
+    .btn-filter:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3); }
+    
+    .table-card {
+        background: white; border-radius: 16px; overflow: hidden;
+        box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+    }
+    .table-header {
+        padding: 20px 24px; background: linear-gradient(135deg, #f8fafc, #f1f5f9);
+        border-bottom: 2px solid var(--gray-100);
+        display: flex; justify-content: space-between; align-items: center;
+    }
+    .table-header h2 { font-size: 16px; font-weight: 800; color: var(--gray-900); margin: 0; }
+    
+    .table-wrapper { overflow-x: auto; max-height: 70vh; overflow-y: auto; }
+    .data-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .data-table thead th {
+        padding: 12px 14px; text-align: left; font-size: 10px; font-weight: 800;
+        text-transform: uppercase; letter-spacing: 0.8px; color: var(--gray-500);
+        background: #f9fafb; border-bottom: 2px solid var(--gray-200);
+        position: sticky; top: 0; z-index: 10;
+    }
+    .data-table tbody tr { transition: all 0.2s; border-bottom: 1px solid var(--gray-100); }
+    .data-table tbody tr:hover { background: linear-gradient(90deg, #eff6ff, #f8fafc); }
+    .data-table tbody td {
+        padding: 12px 14px; vertical-align: middle; color: var(--gray-700);
+        max-width: 250px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    
+    .badge {
+        display: inline-flex; align-items: center; padding: 4px 12px; border-radius: 20px;
+        font-size: 10px; font-weight: 700; text-transform: uppercase;
+    }
+    .badge-success { background: #d1fae5; color: #065f46; }
+    .badge-warning { background: #fef3c7; color: #92400e; }
+    .badge-danger { background: #fee2e2; color: #991b1b; }
+    .badge-info { background: #dbeafe; color: #1e40af; }
+    .badge-secondary { background: #f3f4f6; color: #374151; }
+    
+    .empty-state { text-align: center; padding: 60px 20px; color: var(--gray-500); }
+    .empty-state i { font-size: 64px; color: var(--gray-200); margin-bottom: 16px; display: block; }
+    .empty-state h3 { font-size: 18px; font-weight: 700; color: var(--gray-700); margin: 0 0 8px 0; }
+    
+    code {
+        background: #f3f4f6; padding: 2px 8px; border-radius: 4px;
+        font-family: 'SF Mono', Consolas, monospace; font-size: 11px;
+    }
+    
+    @media (max-width: 768px) {
+        .detalle-container { padding: 16px; }
+        .detalle-header { flex-direction: column; gap: 16px; text-align: center; }
+        .stats-bar { flex-direction: column; }
+        .filters-bar { flex-direction: column; }
+        .filter-group { width: 100%; }
+        .filter-group select, .filter-group input { width: 100%; }
+        .data-table { font-size: 11px; }
+        .data-table tbody td { max-width: 150px; font-size: 10px; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="detalle-container">
+    
+    <!-- HEADER -->
+    <div class="detalle-header">
+        <div class="header-left">
+            <div class="header-icon icon-{{ color|default:'blue' }}">
+                <i class="fas {{ icono }}"></i>
+            </div>
+            <div class="header-title">
+                <h1>{{ titulo }}</h1>
+                <p>Registros actualizados · {% if total_registros %}{{ total_registros }}{% else %}0{% endif %} resultados</p>
+            </div>
+        </div>
+        <a href="{% url 'dashboard:home' %}" class="back-btn">
+            <i class="fas fa-arrow-left"></i> Volver al Dashboard
+        </a>
+    </div>
+    
+    <!-- STATS -->
+    {% if resumen %}
+    <div class="stats-bar">
+        {% for key, value in resumen.items %}
+        <div class="stat-badge">
+            <span>{{ key|title }}</span>
+            <strong>{{ value }}</strong>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    
+    <!-- FILTERS -->
+    {% if filtros_disponibles %}
+    <form method="get" class="filters-bar">
+        {% if filtros_disponibles.fechas %}
+        <div class="filter-group">
+            <label>Fecha</label>
+            <input type="date" name="fecha" value="{{ fecha|default:'' }}">
+        </div>
+        {% endif %}
+        
+        {% if filtros_disponibles.estado %}
+        <div class="filter-group">
+            <label>Estado</label>
+            <select name="estado">
+                <option value="">Todos</option>
+                {% for estado in filtros_disponibles.estado %}
+                <option value="{{ estado }}" {% if filtro_estado_actual == estado %}selected{% endif %}>
+                    {{ estado }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+        {% endif %}
+        
+        {% if filtros_disponibles.tipo %}
+        <div class="filter-group">
+            <label>Tipo</label>
+            <select name="tipo">
+                <option value="">Todos</option>
+                {% for tipo in filtros_disponibles.tipo %}
+                <option value="{{ tipo }}">{{ tipo }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        {% endif %}
+        
+        <button type="submit" class="btn-filter">
+            <i class="fas fa-search"></i> Filtrar
+        </button>
+    </form>
+    {% endif %}
+    
+    <!-- TABLE -->
+    <div class="table-card">
+        <div class="table-header">
+            <h2><i class="fas fa-table" style="margin-right:8px;color:#6b7280;"></i> Datos</h2>
+            {% if fecha %}
+            <span style="font-size:11px;color:#6b7280;font-weight:600;background:#f3f4f6;padding:4px 12px;border-radius:6px;">
+                <i class="fas fa-calendar"></i> {{ fecha }}
+            </span>
+            {% endif %}
+        </div>
+        
+        <div class="table-wrapper">
+            {% if registros %}
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th width="45">#</th>
+                        {% for col in columnas %}
+                        <th>{{ col }}</th>
+                        {% endfor %}
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for registro in registros %}
+                    <tr>
+                        <td style="font-weight:800;color:#9ca3af;font-size:11px;">{{ forloop.counter }}</td>
+                        
+                        {# ✅ Usar 'cols' SIN guion bajo #}
+                        {% for col_data in registro.cols %}
+                        <td title="{{ col_data.col }}: {{ col_data.value }}">
+                            
+                            {% with valor=col_data.value %}
+                            {% with nombre_col=col_data.col %}
+                            
+                            {% if valor is None %}
+                                <span style="color:#d1d5db;font-style:italic;">NULL</span>
+                            
+                            {% elif nombre_col == 'Estado' and col_data.row.EstadoDisplay is defined %}
+                                <span class="badge badge-{{ col_data.row.EstadoColor|default:'secondary' }}">
+                                    {{ col_data.row.EstadoDisplay }}
+                                </span>
+                            
+                            {% elif nombre_col == 'EstadoDisplay' and col_data.row.EstadoColor is defined %}
+                                <span class="badge badge-{{ col_data.row.EstadoColor|default:'secondary' }}">
+                                    {{ valor }}
+                                </span>
+                            
+                            {% elif nombre_col == 'ResueltoDisplay' or nombre_col == 'ProcesadoDisplay' %}
+                                {{ valor|safe }}
+                            
+                            {% elif 'Fecha' in nombre_col or 'Formatted' in nombre_col or 'Hora' in nombre_col %}
+                                {% if valor %}
+                                    <code>{{ valor }}</code>
+                                {% else %}
+                                    <span style="color:#d1d5db;">—</span>
+                                {% endif %}
+                            
+                            {# ✅ CORREGIDO: Usar |length en lugar de |stringlength #}
+                            {% elif valor|length > 60 %}
+                                <span title="{{ valor }}">{{ valor|truncatechars:57 }}</span>
+                            
+                            {% else %}
+                                {{ valor }}
+                            
+                            {% endif %}
+                            
+                            {% endwith %}
+                            {% endwith %}
+                        </td>
+                        {% endfor %}
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="{{ columnas|length|add:1 }}">
+                            <div class="empty-state">
+                                <i class="fas fa-inbox"></i>
+                                <h3>No se encontraron registros</h3>
+                                <p>Intenta cambiar los filtros o seleccionar otro rango de fechas</p>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+                
+            </table>
+            
+            {% else %}
+            <div class="empty-state">
+                <i class="fas fa-database"></i>
+                <h3>Sin datos disponibles</h3>
+                <p>{% if error %}<strong>Error:</strong> {{ error }}{% else %}No hay registros para mostrar{% endif %}</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    
+</div>
+{% endblock %}

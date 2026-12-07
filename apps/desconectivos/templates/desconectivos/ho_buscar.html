@@ -1,0 +1,140 @@
+{% extends "desconectivos/base_desconectivos.html" %}
+
+{% block desc_content %}
+<form method="get" class="desc-filter-card">
+    <h6 class="desc-filter-title"><i class="fas fa-filter"></i> Filtros de Búsqueda (HO)</h6>
+
+    <div class="row g-3">
+        <div class="col-md-3">
+            <label class="desc-form-label">Unidad</label>
+            <select name="Unidades" class="desc-form-select">
+                <option value="%">Todas</option>
+                {% for u in unidades %}
+                <option value="{{ u.Nombre }}" {% if filtros.unidad == u.Nombre %}selected{% endif %}>{{ u.Nombre }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="desc-form-label">Tipo de Instalación</label>
+            <select name="TInst" class="desc-form-select">
+                <option value="%">Todas</option>
+                {% for t in tipos_inst %}
+                <option value="{{ t.NombreInstalacion }}" {% if filtros.tinst == t.NombreInstalacion %}selected{% endif %}>{{ t.NombreInstalacion }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="desc-form-label">Instalación</label>
+            <select name="Inst" class="desc-form-select">
+                <option value="%">Todas</option>
+                {% for i in instalaciones %}
+                <option value="{{ i.Codigo }}" {% if filtros.inst == i.Codigo %}selected{% endif %}>{{ i.Instalacion }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="desc-form-label">Código</label>
+            <input type="text" name="Codigo" value="{{ filtros.codigo }}" class="desc-form-control" maxlength="7">
+        </div>
+    </div>
+
+    <div class="row g-3 desc-mt-3">
+        <div class="col-md-3">
+            <label class="desc-form-label">Función</label>
+            <select name="Funcion" class="desc-form-select">
+                <option value="%">Todas</option>
+                {% for f in funciones %}
+                <option value="{{ f.FuncionDesconectivos }}" {% if filtros.funcion == f.FuncionDesconectivos %}selected{% endif %}>{{ f.FuncionDesconectivos }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="desc-form-label">Tipo de Desconectivo</label>
+            <select name="TDesc" class="desc-form-select">
+                <option value="%">Todos</option>
+                {% for t in tipos_desc %}
+                <option value="{{ t.TipoDesconectivo }}" {% if filtros.tipo_desc == t.TipoDesconectivo %}selected{% endif %}>{{ t.TipoDesconectivo }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-3">
+            <div class="desc-form-check">
+                <input type="checkbox" name="Defecto" value="1" id="defectoChkHO" {% if filtros.defecto == "1" %}checked{% endif %}>
+                <label for="defectoChkHO">Solo con defectos</label>
+            </div>
+        </div>
+        <div class="col-md-3 d-flex align-items-end">
+            <button type="submit" class="desc-btn desc-btn-primary desc-btn-block">
+                <i class="fas fa-search"></i> Seleccionar
+            </button>
+        </div>
+    </div>
+</form>
+
+{% if datos %}
+<div class="desc-alert desc-alert-info">
+    <i class="fas fa-info-circle"></i>
+    Se encontraron <strong>{{ total_registros }}</strong> desconectivos (HO).
+</div>
+
+<div class="desc-table-card">
+    <div class="desc-table-responsive">
+        <table class="desc-table">
+            <thead>
+                <tr>
+                    <th>Código</th>
+                    <th>Instalación</th>
+                    <th>Tipo</th>
+                    <th>Función</th>
+                    <th>Padre</th>
+                    <th>Fases</th>
+                    <th>Fusible</th>
+                    <th>KVA</th>
+                    <th>Clientes</th>
+                    <th>Km</th>
+                    <th>Dirección</th>
+                    <th>Entre Calles</th>
+                    <th>Pueblo/Rpto</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in datos %}
+                <tr class="{% if row.Defecto == 1 %}desc-row-danger{% endif %}">
+                    <td>
+                        {% if row.Defecto == 1 %}
+                        <span class="desc-badge desc-badge-danger">{{ row.Codigo }}</span>
+                        {% else %}
+                        <span class="desc-code">{{ row.Codigo }}</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ row.Instalacion }}</td>
+                    <td>{{ row.Tipo }}</td>
+                    <td>{{ row.Funcion }}</td>
+                    <td>{{ row.Padre }}</td>
+                    <td>{{ row.Fase }}</td>
+                    <td>{{ row.Fusible }}</td>
+                    <td>{{ row.Kva }}</td>
+                    <td>{{ row.Clientes }}</td>
+                    <td>{{ row.Km }}</td>
+                    <td>{{ row.Calle }}</td>
+                    <td>{% if row.Entre2 %}{{ row.Entre1 }} y {{ row.Entre2 }}{% else %}{{ row.Entre1 }}{% endif %}</td>
+                    <td>{{ row.Barrio }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% else %}
+<div class="desc-empty">
+    <span class="icon">🔍</span>
+    <p>
+        {% if filtros.inst == "%" %}
+            Haga una selección de parámetros para ver el listado de Desconectivos.
+        {% else %}
+            No existen datos que mostrar para la selección.
+        {% endif %}
+    </p>
+</div>
+{% endif %}
+{% endblock %}

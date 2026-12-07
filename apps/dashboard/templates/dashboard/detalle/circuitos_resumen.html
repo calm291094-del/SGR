@@ -1,0 +1,227 @@
+{% extends "base.html" %}
+{% load static %}
+{% load humanize %}
+
+{% block title %}Resumen de Circuitos | SIGERE{% endblock %}
+
+{% block content %}
+<div class="dashboard-container animate-fade-in-up">
+    
+    <!-- Header de la Página -->
+    <section style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+        <div style="display:flex; align-items:center; gap:12px;">
+            <div style="width:48px; height:48px; background:linear-gradient(135deg, #d1fae5, #a7f3d0); border-radius:var(--radius-md); display:flex; align-items:center; justify-content:center; font-size:20px; color:#059669; box-shadow:var(--shadow-sm);">
+                <i class="fas fa-project-diagram"></i>
+            </div>
+            <div>
+                <h1 style="font-size:24px; font-weight:800; color:var(--gray-900); margin:0;">{{ titulo }}</h1>
+                <p style="font-size:13px; color:var(--gray-500); margin:4px 0 0;">Desglose provincial y por unidades</p>
+            </div>
+        </div>
+        <div style="font-size:12px; color:var(--gray-500); background:var(--gray-100); padding:6px 12px; border-radius:var(--radius-full); font-weight:600;">
+            <i class="fas fa-clock"></i> Actualizado: {{ fecha_generacion }}
+        </div>
+    </section>
+
+    {% if error %}
+    <div class="alert alert-danger">
+        <i class="fas fa-exclamation-triangle"></i> {{ error }}
+    </div>
+    {% endif %}
+
+    <!-- TABLA 1: RESUMEN PROVINCIAL -->
+    <article class="card" style="margin-bottom:20px;">
+        <header class="card-header compact">
+            <h3 class="card-title" style="font-size:16px; display:flex; align-items:center; gap:8px;">
+                <i class="fas fa-globe-americas" style="color:#059669;"></i>
+                Provincia
+                <span class="badge" style="margin-left:auto;">Totales Generales</span>
+            </h3>
+        </header>
+        <div class="card-body" style="padding:0; overflow-x:auto;">
+            <table class="data-table" style="margin-bottom:0;">
+                <thead>
+                    <tr style="background: linear-gradient(135deg, #f0fdf4, #dcfce7);">
+                        <th colspan="2" style="text-align:center; padding:12px; color:#065f46; font-weight:800; border-bottom:2px solid #bbf7d0; border-right:1px solid #bbf7d0;">Transmisión</th>
+                        <th colspan="2" style="text-align:center; padding:12px; color:#065f46; font-weight:800; border-bottom:2px solid #bbf7d0; border-right:1px solid #bbf7d0;">Sub - Transmisión</th>
+                        <th colspan="2" style="text-align:center; padding:12px; color:#065f46; font-weight:800; border-bottom:2px solid #bbf7d0; border-right:1px solid #bbf7d0;">Distribución 4 KV</th>
+                        <th colspan="2" style="text-align:center; padding:12px; color:#065f46; font-weight:800; border-bottom:2px solid #bbf7d0; border-right:1px solid #bbf7d0;">Distribución 13 KV</th>
+                        <th colspan="2" style="text-align:center; padding:12px; color:#065f46; font-weight:800; border-bottom:2px solid #bbf7d0; border-right:1px solid #bbf7d0;">Distribución Secundaria</th>
+                        <th colspan="2" style="text-align:center; padding:12px; color:#065f46; font-weight:800; border-bottom:2px solid #bbf7d0;">Alumbrado Público</th>
+                    </tr>
+                    <tr style="background:#f0fdf4;">
+                        <th style="padding:8px; font-size:11px; color:#047857; border-bottom:1px solid #bbf7d0;">Circuitos</th>
+                        <th style="padding:8px; font-size:11px; color:#047857; border-bottom:1px solid #bbf7d0; border-right:1px solid #bbf7d0;">Km</th>
+                        <th style="padding:8px; font-size:11px; color:#047857; border-bottom:1px solid #bbf7d0;">Circuitos</th>
+                        <th style="padding:8px; font-size:11px; color:#047857; border-bottom:1px solid #bbf7d0; border-right:1px solid #bbf7d0;">Km</th>
+                        <th style="padding:8px; font-size:11px; color:#047857; border-bottom:1px solid #bbf7d0;">Circuitos</th>
+                        <th style="padding:8px; font-size:11px; color:#047857; border-bottom:1px solid #bbf7d0; border-right:1px solid #bbf7d0;">Km</th>
+                        <th style="padding:8px; font-size:11px; color:#047857; border-bottom:1px solid #bbf7d0;">Circuitos</th>
+                        <th style="padding:8px; font-size:11px; color:#047857; border-bottom:1px solid #bbf7d0; border-right:1px solid #bbf7d0;">Km</th>
+                        <th style="padding:8px; font-size:11px; color:#047857; border-bottom:1px solid #bbf7d0;">Circuitos</th>
+                        <th style="padding:8px; font-size:11px; color:#047857; border-bottom:1px solid #bbf7d0; border-right:1px solid #bbf7d0;">Km</th>
+                        <th style="padding:8px; font-size:11px; color:#047857; border-bottom:1px solid #bbf7d0;">Circuitos</th>
+                        <th style="padding:8px; font-size:11px; color:#047857; border-bottom:1px solid #bbf7d0;">Km</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td style="text-align:center; padding:10px; font-weight:700;">{{ provincial.tran_cto|default:"0"|intcomma }}</td>
+                        <td style="text-align:center; padding:10px; border-right:1px solid var(--gray-100);">{{ provincial.tran_km|default:"0"|floatformat:3 }}</td>
+                        
+                        <td style="text-align:center; padding:10px; font-weight:700;">{{ provincial.sub_cto|default:"0"|intcomma }}</td>
+                        <td style="text-align:center; padding:10px; border-right:1px solid var(--gray-100);">{{ provincial.sub_km|default:"0"|floatformat:3 }}</td>
+                        
+                        <td style="text-align:center; padding:10px; font-weight:700;">{{ provincial.dist4_cto|default:"0"|intcomma }}</td>
+                        <td style="text-align:center; padding:10px; border-right:1px solid var(--gray-100);">{{ provincial.dist4_km|default:"0"|floatformat:3 }}</td>
+                        
+                        <td style="text-align:center; padding:10px; font-weight:700;">{{ provincial.dist13_cto|default:"0"|intcomma }}</td>
+                        <td style="text-align:center; padding:10px; border-right:1px solid var(--gray-100);">{{ provincial.dist13_km|default:"0"|floatformat:3 }}</td>
+                        
+                        <td style="text-align:center; padding:10px; font-weight:700;">{{ provincial.sec_cto|default:"0"|intcomma }}</td>
+                        <td style="text-align:center; padding:10px; border-right:1px solid var(--gray-100);">{{ provincial.sec_km|default:"0"|floatformat:3 }}</td>
+                        
+                        <td style="text-align:center; padding:10px; font-weight:700;">{{ provincial.alum_cto|default:"0"|intcomma }}</td>
+                        <td style="text-align:center; padding:10px;">{{ provincial.alum_km|default:"0"|floatformat:3 }}</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </article>
+
+    <!-- TABLA 2: DESGLOSE POR UNIDADES -->
+    <article class="card">
+        <header class="card-header compact">
+            <h3 class="card-title" style="font-size:16px; display:flex; align-items:center; gap:8px;">
+                <i class="fas fa-list-ul" style="color:#059669;"></i>
+                Desglose de Circuitos con Secciones por Unidades
+                <span class="badge" style="margin-left:auto;">{{ total_unidades }} UEBs</span>
+            </h3>
+        </header>
+        <div class="card-body" style="padding:0; overflow-x:auto;">
+            <table class="data-table" style="margin-bottom:0;">
+                <thead>
+                    <tr style="background: linear-gradient(135deg, #f0fdf4, #dcfce7);">
+                        <th rowspan="2" style="text-align:center; padding:12px; color:#065f46; font-weight:800; border-bottom:2px solid #bbf7d0; border-right:1px solid #bbf7d0; vertical-align:middle;">Unidades</th>
+                        <th colspan="2" style="text-align:center; padding:12px; color:#065f46; font-weight:800; border-bottom:2px solid #bbf7d0; border-right:1px solid #bbf7d0;">Transmisión</th>
+                        <th colspan="2" style="text-align:center; padding:12px; color:#065f46; font-weight:800; border-bottom:2px solid #bbf7d0; border-right:1px solid #bbf7d0;">Sub - Transmisión</th>
+                        <th colspan="2" style="text-align:center; padding:12px; color:#065f46; font-weight:800; border-bottom:2px solid #bbf7d0; border-right:1px solid #bbf7d0;">Distribución 4 KV</th>
+                        <th colspan="2" style="text-align:center; padding:12px; color:#065f46; font-weight:800; border-bottom:2px solid #bbf7d0; border-right:1px solid #bbf7d0;">Distribución 13 KV</th>
+                        <th colspan="2" style="text-align:center; padding:12px; color:#065f46; font-weight:800; border-bottom:2px solid #bbf7d0; border-right:1px solid #bbf7d0;">Distribución Secundaria</th>
+                        <th colspan="2" style="text-align:center; padding:12px; color:#065f46; font-weight:800; border-bottom:2px solid #bbf7d0;">Alumbrado Público</th>
+                    </tr>
+                    <tr style="background:#f0fdf4;">
+                        <th style="padding:8px; font-size:11px; color:#047857; border-bottom:1px solid #bbf7d0;">Ctos</th>
+                        <th style="padding:8px; font-size:11px; color:#047857; border-bottom:1px solid #bbf7d0; border-right:1px solid #bbf7d0;">Km</th>
+                        <th style="padding:8px; font-size:11px; color:#047857; border-bottom:1px solid #bbf7d0;">Ctos</th>
+                        <th style="padding:8px; font-size:11px; color:#047857; border-bottom:1px solid #bbf7d0; border-right:1px solid #bbf7d0;">Km</th>
+                        <th style="padding:8px; font-size:11px; color:#047857; border-bottom:1px solid #bbf7d0;">Ctos</th>
+                        <th style="padding:8px; font-size:11px; color:#047857; border-bottom:1px solid #bbf7d0; border-right:1px solid #bbf7d0;">Km</th>
+                        <th style="padding:8px; font-size:11px; color:#047857; border-bottom:1px solid #bbf7d0;">Ctos</th>
+                        <th style="padding:8px; font-size:11px; color:#047857; border-bottom:1px solid #bbf7d0; border-right:1px solid #bbf7d0;">Km</th>
+                        <th style="padding:8px; font-size:11px; color:#047857; border-bottom:1px solid #bbf7d0;">Ctos</th>
+                        <th style="padding:8px; font-size:11px; color:#047857; border-bottom:1px solid #bbf7d0; border-right:1px solid #bbf7d0;">Km</th>
+                        <th style="padding:8px; font-size:11px; color:#047857; border-bottom:1px solid #bbf7d0;">Ctos</th>
+                        <th style="padding:8px; font-size:11px; color:#047857; border-bottom:1px solid #bbf7d0;">Km</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for unidad in unidades %}
+                    <tr>
+                        <!-- Unidad -->
+                        <td style="text-align:left; padding:10px; font-weight:600; border-right:1px solid var(--gray-100);">
+                            {{ unidad.nombre }}
+                        </td>
+
+                        <!-- Transmisión (110 KV) -->
+                        {% if unidad.circ110 > 0 %}
+                        <td class="bg-yellow-100 border-red-200" style="text-align:center; padding:10px; background-color:#fef3c7; border:1px solid #fca5a5;">
+                            <!-- Nota: Aquí iría el enlace a detalle 110KV. Por ahora apuntamos al mismo resumen -->
+                            <a href="#" class="link-text-red" title="Detalle 110KV (Pendiente)">
+                                {{ unidad.circ110|default:"0"|intcomma }}
+                            </a>
+                        </td>
+                        {% else %}
+                        <td style="text-align:center; padding:10px; border-right:1px solid var(--gray-100);"></td>
+                        {% endif %}
+                        <td style="text-align:center; padding:10px; border-right:1px solid var(--gray-100);">{{ unidad.km110|default:"0"|floatformat:3 }}</td>
+
+                        <!-- Sub-Transmisión (33 KV) -->
+                        {% if unidad.km33 > 0 %}
+                        <td class="bg-yellow-100 border-red-200" style="text-align:center; padding:10px; background-color:#fef3c7; border:1px solid #fca5a5;">
+                             <a href="#" class="link-text-red" title="Detalle 33KV (Pendiente)">
+                                {{ unidad.circ33|default:"0"|intcomma }}
+                            </a>
+                        </td>
+                        {% else %}
+                        <td style="text-align:center; padding:10px; border-right:1px solid var(--gray-100);"></td>
+                        {% endif %}
+                        <td style="text-align:center; padding:10px; border-right:1px solid var(--gray-100);">{{ unidad.km33|default:"0"|floatformat:3 }}</td>
+
+                        <!-- Dist 4 KV -->
+                        {% if unidad.km4 > 0 %}
+                        <td class="bg-yellow-100 border-red-200" style="text-align:center; padding:10px; background-color:#fef3c7; border:1px solid #fca5a5;">
+                             <a href="#" class="link-text-red" title="Detalle 4KV (Pendiente)">
+                                {{ unidad.circ4|default:"0"|intcomma }}
+                            </a>
+                        </td>
+                        {% else %}
+                        <td style="text-align:center; padding:10px; border-right:1px solid var(--gray-100);"></td>
+                        {% endif %}
+                        <td style="text-align:center; padding:10px; border-right:1px solid var(--gray-100);">{{ unidad.km4|default:"0"|floatformat:3 }}</td>
+
+                        <!-- Dist 13 KV -->
+                        {% if unidad.km13 > 0 %}
+                        <td class="bg-yellow-100 border-red-200" style="text-align:center; padding:10px; background-color:#fef3c7; border:1px solid #fca5a5;">
+                             <a href="#" class="link-text-red" title="Detalle 13KV (Pendiente)">
+                                {{ unidad.circ13|default:"0"|intcomma }}
+                            </a>
+                        </td>
+                        {% else %}
+                        <td style="text-align:center; padding:10px; border-right:1px solid var(--gray-100);"></td>
+                        {% endif %}
+                        <td style="text-align:center; padding:10px; border-right:1px solid var(--gray-100);">{{ unidad.km13|default:"0"|floatformat:3 }}</td>
+
+                        <!-- Secundario -->
+                        {% if unidad.circsec > 0 %}
+                        <td class="bg-yellow-100 border-red-200" style="text-align:center; padding:10px; background-color:#fef3c7; border:1px solid #fca5a5;">
+                             <a href="#" class="link-text-red" title="Detalle Secundario (Pendiente)">
+                                {{ unidad.circsec|default:"0"|intcomma }}
+                            </a>
+                        </td>
+                        {% else %}
+                        <td style="text-align:center; padding:10px; border-right:1px solid var(--gray-100);"></td>
+                        {% endif %}
+                        <td style="text-align:center; padding:10px; border-right:1px solid var(--gray-100);">{{ unidad.kmsec|default:"0"|floatformat:3 }}</td>
+
+                        <!-- Alumbrado -->
+                        <td style="text-align:center; padding:10px;">{{ unidad.circap|default:"0"|intcomma }}</td>
+                        <td style="text-align:center; padding:10px;">{{ unidad.kmap|default:"0"|floatformat:3 }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="13" style="text-align:center; padding:20px; color:var(--gray-500);">
+                            No hay datos de unidades disponibles.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </article>
+
+    <div style="margin-top:20px; text-align:center; color:var(--gray-400); font-size:11px;">
+        <i class="fas fa-info-circle"></i> 
+        Las celdas resaltadas indican circuitos con secciones asociadas.
+    </div>
+
+</div>
+
+{% endblock %}
+
+<style>
+.bg-yellow-100 { background-color: #fef3c7; }
+.border-red-200 { border: 1px solid #fca5a5; }
+.link-text-red { color: #dc2626; font-weight: 700; text-decoration: none; }
+.link-text-red:hover { text-decoration: underline; }
+</style>

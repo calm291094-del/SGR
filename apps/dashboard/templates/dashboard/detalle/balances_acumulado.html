@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% load static %}
+{% load custom_filters %} {# Cargamos nuestros filtros #}
+
+{% block title %}Balance Acumulado | SigeDe{% endblock %}
+
+{% block content %}
+<div class="dashboard-container animate-fade-in-up">
+    
+    <section class="page-header mb-4">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h2 class="fw-bold text-dark"><i class="{{ icono }} text-primary me-2"></i> {{ titulo }}</h2>
+                <p class="text-muted mb-0">Visualización acumulativa anual por conceptos.</p>
+            </div>
+            <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2 rounded-pill">
+                <i class="fas fa-calendar-alt me-1"></i> Año {{ ano }}
+            </span>
+        </div>
+    </section>
+
+    <!-- Filtros -->
+    <article class="card shadow-sm mb-4">
+        <div class="card-body bg-light bg-opacity-50">
+            <form method="get" action="{% url 'dashboard:detalle-balances-acumulado' %}">
+                <div class="row g-3 align-items-end">
+                    <div class="col-md-4">
+                        <label class="form-label text-muted small fw-bold text-uppercase">Unidad (OBE)</label>
+                        <select name="obe" class="form-select border-0 bg-white shadow-sm">
+                            <option value="%">Todas las Unidades</option>
+                            {% for u in unidades %}
+                            <option value="{{ u.valor }}" {% if obe == u.valor %}selected{% endif %}>{{ u.texto }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label text-muted small fw-bold text-uppercase">Año</label>
+                        <input type="number" name="ano" class="form-control border-0 bg-white shadow-sm" value="{{ ano }}" min="2020" max="2030">
+                    </div>
+                    <div class="col-md-2">
+                        <button type="submit" class="btn btn-primary w-100 shadow-sm">
+                            <i class="fas fa-search me-1"></i> Consultar
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </article>
+
+    <!-- Tabla Principal -->
+    <article class="card shadow-sm">
+        <div class="card-body p-0">
+            {% if filas %}
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover text-center mb-0 align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th rowspan="2" class="bg-primary text-white align-middle">Concepto</th>
+                            {% for mes in meses %}
+                                <th class="text-uppercase small">{{ mes }}</th>
+                            {% endfor %}
+                            <th class="bg-primary text-white align-middle">Acumulado</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for fila in filas %}
+                        <tr class="{{ fila.row_class }}">
+                            <td class="text-start fw-bold {{ fila.font_class }} ps-4">
+                                {{ fila.datos }}
+                            </td>
+                            {% for mes in meses %}
+                                <td>
+                                    {% if fila.meses|get_item:mes == 0 and fila.formato != '%.2f' %}
+                                    <span class="text-muted fst-italic">-</span>
+                                    {% else %}
+                                    {{ fila.meses|get_item:mes|floatformat:fila.formato }}
+                                    {% endif %}
+                                </td>
+                            {% endfor %}
+                            <td class="fw-bold {{ fila.font_class }} bg-light bg-opacity-25">
+                                {{ fila.acu|floatformat:fila.formato }}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="alert alert-warning m-4 text-center border-0 shadow-sm">
+                <i class="fas fa-exclamation-circle fa-2x text-warning mb-2 d-block"></i>
+                No se encontraron datos para la selección realizada.
+            </div>
+            {% endif %}
+        </div>
+    </article>
+</div>
+{% endblock %}

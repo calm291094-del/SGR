@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% load static %}
+{% load custom_filters %}
+
+{% block title %}Balances por Unidades | SigeDe{% endblock %}
+
+{% block content %}
+<div class="dashboard-container animate-fade-in-up">
+    
+    <section class="page-header">
+        <h1><i class="{{ icono }}"></i> {{ titulo }}</h1>
+    </section>
+
+    <!-- Filtros -->
+    <article class="card mb-4">
+        <div class="card-body">
+            <form method="get" action="{% url 'dashboard:detalle-balances-general' %}">
+                <div class="row g-3 align-items-end">
+                    <div class="col-md-3">
+                        <label class="form-label">Unidad</label>
+                        <select name="obe" class="form-select">
+                            <option value="%">Todas</option>
+                            {% for u in unidades %}
+                            <option value="{{ u.valor }}" {% if obe == u.valor %}selected{% endif %}>{{ u.texto }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Año</label>
+                        <input type="number" name="ano" class="form-control" value="{{ ano }}" min="2020" max="2030">
+                    </div>
+                    <div class="col-md-3">
+                         <button type="submit" class="btn btn-primary w-100">Seleccionar</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </article>
+
+    <!-- Tabla Principal -->
+    <article class="card">
+        <div class="card-body p-0">
+            {% if datos %}
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover text-center mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Concepto</th>
+                            <th>Ene</th><th>Feb</th><th>Mar</th><th>Abr</th>
+                            <th>May</th><th>Jun</th><th>Jul</th><th>Ago</th>
+                            <th>Sep</th><th>Oct</th><th>Nov</th><th>Dic</th>
+                            <th>Acu</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in datos %}
+                        <tr class="{{ row.row_class }}">
+                            <td class="text-start {{ row.text_class }}">{{ row.Datos }}</td>
+                            <td>{{ row.Ene|default:"-" }}</td>
+                            <td>{{ row.Feb|default:"-" }}</td>
+                            <td>{{ row.Mar|default:"-" }}</td>
+                            <td>{{ row.Abr|default:"-" }}</td>
+                            <td>{{ row.May|default:"-" }}</td>
+                            <td>{{ row.Jun|default:"-" }}</td>
+                            <td>{{ row.Jul|default:"-" }}</td>
+                            <td>{{ row.Ago|default:"-" }}</td>
+                            <td>{{ row.Sep|default:"-" }}</td>
+                            <td>{{ row.Oct|default:"-" }}</td>
+                            <td>{{ row.Nov|default:"-" }}</td>
+                            <td>{{ row.Dic|default:"-" }}</td>
+                            <td class="fw-bold">{{ row.Acu|default:"-" }}</td>
+                            <td>{{ row.Movil|default:"-" }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="alert alert-warning">No se encontraron datos.</div>
+            {% endif %}
+        </div>
+    </article>
+</div>
+{% endblock %}

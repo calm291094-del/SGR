@@ -1,0 +1,176 @@
+{% load humanize %}
+
+<!-- Instalaciones Provinciales -->
+<article class="card animate-fade-in-up delay-3">
+    <header class="card-header">
+        <div class="card-title-group">
+            <div class="card-icon icon-blue"><i class="fas fa-industry"></i></div>
+            <div>
+                <h3 class="card-title">Instalaciones Provinciales<span class="periodo-badge periodo-actual">🔌 Actual</span></h3>
+                <p class="card-subtitle">Sistema eléctrico completo</p>
+            </div>
+        </div>
+    </header>
+    <div class="card-body" style="padding: 18px;">
+        <!-- Subestaciones -->
+        <a href="{% url 'dashboard:detalle-subestaciones' %}" style="text-decoration:none;color:inherit;display:block;" onmouseover="this.style.transform='translateY(-4px)'" onmouseout="this.style.transform='none'">
+            <div style="background:linear-gradient(135deg,#eff6ff,#dbeafe); padding:16px; border-radius:var(--radius-md); border:1px solid #bfdbfe; margin-bottom:14px; transition:all 0.3s; cursor:pointer;">
+                <h4 style="margin:0 0 12px; color:#1e40af; font-size:13px; font-weight:800; display:flex; align-items:center; gap:8px;">
+                    <i class="fas fa-bolt" style="font-size:16px;"></i> Subestaciones 🔗
+                    <span class="periodo-badge periodo-actual" style="margin-left:8px;font-size:9px;padding:3px 8px;">📊 Actual</span>
+                </h4>
+                <div style="display:flex; justify-content:space-around; text-align:center;">
+                    <div>
+                        <div style="font-size:10px;color:#6b7280;text-transform:uppercase;margin-bottom:4px;font-weight:700;">Transmisión</div>
+                        <div style="font-size:32px;font-weight:900;color:#dc2626;line-height:1;">{{ subestaciones.transmision|default:"0" }}</div>
+                    </div>
+                    <div style="width:1px;background:rgba(0,0,0,0.08);"></div>
+                    <div>
+                        <div style="font-size:10px;color:#6b7280;text-transform:uppercase;margin-bottom:4px;font-weight:700;">Distribución</div>
+                        <div style="font-size:32px;font-weight:900;color:#059669;line-height:1;">{{ subestaciones.distribucion|default:"0" }}</div>
+                    </div>
+                </div>
+            </div>
+        </a>
+
+        <!-- Circuitos -->
+        <a href="{% url 'dashboard:detalle-circuitos' %}" style="text-decoration:none;color:inherit;display:block;" onclick="showLoader('Cargando detalle de Circuitos...')" title="Ver Resumen Completo de Circuitos">
+            <div style="background:linear-gradient(135deg,#ecfdf5,#d1fae5); padding:16px; border-radius:var(--radius-md); border:1px solid #bbf7d0; margin-bottom:14px; transition:all 0.3s; cursor:pointer;" onmouseover="this.style.transform='translateY(-4px)';this.style.boxShadow='0 4px 12px rgba(5,150,105,0.2)'" onmouseout="this.style.transform='none';this.style.boxShadow='none'">
+                <h4 style="margin:0 0 12px; color:#059669; font-size:13px; font-weight:800; display:flex; align-items:center; gap:8px;">
+                    <i class="fas fa-project-diagram" style="font-size:16px;"></i> Circuitos
+                    <span class="periodo-badge periodo-actual" style="margin-left:8px;font-size:9px;padding:3px 8px;">📊 Actual</span>
+                </h4>
+                <div style="display:grid; grid-template-columns:repeat(2,1fr); gap:10px;">
+                    <div style="background:white; padding:12px; border-radius:var(--radius-sm); border:1px solid #e5e7eb;">
+                        <div style="font-size:9px;color:#6b7280;text-transform:uppercase;font-weight:700;margin-bottom:4px;">Transmisión</div>
+                        <div style="font-size:20px;font-weight:900;color:#111827;">{{ circuitos.transmision.cant|default:"0" }}</div>
+                        <div style="font-size:11px;color:#059669;font-weight:600;">{{ circuitos.transmision.km|floatformat:2 }} Km</div>
+                    </div>
+                    <div style="background:white; padding:12px; border-radius:var(--radius-sm); border:1px solid #e5e7eb;">
+                        <div style="font-size:9px;color:#6b7280;text-transform:uppercase;font-weight:700;margin-bottom:4px;">Subtrans.</div>
+                        <div style="font-size:20px;font-weight:900;color:#111827;">{{ circuitos.subtransmision.cant|default:"0" }}</div>
+                        <div style="font-size:11px;color:#059669;font-weight:600;">{{ circuitos.subtransmision.km|floatformat:2 }} Km</div>
+                    </div>
+                    <div style="background:white; padding:12px; border-radius:var(--radius-sm); border:1px solid #e5e7eb;">
+                        <div style="font-size:9px;color:#6b7280;text-transform:uppercase;font-weight:700;margin-bottom:4px;">Distribución</div>
+                        <div style="font-size:20px;font-weight:900;color:#111827;">{{ circuitos.distribucion.cant|default:"0" }}</div>
+                        <div style="font-size:11px;color:#059669;font-weight:600;">{{ circuitos.distribucion.km|floatformat:2 }} Km</div>
+                    </div>
+                    <div style="background:white; padding:12px; border-radius:var(--radius-sm); border:1px solid #e5e7eb;">
+                        <div style="font-size:9px;color:#6b7280;text-transform:uppercase;font-weight:700;margin-bottom:4px;">Secundarios</div>
+                        <div style="font-size:20px;font-weight:900;color:#111827;">{{ circuitos.secundarios.cant|default:"0" }}</div>
+                        <div style="font-size:11px;color:#059669;font-weight:600;">{{ circuitos.secundarios.km|floatformat:2 }} Km</div>
+                    </div>
+                    <div style="background:white; padding:12px; border-radius:var(--radius-sm); border:1px solid #e5e7eb; grid-column: span 2;">
+                        <div style="font-size:9px;color:#6b7280;text-transform:uppercase;font-weight:700;margin-bottom:4px;">Alumbrado</div>
+                        <div style="font-size:20px;font-weight:900;color:#111827;">{{ circuitos.alumbrado.cant|default:"0" }}</div>
+                        <div style="font-size:11px;color:#059669;font-weight:600;">{{ circuitos.alumbrado.km|floatformat:2 }} Km</div>
+                    </div>
+                </div>
+            </div>
+        </a>
+
+        <!-- Bancos y Transformadores -->
+        <div style="display:grid; grid-template-columns:repeat(2,1fr); gap:10px;">
+            <a href="{% url 'dashboard:detalle-bancos-transformadores' %}" style="background:linear-gradient(135deg,#fefce8,#fef3c7); padding:14px; border-radius:var(--radius-md); border:1px solid #fde68a; text-align:center;text-decoration:none;transition:all 0.3s;display:block;" onmouseover="this.style.transform='translateY(-4px)';this.style.boxShadow='0 4px 12px rgba(217,119,6,0.2)'" onmouseout="this.style.transform='none';this.style.boxShadow='none'">
+                <i class="fas fa-server" style="font-size:20px;color:#b45309;margin-bottom:6px;display:block;"></i>
+                <div style="font-size:10px;color:#6b7280;text-transform:uppercase;font-weight:700;margin-bottom:4px;">Bancos:</div>
+                <div style="font-size:24px;font-weight:900;color:#111827;">{{ bancos.bancos|default:"0"|intcomma }} 🔗</div>
+            </a>
+            <a href="{% url 'dashboard:detalle-bancos-transformadores' %}" style="background:linear-gradient(135deg,#ecfdf5,#d1fae5); padding:14px; border-radius:var(--radius-md); border:1px solid #bbf7d0; text-align:center;text-decoration:none;transition:all 0.3s;display:block;" onmouseover="this.style.transform='translateY(-4px)';this.style.boxShadow='0 4px 12px rgba(5,150,105,0.2)'" onmouseout="this.style.transform='none';this.style.boxShadow='none'">
+                <i class="fas fa-plug" style="font-size:20px;color:#059669;margin-bottom:6px;display:block;"></i>
+                <div style="font-size:10px;color:#6b7280;text-transform:uppercase;font-weight:700;margin-bottom:4px;">Transformadores:</div>
+                <div style="font-size:24px;font-weight:900;color:#111827;">{{ bancos.transformadores|default:"0"|intcomma }} 🔗</div>
+            </a>
+        </div>
+    </div>
+</article>
+
+<!-- NT y Equipos FS -->
+<section class="card animate-fade-in-up delay-4">
+    <header class="card-header compact">
+        <div class="card-title-group">
+            <div class="card-icon icon-orange"><i class="fas fa-clipboard-list"></i></div>
+            <h3 class="card-title">N.T. (Defectos)<span class="periodo-badge periodo-semana">📋 Semana</span></h3>
+        </div>
+    </header>
+    <div class="card-body" style="max-height: 600px; overflow-y: auto;">
+        <div style="margin-bottom: 24px;">
+            <div class="section-header">
+                <i class="fas fa-exclamation-circle" style="color:#d97706; margin-right: 8px;"></i>
+                <h5 style="margin: 0; color: #1f2937; font-size: 14px; font-weight: 700;">N.T. (Notificaciones Técnicas)</h5>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 12px;">
+                <a href="{% url 'dashboard:detalle-defectos-nt' %}" style="display:flex; justify-content:space-between; align-items:center; padding:14px 18px; background:linear-gradient(135deg, #eff6ff, #dbeafe); border-radius:var(--radius-md); border:1px solid #bfdbfe; text-decoration:none; transition:all 0.3s ease; min-height: 56px;" onmouseover="this.style.transform='translateX(6px)'; this.style.boxShadow='0 4px 12px rgba(59, 130, 246, 0.2)';" onmouseout="this.style.transform='none'; this.style.boxShadow='none';">
+                    <span style="font-weight:700; font-size:13px; color:#1e40af; display:flex; align-items:center;">
+                        <i class="fas fa-paper-plane" style="margin-right:10px; color:#2563eb; font-size:14px;"></i>
+                        Emitidos
+                    </span>
+                    <span style="font-size:22px; font-weight:900; color:#2563eb; display:flex; align-items:center; gap:6px;">
+                        {{ nt.emitidos|default:"0"|intcomma }}
+                        <i class="fas fa-external-link-alt" style="font-size:12px; opacity:0.7;"></i>
+                    </span>
+                </a>
+                <a href="{% url 'dashboard:detalle-defectos-nt' %}?estado=Pendientes" style="display:flex; justify-content:space-between; align-items:center; padding:14px 18px; background:linear-gradient(135deg, #fef3c7, #fde68a); border-radius:var(--radius-md); border:1px solid #fde68a; text-decoration:none; transition:all 0.3s ease; min-height: 56px;" onmouseover="this.style.transform='translateX(6px)'; this.style.boxShadow='0 4px 12px rgba(245, 158, 11, 0.2)';" onmouseout="this.style.transform='none'; this.style.boxShadow='none';">
+                    <span style="font-weight:700; font-size:13px; color:#92400e; display:flex; align-items:center;">
+                        <i class="fas fa-clock" style="margin-right:10px; color:#d97706; font-size:14px;"></i>
+                        Pendientes
+                    </span>
+                    <span style="font-size:22px; font-weight:900; color:#d97706; display:flex; align-items:center; gap:6px;">
+                        {{ nt.pendientes|default:"0"|intcomma }}
+                        <i class="fas fa-external-link-alt" style="font-size:12px; opacity:0.7;"></i>
+                    </span>
+                </a>
+                <a href="{% url 'dashboard:detalle-defectos-nt' %}?estado=Resueltos" style="display:flex; justify-content:space-between; align-items:center; padding:14px 18px; background:linear-gradient(135deg, #d1fae5, #a7f3d0); border-radius:var(--radius-md); border:1px solid #bbf7d0; text-decoration:none; transition:all 0.3s ease; min-height: 56px;" onmouseover="this.style.transform='translateX(6px)'; this.style.boxShadow='0 4px 12px rgba(16, 185, 129, 0.2)';" onmouseout="this.style.transform='none'; this.style.boxShadow='none';">
+                    <span style="font-weight:700; font-size:13px; color:#059669; display:flex; align-items:center;">
+                        <i class="fas fa-check-double" style="margin-right:10px; color:#059669; font-size:14px;"></i>
+                        Resueltos
+                    </span>
+                    <span style="font-size:22px; font-weight:900; color:#059669; display:flex; align-items:center; gap:6px;">
+                        {{ nt.resueltos|default:"0"|intcomma }}
+                        <i class="fas fa-external-link-alt" style="font-size:12px; opacity:0.7;"></i>
+                    </span>
+                </a>
+            </div>
+        </div>
+        <div class="section-divider" style="height: 2px; background: linear-gradient(to right, transparent, #e5e7eb, transparent); margin: 24px 0;"></div>
+        <div>
+            <div class="section-header">
+                <i class="fas fa-wrench" style="color:#dc2626; margin-right: 8px;"></i>
+                <h5 style="margin: 0; color: #1f2937; font-size: 14px; font-weight: 700;">Equipos Fuera de Servicio</h5>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 12px;">
+                <a href="{% url 'dashboard:detalle-equipos-fs' %}" style="display:flex; justify-content:space-between; align-items:center; padding:14px 18px; background:linear-gradient(135deg, #eff6ff, #dbeafe); border-radius:var(--radius-md); border:1px solid #bfdbfe; text-decoration:none; transition:all 0.3s ease; min-height: 56px;" onmouseover="this.style.transform='translateX(6px)'; this.style.boxShadow='0 4px 12px rgba(59, 130, 246, 0.2)';" onmouseout="this.style.transform='none'; this.style.boxShadow='none';">
+                    <span style="font-weight:700; font-size:13px; color:#1e40af; display:flex; align-items:center;">
+                        <i class="fas fa-file-export" style="margin-right:10px; color:#2563eb; font-size:14px;"></i>
+                        Emitidos
+                    </span>
+                    <span style="font-size:22px; font-weight:900; color:#2563eb; display:flex; align-items:center; gap:6px;">
+                        {{ equipos_fs.emitidos|default:"0"|intcomma }}
+                        <i class="fas fa-external-link-alt" style="font-size:12px; opacity:0.7;"></i>
+                    </span>
+                </a>
+                <a href="{% url 'dashboard:detalle-equipos-fs' %}?estado=Sin%20Procesar" style="display:flex; justify-content:space-between; align-items:center; padding:14px 18px; background:linear-gradient(135deg, #fef3c7, #fde68a); border-radius:var(--radius-md); border:1px solid #fde68a; text-decoration:none; transition:all 0.3s ease; min-height: 56px;" onmouseover="this.style.transform='translateX(6px)'; this.style.boxShadow='0 4px 12px rgba(245, 158, 11, 0.2)';" onmouseout="this.style.transform='none'; this.style.boxShadow='none';">
+                    <span style="font-weight:700; font-size:13px; color:#92400e; display:flex; align-items:center;">
+                        <i class="fas fa-hourglass-half" style="margin-right:10px; color:#d97706; font-size:14px;"></i>
+                        Pendientes
+                    </span>
+                    <span style="font-size:22px; font-weight:900; color:#d97706; display:flex; align-items:center; gap:6px;">
+                        {{ equipos_fs.pendientes|default:"0"|intcomma }}
+                        <i class="fas fa-external-link-alt" style="font-size:12px; opacity:0.7;"></i>
+                    </span>
+                </a>
+                <a href="{% url 'dashboard:detalle-equipos-fs' %}?estado=Procesados" style="display:flex; justify-content:space-between; align-items:center; padding:14px 18px; background:linear-gradient(135deg, #d1fae5, #a7f3d0); border-radius:var(--radius-md); border:1px solid #bbf7d0; text-decoration:none; transition:all 0.3s ease; min-height: 56px;" onmouseover="this.style.transform='translateX(6px)'; this.style.boxShadow='0 4px 12px rgba(16, 185, 129, 0.2)';" onmouseout="this.style.transform='none'; this.style.boxShadow='none';">
+                    <span style="font-weight:700; font-size:13px; color:#059669; display:flex; align-items:center;">
+                        <i class="fas fa-tools" style="margin-right:10px; color:#059669; font-size:14px;"></i>
+                        Resueltos
+                    </span>
+                    <span style="font-size:22px; font-weight:900; color:#059669; display:flex; align-items:center; gap:6px;">
+                        {{ equipos_fs.resueltos|default:"0"|intcomma }}
+                        <i class="fas fa-external-link-alt" style="font-size:12px; opacity:0.7;"></i>
+                    </span>
+                </a>
+            </div>
+        </div>
+    </div>
+</section>

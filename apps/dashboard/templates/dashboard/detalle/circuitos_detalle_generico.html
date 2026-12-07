@@ -1,0 +1,215 @@
+{% extends "base.html" %}
+{% load static %}
+{% load custom_filters %}
+
+{% block title %}{{ titulo }} | SIGERE{% endblock %}
+
+{% block content %}
+<div class="dashboard-container animate-fade-in-up">
+    
+    <!-- Header -->
+    <section style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+        <div style="display:flex; align-items:center; gap:12px;">
+            <div style="width:48px; height:48px; background:linear-gradient(135deg, var(--primary-200), var(--primary-100)); border-radius:var(--radius-md); display:flex; align-items:center; justify-content:center; font-size:20px; color:var(--primary-700);">
+                <i class="{{ icono }}"></i>
+            </div>
+            <div>
+                <h1 style="font-size:24px; font-weight:800; color:var(--gray-900); margin:0;">{{ titulo }}</h1>
+            </div>
+        </div>
+        <a href="{% url 'dashboard:detalle-circuitos' %}" class="btn-back" style="text-decoration:none;">
+            <i class="fas fa-arrow-left"></i> Volver al Resumen
+        </a>
+    </section>
+
+    <!-- Formulario de Filtros -->
+    <article class="card" style="margin-bottom:20px;">
+        <div class="card-body" style="background:linear-gradient(135deg, #f8fafc, #f1f5f9); padding:20px;">
+            <form method="get" action="{{ form_action }}">
+                <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:15px; align-items:end;">
+                    
+                    {% if filtros.unidad %}
+                    <div>
+                        <label style="display:block; font-size:12px; font-weight:700; color:var(--gray-500); margin-bottom:5px;">Unidad</label>
+                        <select name="Unidades" class="form-control" style="width:100%;">
+                            <option value="%" {% if filtros.unidad.valor == '%' %}selected{% endif %}>Todas</option>
+                            {% for opt in filtros.unidad.opciones %}
+                            <option value="{{ opt.valor }}" {% if filtros.unidad.valor|stringformat:"s" == opt.valor|stringformat:"s" %}selected{% endif %}>{{ opt.texto }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    {% endif %}
+
+                    {% if filtros.subest %}
+                    <div>
+                        <label style="display:block; font-size:12px; font-weight:700; color:var(--gray-500); margin-bottom:5px;">Subestación</label>
+                        <select name="SubEst" class="form-control" style="width:100%;">
+                            <option value="%" {% if filtros.subest.valor == '%' %}selected{% endif %}>Todas</option>
+                            {% for opt in filtros.subest.opciones %}
+                            <option value="{{ opt.valor }}" {% if filtros.subest.valor|stringformat:"s" == opt.valor|stringformat:"s" %}selected{% endif %}>{{ opt.texto }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    {% endif %}
+
+                    {% if filtros.voltaje %}
+                    <div>
+                        <label style="display:block; font-size:12px; font-weight:700; color:var(--gray-500); margin-bottom:5px;">Voltaje</label>
+                        <select name="Voltaje" class="form-control" style="width:100%;">
+                            <option value="%" {% if filtros.voltaje.valor == '%' %}selected{% endif %}>Todos</option>
+                            {% for opt in filtros.voltaje.opciones %}
+                            <option value="{{ opt.valor }}" {% if filtros.voltaje.valor|stringformat:"s" == opt.valor|stringformat:"s" %}selected{% endif %}>{{ opt.texto }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    {% endif %}
+
+                    {% if filtros.circuito %}
+                    <div>
+                        <label style="display:block; font-size:12px; font-weight:700; color:var(--gray-500); margin-bottom:5px;">Circuito</label>
+                        <select name="Cto" class="form-control" style="width:100%;">
+                            <option value="%" {% if filtros.circuito.valor == '%' %}selected{% endif %}>Todos</option>
+                            {% for opt in filtros.circuito.opciones %}
+                            <option value="{{ opt.valor }}" {% if filtros.circuito.valor|stringformat:"s" == opt.valor|stringformat:"s" %}selected{% endif %}>{{ opt.texto }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    {% endif %}
+
+                    {% if filtros.capacidad %}
+                    <div>
+                        <label style="display:block; font-size:12px; font-weight:700; color:var(--gray-500); margin-bottom:5px;">Capacidad (KVA)</label>
+                        <select name="Capacidad" class="form-control" style="width:100%;">
+                            <option value="%" {% if filtros.capacidad.valor == '%' %}selected{% endif %}>Todas</option>
+                            {% for opt in filtros.capacidad.opciones %}
+                            <option value="{{ opt.valor }}" {% if filtros.capacidad.valor|stringformat:"s" == opt.valor|stringformat:"s" %}selected{% endif %}>{{ opt.texto }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    {% endif %}
+
+                    {% if filtros.codigo %}
+                    <div>
+                        <label style="display:block; font-size:12px; font-weight:700; color:var(--gray-500); margin-bottom:5px;">{{ filtros.codigo.label }}</label>
+                        <input type="text" name="Codigo" value="{{ filtros.codigo.valor }}" maxlength="7" class="form-control" style="width:100%;">
+                    </div>
+                    {% endif %}
+
+                    <div style="padding-bottom:2px;">
+                        <button type="submit" class="btn btn-primary" style="padding:8px 20px; font-weight:700; display:flex; align-items:center; gap:8px;">
+                            <i class="fas fa-search"></i> Seleccionar
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </article>
+
+    <!-- Tabla de Resultados -->
+    <article class="card">
+        <div class="card-body" style="padding:0;">
+            
+            {% if error %}
+            <div class="alert alert-danger" style="margin:20px;">{{ error }}</div>
+            {% elif not registros %}
+            <div style="text-align:center; padding:40px; color:var(--gray-500);">
+                <i class="fas fa-search" style="font-size:40px; margin-bottom:15px; color:var(--gray-300);"></i>
+                <p>Seleccione parámetros para ver el listado.</p>
+            </div>
+            {% else %}
+
+            <div style="overflow-x:auto;">
+                <table class="data-table" style="margin-bottom:0;">
+                    <thead>
+                        <tr>
+                            {% for col in columns %}
+                            <th>{{ col.label }}</th>
+                            {% endfor %}
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for row in registros %}
+                        <tr {% if check_ajeno and row|get_item:'Ajeno' == "1" %}style="background-color:#000000; color:#ccffff;"{% endif %}>
+                            {% for col in columns %}
+                                <td style="text-align:{% if col.id == 'Nombre' or col.id == 'NCto' or col.id == 'Subestacion' %}left{% else %}center{% endif %}; padding:8px;">
+                                    
+                                    {# 1. Usamos 'with' para guardar el valor en 'val' #}
+                                    {% with val=row|get_item:col.id %}
+                                        
+                                        {# 2. Lógica: Si la columna tiene enlace Y el valor existe #}
+                                        {% if col.link and val %}
+                                            {% if col.id == 'Banco' %}
+                                                <a href="#" style="color:inherit; font-weight:bold;">{{ val }}</a>
+                                            {% elif col.id == 'Bcos' %}
+                                                <a href="#" style="color:inherit; font-weight:bold;">{{ val }}</a>
+                                            {% elif col.id == 'Secciones' %}
+                                                <a href="#" style="color:inherit; font-weight:bold;">{{ val }}</a>
+                                            {% else %}
+                                                <a href="#" style="color:inherit; font-weight:bold;">{{ val }}</a>
+                                            {% endif %}
+                                        {% else %}
+                                            {# 3. Si no tiene enlace o está vacío, mostramos el valor normal #}
+                                            {{ val|default:"-" }}
+                                        {% endif %}
+                                    
+                                    {% endwith %}
+
+                                </td>
+                            {% endfor %}
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+
+                </table>
+            </div>
+            {% endif %}
+        </div>
+    </article>
+    
+    {% if check_ajeno %}
+    <div style="margin-top:15px; font-size:12px; color:var(--gray-600);">
+        <strong>Nota:</strong> Los Circuitos con fondo <span style="color:#000000; background:#000000; padding:0 4px; color:#ccffff;">NEGRO</span> no pertenecen a la Unidad, solo las secciones señaladas.
+    </div>
+    {% endif %}
+
+</div>
+
+{% endblock %}
+
+<style>
+/* Estilos rápidos para formularios dentro de la tarjeta */
+.form-control {
+    padding: 8px 12px;
+    border: 1px solid var(--gray-300);
+    border-radius: 6px;
+    font-size: 13px;
+    background: white;
+    transition: border-color 0.2s;
+}
+.form-control:focus {
+    outline: none;
+    border-color: var(--primary-500);
+    box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.1);
+}
+.btn-primary {
+    background-color: var(--primary-600);
+    color: white;
+    border: none;
+    border-radius: 6px;
+    transition: background-color 0.2s;
+}
+.btn-primary:hover {
+    background-color: var(--primary-700);
+}
+.btn-back {
+    display: flex; align-items: center; gap: 8px;
+    padding: 8px 16px;
+    background: white; border: 1px solid var(--gray-300);
+    border-radius: 6px; color: var(--gray-700);
+    font-weight: 600; font-size: 13px;
+}
+.btn-back:hover {
+    background: var(--gray-50);
+}
+</style>

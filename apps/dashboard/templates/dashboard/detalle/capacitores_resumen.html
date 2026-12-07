@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Resumen de Capacitores | SigeDe{% endblock %}
+
+{% block content %}
+<div class="dashboard-container animate-fade-in-up">
+    
+    <section class="page-header">
+        <h1><i class="{{ icono }}"></i> {{ titulo }}</h1>
+    </section>
+
+    <!-- Tabla Provincial -->
+    <article class="card mb-4">
+        <div class="card-header bg-primary text-white">
+            <h4 class="mb-0 mb-2">Total Provincial</h4>
+        </div>
+        <div class="card-body p-0">
+            {% if provincial %}
+            <div class="row text-center">
+                <div class="col-md-2">
+                    <div class="p-3 border rounded bg-light">
+                        <h5 class="mb-1">Bancos</h5>
+                        <div class="display-4">Total</div>
+                        <div class="display-4 text-primary h2">{{ provincial.bancos }}</div>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="p-3 border rounded bg-light">
+                        <h5 class="mb-1">KVAr Instalados</h5>
+                        <div class="display-4">Total</div>
+                        <div class="display-4 text-primary h2">{{ provincial.kvar }}</div>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="p-3 border rounded bg-light">
+                        <h5 class="mb-1">Circuitos Dist.</h5>
+                        <div class="display-4">Total</div>
+                        <div class="display-4 text-primary h2">{{ provincial.cto_dist }}</div>
+                    </div>
+                </div>
+
+                <div class="col-md-2">
+                    <div class="p-3 border rounded bg-light">
+                        <h5 class="mb-1">Reactivos</h5>
+                        <div class="display-4">Total</div>
+                        <div class="div-circle bg-success text-white">{{ provincial.reactivo }}</div>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="p-3 border rounded bg-light">
+                        <h5 class="mb-1">Tiempo</h5>
+                        <div class="display-4">Años</div>
+                        <div class="display-4 text-primary h2">{{ provincial.tiempo }}</div>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="div-circle bg-danger text-white">
+                        <i class="fas fa-plug"></i>
+                    </div>
+                    <div class="mt-2">Fuera de Servicio</div>
+                    <div class="display-4 text-primary h2">{{ provincial.fuera_servicio }}</div>
+                </div>
+            </div>
+            {% else %}
+            <div class="alert alert-warning">No hay datos.</div>
+            {% endif %}
+        </div>
+    </article>
+
+    <!-- Tabla por Unidades -->
+    <article class="card">
+        <div class="card-header bg-light">
+            <h4 class="mb-0">Desglose por Unidades</h4>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-sm table-bordered">
+                    <thead class="table-dark text-white">
+                        <tr>
+                            <th>Unidad</th>
+                            <th>Bancos</th>
+                            <th>KVAr</th>
+                            <th>Circuitos</th>
+                            <th>Reactivos</th>
+                            <>Tiempo</th>
+                            <th>Fuera Servicio</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for u in unidades %}
+                        <tr>
+                            <td>{{ u.nombre }}</td>
+                            <td>{{ u.bancos }}</td>
+                            <td>{{ u.kvar }}</td>
+                            <td>{{ u.cto_dist }}</td>
+                            <td>{{ u.reactivo }}</td>
+                            <td>{{ u.tiempo }}</td>
+                            <td>{{ u.fuera_servicio }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </article>
+</div>
+{% endblock %}

@@ -1,0 +1,63 @@
+{% extends "desconectivos/base_desconectivos.html" %}
+
+{% block desc_actions %}
+<a href="{% url 'desconectivos:entrada_lectura_codigo' codigo %}" class="desc-btn desc-btn-success">
+    <i class="fas fa-plus"></i> Entrar Nueva Lectura
+</a>
+{% endblock %}
+
+{% block desc_content %}
+<h5 class="desc-mb-3" style="color:#1e3a8a;font-weight:700;">
+    Lecturas del Interruptor <span style="color:#dc2626;">{{ codigo }}</span>
+</h5>
+
+{% if datos %}
+<div class="desc-table-card">
+    <div class="desc-table-responsive">
+        <table class="desc-table">
+            <thead>
+                <tr>
+                    <th>Fecha</th>
+                    <th>Hora</th>
+                    <th>Lectura</th>
+                    <th>Días</th>
+                    <th>Voluntarias</th>
+                    <th>Averías</th>
+                    <th>Disparos</th>
+                    <th>Índice</th>
+                    <th>Acumulado</th>
+                    <th>Mtto</th>
+                    <th>Cambio</th>
+                    <th>Operario</th>
+                    <th>Observaciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in datos %}
+                <tr>
+                    <td>{{ row.Fecha }}</td>
+                    <td>{{ row.Hora }}</td>
+                    <td><strong>{{ row.Lectura }}</strong></td>
+                    <td>{{ row.Dias }}</td>
+                    <td>{{ row.Voluntarias }}</td>
+                    <td>{% if row.Averias %}<span class="desc-badge desc-badge-warning">{{ row.Averias }}</span>{% else %}0{% endif %}</td>
+                    <td>{{ row.Operaciones }}</td>
+                    <td>{{ row.Indice|floatformat:2 }}</td>
+                    <td>{{ row.Acumulado }}</td>
+                    <td>{% if row.Mtto %}<span class="desc-badge desc-badge-success">Sí</span>{% else %}—{% endif %}</td>
+                    <td>{% if row.Cambio %}<span class="desc-badge desc-badge-warning">Sí</span>{% else %}—{% endif %}</td>
+                    <td>{{ row.Operario }}</td>
+                    <td style="max-width:280px;font-size:12.5px;">{{ row.Observaciones }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% else %}
+<div class="desc-empty">
+    <span class="icon">📒</span>
+    <p>No existen lecturas registradas para este interruptor.</p>
+</div>
+{% endif %}
+{% endblock %}

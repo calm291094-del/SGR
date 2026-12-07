@@ -1,0 +1,96 @@
+{% load humanize %}
+
+<!-- ✅ Top 10 circuitos abiertos / cerrados -->
+<div class="row mb-4">
+    <!-- Top 10 Circuitos Abiertos -->
+    <div class="col-md-6 mb-3">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-danger text-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">🔴 Top 10 Circuitos Abiertos</h5>
+                <small>Últimos 7 días</small>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-sm table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>DESC</th>
+                                <th>Circuito</th>
+                                <th>Inicio (A1)</th>
+                                <th>Tiempo Cont.</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% if top_abiertos %}
+                                {% for row in top_abiertos %}
+                                <tr>
+                                    <td><strong>{{ row.DESCONECTIVO|default:"—" }}</strong></td>
+                                    <td>{{ row.NOMBRECIRCUITO }}</td>
+                                    <td>{{ row.FECHA_A1|date:"d/m H:i" }}</td>
+                                    <td>
+                                        <span class="badge bg-danger">
+                                            {{ row.TIEMPO_CONTINUO }}
+                                        </span>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            {% else %}
+                                <tr>
+                                    <td colspan="4" class="text-center text-muted py-3">
+                                        <i class="fas fa-check-circle"></i> Sin circuitos abiertos
+                                    </td>
+                                </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Top 10 Circuitos Cerrados -->
+    <div class="col-md-6 mb-3">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">🟢 Top 10 Circuitos Cerrados</h5>
+                <small>Últimos 3 días</small>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-sm table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>DESC</th>
+                                <th>Circuito</th>
+                                <th>Cierre (A2)</th>
+                                <th>Tiempo c/ Serv.</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% if top_cerrados %}
+                                {% for row in top_cerrados %}
+                                <tr>
+                                    <td><strong>{{ row.DESCONECTIVO|default:"—" }}</strong></td>
+                                    <td>{{ row.NOMBRECIRCUITO }}</td>
+                                    <td>{{ row.FECHA_A2|date:"d/m H:i" }}</td>
+                                    <td>
+                                        <span class="badge {{ row.BADGE_COLOR_SERVICIO|default:'bg-secondary' }}">
+                                            {{ row.TIEMPO_SERVICIO }}
+                                        </span>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            {% else %}
+                                <tr>
+                                    <td colspan="4" class="text-center text-muted py-3">
+                                        <i class="fas fa-check-circle"></i> Sin cierres recientes
+                                    </td>
+                                </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

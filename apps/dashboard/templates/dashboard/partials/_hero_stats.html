@@ -1,0 +1,48 @@
+{% load humanize %}
+{% load l10n %}
+
+<div class="hero-stats-grid">
+    <a href="{% url 'dashboard:detalle-subestaciones' %}"
+       style="text-decoration:none;color:inherit;"
+       title="Ver Subestaciones en Transmisión registradas en el sistema">
+        <div class="stat-item" style="cursor:pointer;transition:all 0.3s;"
+             onmouseover="this.style.transform='translateY(-4px)'"
+             onmouseout="this.style.transform='none'">
+            <span class="stat-value">{{ subestaciones.transmision|default:"0" }}</span>
+            <span class="stat-label">Subestaciones en Transmisión 📊</span>
+        </div>
+    </a>
+
+    <a href="{% url 'dashboard:detalle-desconectivos' %}?tipo=todos"
+       style="text-decoration:none;color:inherit;"
+       title="Ver desconectivos con problemas">
+        <div class="stat-item" style="cursor:pointer;transition:all 0.3s;"
+             onmouseover="this.style.transform='translateY(-4px)'"
+             onmouseout="this.style.transform='none'">
+             <span class="stat-value">{{ desconectivos.total|default:"0"|intcomma }}</span>
+             <span class="stat-label">Total Desconectivos ⚡</span>
+        </div>
+    </a>
+
+    <a href="{% url 'dashboard:detalle-bancos-transformadores' %}"
+       style="text-decoration:none;color:inherit;"
+       title="Ver Datos de Bancos de Transformadores">
+        <div class="stat-item" style="cursor:pointer;transition:all 0.3s;"
+             onmouseover="this.style.transform='translateY(-4px)'"
+             onmouseout="this.style.transform='none'">
+            <span class="stat-value">{{ bancos.transformadores|default:"0"|intcomma }}</span>
+            <span class="stat-label">Transformadores 🔧</span>
+        </div>
+    </a>
+
+    <a href="{% url 'dashboard:detalle-tiu-mensual' %}?mes={{ info_dia.mes }}"
+       title="Plan y Real de TIU Mensual">
+        <div class="stat-item" style="cursor:pointer;transition:all 0.3s;"
+             onmouseover="this.style.transform='translateY(-4px)'"
+             onmouseout="this.style.transform='none'">
+            <span class="stat-value">{{ datos_anio.tiu.real|default:"0" }}</span>
+            <span class="stat-label">TIU Real (horas, {% localize off %}{{ info_dia.mes }}/{{ info_dia.anio }}{% endlocalize %}) ⏱️</span>
+        </div>
+    </a>
+    
+</div>

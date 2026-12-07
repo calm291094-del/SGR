@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Circuitos Priorizados | SigeDe{% endblock %}
+
+{% block content %}
+<div class="dashboard-container animate-fade-in-up">
+    <section class="page-header">
+        <h1><i class="{{ icono }}"></i> {{ titulo }}</h1>
+    </section>
+
+    <!-- Filtros -->
+    <article class="card">
+        <div class="card-body">
+            <form method="get" action="{% url 'dashboard:detalle-circuitos-priorizados' %}">
+                <div class="row g-3 align-items-end">
+                    <div class="col-md-4">
+                        <label class="form-label">Unidad</label>
+                        <select name="Unidad" class="form-select">
+                            <option value="%" {% if unidad == '%' %}selected{% endif %}>Todas</option>
+                            {% for u in unidades %}
+                            <option value="{{ u.valor }}" {% if unidad|stringformat:"s" == u.valor|stringformat:"s" %}selected{% endif %}>{{ u.texto }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Sector</label>
+                        <select name="Sector" class="form-select">
+                            {% for s in sectores %}
+                            <option value="{{ s.valor }}" {% if sector|stringformat:"s" == s.valor|stringformat:"s" %}selected{% endif %}>{{ s.texto }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <button type="submit" class="btn btn-primary w-100">Seleccionar</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </article>
+
+    <!-- Listados -->
+    <div class="row">
+        <!-- Subtransmisión -->
+        <div class="col-md-5">
+            <article class="card h-100">
+                <div class="card-header bg-warning text-dark fw-bold">
+                    Circuitos de Subtransmisión (33 kV)
+                </div>
+                <div class="card-body p-0">
+                    {% if circuitos_33kv %}
+                    <div class="table-responsive">
+                        <table class="table table-striped table-sm mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>No</th>
+                                    <th>Código</th>
+                                    <th>Nombre</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for row in circuitos_33kv %}
+                                <tr>
+                                    <td>{{ row.Numero }}</td>
+                                    <td>
+                                        <a href="{% url 'dashboard:detalle-circuitos-priorizados-clientes' %}?Sector={{ sector }}&C33={{ row.Codigo }}" class="fw-bold text-primary">
+                                            {{ row.Codigo }}
+                                        </a>
+                                    </td>
+                                    <td>{{ row.Circuito }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="text-center p-4 text-muted">No existen datos</div>
+                    {% endif %}
+                </div>
+            </article>
+        </div>
+
+        <!-- Centro - Acción -->
+        <div class="col-md-2 d-flex align-items-center justify-content-center">
+            <a href="#" class="btn btn-outline-secondary rounded-circle p-3" title="Ver Afectaciones (Próximamente)">
+                <i class="fas fa-exchange-alt fa-2x"></i>
+            </a>
+        </div>
+
+        <!-- Primarios -->
+        <div class="col-md-5">
+            <article class="card h-100">
+                <div class="card-header bg-info text-white fw-bold">
+                    Circuitos Primarios
+                </div>
+                <div class="card-body p-0">
+                    {% if circuitos_prim %}
+                    <div class="table-responsive">
+                        <table class="table table-striped table-sm mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>No</th>
+                                    <th>Código</th>
+                                    <th>Nombre</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for row in circuitos_prim %}
+                                <tr>
+                                    <td>{{ row.Numero }}</td>
+                                    <td>
+                                        <a href="{% url 'dashboard:detalle-circuitos-priorizados-clientes' %}?Sector={{ sector }}&CP={{ row.Codigo }}" class="fw-bold text-primary">
+                                            {{ row.Codigo }}
+                                        </a>
+                                    </td>
+                                    <td>{{ row.Circuito }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="text-center p-4 text-muted">No existen datos</div>
+                    {% endif %}
+                </div>
+            </article>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% load demanda_extras %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <div class="card shadow">
+        <div class="card-header bg-info text-white d-flex justify-content-between align-items-center">
+            <h5 class="mb-0"><i class="fas fa-clock"></i> Demanda Horaria</h5>
+        </div>
+        <div class="card-body">
+            <!-- Formulario de Filtros -->
+            <form method="GET" class="row g-3 align-items-end mb-4 p-3 bg-light rounded border">
+                <div class="col-md-3">
+                    <label class="form-label fw-bold">Fecha:</label>
+                    {# FIX: usar fecha_iso (YYYY-MM-DD) para <input type="date"> #}
+                    <input type="date" name="Fecha1" class="form-control" value="{{ fecha_iso }}">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label fw-bold">Punto de Medición:</label>
+                    <select name="PuntoMedicion" class="form-select">
+                        {% for p in puntos %}
+                        <option value="{{ p.PuntoMedicion }}" {% if punto_sel == p.PuntoMedicion %}selected{% endif %}>
+                            {{ p.PuntoMedicion }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label fw-bold">Variable:</label>
+                    <select name="Variable" class="form-select">
+                        {% for v in variables %}
+                        <option value="{{ v.Variable }}" {% if variable_sel == v.Variable %}selected{% endif %}>
+                            {{ v.Variable }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-1">
+                    <button type="submit" class="btn btn-info w-100">Ver</button>
+                </div>
+            </form>
+
+            {# FIX: mostrar error real si el SP falla (timeout, etc.) #}
+            {% if error %}
+            <div class="alert alert-warning">
+                <i class="fas fa-exclamation-triangle"></i> {{ error }}
+            </div>
+            {% endif %}
+
+            <!-- Tabla Horaria -->
+            <div class="table-responsive">
+                <table class="table table-bordered table-striped table-sm text-center align-middle font-monospace">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Fecha</th>
+                            {% for h in horas %}
+                                <th>{{ h }}:00</th>
+                            {% endfor %}
+                            <th>Pico</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in data %}
+                        <tr>
+                            <td>{{ row|lookup:"Fecha"|date:"d/m/Y" }}</td>
+                            {% for h in horas %}
+                                {% with hora_col="H"|add:h %}
+                                    <td>
+                                        {% if variable_sel != "FP" %}
+                                            {{ row|lookup:hora_col|floatformat:1 }}
+                                        {% else %}
+                                            {{ row|lookup:hora_col|floatformat:2 }}
+                                        {% endif %}
+                                    </td>
+                                {% endwith %}
+                            {% endfor %}
+                            <td>
+                                {% if variable_sel != "FP" %}
+                                    <strong>{{ row|lookup:"Pico"|floatformat:1 }}</strong>
+                                {% else %}
+                                    <strong>{{ row|lookup:"Pico"|floatformat:2 }}</strong>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="26" class="text-center">Sin datos para los filtros seleccionados.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

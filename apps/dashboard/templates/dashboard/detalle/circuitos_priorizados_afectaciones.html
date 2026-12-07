@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Afectaciones Clientes Priorizados | SigeDe{% endblock %}
+
+{% block content %}
+<div class="dashboard-container animate-fade-in-up">
+    <section class="page-header">
+        <h1><i class="{{ icono }}"></i> {{ titulo }}</h1>
+    </section>
+
+    <article class="card mb-4">
+        <div class="card-body">
+            <form method="get" action="{% url 'dashboard:detalle-circuitos-priorizados-afectaciones' %}">
+                <div class="row g-3 align-items-end">
+                    <div class="col-md-6">
+                        <label class="form-label">Cliente Priorizado</label>
+                        <select name="Codigo" class="form-select">
+                            {% for c in clientes %}
+                            <option value="{{ c.Codigo }}" {% if filtros.codigo == c.Codigo %}selected{% endif %}>{{ c.Cliente }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Desde</label>
+                        <input type="date" name="Fecha1" class="form-control" value="{{ filtros.fecha1|date:'Y-m-d' }}">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Hasta</label>
+                        <input type="date" name="Fecha2" class="form-control" value="{{ filtros.fecha2|date:'Y-m-d' }}">
+                    </div>
+                    <div class="col-12 text-end">
+                        <button type="submit" class="btn btn-primary">Seleccionar</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </article>
+
+    <article class="card">
+        <div class="card-body p-0">
+            {% if afectaciones %}
+            <div class="table-responsive">
+                <table class="table table-striped mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>No</th>
+                            <th>Instalación</th>
+                            <th>Minutos</th>
+                            <th>Desde</th>
+                            <th>Hasta</th>
+                            <th>VL o Pt</th>
+                            <th>Observaciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in afectaciones %}
+                        <tr class="text-center">
+                            <td>{{ row.Numero }}</td>
+                            <td class="text-start">{{ row.Desconectivo }}</td>
+                            <td>{{ row.Minutos }}</td>
+                            <td>{{ row.Abierto }}</td>
+                            <td>{{ row.Cerrado }}</td>
+                            <td>{{ row.VLNum }}</td>
+                            <td class="text-start small">{{ row.Observaciones }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="alert alert-warning m-3 text-center">No existen datos para mostrar.</div>
+            {% endif %}
+        </div>
+    </article>
+</div>
+{% endblock %}

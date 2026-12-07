@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Buscar Capacitores | SigeDe{% endblock %}
+
+{% block content %}
+<div class="dashboard-container animate-fade-in-up">
+    
+    <section class="page-header">
+        <h1><i class="{{ icono }}"></i> {{ titulo }}</h1>
+    </section>
+
+    <article class="card mb-4">
+        <div class="card-body">
+            <form method="get" action="{% url 'dashboard:detalle-capacitores-buscar' %}">
+                <div class="row g-3 align-items-end">
+                    <div class="col-md-5">
+                        <label class="form-label">Unidad</label>
+                        <select name="obe" class="form-select" id="sel_obe">
+                            <option value="%">Todas</option>
+                            {% for u in unidades %}
+                            <option value="{{ u.valor }}">{{ u.texto }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-5">
+                        <label class="form-label">Circuito</label>
+                        <select name="Cto" class="form-select" id="sel_cto">
+                            <option value="%">Todos</option>
+                            <!-- Se llena con JS o se deja como está para "Todos" -->
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                         <button type="submit" class="btn btn-primary w-100">Buscar</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </article>
+
+    {% if datos %}
+    <div class="alert alert-info">
+        Se encontraron un total de <strong>{{ datos|length }}</strong> bancos.
+    </div>
+    <article class="card">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-sm table-bordered text-center">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Código</th>
+                            <th>CKVAr</th>
+                            <th>Control</th>
+                            <th>Circuito</th>
+                            <th>Seccionalizador</th>
+                            <th>Dirección</th>
+                            <th>Pueblo</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in datos %}
+                        <tr class="{{ item.row_class }}">
+                            <td>
+                                {% if item.link_nt %}
+                                <a href="{{ item.link_nt }}" class="text-decoration-none {{ item.font_weight }} text-danger">{{ item.Codigo }}</a>
+                                {% else %}
+                                {{ item.Codigo }}
+                                {% endif %}
+                            </td>
+                            <td>{{ item.CKVAR }}</td>
+                            <td>{{ item.TipoControl }}</td>
+                            <td>{{ item.Cto }}</td>
+                            <td>{{ item.Seccionalizador }}</td>
+                            <td class="text-start small">{{ item.Direccion }}</td>
+                            <td>{{ item.Barrio }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </article>
+    {% endif %}
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Script simple para cargar circuitos basado en unidad si se requiere
+document.getElementById('sel_obe').addEventListener('change', function() {
+    // Aquí podrías hacer una llamada AJAX para obtener los circuitos de esa unidad
+    // y actualizar el select #sel_cto dinámicamente.
+    console.log('Unidad cambiada a:', this.value);
+});
+</script>
+{% endblock %}

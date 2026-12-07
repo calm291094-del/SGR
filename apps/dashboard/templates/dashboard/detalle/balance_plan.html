@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% load static %}
+{% load humanize %}
+
+{% block title %}Cumplimiento Plan Pérdidas | SigeDe{% endblock %}
+
+{% block content %}
+<div class="dashboard-container animate-fade-in-up">
+    
+    <section class="page-header mb-4">
+        <h2 class="fw-bold text-dark"><i class="{{ icono }} text-success me-2"></i> {{ titulo }}</h2>
+    </section>
+
+    <!-- Filtros -->
+    <article class="card shadow-sm mb-4">
+        <div class="card-body bg-light bg-opacity-50">
+            <form method="get" action="{% url 'dashboard:detalle-balances-plan' %}">
+                <div class="row g-3 align-items-end">
+                    <div class="col-md-4">
+                        <label class="form-label text-muted small fw-bold text-uppercase">Mes</label>
+                        <select name="mes" class="form-select border-0 bg-white shadow-sm">
+                            {% for val, nombre in meses %}
+                            <option value="{{ val }}" {% if mes == val|slugify %}selected{% endif %}>{{ nombre }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label text-muted small fw-bold text-uppercase">Año</label>
+                        <input type="number" name="ano" class="form-control border-0 bg-white shadow-sm" value="{{ ano }}" min="2020" max="2030">
+                    </div>
+                    <div class="col-md-4">
+                         <button type="submit" class="btn btn-primary w-100 shadow-sm">
+                             <i class="fas fa-sync-alt me-1"></i> Actualizar
+                         </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </article>
+
+    <!-- Tabla de Datos -->
+    <article class="card shadow-sm">
+        <div class="card-body p-0">
+            {% if datos %}
+            <div class="table-responsive">
+                <table class="table table-bordered table-striped text-end mb-0 align-middle">
+                    <thead class="table-dark">
+                        <tr>
+                            <th class="text-start">OBE</th>
+                            <th>Energía (MWh)</th>
+                            <th>Facturación (MWh)</th>
+                            <th>Pérdidas</th>
+                            <th>% Pér.</th>
+                            <th>% Plan</th>
+                            <th>Diferencia %</th>
+                            <th>Dif. Energía</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in datos %}
+                        <tr class="{{ row.row_class }}">
+                            <td class="text-start {{ row.text_class }} fw-bold ps-3">{{ row.nombre }}</td>
+                            <td>{{ row.energia|floatformat:2 }}</td>
+                            <td>{{ row.factura|floatformat:2 }}</td>
+                            <td>{{ row.perdidas|floatformat:2 }}</td>
+                            <td>{{ row.porc|floatformat:2 }}%</td>
+                            <td>{{ row.planes|floatformat:2 }}%</td>
+                            <!-- Corrección abs: asegurar manejo de nulos antes de abs -->
+                            <td class="{% if row.dif > 0 %}text-danger fw-bold{% endif %}">
+                                {{ row.dif|floatformat:2 }}%
+                            </td>
+                            <td>{{ row.dif_eng|floatformat:2 }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                    <tfoot class="table-light fw-bold border-top border-2">
+                        {% if totales %}
+                        <tr class="{% if totales.dif > 0 %}table-danger text-white{% endif %}">
+                            <td class="text-start ps-3">{{ totales.nombre }}</td>
+                            <td>{{ totales.energia|floatformat:2 }}</td>
+                            <td>{{ totales.facturacion|floatformat:2 }}</td>
+                            <td>{{ totales.perdidas|floatformat:2 }}</td>
+                            <td>{{ totales.porc|floatformat:2 }}%</td>
+                            <td>{{ totales.planes|floatformat:2 }}%</td>
+                            <td>{{ totales.dif|floatformat:2 }}%</td>
+                            <td>{{ totales.dif_eng|floatformat:2 }}</td>
+                        </tr>
+                        {% endif %}
+                    </tfoot>
+                </table>
+            </div>
+            {% else %}
+            <div class="alert alert-warning m-4 text-center border-0 shadow-sm">
+                No se encontraron datos para el mes/año seleccionado.
+            </div>
+            {% endif %}
+        </div>
+    </article>
+</div>
+{% endblock %}

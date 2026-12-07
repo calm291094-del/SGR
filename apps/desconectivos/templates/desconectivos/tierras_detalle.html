@@ -1,0 +1,45 @@
+{% extends "desconectivos/base_desconectivos.html" %}
+
+{% block desc_actions %}
+<a href="{% url 'desconectivos:mediciones_tierra' %}" class="desc-btn desc-btn-secondary">
+    <i class="fas fa-arrow-left"></i> Volver al Listado
+</a>
+{% endblock %}
+
+{% block desc_content %}
+<h5 class="desc-mb-3" style="color:#1e3a8a;font-weight:700;">
+    Mediciones de Tierra — Interruptor <span style="color:#dc2626;">{{ codigo }}</span>
+</h5>
+
+{% if datos %}
+<div class="desc-table-card">
+    <div class="desc-table-responsive">
+        <table class="desc-table">
+            <thead>
+                <tr>
+                    <th>Fecha</th>
+                    <th>Ohms</th>
+                    <th>Operario</th>
+                    <th>Observaciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in datos %}
+                <tr>
+                    <td>{{ row.Fecha }}</td>
+                    <td><span class="desc-badge desc-badge-primary">{{ row.Tierra }}</span></td>
+                    <td>{{ row.Operario }}</td>
+                    <td>{{ row.Observaciones }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% else %}
+<div class="desc-empty">
+    <span class="icon">⚡</span>
+    <p>No existen mediciones registradas para este interruptor.</p>
+</div>
+{% endif %}
+{% endblock %}
