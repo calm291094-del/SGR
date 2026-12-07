@@ -1,0 +1,200 @@
+{% extends "administracionweb/base_admin.html" %}
+{% load static %}
+{% load humanize %}
+{# ⚠️ [FIX B7] `intcomma` requiere 'django.contrib.humanize' en INSTALLED_APPS.
+   Si no está, esta plantilla lanza TemplateSyntaxError y el dashboard cae
+   entero. Verifícalo en settings.py antes de desplegar. #}
+
+{% block admin_content %}
+<!-- Grid de Métricas -->
+<div class="metrics-grid">
+    <!-- Total Municipios -->
+    <div class="metric-card">
+        <div class="metric-card-header">
+            <div class="metric-card-icon">
+                <i class="fas fa-map-marked-alt"></i>
+            </div>
+            <!-- [FIX B7] Badge "Activos" era engañoso: el modelo Municipio no
+                 tiene is_active. "Configurados" refleja la realidad. -->
+            <span class="metric-card-badge">Configurados</span>
+        </div>
+        <div class="metric-card-value">{{ total_municipios|intcomma }}</div>
+        <div class="metric-card-label">Municipios</div>
+    </div>
+
+    <!-- Total Circuitos -->
+    <div class="metric-card success">
+        <div class="metric-card-header">
+            <div class="metric-card-icon">
+                <i class="fas fa-bolt"></i>
+            </div>
+            <span class="metric-card-badge">Total</span>
+        </div>
+        <div class="metric-card-value">{{ total_circuitos|intcomma }}</div>
+        <div class="metric-card-label">Circuitos</div>
+        <div class="mt-2">
+            <span class="badge-custom badge-success">
+                <i class="fas fa-check"></i> {{ circuitos_13kv }} 13kV
+            </span>
+            <span class="badge-custom badge-warning">
+                <i class="fas fa-bolt"></i> {{ circuitos_33kv }} 33kV
+            </span>
+        </div>
+    </div>
+
+    <!-- Total Herencias -->
+    <div class="metric-card accent">
+        <div class="metric-card-header">
+            <div class="metric-card-icon">
+                <i class="fas fa-sitemap"></i>
+            </div>
+            <span class="metric-card-badge">Relaciones</span>
+        </div>
+        <div class="metric-card-value">{{ total_herencias|intcomma }}</div>
+        <div class="metric-card-label">Herencias</div>
+        <div class="mt-2">
+            <span class="badge-custom badge-info">
+                <i class="fas fa-link"></i> {{ herencias_13a13 }} 13→13
+            </span>
+            <span class="badge-custom badge-danger">
+                <i class="fas fa-link"></i> {{ herencias_33a13 }} 33→13
+            </span>
+        </div>
+    </div>
+
+    <!-- Total Bloques -->
+    <div class="metric-card warning">
+        <div class="metric-card-header">
+            <div class="metric-card-icon">
+                <i class="fas fa-cubes"></i>
+            </div>
+            <span class="metric-card-badge">Switching</span>
+        </div>
+        <div class="metric-card-value">{{ total_bloques|intcomma }}</div>
+        <div class="metric-card-label">Asignaciones Bloque</div>
+    </div>
+</div>
+
+<!-- Accesos Rápidos -->
+<!-- [FIX B7] Antes estas tarjetas REPETÍAN las mismas métricas del grid
+     superior (doble render de los mismos números). Ahora son tarjetas de
+     acción: icono, título y descripción — el dato ya está arriba. -->
+<div class="data-table-container">
+    <div class="data-table-header">
+        <h3>
+            <i class="fas fa-rocket"></i>
+            Accesos Rápidos
+        </h3>
+        <span class="data-table-count">4 Secciones</span>
+    </div>
+    <div class="p-4">
+        <div class="metrics-grid">
+            <!-- Municipios -->
+            <a href="{% url 'administracionweb:municipios' %}" class="text-decoration-none">
+                <div class="metric-card">
+                    <div class="metric-card-header">
+                        <div class="metric-card-icon">
+                            <i class="fas fa-map-marked-alt"></i>
+                        </div>
+                        <span class="metric-card-badge">Gestionar</span>
+                    </div>
+                    <div class="metric-card-label mt-2">Municipios</div>
+                    <p class="text-muted small mt-2 mb-0">Administrar municipios y sus alias de búsqueda</p>
+                </div>
+            </a>
+
+            <!-- Circuitos -->
+            <a href="{% url 'administracionweb:circuitos' %}" class="text-decoration-none">
+                <div class="metric-card success">
+                    <div class="metric-card-header">
+                        <div class="metric-card-icon">
+                            <i class="fas fa-bolt"></i>
+                        </div>
+                        <span class="metric-card-badge">Gestionar</span>
+                    </div>
+                    <div class="metric-card-label mt-2">Circuitos</div>
+                    <p class="text-muted small mt-2 mb-0">Administrar circuitos 13kV y 33kV</p>
+                </div>
+            </a>
+
+            <!-- Herencias -->
+            <a href="{% url 'administracionweb:herencias' %}" class="text-decoration-none">
+                <div class="metric-card accent">
+                    <div class="metric-card-header">
+                        <div class="metric-card-icon">
+                            <i class="fas fa-sitemap"></i>
+                        </div>
+                        <span class="metric-card-badge">Gestionar</span>
+                    </div>
+                    <div class="metric-card-label mt-2">Herencias</div>
+                    <p class="text-muted small mt-2 mb-0">Relaciones padre-hijo entre circuitos</p>
+                </div>
+            </a>
+
+            <!-- Bloques -->
+            <a href="{% url 'administracionweb:bloques' %}" class="text-decoration-none">
+                <div class="metric-card warning">
+                    <div class="metric-card-header">
+                        <div class="metric-card-icon">
+                            <i class="fas fa-cubes"></i>
+                        </div>
+                        <span class="metric-card-badge">Gestionar</span>
+                    </div>
+                    <div class="metric-card-label mt-2">Bloques</div>
+                    <p class="text-muted small mt-2 mb-0">Asignaciones de bloques de switching</p>
+                </div>
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Acciones del Sistema -->
+<div class="data-table-container">
+    <div class="data-table-header">
+        <h3>
+            <i class="fas fa-tools"></i>
+            Acciones del Sistema
+        </h3>
+    </div>
+    <div class="p-4">
+        <div class="d-flex gap-3 flex-wrap">
+            <!-- Historial Auditoría -->
+            <!-- [FIX M3] Esta vista ahora exige superusuario; el botón sigue
+                 visible, pero el backend rechazará a staff sin permisos. Si
+                 prefieres, ocúltalo condicionalmente:
+                 {% if request.user.is_superuser %} ... {% endif %} -->
+            <a href="{% url 'administracionweb:historial_auditoria' %}" class="btn-custom btn-primary">
+                <i class="fas fa-history"></i>
+                Historial de Auditoría
+            </a>
+
+            <!-- Gestión de Bloqueos (django-axes) -->
+            <a href="{% url 'administracionweb:bloqueos' %}" class="btn-custom btn-danger">
+                <i class="fas fa-shield-alt"></i>
+                Usuarios/IPs Bloqueados
+            </a>
+
+            <!-- Igualar Datos -->
+            <a href="{% url 'administracionweb:igualar_datos' %}" class="btn-custom btn-success">
+                <i class="fas fa-sync-alt"></i>
+                Igualar/Normalizar Datos
+            </a>
+
+            <!-- Invalidar Caché (POST con CSRF) -->
+            <form method="POST" action="{% url 'administracionweb:invalidar_cache' %}" class="d-inline">
+                {% csrf_token %}
+                <button type="submit" class="btn-custom btn-outline">
+                    <i class="fas fa-broom"></i>
+                    Invalidar Caché del Sistema
+                </button>
+            </form>
+
+            <!-- Admin Django -->
+            <a href="{% url 'admin:index' %}" target="_blank" class="btn-custom btn-outline">
+                <i class="fas fa-external-link-alt"></i>
+                Admin Django (Usuarios)
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

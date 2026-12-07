@@ -1,0 +1,130 @@
+{% extends "administracionweb/base_admin.html" %}
+{% load static %}
+{% load humanize %}
+
+{% block admin_content %}
+<!-- Panel de Filtros -->
+<div class="filter-panel">
+    <div class="filter-panel-header">
+        <h3>
+            <i class="fas fa-filter"></i>
+            Filtros de Bloques
+        </h3>
+    </div>
+    <form method="GET" id="formFiltros">
+        <div class="filter-form">
+            <div class="filter-group">
+                <label>
+                    <i class="fas fa-search"></i> Buscar
+                </label>
+                <input type="text" name="q" placeholder="Nombre o código..." value="{{ query }}">
+            </div>
+            <div class="filter-group">
+                <label>
+                    <i class="fas fa-cubes"></i> Bloque
+                </label>
+                <select name="bloque">
+                    <option value="">Todos</option>
+                    {% for b in bloques_unicos %}
+                    <option value="{{ b }}" {% if bloque == b %}selected{% endif %}>{{ b }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="filter-group">
+                <button type="submit" class="btn-custom btn-primary w-100">
+                    <i class="fas fa-search"></i> Filtrar
+                </button>
+            </div>
+        </div>
+    </form>
+</div>
+
+<!-- Tabla de Datos -->
+<div class="data-table-container">
+    <div class="data-table-header">
+        <h3>
+            <i class="fas fa-cubes"></i>
+            Asignaciones de Bloques
+        </h3>
+        <div class="d-flex gap-2 align-items-center">
+            <span class="data-table-count">{{ total|intcomma }} Total</span>
+            <a href="{% url 'administracionweb:bloque_crear' %}" class="btn-custom btn-primary">
+                <i class="fas fa-plus"></i> Nueva Asignación
+            </a>
+        </div>
+    </div>
+    
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Nombre Original</th>
+                    <th>Código</th>
+                    <th class="text-center">Bloque</th>
+                    <th class="text-center">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for b in page_obj %}
+                <tr>
+                    <td><strong>{{ b.nombre_original }}</strong></td>
+                    <td>
+                        <code class="fw-bold" style="color: var(--color-primary); background: var(--color-info-light); padding: 0.2rem 0.5rem; border-radius: 4px;">
+                            {{ b.codigo }}
+                        </code>
+                    </td>
+                    <td class="text-center">
+                        <span class="badge-custom badge-warning">
+                            <i class="fas fa-cube"></i> {{ b.bloque }}
+                        </span>
+                    </td>
+                    <td class="text-center">
+                        <div class="d-flex gap-1 justify-content-center">
+                            <a href="{% url 'administracionweb:bloque_editar' b.pk %}" class="btn-custom btn-sm btn-primary" title="Editar">
+                                <i class="fas fa-edit"></i>
+                            </a>
+                            <button onclick="confirmarAccion(
+                                '{% url 'administracionweb:bloque_eliminar' b.pk %}',
+                                'Eliminar Asignación',
+                                '¿Eliminar {{ b.nombre_original }}?'
+                            )" class="btn-custom btn-sm btn-danger" title="Eliminar">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4">
+                        <div class="empty-state">
+                            <i class="fas fa-cubes"></i>
+                            <h4>No se encontraron asignaciones</h4>
+                            <p>Intenta con otros filtros o crea una nueva.</p>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    
+    <!-- Paginación -->
+    {% if page_obj.has_other_pages %}
+    <div class="pagination-custom">
+        {% if page_obj.has_previous %}
+        <a href="?page={{ page_obj.previous_page_number }}&q={{ query }}&bloque={{ bloque }}">
+            <i class="fas fa-chevron-left"></i> Anterior
+        </a>
+        {% endif %}
+        <span class="current">
+            Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}
+        </span>
+        {% if page_obj.has_next %}
+        <a href="?page={{ page_obj.next_page_number }}&q={{ query }}&bloque={{ bloque }}">
+            Siguiente <i class="fas fa-chevron-right"></i>
+        </a>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,623 @@
+{% extends "base.html" %}
+{% load static %}
+{% load apagon_extras %}
+
+{% block title %}{{ title }} - SIGEDE{% endblock %}
+
+{% block extra_css %}
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{% static 'css/bootstrap.min.css' %}">
+<link rel="stylesheet" href="{% static 'css/all.min.css' %}">
+<link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css">
+
+<style>
+    :root {
+        --azul-primario: #1e40af;
+        --azul-oscuro: #1e3a8a;
+        --azul-claro: #3b82f6;
+        --azul-suave: #dbeafe;
+        --naranja-primario: #f97316;
+        --naranja-oscuro: #ea580c;
+        --naranja-claro: #fb923c;
+        --naranja-suave: #fed7aa;
+        --blanco: #ffffff;
+        --gris-fondo: #f8fafc;
+        --gris-borde: #e2e8f0;
+        --gris-texto: #64748b;
+        --texto-oscuro: #1e293b;
+        --exito: #10b981;
+        --peligro: #ef4444;
+        --advertencia: #f59e0b;
+        
+        --sombra-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+        --sombra-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        --sombra-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        --radio-sm: 8px;
+        --radio-md: 12px;
+        --radio-lg: 16px;
+    }
+
+    body {
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        background: var(--gris-fondo);
+        color: var(--texto-oscuro);
+    }
+
+    /* ============================================
+       CONTENEDOR PRINCIPAL
+       ============================================ */
+    .tabla-container {
+        max-width: 1600px;
+        margin: 0 auto;
+        padding: 24px;
+    }
+
+    /* ============================================
+       HEADER DE LA TABLA
+       ============================================ */
+    .tabla-header {
+        background: linear-gradient(135deg, var(--azul-oscuro) 0%, var(--azul-primario) 50%, var(--azul-claro) 100%);
+        border-radius: var(--radio-lg);
+        padding: 32px 40px;
+        margin-bottom: 24px;
+        box-shadow: var(--sombra-lg);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .tabla-header::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -10%;
+        width: 400px;
+        height: 400px;
+        background: radial-gradient(circle, rgba(249, 115, 22, 0.15) 0%, transparent 70%);
+        border-radius: 50%;
+    }
+
+    .tabla-header::after {
+        content: '';
+        position: absolute;
+        bottom: -30%;
+        left: -5%;
+        width: 300px;
+        height: 300px;
+        background: radial-gradient(circle, rgba(255, 255, 255, 0.08) 0%, transparent 70%);
+        border-radius: 50%;
+    }
+
+    .header-content {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 20px;
+    }
+
+    .header-title {
+        color: var(--blanco);
+    }
+
+    .header-title h1 {
+        font-size: 28px;
+        font-weight: 800;
+        margin: 0 0 8px 0;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        letter-spacing: -0.5px;
+    }
+
+    .header-title h1 i {
+        color: var(--naranja-claro);
+        font-size: 32px;
+    }
+
+    .header-title p {
+        font-size: 15px;
+        margin: 0;
+        opacity: 0.9;
+    }
+
+    .header-stats {
+        display: flex;
+        gap: 16px;
+        align-items: center;
+    }
+
+    .stat-badge {
+        background: rgba(255, 255, 255, 0.15);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        padding: 12px 20px;
+        border-radius: var(--radio-md);
+        text-align: center;
+        color: var(--blanco);
+        min-width: 120px;
+    }
+
+    .stat-badge .numero {
+        font-size: 24px;
+        font-weight: 800;
+        display: block;
+        line-height: 1;
+    }
+
+    .stat-badge .etiqueta {
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        opacity: 0.85;
+        margin-top: 4px;
+        display: block;
+    }
+
+    /* ============================================
+       BOTONES DE ACCIÓN
+       ============================================ */
+    .btn-volver {
+        background: rgba(255, 255, 255, 0.15);
+        color: var(--blanco);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        padding: 12px 24px;
+        border-radius: var(--radio-md);
+        font-weight: 600;
+        font-size: 14px;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        backdrop-filter: blur(10px);
+    }
+
+    .btn-volver:hover {
+        background: rgba(255, 255, 255, 0.25);
+        color: var(--blanco);
+        transform: translateY(-2px);
+    }
+
+    /* ============================================
+       TARJETA DE TABLA
+       ============================================ */
+    .tabla-card {
+        background: var(--blanco);
+        border-radius: var(--radio-lg);
+        box-shadow: var(--sombra-md);
+        border: 1px solid var(--gris-borde);
+        overflow: hidden;
+    }
+
+    .tabla-card-header {
+        padding: 20px 24px;
+        background: var(--gris-fondo);
+        border-bottom: 2px solid var(--gris-borde);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .tabla-card-header h3 {
+        font-size: 16px;
+        font-weight: 700;
+        color: var(--texto-oscuro);
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .tabla-card-header h3 i {
+        color: var(--naranja-primario);
+    }
+
+    .tabla-nombre {
+        font-family: 'JetBrains Mono', 'Fira Code', monospace;
+        font-size: 13px;
+        color: var(--azul-primario);
+        background: var(--azul-suave);
+        padding: 4px 12px;
+        border-radius: var(--radio-sm);
+        font-weight: 600;
+    }
+
+    /* ============================================
+       ESTILOS DATATABLES
+       ============================================ */
+    .dataTables_wrapper {
+        padding: 20px 24px;
+    }
+
+    .dataTables_length,
+    .dataTables_filter {
+        margin-bottom: 16px;
+    }
+
+    .dataTables_length label,
+    .dataTables_filter label {
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--gris-texto);
+    }
+
+    .dataTables_length select,
+    .dataTables_filter input {
+        border: 1px solid var(--gris-borde);
+        border-radius: var(--radio-sm);
+        padding: 8px 12px;
+        font-size: 13px;
+        transition: all 0.2s ease;
+    }
+
+    .dataTables_length select:focus,
+    .dataTables_filter input:focus {
+        border-color: var(--azul-primario);
+        box-shadow: 0 0 0 3px rgba(30, 64, 175, 0.1);
+        outline: none;
+    }
+
+    /* Tabla principal */
+    table.dataTable {
+        border-collapse: collapse !important;
+        width: 100% !important;
+    }
+
+    table.dataTable thead th {
+        background: var(--azul-primario);
+        color: var(--blanco);
+        font-weight: 700;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        padding: 14px 16px;
+        border: none;
+        white-space: nowrap;
+    }
+
+    table.dataTable thead th:first-child {
+        border-radius: var(--radio-sm) 0 0 0;
+    }
+
+    table.dataTable thead th:last-child {
+        border-radius: 0 var(--radio-sm) 0 0;
+    }
+
+    table.dataTable tbody tr {
+        transition: all 0.2s ease;
+    }
+
+    table.dataTable tbody tr:nth-child(even) {
+        background: var(--gris-fondo);
+    }
+
+    table.dataTable tbody tr:hover {
+        background: var(--azul-suave) !important;
+        transform: scale(1.002);
+    }
+
+    table.dataTable tbody td {
+        padding: 12px 16px;
+        font-size: 13px;
+        color: var(--texto-oscuro);
+        border-bottom: 1px solid var(--gris-borde);
+        vertical-align: middle;
+        max-width: 300px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    /* Celda de código/datos técnicos */
+    .celda-tecnica {
+        font-family: 'JetBrains Mono', 'Fira Code', monospace;
+        font-size: 12px;
+        color: var(--naranja-primario);
+        background: var(--naranja-suave);
+        padding: 4px 10px;
+        border-radius: var(--radio-sm);
+        display: inline-block;
+        font-weight: 600;
+    }
+
+    /* Paginación */
+    .dataTables_paginate {
+        margin-top: 20px;
+        text-align: center;
+    }
+
+    .dataTables_paginate .paginate_button {
+        border: 1px solid var(--gris-borde) !important;
+        border-radius: var(--radio-sm) !important;
+        padding: 8px 14px !important;
+        margin: 0 4px !important;
+        font-size: 13px !important;
+        font-weight: 600 !important;
+        transition: all 0.2s ease !important;
+        background: var(--blanco) !important;
+        color: var(--texto-oscuro) !important;
+    }
+
+    .dataTables_paginate .paginate_button:hover {
+        background: var(--azul-suave) !important;
+        border-color: var(--azul-primario) !important;
+        color: var(--azul-primario) !important;
+    }
+
+    .dataTables_paginate .paginate_button.current {
+        background: var(--azul-primario) !important;
+        border-color: var(--azul-primario) !important;
+        color: var(--blanco) !important;
+        box-shadow: 0 2px 8px rgba(30, 64, 175, 0.3);
+    }
+
+    .dataTables_paginate .paginate_button.disabled {
+        opacity: 0.5 !important;
+        cursor: not-allowed !important;
+    }
+
+    /* Info de registros */
+    .dataTables_info {
+        font-size: 13px;
+        color: var(--gris-texto);
+        margin-top: 16px;
+    }
+
+    /* ============================================
+       ESTADO VACÍO
+       ============================================ */
+    .estado-vacio {
+        text-align: center;
+        padding: 60px 20px;
+        color: var(--gris-texto);
+    }
+
+    .estado-vacio i {
+        font-size: 64px;
+        margin-bottom: 16px;
+        opacity: 0.3;
+        color: var(--azul-claro);
+    }
+
+    .estado-vacio h3 {
+        font-size: 20px;
+        font-weight: 700;
+        margin-bottom: 8px;
+        color: var(--texto-oscuro);
+    }
+
+    .estado-vacio p {
+        font-size: 14px;
+        margin: 0;
+    }
+
+    /* ============================================
+       FOOTER
+       ============================================ */
+    .tabla-footer {
+        padding: 16px 24px;
+        background: var(--azul-oscuro);
+        color: rgba(255, 255, 255, 0.8);
+        font-size: 12px;
+        text-align: center;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .tabla-footer strong {
+        color: var(--naranja-claro);
+    }
+
+    /* ============================================
+       RESPONSIVE
+       ============================================ */
+    @media (max-width: 768px) {
+        .tabla-container {
+            padding: 16px;
+        }
+
+        .tabla-header {
+            padding: 24px;
+        }
+
+        .header-content {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .header-title h1 {
+            font-size: 22px;
+        }
+
+        .header-stats {
+            width: 100%;
+            justify-content: space-between;
+        }
+
+        .stat-badge {
+            min-width: 100px;
+            padding: 10px 14px;
+        }
+
+        .stat-badge .numero {
+            font-size: 20px;
+        }
+
+        .dataTables_wrapper {
+            padding: 16px;
+        }
+
+        table.dataTable thead th,
+        table.dataTable tbody td {
+            padding: 10px 12px;
+            font-size: 12px;
+        }
+
+        .tabla-footer {
+            flex-direction: column;
+            gap: 8px;
+        }
+    }
+
+    /* ============================================
+       ANIMACIONES
+       ============================================ */
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .tabla-card {
+        animation: fadeInUp 0.5s ease-out;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="tabla-container">
+
+    <!-- ============================================
+         HEADER
+         ============================================ -->
+    <div class="tabla-header">
+        <div class="header-content">
+            <div class="header-title">
+                <h1>
+                    <i class="fas fa-database"></i>
+                    {{ title }}
+                </h1>
+                <p>Vista dinámica de tabla: <code style="background: rgba(255,255,255,0.2); padding: 2px 8px; border-radius: 4px;">{{ table_name }}</code></p>
+            </div>
+            <div class="header-stats">
+                <div class="stat-badge">
+                    <span class="numero">{{ total }}</span>
+                    <span class="etiqueta">Registros</span>
+                </div>
+                <a href="{% url 'apagon:home' %}" class="btn-volver">
+                    <i class="fas fa-arrow-left"></i>
+                    Volver
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================
+         TARJETA DE TABLA
+         ============================================ -->
+    <div class="tabla-card">
+        <div class="tabla-card-header">
+            <h3>
+                <i class="fas fa-table"></i>
+                Datos de la Tabla
+            </h3>
+            <span class="tabla-nombre">{{ table_name }}</span>
+        </div>
+
+        {% if data %}
+        <div class="table-responsive">
+            <table id="tabla-generica" class="table table-striped table-hover" style="width:100%">
+                <thead>
+                    <tr>
+                        {% for col in columns %}
+                        <th>{{ col }}</th>
+                        {% endfor %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in data %}
+                    <tr>
+                        {% for col in columns %}
+                        <td>
+                            {% with valor=row|get_item:col %}
+                                {% if valor %}
+                                    {% if valor|length > 50 %}
+                                        <span title="{{ valor }}">{{ valor|truncatechars:50 }}</span>
+                                    {% else %}
+                                        {{ valor }}
+                                    {% endif %}
+                                {% else %}
+                                    <span style="color: var(--gris-texto);">—</span>
+                                {% endif %}
+                            {% endwith %}
+                        </td>
+                        {% endfor %}
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="estado-vacio">
+            <i class="fas fa-inbox"></i>
+            <h3>No hay datos disponibles</h3>
+            <p>Esta tabla no contiene registros actualmente</p>
+        </div>
+        {% endif %}
+
+        <div class="tabla-footer">
+            <span>
+                <i class="fas fa-database"></i>
+                Fuente: <strong>{{ table_name }}</strong> (SQL Server)
+            </span>
+            <span>
+                <i class="fas fa-clock"></i>
+                Generado: {% now "d/m/Y H:i" %}
+            </span>
+        </div>
+    </div>
+
+</div>
+
+<!-- ============================================
+     SCRIPTS
+     ============================================ -->
+<script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+
+<script>
+    $(document).ready(function() {
+        // Inicializar DataTable solo si hay datos
+        {% if data %}
+        $('#tabla-generica').DataTable({
+            pageLength: 25,
+            lengthMenu: [[10, 25, 50, 100, -1], [10, 25, 50, 100, "Todos"]],
+            order: [[0, 'asc']],
+            language: {
+                search: "Buscar:",
+                lengthMenu: "Mostrar _MENU_ registros",
+                info: "Mostrando _START_ a _END_ de _TOTAL_ registros",
+                infoEmpty: "No hay registros disponibles",
+                infoFiltered: "(filtrado de _MAX_ registros totales)",
+                paginate: {
+                    first: "Primero",
+                    last: "Último",
+                    next: "Siguiente",
+                    previous: "Anterior"
+                },
+                zeroRecords: "No se encontraron registros coincidentes",
+                emptyTable: "No hay datos disponibles en la tabla"
+            },
+            responsive: true,
+            dom: '<"row"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6"f>>rtip',
+            fnDrawCallback: function() {
+                // Agregar efecto hover mejorado
+                $('#tabla-generica tbody tr').hover(
+                    function() { $(this).css('cursor', 'pointer'); },
+                    function() { $(this).css('cursor', 'default'); }
+                );
+            }
+        });
+        {% endif %}
+    });
+</script>
+{% endblock %}

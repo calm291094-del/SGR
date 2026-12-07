@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% load static %}
+{% load humanize %}
+
+{% block title %}Afectaciones Planificadas | SIGERE{% endblock %}
+
+{% block extra_css %}
+<style>
+    :root { --azul-primario: #0d6efd; --azul-oscuro: #0a58ca; --naranja-acento: #fd7e14; --blanco: #ffffff; --gris-claro: #f8f9fa; --borde: #dee2e6; }
+    body { background: var(--gris-claro); }
+    .sigere-card { background: var(--blanco); border: 1px solid var(--borde); border-radius: 12px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); padding: 1.5rem; margin-bottom: 1.5rem; }
+    .sigere-header { color: var(--azul-oscuro); border-bottom: 3px solid var(--naranja-acento); padding-bottom: 0.5rem; margin-bottom: 1rem; font-weight: 700; }
+    .sigere-table { width: 100%; border-collapse: separate; border-spacing: 0; }
+    .sigere-table thead { background-color: var(--azul-primario); color: var(--blanco); }
+    .sigere-table th { padding: 0.75rem; font-weight: 500; text-align: left; border-bottom: 2px solid var(--naranja-acento); }
+    .sigere-table td { padding: 0.75rem; border-bottom: 1px solid var(--borde); }
+    .sigere-table tbody tr:hover { background-color: #e9f2ff; }
+    .badge-range { background: var(--naranja-acento); color: white; padding: 0.25em 0.6em; border-radius: 4px; font-size: 0.85em; }
+    .btn-sigere { background: var(--azul-primario); color: white; border: none; padding: 0.5rem 1rem; border-radius: 6px; text-decoration: none; transition: all 0.2s; }
+    .btn-sigere:hover { background: var(--azul-oscuro); color: white; }
+    .btn-outline-sigere { background: transparent; color: var(--azul-primario); border: 1px solid var(--azul-primario); padding: 0.5rem 1rem; border-radius: 6px; text-decoration: none; }
+    .btn-outline-sigere:hover { background: var(--azul-primario); color: white; }
+    .form-control, .form-select { border: 1px solid var(--borde); border-radius: 6px; padding: 0.5rem; }
+    .form-control:focus, .form-select:focus { border-color: var(--azul-primario); box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4 py-3">
+    <nav class="mb-3">
+        <a href="{% url 'afectaciones:home' %}" style="color: var(--azul-primario); text-decoration: none;">🏠 Afectaciones</a> / <span class="text-muted">Planificadas</span>
+    </nav>
+
+    <h1 class="sigere-header">Afectaciones Planificadas</h1>
+
+    <div class="sigere-card">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="mb-0">🔍 Filtros de Búsqueda</h5>
+            <span class="badge-range">Rango: {{ fecha1|date:"d/m/Y" }} - {{ fecha2|date:"d/m/Y" }}</span>
+        </div>
+        <form method="get" class="row g-3 align-items-end">
+            <div class="col-md-3">
+                <label class="form-label text-muted">Fecha Desde</label>
+                <input type="date" name="fecha1" class="form-control" value="{{ fecha1|date:'Y-m-d' }}">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label text-muted">Fecha Hasta</label>
+                <input type="date" name="fecha2" class="form-control" value="{{ fecha2|date:'Y-m-d' }}">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label text-muted">Municipio</label>
+                <select name="municipio" class="form-select">
+                    <option value="">Todos los municipios</option>
+                    {% for mun in municipios %}
+                        <option value="{{ mun }}" {% if request.GET.municipio == mun %}selected{% endif %}>{{ mun }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn-sigere w-100">Buscar</button>
+            </div>
+        </form>
+    </div>
+
+    <div class="sigere-card">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="mb-0">📊 Resultados <span class="text-muted">({{ total }} registro{{ total|pluralize }})</span></h5>
+            <button onclick="window.print()" class="btn-outline-sigere">🖨️ Imprimir</button>
+        </div>
+
+        {% if datos %}
+        <div class="table-responsive">
+            <table class="sigere-table">
+                <thead>
+                    <tr>
+                        <th>Fecha</th>
+                        <th>Horario</th>
+                        <th>Unidad</th>
+                        <th>Instalación</th>
+                        <th>Observaciones</th>
+                        <th>Zonas Afectadas</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in datos %}
+                    <tr>
+                        <td>{{ row.Fecha|date:"d/m/Y" }}</td>
+                        <td>{{ row.Horario|default:"---" }}</td>
+                        <td>{{ row.Municipio|default:"---" }}</td>
+                        <td>{{ row.Nombre_del_Circuito|default:"---" }}</td>
+                        <td>{{ row.Observaciones|default:"---" }}</td>
+                        <td>{{ row.Zona_que_Alimenta|default:"---" }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-5">
+            <div class="fs-1">📭</div>
+            <h5 class="text-muted mt-2">No se encontraron datos</h5>
+            <p class="text-secondary">No hay afectaciones planificadas para el rango de fechas seleccionado.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

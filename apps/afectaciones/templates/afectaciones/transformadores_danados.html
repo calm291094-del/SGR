@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Transformadores Especiales | SIGERE{% endblock %}
+
+{% block extra_css %}
+<style>
+    :root { --azul-primario: #0d6efd; --azul-oscuro: #0a58ca; --naranja-acento: #fd7e14; --blanco: #ffffff; --gris-claro: #f8f9fa; --borde: #dee2e6; }
+    body { background: var(--gris-claro); }
+    .sigere-card { background: var(--blanco); border: 1px solid var(--borde); border-radius: 12px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); padding: 1.5rem; margin-bottom: 1.5rem; }
+    .sigere-header { color: var(--azul-oscuro); border-bottom: 3px solid var(--naranja-acento); padding-bottom: 0.5rem; margin-bottom: 1rem; font-weight: 700; }
+    .sigere-table { width: 100%; border-collapse: separate; border-spacing: 0; }
+    .sigere-table thead { background-color: var(--azul-primario); color: var(--blanco); }
+    .sigere-table th { padding: 0.75rem; font-weight: 500; text-align: left; border-bottom: 2px solid var(--naranja-acento); }
+    .sigere-table td { padding: 0.75rem; border-bottom: 1px solid var(--borde); }
+    .sigere-table tbody tr:hover { background-color: #e9f2ff; }
+    .note-box { background: #fff8f0; border-left: 4px solid var(--naranja-acento); padding: 0.75rem; border-radius: 0 6px 6px 0; margin-bottom: 1rem; font-size: 0.9rem; color: #5c4033; }
+    .btn-sigere { background: var(--azul-primario); color: white; border: none; padding: 0.5rem 1rem; border-radius: 6px; text-decoration: none; }
+    .btn-sigere:hover { background: var(--azul-oscuro); color: white; }
+    .form-select { border: 1px solid var(--borde); border-radius: 6px; padding: 0.5rem; }
+    .badge-count { background: var(--naranja-acento); color: white; padding: 0.25em 0.6em; border-radius: 4px; font-size: 0.85em; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4 py-3">
+    <nav class="mb-3">
+        <a href="{% url 'afectaciones:home' %}" style="color: var(--azul-primario); text-decoration: none;">🏠 Afectaciones</a> / <span class="text-muted">Transformadores Especiales</span>
+    </nav>
+
+    <h1 class="sigere-header">Transformadores Especiales</h1>
+
+    <div class="note-box">
+        ℹ️ <strong>Acerca de este listado:</strong> Se muestran bancos de transformadores con códigos especiales (terminados en 00 o 99) que suelen corresponder a transformadores con estado especial.
+        {% if nota %} {{ nota }} {% endif %}
+    </div>
+
+    <div class="sigere-card">
+        <form method="get" class="row g-3 align-items-end mb-3">
+            <div class="col-md-8">
+                <label class="form-label text-muted">Municipio</label>
+                <select name="municipio" class="form-select w-100">
+                    <option value="">Todos los municipios</option>
+                    {% for mun in municipios %}
+                        <option value="{{ mun }}" {% if request.GET.municipio == mun %}selected{% endif %}>{{ mun }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-4">
+                <button type="submit" class="btn-sigere w-100">🔍 Filtrar</button>
+            </div>
+        </form>
+
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="mb-0">📦 Listado de Transformadores</h5>
+            <span class="badge-count">{{ total }} registro{{ total|pluralize }}</span>
+        </div>
+
+        {% if datos %}
+        <div class="table-responsive">
+            <table class="sigere-table">
+                <thead>
+                    <tr><th>#</th><th>Código</th><th>Código Municipio</th><th>Municipio</th></tr>
+                </thead>
+                <tbody>
+                    {% for row in datos %}
+                    <tr>
+                        <td>{{ forloop.counter }}</td>
+                        <td><span class="fw-bold text-primary">{{ row.codigo }}</span></td>
+                        <td>{{ row.codigo_municipio }}</td>
+                        <td>{{ row.municipio }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-5">
+            <div class="fs-1">🔌</div>
+            <h5 class="text-muted mt-2">No hay transformadores especiales</h5>
+            <p class="text-secondary">No se encontraron registros con los filtros seleccionados.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

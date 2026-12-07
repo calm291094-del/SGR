@@ -1,0 +1,234 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Detalle Alumbrado Público | SIGERE{% endblock %}
+
+{% block extra_css %}
+<style>
+    :root {
+        --azul-primario: #0d6efd;
+        --azul-oscuro: #0a58ca;
+        --naranja-acento: #fd7e14;
+        --naranja-hover: #e56b0a;
+        --blanco: #ffffff;
+        --gris-claro: #f8f9fa;
+        --borde: #dee2e6;
+    }
+    body { background: var(--gris-claro); }
+
+    .sigere-card {
+        background: var(--blanco);
+        border: 1px solid var(--borde);
+        border-radius: 12px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        padding: 1.5rem;
+        margin-bottom: 1.5rem;
+    }
+    .sigere-header {
+        color: var(--azul-oscuro);
+        border-bottom: 3px solid var(--naranja-acento);
+        padding-bottom: 0.5rem;
+        margin-bottom: 1rem;
+        font-weight: 700;
+    }
+    .sigere-table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+    }
+    .sigere-table thead {
+        background-color: var(--azul-primario);
+        color: var(--blanco);
+    }
+    .sigere-table th {
+        padding: 0.75rem;
+        font-weight: 500;
+        text-align: left;
+        border-bottom: 2px solid var(--naranja-acento);
+        white-space: nowrap;
+    }
+    .sigere-table td {
+        padding: 0.75rem;
+        border-bottom: 1px solid var(--borde);
+    }
+    .sigere-table tbody tr:hover {
+        background-color: #e9f2ff;
+    }
+    .btn-back {
+        background: transparent;
+        color: var(--azul-primario);
+        border: 1px solid var(--azul-primario);
+        padding: 0.5rem 1rem;
+        border-radius: 6px;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        transition: all 0.2s;
+    }
+    .btn-back:hover {
+        background: var(--azul-primario);
+        color: white;
+    }
+    .badge-count {
+        background: var(--naranja-acento);
+        color: white;
+        padding: 0.35em 0.75em;
+        border-radius: 20px;
+        font-size: 0.85em;
+        font-weight: 600;
+    }
+    .badge-info {
+        background: #e7f1ff;
+        color: var(--azul-oscuro);
+        padding: 0.35em 0.75em;
+        border-radius: 20px;
+        font-size: 0.85em;
+        font-weight: 500;
+        border: 1px solid #b6d4fe;
+    }
+    .info-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+    }
+    .info-box {
+        background: var(--gris-claro);
+        border-left: 4px solid var(--naranja-acento);
+        padding: 0.75rem 1rem;
+        border-radius: 0 8px 8px 0;
+    }
+    .info-label {
+        font-size: 0.75rem;
+        color: #6c757d;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 0.25rem;
+    }
+    .info-value {
+        font-size: 1rem;
+        font-weight: 600;
+        color: var(--azul-oscuro);
+    }
+    .breadcrumb-sigere a {
+        color: var(--azul-primario);
+        text-decoration: none;
+    }
+    .breadcrumb-sigere a:hover {
+        text-decoration: underline;
+    }
+    .empty-state {
+        text-align: center;
+        padding: 3rem 1rem;
+    }
+    .empty-state .icon {
+        font-size: 3.5rem;
+        margin-bottom: 1rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4 py-3">
+    <!-- Breadcrumb -->
+    <nav class="breadcrumb-sigere mb-3">
+        <a href="{% url 'afectaciones:home' %}">🏠 Afectaciones</a> /
+        <a href="{% url 'afectaciones:alumbrado_publico' %}?fecha1={{ fechaini }}&fecha2={{ fechafin }}&tipo={{ tipo }}">💡 Alumbrado Público</a> /
+        <span class="text-muted">Detalle</span>
+    </nav>
+
+    <!-- Encabezado con botón de volver -->
+    <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+        <div>
+            <h1 class="sigere-header mb-1">
+                💡 Detalle: {{ unidad }}
+            </h1>
+            <p class="text-muted mb-0">
+                Detalle de
+                <span class="fw-bold">
+                    {% if planreal == 'pendientes' %}
+                        Pendientes
+                    {% elif planreal == 'menos30' %}
+                        Últimos 30 días
+                    {% elif planreal == '0' %}
+                        Planificados
+                    {% elif planreal == '1' %}
+                        Realizados
+                    {% else %}
+                        {{ planreal|title }}
+                    {% endif %}
+                </span>
+            </p>
+        </div>
+        <a href="{% url 'afectaciones:alumbrado_publico' %}?fecha1={{ fechaini }}&fecha2={{ fechafin }}&tipo={{ tipo }}" class="btn-back">
+            ← Volver al resumen
+        </a>
+    </div>
+
+    <!-- Tarjetas de información del filtro -->
+    <div class="info-grid">
+        <div class="info-box">
+            <div class="info-label">Unidad</div>
+            <div class="info-value">{{ unidad }}</div>
+        </div>
+        <div class="info-box">
+            <div class="info-label">Fecha Inicio</div>
+            <div class="info-value">{{ fechaini|default:"---" }}</div>
+        </div>
+        <div class="info-box">
+            <div class="info-label">Fecha Fin</div>
+            <div class="info-value">{{ fechafin|default:"---" }}</div>
+        </div>
+        <div class="info-box">
+            <div class="info-label">Tipo</div>
+            <div class="info-value">{{ tipo|default:"Todos" }}</div>
+        </div>
+    </div>
+
+    <!-- Card con la tabla de resultados -->
+    <div class="sigere-card">
+        <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+            <h5 class="mb-0">📋 Registros Detallados</h5>
+            <div class="d-flex gap-2 align-items-center">
+                <span class="badge-info">Plan/Real: {{ planreal }}</span>
+                <span class="badge-count">{{ datos|length }} registro{{ datos|length|pluralize }}</span>
+            </div>
+        </div>
+
+{% if datos and datos|length > 0 %}
+<div class="table-responsive">
+    <table class="sigere-table">
+        <thead>
+            <tr>
+                <th style="width: 40px;">#</th>
+                {% for key in datos.0.keys %}
+                    <th>{{ key }}</th>
+                {% endfor %}
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in datos %}
+            <tr>
+                <td class="text-muted">{{ forloop.counter }}</td>
+                {% for key, value in row.items %}
+                    <td>{{ value|default:"---" }}</td>
+                {% endfor %}
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="empty-state">
+    <div class="icon">🔍</div>
+    <h5 class="text-muted">Sin registros</h5>
+    <p class="text-secondary mb-0">
+        No hay detalles disponibles para la unidad <strong>{{ unidad }}</strong>
+        con los criterios de búsqueda seleccionados.
+    </p>
+</div>
+{% endif %}
+    </div>
+</div>
+{% endblock %}

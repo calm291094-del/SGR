@@ -1,0 +1,143 @@
+{% extends "administracionweb/base_admin.html" %}
+{% load static %}
+{% load humanize %}
+
+{% block admin_content %}
+<!-- Panel de Filtros -->
+<div class="filter-panel">
+    <div class="filter-panel-header">
+        <h3>
+            <i class="fas fa-filter"></i>
+            Filtros de Búsqueda
+        </h3>
+    </div>
+    <form method="GET" id="formFiltros">
+        <div class="filter-form">
+            <div class="filter-group">
+                <label>
+                    <i class="fas fa-search"></i> Buscar
+                </label>
+                <input type="text" name="q" placeholder="Nombre o alias..." value="{{ query }}">
+            </div>
+            <div class="filter-group">
+                <label>
+                    <i class="fas fa-sort"></i> Ordenar por
+                </label>
+                <select name="orden">
+                    <option value="orden" {% if orden == 'orden' %}selected{% endif %}>Orden</option>
+                    <option value="nombre_canonico" {% if orden == 'nombre_canonico' %}selected{% endif %}>Nombre</option>
+                    <option value="poblacion" {% if orden == 'poblacion' %}selected{% endif %}>Población</option>
+                    <option value="clientes" {% if orden == 'clientes' %}selected{% endif %}>Clientes</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <button type="submit" class="btn-custom btn-primary w-100">
+                    <i class="fas fa-search"></i> Filtrar
+                </button>
+            </div>
+            <div class="filter-group">
+                <a href="{% url 'administracionweb:municipios' %}" class="btn-custom btn-outline w-100">
+                    <i class="fas fa-times"></i> Limpiar
+                </a>
+            </div>
+        </div>
+    </form>
+</div>
+
+<!-- Tabla de Datos -->
+<div class="data-table-container">
+    <div class="data-table-header">
+        <h3>
+            <i class="fas fa-map-marked-alt"></i>
+            Municipios Registrados
+        </h3>
+        <div class="d-flex gap-2 align-items-center">
+            <span class="data-table-count">{{ total|intcomma }} Total</span>
+            <a href="{% url 'administracionweb:municipio_crear' %}" class="btn-custom btn-primary">
+                <i class="fas fa-plus"></i> Nuevo Municipio
+            </a>
+        </div>
+    </div>
+    
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Orden</th>
+                    <th>Nombre</th>
+                    <th class="text-center">Población</th>
+                    <th class="text-center">CP</th>
+                    <th class="text-center">Circuitos</th>
+                    <th class="text-center">Clientes</th>
+                    <th class="text-center">Alias</th>
+                    <th class="text-center">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for mun in page_obj %}
+                <tr>
+                    <td>
+                        <span class="badge-custom badge-primary">{{ mun.orden }}</span>
+                    </td>
+                    <td><strong>{{ mun.nombre_canonico }}</strong></td>
+                    <td class="text-center">{{ mun.poblacion|intcomma }}</td>
+                    <td class="text-center">{{ mun.cp|intcomma }}</td>
+                    <td class="text-center">{{ mun.total_circuitos }}</td>
+                    <td class="text-center">{{ mun.clientes|intcomma }}</td>
+                    <td class="text-center">
+                        <a href="{% url 'administracionweb:municipio_alias' mun.pk %}" class="btn-custom btn-sm btn-outline">
+                            <i class="fas fa-tags"></i> {{ mun.total_alias }}
+                        </a>
+                    </td>
+                    <td class="text-center">
+                        <div class="d-flex gap-1 justify-content-center">
+                            <a href="{% url 'administracionweb:municipio_editar' mun.pk %}" class="btn-custom btn-sm btn-primary" title="Editar">
+                                <i class="fas fa-edit"></i>
+                            </a>
+                            <button onclick="confirmarAccion(
+                                '{% url 'administracionweb:municipio_eliminar' mun.pk %}',
+                                'Eliminar Municipio',
+                                '¿Está seguro de eliminar {{ mun.nombre_canonico }}? Esta acción eliminará también todos sus alias.'
+                            )" class="btn-custom btn-sm btn-danger" title="Eliminar">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="8">
+                        <div class="empty-state">
+                            <i class="fas fa-inbox"></i>
+                            <h4>No se encontraron municipios</h4>
+                            <p>Intenta con otros términos de búsqueda o crea uno nuevo.</p>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    
+    <!-- Paginación -->
+    {% if page_obj.has_other_pages %}
+    <div class="pagination-custom">
+        {% if page_obj.has_previous %}
+        <a href="?page={{ page_obj.previous_page_number }}&q={{ query }}&orden={{ orden }}">
+            <i class="fas fa-chevron-left"></i> Anterior
+        </a>
+        {% endif %}
+        
+        <span class="current">
+            Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}
+        </span>
+        
+        {% if page_obj.has_next %}
+        <a href="?page={{ page_obj.next_page_number }}&q={{ query }}&orden={{ orden }}">
+            Siguiente <i class="fas fa-chevron-right"></i>
+        </a>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,203 @@
+{% extends "accionesigere/base_acciones.html" %}
+{% load static %}
+
+{% block title %}Acciones Mensuales - SIGERE{% endblock %}
+
+{% block acc_content %}
+
+<!-- HEADER -->
+<div class="acc-alert acc-alert-info">
+    <div class="acc-alert-icon">
+        <i class="fas fa-calendar-alt"></i>
+    </div>
+    <div style="flex: 1;">
+        <div class="acc-alert-title">Días de Trabajo y Promedio de Acciones</div>
+        <div class="acc-alert-text">
+            Análisis mensual del desempeño de los usuarios: días laborados y promedio de acciones realizadas en el sistema SIGERE.
+        </div>
+    </div>
+    <button class="acc-btn acc-btn-outline" onclick="window.print()">
+        <i class="fas fa-print"></i> Imprimir
+    </button>
+</div>
+
+<!-- FILTROS -->
+<div class="acc-card">
+    <div class="acc-card-header">
+        <div class="acc-card-title">
+            <i class="fas fa-filter"></i>
+            Filtros de Búsqueda
+        </div>
+    </div>
+    
+    <form method="get" class="acc-filters" style="background: transparent; border: none; padding: 0; margin: 0;">
+        
+        <!-- ✅ CORREGIDO: name="Ueb" (no "unidad") -->
+        <div class="acc-filter-group">
+            <label class="acc-filter-label">Unidad (UEB)</label>
+            <select name="Ueb" class="acc-filter-select">
+                <option value="%">Todas</option>
+                {% for u in unidades %}
+                <option value="{{ u.IdOBE }}" {% if filtros.Ueb == u.IdOBE|stringformat:"s" %}selected{% endif %}>
+                    {{ u.Nombre }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <!-- ✅ CORREGIDO: name="IdMod" (no "modulo") -->
+        <div class="acc-filter-group">
+            <label class="acc-filter-label">Módulo</label>
+            <select name="IdMod" class="acc-filter-select">
+                <option value="%">Todos</option>
+                {% for m in modulos %}
+                <option value="{{ m.IdMod }}" {% if filtros.IdMod == m.IdMod|stringformat:"s" %}selected{% endif %}>
+                    {{ m.Modulo }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <!-- ✅ CORREGIDO: name="Mes" (no "mes"), loop en "meses" (no "meses_lista"), usar "m.num" (no "m.id") -->
+        <div class="acc-filter-group">
+            <label class="acc-filter-label">Mes</label>
+            <select name="Mes" class="acc-filter-select">
+                <option value="">Seleccionar Mes</option>
+                {% for m in meses %}
+                <option value="{{ m.num }}" {% if filtros.Mes == m.num|stringformat:"s" %}selected{% endif %}>
+                    {{ m.nombre }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="acc-filter-group" style="justify-content: flex-end;">
+            <button type="submit" class="acc-btn acc-btn-primary">
+                <i class="fas fa-search"></i>
+                Consultar
+            </button>
+        </div>
+    </form>
+</div>
+
+<!-- TABLA DE RESULTADOS -->
+<div class="acc-card">
+    <div class="acc-card-header">
+        <div class="acc-card-title">
+            <i class="fas fa-users"></i>
+            Días de Trabajo y Promedio de Acciones
+        </div>
+        {% if data %}
+        <span class="acc-pill acc-pill-purple">
+            <span class="acc-pill-dot"></span>
+            {{ data|length }} usuario{{ data|length|pluralize }}
+        </span>
+        {% endif %}
+    </div>
+
+    <div class="acc-table-wrapper">
+        <table class="acc-table">
+            <thead>
+                <tr>
+                    <th>Nombre de Usuario</th>
+                    <th style="text-align: center;">Cant. Días</th>
+                    <th style="text-align: center;">Promedio Acciones</th>
+                    <th style="text-align: center;">Rendimiento</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if data %}
+                {% for row in data %}
+                <tr>
+                    <td>
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <div style="width: 36px; height: 36px; border-radius: 10px; background: linear-gradient(135deg, #ede9fe, #ddd6fe); display: flex; align-items: center; justify-content: center; font-size: 16px;">
+                                <i class="fas fa-user" style="color: #7c3aed;"></i>
+                            </div>
+                            <span style="font-weight: 600; color: #1e293b;">{{ row.Usuario }}</span>
+                        </div>
+                    </td>
+                    <td style="text-align: center;">
+                        <div style="display: inline-flex; flex-direction: column; align-items: center; gap: 4px;">
+                            <span style="font-weight: 900; color: #7c3aed; font-size: 20px; font-family: 'SF Mono', monospace;">
+                                {{ row.Dias }}
+                            </span>
+                            <span style="font-size: 10px; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px;">días</span>
+                        </div>
+                    </td>
+                    <td style="text-align: center;">
+                        <div style="display: inline-flex; flex-direction: column; align-items: center; gap: 4px;">
+                            <span style="font-weight: 900; color: #059669; font-size: 20px; font-family: 'SF Mono', monospace;">
+                                {{ row.Promedio }}
+                            </span>
+                            <span style="font-size: 10px; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px;">acc/día</span>
+                        </div>
+                    </td>
+                    <td style="text-align: center;">
+                        {% if row.Promedio >= 50 %}
+                        <span class="acc-pill acc-pill-success">
+                            <i class="fas fa-star" style="font-size: 9px;"></i>
+                            Excelente
+                        </span>
+                        {% elif row.Promedio >= 20 %}
+                        <span class="acc-pill acc-pill-info">
+                            <i class="fas fa-check" style="font-size: 9px;"></i>
+                            Bueno
+                        </span>
+                        {% elif row.Promedio >= 5 %}
+                        <span class="acc-pill acc-pill-warning">
+                            <i class="fas fa-exclamation" style="font-size: 9px;"></i>
+                            Regular
+                        </span>
+                        {% else %}
+                        <span class="acc-pill acc-pill-danger">
+                            <i class="fas fa-times" style="font-size: 9px;"></i>
+                            Bajo
+                        </span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+                {% else %}
+                <tr>
+                    <td colspan="4">
+                        <div class="acc-empty">
+                            <div class="acc-empty-icon">📊</div>
+                            <div class="acc-empty-title">No existen datos para mostrar</div>
+                            <div class="acc-empty-text">Seleccione una unidad, módulo y mes para visualizar el rendimiento de los usuarios.</div>
+                        </div>
+                    </td>
+                </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- LEYENDA DE RENDIMIENTO -->
+    <div style="margin-top: 20px; padding: 16px; background: #f8fafc; border-radius: 12px; border: 1px solid #e2e8f0;">
+        <div style="font-weight: 700; color: #1e293b; margin-bottom: 12px; font-size: 13px;">
+            <i class="fas fa-info-circle" style="color: #8b5cf6;"></i>
+            Criterios de Rendimiento
+        </div>
+        <div style="display: flex; gap: 16px; flex-wrap: wrap; font-size: 12px;">
+            <div style="display: flex; align-items: center; gap: 6px;">
+                <span class="acc-pill acc-pill-success" style="padding: 3px 8px;"><i class="fas fa-star" style="font-size: 9px;"></i> Excelente</span>
+                <span style="color: #64748b;">≥ 50 acciones/día</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 6px;">
+                <span class="acc-pill acc-pill-info" style="padding: 3px 8px;"><i class="fas fa-check" style="font-size: 9px;"></i> Bueno</span>
+                <span style="color: #64748b;">20 - 49 acciones/día</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 6px;">
+                <span class="acc-pill acc-pill-warning" style="padding: 3px 8px;"><i class="fas fa-exclamation" style="font-size: 9px;"></i> Regular</span>
+                <span style="color: #64748b;">5 - 19 acciones/día</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 6px;">
+                <span class="acc-pill acc-pill-danger" style="padding: 3px 8px;"><i class="fas fa-times" style="font-size: 9px;"></i> Bajo</span>
+                <span style="color: #64748b;">&lt; 5 acciones/día</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,388 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Editar permisos: {{ usuario_obj.username }}{% endblock %}
+
+{% block extra_css %}
+<style>
+:root {
+    --primary-50:  #eef4fb;  --primary-100: #d7e6f5;
+    --primary-200: #b0cde9;  --primary-300: #7aa9d4;
+    --primary-500: #1e5f8e;  --primary-600: #0a3d62;  --primary-700: #082e4a;
+    --success-50:  #eff8f1;  --success-500: #2f8f4e;  --success-700: #1f6b3a;
+    --warning-50:  #fef8ec;  --warning-500: #d68c1c;  --warning-600: #b07316;
+    --danger-50:   #fdf0f0;  --danger-500:  #b93333;  --danger-600:  #992626;
+    --info-50:     #eff7fb;  --info-500:    #2b7a9e;
+    --purple-50:   #f5f2fa;  --purple-500:  #5c4a8a;
+    --gray-50:  #f9fafb; --gray-100: #f3f4f6; --gray-200: #e5e7eb;
+    --gray-300: #d1d5db; --gray-400: #9ca3af; --gray-500: #6b7280;
+    --gray-600: #4b5563; --gray-700: #374151; --gray-800: #1f2937; --gray-900: #111827;
+    --shadow-sm: 0 1px 3px rgba(10, 61, 98, 0.08), 0 1px 2px rgba(10, 61, 98, 0.04);
+    --shadow-md: 0 4px 8px -1px rgba(10, 61, 98, 0.10), 0 2px 4px -1px rgba(10, 61, 98, 0.06);
+    --shadow-lg: 0 10px 20px -3px rgba(10, 61, 98, 0.12), 0 4px 8px -2px rgba(10, 61, 98, 0.06);
+    --radius-sm: 4px; --radius-md: 6px; --radius-lg: 10px; --radius-xl: 16px; --radius-full: 9999px;
+    --font-family-base: 'Lato', 'Segoe UI', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Roboto', 'Arial', sans-serif;
+    --bg-page: #eef2f6;
+}
+.page-wrap { font-family: var(--font-family-base); background: var(--bg-page); min-height: 100vh; color: var(--gray-900); padding: 24px; }
+
+/* ── HERO ── */
+.page-hero {
+    background: linear-gradient(135deg, var(--primary-600) 0%, var(--primary-500) 60%, #2b7a9e 100%);
+    border-radius: var(--radius-xl); padding: 28px 32px; margin-bottom: 22px;
+    position: relative; overflow: hidden;
+    box-shadow: 0 20px 60px -15px rgba(10, 61, 98, 0.4); color: white;
+}
+.page-hero::before {
+    content: ''; position: absolute; inset: 0;
+    background-image: radial-gradient(circle at 2px 2px, rgba(255,255,255,0.06) 1px, transparent 0);
+    background-size: 40px 40px; opacity: 0.6;
+}
+.page-hero-content { position: relative; z-index: 2; display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap; }
+
+/* ── FIX: texto blanco en títulos sobre fondos oscuros ── */
+.page-hero h2 {
+    color: #ffffff !important;
+}
+.page-hero h2 i {
+    color: #93c5fd !important;
+}
+
+/* Headers de tarjetas: todos con texto blanco */
+.card-une-header,
+.card-une-header h5,
+.card-une-header h5 *,
+.card-une-header span {
+    color: #ffffff !important;
+}
+
+/* Los iconos suaves dentro de los headers */
+.card-une-header h5 i {
+    color: #bfdbfe !important;
+}
+
+/* El subtítulo pequeño "(calculados automáticamente...)" */
+.card-une-header small {
+    color: #dbeafe !important;
+    opacity: 0.95;
+}
+
+.page-hero p { margin: 0; color: #94a3b8; font-size: 14px; }
+.page-hero strong { color: #e2e8f0; }
+
+/* ── BUTTONS ── */
+.btn-une {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 9px 16px; font-family: var(--font-family-base);
+    font-size: 12.5px; font-weight: 700; border-radius: var(--radius-md);
+    border: 1.5px solid transparent; cursor: pointer; text-decoration: none;
+    transition: all 0.25s ease; letter-spacing: 0.3px;
+}
+.btn-une-primary {
+    background: linear-gradient(135deg, var(--primary-600), var(--primary-500));
+    color: white; box-shadow: 0 4px 12px -2px rgba(10, 61, 98, 0.35);
+}
+.btn-une-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 18px -3px rgba(10, 61, 98, 0.45); color: white; }
+.btn-une-outline { background: white; color: var(--gray-700); border-color: var(--gray-300); }
+.btn-une-outline:hover { border-color: var(--primary-500); color: var(--primary-600); background: var(--primary-50); }
+.btn-une-success { background: linear-gradient(135deg, var(--success-700), var(--success-500)); color: white; }
+.btn-une-success:hover { transform: translateY(-2px); box-shadow: 0 8px 18px -3px rgba(47, 143, 78, 0.4); color: white; }
+.btn-une-lg { padding: 12px 24px; font-size: 13.5px; }
+
+/* ── CARDS ── */
+.card-une {
+    background: white; border-radius: var(--radius-lg); box-shadow: var(--shadow-md);
+    border: 1px solid var(--gray-100); overflow: hidden; margin-bottom: 18px;
+}
+.card-une-header {
+    padding: 16px 22px; border-bottom: 1px solid var(--gray-100);
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 14px; font-weight: 800; color: white;
+    text-transform: uppercase; letter-spacing: 0.8px;
+}
+.card-une-header.primary  { background: linear-gradient(135deg, var(--primary-600), var(--primary-500)); }
+.card-une-header.info     { background: linear-gradient(135deg, var(--info-500), #2b7a9e); }
+.card-une-header.success  { background: linear-gradient(135deg, var(--success-700), var(--success-500)); }
+.card-une-header.secondary{ background: linear-gradient(135deg, var(--gray-700), var(--gray-600)); }
+.card-une-header h5 { margin: 0; font-size: 14px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+.card-une-header small { font-size: 11px; font-weight: 500; opacity: 0.85; }
+.card-une-body { padding: 22px; }
+
+/* ── GRUPO ITEM ── */
+.grupos-container { display: flex; flex-direction: column; gap: 10px; }
+.grupo-item {
+    background: var(--gray-50);
+    padding: 14px 16px;
+    border: 1.5px solid var(--gray-200);
+    border-radius: var(--radius-md);
+    transition: all 0.25s ease;
+    display: flex; align-items: center;
+}
+.grupo-item:hover { background: var(--primary-50); border-color: var(--primary-300); transform: translateX(3px); }
+.grupo-item input[type="checkbox"] {
+    transform: scale(1.3); cursor: pointer;
+    accent-color: var(--primary-600);
+    margin-right: 10px;
+}
+.grupo-item label { font-weight: 700; color: var(--gray-800); cursor: pointer; margin: 0; }
+
+/* ── SWITCH ── */
+.switch-une {
+    display: flex; align-items: center; gap: 12px;
+    padding: 14px 16px; background: var(--gray-50);
+    border-radius: var(--radius-md); border: 1.5px solid var(--gray-200);
+    margin-bottom: 12px;
+}
+.switch-une input[type="checkbox"] {
+    width: 44px; height: 24px; cursor: pointer; accent-color: var(--success-500);
+}
+.switch-une label { font-weight: 700; color: var(--gray-800); cursor: pointer; margin: 0; }
+.switch-une .form-text { color: var(--gray-500); font-size: 12px; margin-top: 3px; }
+
+/* ── BADGES ── */
+.badge-une {
+    display: inline-flex; align-items: center;
+    padding: 5px 12px; font-size: 11px; font-weight: 800;
+    border-radius: var(--radius-full); letter-spacing: 0.4px;
+    border: 1px solid transparent;
+}
+.badge-une-primary { background: var(--primary-50); color: var(--primary-700); border-color: var(--primary-200); }
+.badge-une-success { background: var(--success-50); color: var(--success-700); border-color: #bbf7d0; }
+.badge-une-danger  { background: var(--danger-50);  color: var(--danger-600);  border-color: #fecaca; }
+.badge-une-warning { background: var(--warning-50); color: var(--warning-600); border-color: #fde68a; }
+.badge-une-muted   { background: var(--gray-100);   color: var(--gray-500);   border-color: var(--gray-200); }
+.badge-une-lg { padding: 8px 14px; font-size: 12.5px; }
+
+/* ── TABLE ── */
+.table-une { width: 100%; border-collapse: collapse; }
+.table-une thead th {
+    padding: 12px 14px; text-align: left; font-size: 10.5px; font-weight: 800;
+    text-transform: uppercase; letter-spacing: 0.8px; color: var(--gray-500);
+    background: linear-gradient(135deg, #f8fafc, #f1f5f9);
+    border-bottom: 2px solid var(--gray-200);
+}
+.table-une tbody tr { border-bottom: 1px solid var(--gray-100); transition: all 0.2s; }
+.table-une tbody tr:hover { background: linear-gradient(90deg, #eff6ff, #f8fafc); }
+.table-une tbody td { padding: 12px 14px; font-size: 13px; color: var(--gray-700); }
+
+/* ── INFO BOXES ── */
+.alert-une {
+    padding: 14px 18px; border-radius: var(--radius-md);
+    font-size: 13px; line-height: 1.5; border-left: 4px solid;
+    margin-bottom: 14px;
+}
+.alert-une.warning { background: var(--warning-50); color: var(--warning-600); border-color: var(--warning-500); }
+.alert-une.info    { background: var(--info-50);    color: var(--info-500);    border-color: var(--info-500); }
+.alert-une.danger  { background: var(--danger-50);  color: var(--danger-600);  border-color: var(--danger-500); }
+
+/* ── INFO CARD ── */
+.info-line { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px dashed var(--gray-200); font-size: 13px; }
+.info-line:last-child { border-bottom: none; }
+.info-line strong { color: var(--gray-600); font-weight: 700; }
+.info-line span { color: var(--gray-800); font-weight: 600; }
+
+/* ── MÓDULOS CHIPS ── */
+.modulos-wrap { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip-modulo {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 7px 14px; font-size: 12.5px; font-weight: 700;
+    background: linear-gradient(135deg, var(--primary-600), var(--primary-500));
+    color: white; border-radius: var(--radius-full);
+    box-shadow: 0 2px 6px rgba(10, 61, 98, 0.2);
+}
+.chip-modulo i { font-size: 10px; opacity: 0.9; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-wrap">
+
+    <!-- ═══════════ HERO ═══════════ -->
+    <div class="page-hero">
+        <div class="page-hero-content">
+            <div>
+                <h2><i class="fas fa-user-cog"></i> Editar permisos</h2>
+                <p>
+                    Usuario: <strong>{{ usuario_obj.username }}</strong>
+                    {% if usuario_obj.get_full_name %}({{ usuario_obj.get_full_name }}){% endif %}
+                </p>
+            </div>
+            <a href="{% url 'administracionweb:usuarios_lista' %}" class="btn-une btn-une-outline">
+                <i class="fas fa-arrow-left"></i> Volver a usuarios
+            </a>
+        </div>
+    </div>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <div class="row g-3">
+
+            <!-- ═══════════ GRUPOS ═══════════ -->
+            <div class="col-lg-6">
+                <div class="card-une h-100">
+                    <div class="card-une-header primary">
+                        <h5><i class="fas fa-users"></i> Grupos asignados</h5>
+                    </div>
+                    <div class="card-une-body">
+                        <p style="color: var(--gray-500); font-size: 12.5px; margin-bottom: 14px;">
+                            Los permisos de módulos de estos grupos se aplican al usuario automáticamente.
+                        </p>
+
+                        {% if form.grupos.errors %}
+                            <div class="alert-une danger">{{ form.grupos.errors }}</div>
+                        {% endif %}
+
+                        <div class="grupos-container">
+                            {% for choice in form.grupos %}
+                                <div class="grupo-item">
+                                    {{ choice.tag }}
+                                    <label for="{{ choice.id_for_label }}">{{ choice.choice_label }}</label>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ═══════════ ESTADO ═══════════ -->
+            <div class="col-lg-6">
+                <div class="card-une">
+                    <div class="card-une-header info">
+                        <h5><i class="fas fa-shield-alt"></i> Estado de la cuenta</h5>
+                    </div>
+                    <div class="card-une-body">
+                        <div class="switch-une">
+                            {{ form.is_active }}
+                            <div>
+                                <label for="{{ form.is_active.id_for_label }}">{{ form.is_active.label }}</label>
+                                <div class="form-text">Si está desactivado, el usuario no podrá iniciar sesión.</div>
+                            </div>
+                        </div>
+
+                        <div class="switch-une">
+                            {{ form.is_staff }}
+                            <div>
+                                <label for="{{ form.is_staff.id_for_label }}">{{ form.is_staff.label }}</label>
+                                <div class="form-text">Permite el acceso al panel de administración de Django.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                {% if usuario_obj.is_superuser %}
+                <div class="alert-une warning mt-3">
+                    ⚠️ <strong>Este usuario es superusuario.</strong>
+                    Tiene TODOS los permisos automáticamente, sin importar los grupos asignados.
+                </div>
+                {% endif %}
+
+                <!-- Info del usuario -->
+                <div class="card-une">
+                    <div class="card-une-header secondary">
+                        <h5><i class="fas fa-info-circle"></i> Información</h5>
+                    </div>
+                    <div class="card-une-body">
+                        <div class="info-line"><strong>Email:</strong> <span>{{ usuario_obj.email|default:"Sin correo" }}</span></div>
+                        <div class="info-line"><strong>Último acceso:</strong> <span>{{ usuario_obj.last_login|date:"d/m/Y H:i"|default:"Nunca" }}</span></div>
+                        <div class="info-line"><strong>Fecha de registro:</strong> <span>{{ usuario_obj.date_joined|date:"d/m/Y" }}</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ═══════════ MÓDULOS EFECTIVOS ═══════════ -->
+            <div class="col-12">
+                <div class="card-une">
+                    <div class="card-une-header success">
+                        <h5>
+                            <i class="fas fa-unlock-alt"></i> Módulos efectivos del usuario
+                            <small>(calculados automáticamente de sus grupos)</small>
+                        </h5>
+                    </div>
+                    <div class="card-une-body">
+                        {% if usuario_obj.is_superuser %}
+                            <div class="alert-une info" style="margin-bottom:0;">
+                                🔑 <strong>Superusuario:</strong> tiene acceso a TODOS los módulos del sistema.
+                            </div>
+                        {% elif modulos_efectivos %}
+                            <div class="modulos-wrap">
+                                {% for modulo in modulos_efectivos %}
+                                    <span class="chip-modulo"><i class="fas fa-check"></i> {{ modulo }}</span>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <div class="alert-une warning" style="margin-bottom:0;">
+                                ⚠️ <strong>Modo visualizador:</strong> este usuario solo verá el Dashboard.
+                                <br>
+                                <small>Asígnale al menos un grupo con módulos para darle acceso.</small>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- ═══════════ RESUMEN POR GRUPO ═══════════ -->
+            <div class="col-12">
+                <div class="card-une">
+                    <div class="card-une-header secondary">
+                        <h5><i class="fas fa-list-alt"></i> Módulos por grupo (referencia)</h5>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table-une">
+                            <thead>
+                                <tr>
+                                    <th>Grupo</th>
+                                    <th class="text-center" style="width:100px;">Activo</th>
+                                    <th>Módulos que otorga</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in grupos_con_modulos %}
+                                <tr>
+                                    <td>
+                                        <strong style="color: var(--gray-900);">{{ item.grupo.name }}</strong>
+                                        {% if item.asignado %}
+                                            <span class="badge-une badge-une-success ms-1">Asignado</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="text-center">
+                                        {% if item.activo %}
+                                            <span class="badge-une badge-une-success">✅</span>
+                                        {% else %}
+                                            <span class="badge-une badge-une-danger">❌</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if item.modulos %}
+                                            {% for m in item.modulos %}
+                                                <span class="badge-une badge-une-primary me-1 mb-1">{{ m }}</span>
+                                            {% endfor %}
+                                        {% else %}
+                                            <em style="color: var(--gray-400);">Sin módulos</em>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ═══════════ BOTONES ═══════════ -->
+            <div class="col-12">
+                <div class="d-flex justify-content-end gap-2">
+                    <a href="{% url 'administracionweb:usuarios_lista' %}" class="btn-une btn-une-outline btn-une-lg">
+                        Cancelar
+                    </a>
+                    <button type="submit" class="btn-une btn-une-primary btn-une-lg">
+                        <i class="fas fa-save"></i> Guardar cambios
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </form>
+
+</div>
+{% endblock %}

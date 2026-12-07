@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Arreglar Bancos 00 | SIGERE{% endblock %}
+
+{% block extra_css %}
+<style>
+    :root { --azul-primario: #0d6efd; --azul-oscuro: #0a58ca; --naranja-acento: #fd7e14; --blanco: #ffffff; --gris-claro: #f8f9fa; --borde: #dee2e6; }
+    body { background: var(--gris-claro); }
+    .sigere-card { background: var(--blanco); border: 1px solid var(--borde); border-radius: 12px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); padding: 1.5rem; margin-bottom: 1.5rem; }
+    .sigere-header { color: var(--azul-oscuro); border-bottom: 3px solid var(--naranja-acento); padding-bottom: 0.5rem; margin-bottom: 1rem; font-weight: 700; }
+    .sigere-table { width: 100%; border-collapse: separate; border-spacing: 0; }
+    .sigere-table thead { background-color: var(--azul-primario); color: var(--blanco); }
+    .sigere-table th { padding: 0.75rem; font-weight: 500; text-align: left; border-bottom: 2px solid var(--naranja-acento); }
+    .sigere-table td { padding: 0.75rem; border-bottom: 1px solid var(--borde); }
+    .sigere-table tbody tr:hover { background-color: #e9f2ff; }
+    .note-box { background: #fff8f0; border-left: 4px solid var(--naranja-acento); padding: 1rem; border-radius: 0 8px 8px 0; margin-bottom: 1.5rem; font-size: 0.95rem; color: #5c4033; }
+    .btn-sigere { background: var(--azul-primario); color: white; border: none; padding: 0.5rem 1rem; border-radius: 6px; text-decoration: none; }
+    .btn-sigere:hover { background: var(--azul-oscuro); color: white; }
+    .form-control, .form-select { border: 1px solid var(--borde); border-radius: 6px; padding: 0.5rem; }
+    .form-control:focus, .form-select:focus { border-color: var(--azul-primario); box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25); }
+    .badge-count { background: var(--naranja-acento); color: white; padding: 0.25em 0.6em; border-radius: 4px; font-size: 0.85em; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4 py-3">
+    <nav class="mb-3">
+        <a href="{% url 'afectaciones:home' %}" style="color: var(--azul-primario); text-decoration: none;">🏠 Afectaciones</a> / <span class="text-muted">Arreglar Bancos 00</span>
+    </nav>
+
+    <h1 class="sigere-header">Arreglar Quejas Bancos 00</h1>
+
+    <div class="note-box">
+        <strong>ℹ️ ¿Qué es esto?</strong> Esta herramienta permite consultar y gestionar quejas cerradas contra bancos de transformadores con código 00. Ingrese un folio y opcionalmente filtre por instalación.
+    </div>
+
+    <div class="sigere-card">
+        <h5 class="mb-3">🔎 Búsqueda</h5>
+        <form method="get" class="row g-3 align-items-end">
+            <div class="col-md-4">
+                <label class="form-label text-muted">Folio</label>
+                <input type="text" name="folio" class="form-control" placeholder="Ej. 12345" value="{{ request.GET.folio|default:'' }}">
+            </div>
+            <div class="col-md-5">
+                <label class="form-label text-muted">Instalación</label>
+                <select name="instalacion" class="form-select">
+                    <option value="">Todas las instalaciones</option>
+                    {% for inst in instalaciones %}
+                        <option value="{{ inst }}" {% if request.GET.instalacion == inst %}selected{% endif %}>{{ inst }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <button type="submit" class="btn-sigere w-100">Buscar</button>
+            </div>
+        </form>
+    </div>
+
+    {% if folio %}
+    <div class="sigere-card">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="mb-0">Resultados para Folio: <span class="text-primary">{{ folio }}</span></h5>
+            <span class="badge-count">{{ datos|length }} registro{{ datos|length|pluralize }}</span>
+        </div>
+
+        {% if datos %}
+        <div class="table-responsive">
+            <table class="sigere-table">
+                <thead>
+                    <tr>
+                        {% for key in datos.0.keys %}
+                        <th>{{ key }}</th>
+                        {% endfor %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in datos %}
+                    <tr>
+                        {% for key, value in row.items %}
+                        <td>{{ value|default:"---" }}</td>
+                        {% endfor %}
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-5">
+            <div class="fs-1">🔍</div>
+            <h5 class="text-muted mt-2">Sin resultados</h5>
+            <p class="text-secondary">No se encontraron quejas para el folio <strong>{{ folio }}</strong>.</p>
+        </div>
+        {% endif %}
+    </div>
+    {% else %}
+    <div class="sigere-card text-center py-5">
+        <div class="fs-1">🛠️</div>
+        <h5 class="text-muted mt-2">Ingrese un folio para buscar</h5>
+        <p class="text-secondary">Complete el formulario de búsqueda para ver los resultados.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

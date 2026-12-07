@@ -1,0 +1,75 @@
+{% extends "tiu/base_tiu.html" %}
+{% load acciones_extras %}  <!-- ⚡ IMPORTANTE: Cargar nuestro archivo de tags -->
+
+{% block tiu_content %}
+<div class="filter-section">
+    <form method="GET" class="row g-3 align-items-end">
+        <div class="col-md-4">
+            <label class="form-label text-muted small fw-bold">Módulo</label>
+            <select name="IdMod" class="form-select">
+                <option value="%">Todos</option>
+                {% for m in modulos %}
+                <option value="{{ m.IdM }}" {% if filtros.IdMod == m.IdM %}selected{% endif %}>{{ m.Modulo }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-4">
+            <button type="submit" class="btn btn-primary w-100">Actualizar Tabla</button>
+        </div>
+        <div class="col-md-4 text-end">
+            <a href="{% url 'accionesigere:anuales_modulo' %}" class="btn btn-outline-secondary w-100">
+                <i class="fas fa-layer-group"></i> Ver Resumen por Unidades
+            </a>
+        </div>
+    </form>
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="card-header bg-dark text-white">
+        <h5 class="mb-0"><i class="fas fa-building me-2"></i>Actualizaciones por Unidades (Anual)</h5>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-bordered table-striped table-sm mb-0 text-center align-middle">
+                <thead class="bg-light">
+                    <tr>
+                        <th rowspan="2" style="width: 20%;">Unidad</th>
+                        <th colspan="12" style="width: 80%;">Meses</th>
+                    </tr>
+                    <tr>
+                        <th>Ene</th><th>Feb</th><th>Mar</th><th>Abr</th><th>May</th><th>Jun</th>
+                        <th>Jul</th><th>Ago</th><th>Sep</th><th>Oct</th><th>Nov</th><th>Dic</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if data %}
+                    {% for row in data %}
+                    <tr>
+                        <td class="text-start fw-bold">{{ row.OBE }}</td>
+                        
+                        <!-- Usamos el tag celda_anual: valor, mes_num, unidad_fija(UEB), modulo_seleccionado -->
+                        <td>{% celda_anual row.Ene 1 row.UEB filtros.IdMod %}</td>
+                        <td>{% celda_anual row.Feb 2 row.UEB filtros.IdMod %}</td>
+                        <td>{% celda_anual row.Mar 3 row.UEB filtros.IdMod %}</td>
+                        <td>{% celda_anual row.Abr 4 row.UEB filtros.IdMod %}</td>
+                        <td>{% celda_anual row.May 5 row.UEB filtros.IdMod %}</td>
+                        <td>{% celda_anual row.Jun 6 row.UEB filtros.IdMod %}</td>
+                        <td>{% celda_anual row.Jul 7 row.UEB filtros.IdMod %}</td>
+                        <td>{% celda_anual row.Ago 8 row.UEB filtros.IdMod %}</td>
+                        <td>{% celda_anual row.Sep 9 row.UEB filtros.IdMod %}</td>
+                        <td>{% celda_anual row.Oct 10 row.UEB filtros.IdMod %}</td>
+                        <td>{% celda_anual row.Nov 11 row.UEB filtros.IdMod %}</td>
+                        <td>{% celda_anual row.Dic 12 row.UEB filtros.IdMod %}</td>
+                        
+                        <td class="bg-primary text-white fw-bold">{{ row.Total }}</td>
+                    </tr>
+                    {% endfor %}
+                    {% else %}
+                    <tr><td colspan="14" class="text-center text-muted">Sin datos</td></tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

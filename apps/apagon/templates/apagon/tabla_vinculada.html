@@ -1,0 +1,933 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Circuitos Generales - SIGEDE{% endblock %}
+
+{% block extra_css %}
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{% static 'css/bootstrap.min.css' %}">
+<link rel="stylesheet" href="{% static 'css/all.min.css' %}">
+
+<style>
+    :root {
+        --azul-primario: #1e40af;
+        --azul-oscuro: #1e3a8a;
+        --azul-claro: #3b82f6;
+        --azul-suave: #dbeafe;
+        --naranja-primario: #f97316;
+        --naranja-oscuro: #ea580c;
+        --naranja-claro: #fb923c;
+        --naranja-suave: #fed7aa;
+        --blanco: #ffffff;
+        --gris-fondo: #f8fafc;
+        --gris-borde: #e2e8f0;
+        --gris-texto: #64748b;
+        --texto-oscuro: #1e293b;
+        --exito: #10b981;
+        --peligro: #ef4444;
+        --advertencia: #f59e0b;
+        
+        --sombra-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        --sombra-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        --radio-md: 12px;
+        --radio-lg: 16px;
+    }
+
+    body {
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        background: var(--gris-fondo);
+        color: var(--texto-oscuro);
+    }
+
+    .container-report {
+        max-width: 1600px;
+        margin: 0 auto;
+        padding: 24px;
+    }
+
+    /* ============================================
+       HEADER DEL REPORTE
+       ============================================ */
+    .reporte-header {
+        background: linear-gradient(135deg, var(--azul-oscuro) 0%, var(--azul-primario) 50%, var(--azul-claro) 100%);
+        border-radius: var(--radio-lg);
+        padding: 32px 40px;
+        margin-bottom: 32px;
+        box-shadow: var(--sombra-lg);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .reporte-header::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -10%;
+        width: 400px;
+        height: 400px;
+        background: radial-gradient(circle, rgba(249, 115, 22, 0.15) 0%, transparent 70%);
+        border-radius: 50%;
+    }
+
+    .header-content {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 20px;
+    }
+
+    .header-title {
+        color: var(--blanco);
+    }
+
+    .header-title h1 {
+        font-size: 28px;
+        font-weight: 800;
+        margin: 0 0 8px 0;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .header-title h1 i {
+        color: var(--naranja-claro);
+        font-size: 32px;
+    }
+
+    .header-title p {
+        font-size: 15px;
+        margin: 0;
+        opacity: 0.9;
+    }
+
+    .header-actions {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+    }
+
+    .btn-exportar {
+        background: var(--naranja-primario);
+        color: var(--blanco);
+        border: none;
+        padding: 12px 24px;
+        border-radius: var(--radio-md);
+        font-weight: 600;
+        font-size: 14px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 12px rgba(249, 115, 22, 0.3);
+        text-decoration: none;
+    }
+
+    .btn-exportar:hover {
+        background: var(--naranja-oscuro);
+        transform: translateY(-2px);
+        box-shadow: 0 6px 16px rgba(249, 115, 22, 0.4);
+        color: var(--blanco);
+    }
+
+    .btn-volver {
+        background: rgba(255, 255, 255, 0.15);
+        color: var(--blanco);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        padding: 12px 24px;
+        border-radius: var(--radio-md);
+        font-weight: 600;
+        font-size: 14px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        backdrop-filter: blur(10px);
+    }
+
+    .btn-volver:hover {
+        background: rgba(255, 255, 255, 0.25);
+        color: var(--blanco);
+        transform: translateY(-2px);
+    }
+
+    /* ============================================
+       TARJETAS DE ESTADÍSTICAS
+       ============================================ */
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 20px;
+        margin-bottom: 32px;
+    }
+
+    .stat-card {
+        background: var(--blanco);
+        border-radius: var(--radio-lg);
+        padding: 24px;
+        box-shadow: var(--sombra-md);
+        border: 1px solid var(--gris-borde);
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .stat-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 4px;
+        height: 100%;
+        background: var(--azul-primario);
+    }
+
+    .stat-card.naranja::before {
+        background: var(--naranja-primario);
+    }
+
+    .stat-card.verde::before {
+        background: var(--exito);
+    }
+
+    .stat-card.rojo::before {
+        background: var(--peligro);
+    }
+
+    .stat-card:hover {
+        transform: translateY(-4px);
+        box-shadow: var(--sombra-lg);
+    }
+
+    .stat-card-header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 12px;
+    }
+
+    .stat-icon {
+        width: 44px;
+        height: 44px;
+        border-radius: var(--radio-md);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+    }
+
+    .stat-icon.azul {
+        background: var(--azul-suave);
+        color: var(--azul-primario);
+    }
+
+    .stat-icon.naranja {
+        background: var(--naranja-suave);
+        color: var(--naranja-primario);
+    }
+
+    .stat-icon.verde {
+        background: #d1fae5;
+        color: var(--exito);
+    }
+
+    .stat-icon.rojo {
+        background: #fee2e2;
+        color: var(--peligro);
+    }
+
+    .stat-label {
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--gris-texto);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .stat-value {
+        font-size: 28px;
+        font-weight: 800;
+        color: var(--texto-oscuro);
+        margin: 0;
+        line-height: 1.2;
+    }
+
+    .stat-subtitle {
+        font-size: 12px;
+        color: var(--gris-texto);
+        margin-top: 4px;
+    }
+
+    /* ============================================
+       SECCIÓN DE TABLA
+       ============================================ */
+    .seccion-reporte {
+        background: var(--blanco);
+        border-radius: var(--radio-lg);
+        box-shadow: var(--sombra-md);
+        margin-bottom: 32px;
+        overflow: hidden;
+        border: 1px solid var(--gris-borde);
+    }
+
+    .seccion-header {
+        padding: 24px 32px;
+        background: linear-gradient(135deg, var(--azul-primario) 0%, var(--azul-claro) 100%);
+        color: var(--blanco);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .seccion-titulo {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .seccion-titulo h2 {
+        font-size: 20px;
+        font-weight: 700;
+        margin: 0;
+        color: var(--blanco);
+    }
+
+    .seccion-titulo i {
+        font-size: 24px;
+    }
+
+    .badge-total {
+        background: rgba(255, 255, 255, 0.2);
+        color: var(--blanco);
+        padding: 6px 16px;
+        border-radius: 20px;
+        font-size: 14px;
+        font-weight: 600;
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+
+    /* ============================================
+       TABLA DE DATOS
+       ============================================ */
+    .tabla-container {
+        padding: 0;
+        overflow-x: auto;
+    }
+
+    .tabla-datos {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+        font-size: 13px;
+    }
+
+    .tabla-datos thead {
+        background: var(--gris-fondo);
+        position: sticky;
+        top: 0;
+        z-index: 10;
+    }
+
+    .tabla-datos thead th {
+        padding: 14px 16px;
+        text-align: left;
+        font-weight: 700;
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+        color: var(--gris-texto);
+        border-bottom: 2px solid var(--gris-borde);
+        white-space: nowrap;
+    }
+
+    .tabla-datos tbody tr {
+        transition: all 0.2s ease;
+    }
+
+    .tabla-datos tbody tr:hover {
+        background: var(--azul-suave);
+    }
+
+    .tabla-datos tbody td {
+        padding: 12px 16px;
+        border-bottom: 1px solid var(--gris-borde);
+        color: var(--texto-oscuro);
+        vertical-align: middle;
+    }
+
+    .tabla-datos tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    /* Celdas específicas */
+    .celda-codigo {
+        font-family: 'JetBrains Mono', 'Fira Code', monospace;
+        font-weight: 700;
+        color: var(--azul-primario);
+        background: var(--azul-suave);
+        padding: 4px 10px;
+        border-radius: 6px;
+        display: inline-block;
+        font-size: 12px;
+    }
+
+    .celda-circuito {
+        font-weight: 600;
+        color: var(--texto-oscuro);
+        max-width: 250px;
+    }
+
+    .celda-fecha {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 12px;
+        color: var(--gris-texto);
+        white-space: nowrap;
+    }
+
+    .badge-tiempo {
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+    .badge-tiempo.peligro {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+
+    .badge-tiempo.advertencia {
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    .badge-tiempo.exito {
+        background: #d1fae5;
+        color: #065f46;
+    }
+
+    .badge-tiempo.neutral {
+        background: var(--gris-fondo);
+        color: var(--gris-texto);
+    }
+
+    /* ============================================
+       ESTADO VACÍO
+       ============================================ */
+    .estado-vacio {
+        text-align: center;
+        padding: 60px 20px;
+        color: var(--gris-texto);
+    }
+
+    .estado-vacio i {
+        font-size: 48px;
+        margin-bottom: 16px;
+        opacity: 0.5;
+    }
+
+    .estado-vacio h3 {
+        font-size: 18px;
+        font-weight: 600;
+        margin-bottom: 8px;
+        color: var(--texto-oscuro);
+    }
+
+    .estado-vacio p {
+        font-size: 14px;
+    }
+
+    /* ============================================
+       FOOTER
+       ============================================ */
+    .reporte-footer {
+        text-align: center;
+        padding: 24px;
+        color: var(--gris-texto);
+        font-size: 13px;
+        border-top: 1px solid var(--gris-borde);
+        margin-top: 40px;
+    }
+
+    .reporte-footer strong {
+        color: var(--azul-primario);
+    }
+
+    /* ============================================
+       RESPONSIVE
+       ============================================ */
+    @media (max-width: 768px) {
+        .container-report {
+            padding: 16px;
+        }
+
+        .reporte-header {
+            padding: 24px;
+        }
+
+        .header-content {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .header-title h1 {
+            font-size: 22px;
+        }
+
+        .header-actions {
+            width: 100%;
+            flex-direction: column;
+        }
+
+        .btn-exportar, .btn-volver {
+            width: 100%;
+            justify-content: center;
+        }
+
+        .stats-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .seccion-header {
+            padding: 20px;
+        }
+
+        .seccion-titulo h2 {
+            font-size: 18px;
+        }
+
+        .tabla-datos {
+            font-size: 12px;
+        }
+
+        .tabla-datos thead th,
+        .tabla-datos tbody td {
+            padding: 10px 12px;
+        }
+    }
+
+    /* ============================================
+       ANIMACIONES
+       ============================================ */
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .seccion-reporte {
+        animation: fadeInUp 0.5s ease-out;
+    }
+
+    .stat-card {
+        animation: fadeInUp 0.5s ease-out;
+    }
+
+    .stat-card:nth-child(1) { animation-delay: 0.1s; }
+    .stat-card:nth-child(2) { animation-delay: 0.2s; }
+    .stat-card:nth-child(3) { animation-delay: 0.3s; }
+    .stat-card:nth-child(4) { animation-delay: 0.4s; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-report">
+
+    <!-- ============================================
+         HEADER DEL REPORTE
+         ============================================ -->
+    <div class="reporte-header">
+        <div class="header-content">
+            <div class="header-title">
+                <h1>
+                    <i class="fas fa-link"></i>
+                    Circuitos Generales
+                </h1>
+                <p>Relacionando Aperturas (A1) con Cierres (A2) consecutivos</p>
+            </div>
+            <div class="header-actions">
+                <a href="{% url 'apagon:home' %}" class="btn-volver">
+                    <i class="fas fa-arrow-left"></i>
+                    Volver al Dashboard
+                </a>
+                <button onclick="exportarReporte()" class="btn-exportar">
+                    <i class="fas fa-file-word"></i>
+                    Exportar DOC
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================
+         TARJETAS DE ESTADÍSTICAS
+         ============================================ -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-card-header">
+                <div class="stat-icon azul">
+                    <i class="fas fa-list"></i>
+                </div>
+                <div>
+                    <div class="stat-label">Total Registros</div>
+                </div>
+            </div>
+            <p class="stat-value">{{ total }}</p>
+            <div class="stat-subtitle">Eventos vinculados</div>
+        </div>
+
+        <div class="stat-card rojo">
+            <div class="stat-card-header">
+                <div class="stat-icon rojo">
+                    <i class="fas fa-exclamation-circle"></i>
+                </div>
+                <div>
+                    <div class="stat-label">Circuitos Abiertos</div>
+                </div>
+            </div>
+            <p class="stat-value">{{ data|length }}</p>
+            <div class="stat-subtitle">Sin cierre (A2)</div>
+        </div>
+
+        <div class="stat-card verde">
+            <div class="stat-card-header">
+                <div class="stat-icon verde">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <div>
+                    <div class="stat-label">Circuitos Cerrados</div>
+                </div>
+            </div>
+            <p class="stat-value">
+                {% with cerrados=0 %}
+                    {% for row in data %}
+                        {% if row.FECHA_A2 %}
+                            {% with cerrados=cerrados|add:1 %}{% endwith %}
+                        {% endif %}
+                    {% endfor %}
+                    {{ cerrados }}
+                {% endwith %}
+            </p>
+            <div class="stat-subtitle">Con cierre (A2)</div>
+        </div>
+
+        <div class="stat-card naranja">
+            <div class="stat-card-header">
+                <div class="stat-icon naranja">
+                    <i class="fas fa-calendar-alt"></i>
+                </div>
+                <div>
+                    <div class="stat-label">Rango de Tiempo</div>
+                </div>
+            </div>
+            <p class="stat-value" style="font-size: 16px;">{{ filter_date|default:"Últimos 7 días" }}</p>
+            <div class="stat-subtitle">Período analizado</div>
+        </div>
+    </div>
+
+    <!-- ============================================
+         TABLA DE CIRCUITOS
+         ============================================ -->
+    <div class="seccion-reporte">
+        <div class="seccion-header">
+            <div class="seccion-titulo">
+                <i class="fas fa-table"></i>
+                <h2>Listado Completo de Circuitos</h2>
+            </div>
+            <span class="badge-total">
+                <i class="fas fa-database"></i>
+                {{ total }} registros
+            </span>
+        </div>
+
+        <div class="tabla-container">
+            {% if data %}
+            <table class="tabla-datos">
+                <thead>
+                    <tr>
+                        <th><i class="fas fa-hashtag"></i> DESC</th>
+                        <th><i class="fas fa-route"></i> Circuito</th>
+                        <th><i class="fas fa-play-circle"></i> Fecha (Inicio A1)</th>
+                        <th><i class="fas fa-stop-circle"></i> Fecha (Cierre A2)</th>
+                        <th><i class="fas fa-hourglass-half"></i> Tiempo</th>
+                        <th><i class="fas fa-clock"></i> Tiempo Con Servicio</th>
+                        <th><i class="fas fa-stopwatch"></i> Tiempo Continuo</th>
+                        <th><i class="fas fa-users"></i> Clientes Afectados</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in data %}
+                    <tr>
+                        <td>
+                            <span class="celda-codigo">{{ row.DESCONECTIVO|default:"—" }}</span>
+                        </td>
+                        <td>
+                            <div class="celda-circuito">
+                                {{ row.NOMBRECIRCUITO|default:"Sin nombre" }}
+                            </div>
+                        </td>
+                        <td>
+                            {% if row.FECHA_A1 %}
+                                <span class="celda-fecha">
+                                    <i class="far fa-clock"></i>
+                                    {{ row.FECHA_A1|date:"d/m/Y H:i" }}
+                                </span>
+                            {% else %}
+                                <span class="celda-fecha">---</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if row.FECHA_A2 %}
+                                <span class="celda-fecha">
+                                    <i class="far fa-clock"></i>
+                                    {{ row.FECHA_A2|date:"d/m/Y H:i" }}
+                                </span>
+                            {% else %}
+                                <span class="badge-tiempo peligro">
+                                    <i class="fas fa-exclamation-triangle"></i>
+                                    Abierto
+                                </span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if row.TIEMPO_CALCULADO and row.TIEMPO_CALCULADO != '---' %}
+                                <span class="badge-tiempo neutral">
+                                    <i class="fas fa-hourglass-half"></i>
+                                    {{ row.TIEMPO_CALCULADO }}
+                                </span>
+                            {% else %}
+                                <span class="celda-fecha">---</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if row.TIEMPO_SERVICIO and row.TIEMPO_SERVICIO != '---' %}
+                                {% with minutos=row.MIN_SERVICIO|default:0 %}
+                                    {% if minutos >= 180 %}
+                                        <span class="badge-tiempo peligro">
+                                            <i class="fas fa-exclamation-circle"></i>
+                                            {{ row.TIEMPO_SERVICIO }}
+                                        </span>
+                                    {% elif minutos >= 60 %}
+                                        <span class="badge-tiempo advertencia">
+                                            <i class="fas fa-exclamation-triangle"></i>
+                                            {{ row.TIEMPO_SERVICIO }}
+                                        </span>
+                                    {% else %}
+                                        <span class="badge-tiempo exito">
+                                            <i class="fas fa-check"></i>
+                                            {{ row.TIEMPO_SERVICIO }}
+                                        </span>
+                                    {% endif %}
+                                {% endwith %}
+                            {% else %}
+                                <span class="celda-fecha">---</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if row.TIEMPO_CONTINUO and row.TIEMPO_CONTINUO != '---' %}
+                                {% with minutos=row.MIN_CONTINUO|default:0 %}
+                                    {% if minutos >= 1440 %}
+                                        <span class="badge-tiempo peligro">
+                                            <i class="fas fa-exclamation-circle"></i>
+                                            {{ row.TIEMPO_CONTINUO }}
+                                        </span>
+                                    {% elif minutos >= 240 %}
+                                        <span class="badge-tiempo advertencia">
+                                            <i class="fas fa-exclamation-triangle"></i>
+                                            {{ row.TIEMPO_CONTINUO }}
+                                        </span>
+                                    {% else %}
+                                        <span class="badge-tiempo exito">
+                                            <i class="fas fa-clock"></i>
+                                            {{ row.TIEMPO_CONTINUO }}
+                                        </span>
+                                    {% endif %}
+                                {% endwith %}
+                            {% else %}
+                                <span class="celda-fecha">---</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if row.CLIENTES_AFECTADOS %}
+                                <strong>{{ row.CLIENTES_AFECTADOS }}</strong>
+                            {% else %}
+                                <span class="celda-fecha">0</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <div class="estado-vacio">
+                <i class="fas fa-inbox"></i>
+                <h3>No hay datos vinculados</h3>
+                <p>No hay registros para el rango seleccionado</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- ============================================
+         FOOTER
+         ============================================ -->
+    <div class="reporte-footer">
+        <p>
+            <strong>SIGEDE</strong> - Sistema de Gestión Eléctrica | 
+            UNE Holguín | 
+            Generado el {% now "d/m/Y H:i" %}
+        </p>
+    </div>
+
+</div>
+
+<!-- ============================================
+     CONTENIDO OCULTO PARA EXPORTACIÓN
+     ============================================ -->
+<div id="export-source" style="display: none;">
+    <h2>Circuitos Generales - SIGEDE</h2>
+    <p><strong>Rango de tiempo:</strong> {{ filter_date|default:"Últimos 7 días" }}</p>
+    <p><strong>Total de registros:</strong> {{ total }}</p>
+    
+    <table border="1" cellpadding="5" style="width: 100%; border-collapse: collapse;">
+        <thead>
+            <tr>
+                <th>DESC</th>
+                <th>Circuito</th>
+                <th>Fecha (Inicio A1)</th>
+                <th>Fecha (Cierre A2)</th>
+                <th>Tiempo</th>
+                <th>Tiempo Con Servicio</th>
+                <th>Tiempo Continuo</th>
+                <th>Clientes Afectados</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in data %}
+            <tr>
+                <td>{{ row.DESCONECTIVO|default:"—" }}</td>
+                <td>{{ row.NOMBRECIRCUITO|default:"Sin nombre" }}</td>
+                <td>{{ row.FECHA_A1|date:"d/m/Y H:i"|default:"—" }}</td>
+                <td>{{ row.FECHA_A2|date:"d/m/Y H:i"|default:"—" }}</td>
+                <td>{{ row.TIEMPO_CALCULADO|default:"—" }}</td>
+                <td>{{ row.TIEMPO_SERVICIO|default:"—" }}</td>
+                <td>{{ row.TIEMPO_CONTINUO|default:"—" }}</td>
+                <td>{{ row.CLIENTES_AFECTADOS|default:"0" }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- ============================================
+     JAVASCRIPT
+     ============================================ -->
+<script>
+function exportarReporte() {
+    const content = document.getElementById('export-source').innerHTML;
+    const fecha = new Date().toISOString().split('T')[0];
+    
+    const htmlContent = `
+        <html xmlns:o='urn:schemas-microsoft-com:office:office' 
+              xmlns:w='urn:schemas-microsoft-com:office:word' 
+              xmlns='http://www.w3.org/TR/REC-html40'>
+        <head>
+            <meta charset='utf-8'>
+            <title>Circuitos Generales</title>
+            <style>
+                body { font-family: 'Segoe UI', Arial, sans-serif; font-size: 11pt; color: #333; margin: 2cm; }
+                h1 { color: #1e40af; border-bottom: 3px solid #f97316; padding-bottom: 10px; }
+                h2 { color: #333; margin-top: 25px; }
+                table { width: 100%; border-collapse: collapse; margin-bottom: 20px; font-size: 10pt; }
+                th { background-color: #1e40af; color: white; padding: 8px; text-align: left; font-weight: bold; }
+                td { border: 1px solid #ccc; padding: 6px 8px; }
+                tr:nth-child(even) { background-color: #f8fafc; }
+                .footer { margin-top: 30px; font-size: 9pt; color: #666; text-align: center; border-top: 1px solid #ddd; padding-top: 10px; }
+            </style>
+        </head>
+        <body>
+            <h1>🔗 Circuitos Generales - SIGEDE</h1>
+            ${content}
+            <div class="footer">
+                <p><strong>SIGEDE - UNE Holguín</strong> | Sistema de Gestión Eléctrica</p>
+                <p>Generado automáticamente el ${new Date().toLocaleString('es-ES')}</p>
+            </div>
+        </body>
+        </html>
+    `;
+
+    const blob = new Blob(['\ufeff', htmlContent], { type: 'application/msword' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `Circuitos_Generales_${fecha}.doc`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+
+    mostrarNotificacion('✅ Reporte exportado exitosamente', 'success');
+}
+
+function mostrarNotificacion(mensaje, tipo = 'info') {
+    const colores = {
+        success: '#10b981',
+        error: '#ef4444',
+        info: '#3b82f6',
+        warning: '#f59e0b'
+    };
+
+    const notif = document.createElement('div');
+    notif.style.cssText = `
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        background: ${colores[tipo] || colores.info};
+        color: white;
+        padding: 16px 24px;
+        border-radius: 12px;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        z-index: 9999;
+        font-family: 'Inter', sans-serif;
+        font-weight: 600;
+        font-size: 14px;
+        animation: slideIn 0.3s ease-out;
+    `;
+    notif.textContent = mensaje;
+    document.body.appendChild(notif);
+
+    setTimeout(() => {
+        notif.style.animation = 'slideOut 0.3s ease-out';
+        setTimeout(() => notif.remove(), 300);
+    }, 3000);
+}
+
+const style = document.createElement('style');
+style.textContent = `
+    @keyframes slideIn {
+        from { transform: translateX(100%); opacity: 0; }
+        to { transform: translateX(0); opacity: 1; }
+    }
+    @keyframes slideOut {
+        from { transform: translateX(0); opacity: 1; }
+        to { transform: translateX(100%); opacity: 0; }
+    }
+`;
+document.head.appendChild(style);
+</script>
+{% endblock %}

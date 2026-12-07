@@ -1,0 +1,173 @@
+{% extends "accionesigere/base_acciones.html" %}
+{% load static %}
+
+{% block title %}Acciones Diarias - SIGERE{% endblock %}
+
+{% block acc_content %}
+
+<!-- HEADER -->
+<div class="acc-alert acc-alert-info">
+    <div class="acc-alert-icon">
+        <i class="fas fa-calendar-day"></i>
+    </div>
+    <div style="flex: 1;">
+        <div class="acc-alert-title">Registro de Acciones Diarias</div>
+        <div class="acc-alert-text">
+            Seguimiento detallado de las acciones realizadas por los usuarios del sistema SIGERE, agrupadas por día, usuario y módulo.
+        </div>
+    </div>
+    <button class="acc-btn acc-btn-outline" onclick="window.print()">
+        <i class="fas fa-print"></i> Imprimir
+    </button>
+</div>
+
+<!-- FILTROS -->
+<div class="acc-card">
+    <div class="acc-card-header">
+        <div class="acc-card-title">
+            <i class="fas fa-filter"></i>
+            Filtros de Búsqueda
+        </div>
+    </div>
+    
+    <form method="get" class="acc-filters" style="background: transparent; border: none; padding: 0; margin: 0;">
+        <div class="acc-filter-group">
+            <label class="acc-filter-label">Usuario</label>
+            <select name="usuario" class="acc-filter-select">
+                <option value="">Todos</option>
+                {% for u in usuarios %}
+                <option value="{{ u.id }}" {% if request.GET.usuario == u.id|stringformat:"s" %}selected{% endif %}>
+                    {{ u.Nombre }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="acc-filter-group">
+            <label class="acc-filter-label">Módulo</label>
+            <select name="modulo" class="acc-filter-select">
+                <option value="">Todos</option>
+                {% for m in modulos %}
+                <option value="{{ m.id }}" {% if request.GET.modulo == m.id|stringformat:"s" %}selected{% endif %}>
+                    {{ m.Modulo }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="acc-filter-group">
+            <label class="acc-filter-label">Día</label>
+            <select name="dia" class="acc-filter-select">
+                <option value="">Todos</option>
+                {% for d in dias %}
+                <option value="{{ d }}" {% if request.GET.dia == d|stringformat:"s" %}selected{% endif %}>
+                    {{ d }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="acc-filter-group" style="justify-content: flex-end;">
+            <button type="submit" class="acc-btn acc-btn-primary">
+                <i class="fas fa-search"></i>
+                Filtrar
+            </button>
+        </div>
+    </form>
+</div>
+
+<!-- TABLA DE RESULTADOS -->
+<div class="acc-card">
+    <div class="acc-card-header">
+        <div class="acc-card-title">
+            <i class="fas fa-list-alt"></i>
+            Registro de Acciones Diarias
+        </div>
+        {% if data %}
+        <span class="acc-pill acc-pill-purple">
+            <span class="acc-pill-dot"></span>
+            {{ data|length }} registro{{ data|length|pluralize }}
+        </span>
+        {% endif %}
+    </div>
+
+    <div class="acc-table-wrapper">
+        <table class="acc-table">
+            <thead>
+                <tr>
+                    <th style="text-align: center;">Día</th>
+                    <th style="text-align: center;">Mes</th>
+                    <th>Usuario</th>
+                    <th>Módulo</th>
+                    <th>Tipo Acción</th>
+                    <th style="text-align: right;">Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if data %}
+                {% for row in data %}
+                <tr>
+                    <td style="text-align: center;">
+                        <div style="width: 36px; height: 36px; margin: 0 auto; border-radius: 10px; background: linear-gradient(135deg, #ede9fe, #ddd6fe); display: flex; align-items: center; justify-content: center; font-weight: 900; color: #5b21b6; font-size: 14px;">
+                            {{ row.Dia }}
+                        </div>
+                    </td>
+                    <td style="text-align: center;">
+                        <span class="acc-pill acc-pill-info">{{ row.Mes }}</span>
+                    </td>
+                    <td>
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <div style="width: 32px; height: 32px; border-radius: 8px; background: linear-gradient(135deg, #dbeafe, #bfdbfe); display: flex; align-items: center; justify-content: center; font-size: 14px;">
+                                <i class="fas fa-user" style="color: #1e40af;"></i>
+                            </div>
+                            <span style="font-weight: 600; color: #1e293b;">{{ row.Nombre }}</span>
+                        </div>
+                    </td>
+                    <td>
+                        <span class="acc-pill acc-pill-purple">
+                            <span class="acc-pill-dot"></span>
+                            {{ row.modulo }}
+                        </span>
+                    </td>
+                    <td>
+                        <span class="acc-pill acc-pill-warning">
+                            <i class="fas fa-bolt" style="font-size: 9px;"></i>
+                            {{ row.TipoA }}
+                        </span>
+                    </td>
+                    <td style="text-align: right;">
+                        <span style="font-weight: 900; color: #7c3aed; font-size: 16px; font-family: 'SF Mono', monospace;">
+                            {{ row.Acciones }}
+                        </span>
+                    </td>
+                </tr>
+                {% endfor %}
+                {% else %}
+                <tr>
+                    <td colspan="6">
+                        <div class="acc-empty">
+                            <div class="acc-empty-icon">📋</div>
+                            <div class="acc-empty-title">No se encontraron acciones</div>
+                            <div class="acc-empty-text">No hay registros para los filtros seleccionados. Ajusta los parámetros de búsqueda.</div>
+                        </div>
+                    </td>
+                </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- LEYENDA -->
+    <div style="margin-top: 20px; padding: 16px; background: #f8fafc; border-radius: 12px; border: 1px solid #e2e8f0;">
+        <div style="font-weight: 700; color: #1e293b; margin-bottom: 12px; font-size: 13px;">
+            <i class="fas fa-info-circle" style="color: #8b5cf6;"></i>
+            Información
+        </div>
+        <div style="display: flex; gap: 20px; flex-wrap: wrap; font-size: 12px; color: #64748b;">
+            <div><strong>Tipo Acción:</strong> Clasificación de la operación realizada (crear, editar, eliminar, consultar, etc.)</div>
+            <div><strong>Total:</strong> Cantidad de acciones del mismo tipo realizadas en ese día</div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

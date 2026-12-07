@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Afectaciones Eléctricas | SIGERE{% endblock %}
+
+{% block extra_css %}
+<style>
+    :root {
+        --azul-primario: #0d6efd; --azul-oscuro: #0a58ca;
+        --naranja-acento: #fd7e14; --naranja-hover: #e56b0a;
+        --blanco: #ffffff; --gris-claro: #f8f9fa; --borde: #dee2e6;
+    }
+    body { background-color: var(--gris-claro); color: #212529; }
+    .sigere-card {
+        background: var(--blanco); border: 1px solid var(--borde); border-radius: 12px;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.05); padding: 1.5rem; margin-bottom: 1.5rem;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .sigere-card:hover { transform: translateY(-3px); box-shadow: 0 6px 12px rgba(0,0,0,0.1); }
+    .sigere-header {
+        color: var(--azul-oscuro); border-bottom: 3px solid var(--naranja-acento);
+        padding-bottom: 0.5rem; margin-bottom: 1rem; font-weight: 700; font-size: 1.25rem;
+    }
+    .btn-sigere {
+        background-color: var(--azul-primario); color: var(--blanco); border: none;
+        padding: 0.5rem 1rem; border-radius: 6px; text-decoration: none; transition: all 0.2s;
+        display: inline-flex; align-items: center; gap: 0.5rem;
+    }
+    .btn-sigere:hover { background-color: var(--azul-oscuro); color: var(--blanco); }
+    .btn-sigere-orange { background-color: var(--naranja-acento); }
+    .btn-sigere-orange:hover { background-color: var(--naranja-hover); }
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
+    .stat-box { background: var(--blanco); border-left: 4px solid var(--naranja-acento); padding: 1rem; border-radius: 0 8px 8px 0; }
+    .stat-value { font-size: 1.5rem; font-weight: bold; color: var(--azul-oscuro); }
+    .stat-label { font-size: 0.85rem; color: #6c757d; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4 py-3">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="sigere-header mb-0">{{ title }}</h1>
+        <span class="text-muted">{{ subtitle }}</span>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-box">
+            <div class="stat-label">Planificadas (Mes)</div>
+            <div class="stat-value">14</div>
+        </div>
+        <div class="stat-box">
+            <div class="stat-label">Municipios</div>
+            <div class="stat-value">--</div>
+        </div>
+        <div class="stat-box">
+            <div class="stat-label">Bancos Total</div>
+            <div class="stat-value">24/7</div>
+        </div>
+        <div class="stat-box">
+            <div class="stat-label">Monitoreo</div>
+            <div class="stat-value">Activo</div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        {% with cards_data=datos_cards %}
+        <div class="col-md-6 col-lg-4">
+            <div class="sigere-card">
+                <h3 class="sigere-header">📅 Afectaciones Planificadas</h3>
+                <p class="text-muted">Consulta todas las interrupciones programadas del servicio eléctrico. Filtra por fecha y municipio para ver horarios, zonas afectadas y observaciones.</p>
+                <a href="{% url 'afectaciones:planificadas' %}" class="btn-sigere">Consultar →</a>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg-4">
+            <div class="sigere-card">
+                <h3 class="sigere-header">💡 Alumbrado Público</h3>
+                <p class="text-muted">Monitorea el estado del alumbrado público: cerrados en el periodo, pendientes y edades de las afectaciones por municipio.</p>
+                <a href="{% url 'afectaciones:alumbrado_publico' %}" class="btn-sigere btn-sigere-orange">Ver Resumen →</a>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg-4">
+            <div class="sigere-card">
+                <h3 class="sigere-header">🔌 Bancos de Transformadores</h3>
+                <p class="text-muted">Inventario completo de bancos de transformadores distribuidos por municipio, con totales y estadísticas operativas.</p>
+                <a href="{% url 'afectaciones:bancos' %}" class="btn-sigere">Ver Inventario →</a>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg-4">
+            <div class="sigere-card">
+                <h3 class="sigere-header">🛠️ Arreglar Bancos 00</h3>
+                <p class="text-muted">Gestión de quejas cerradas contra bancos con código 00. Busca por folio e instalación para ver el detalle de reparaciones.</p>
+                <a href="{% url 'afectaciones:arreglar_bancos' %}" class="btn-sigere btn-sigere-orange">Gestionar →</a>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg-4">
+            <div class="sigere-card">
+                <h3 class="sigere-header">⚠️ Transformadores Dañados</h3>
+                <p class="text-muted">Seguimiento de transformadores dañados y su estado actual de reparación. Filtra por municipio para ver detalles específicos.</p>
+                <a href="{% url 'afectaciones:transformadores_danados' %}" class="btn-sigere">Ver Listado →</a>
+            </div>
+        </div>
+        {% endwith %}
+    </div>
+</div>
+{% endblock %}

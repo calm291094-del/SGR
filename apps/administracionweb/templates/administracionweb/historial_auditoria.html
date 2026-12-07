@@ -1,0 +1,600 @@
+{% extends "administracionweb/base_admin.html" %}
+{% load static %}
+{% load humanize %}
+{% load custom_filters %}
+
+{% block title %}Historial de Cambios en BD | SIGERE{% endblock %}
+
+{# 🔧 FIX: Ocultar el header del padre con CSS (funciona siempre) #}
+{% block extra_css %}
+{{ block.super }}
+<style>
+    /* Ocultar el header genérico del base_admin — usamos el nuestro propio */
+    .admin-header { display: none !important; }
+
+    .hover-lift:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.12) !important;
+    }
+    .table tbody tr:hover {
+        background-color: #f8fafc !important;
+        cursor: pointer;
+    }
+    .modal.fade .modal-dialog {
+        transition: transform 0.3s ease-out, opacity 0.3s ease-out;
+    }
+    .table-responsive::-webkit-scrollbar { width: 8px; height: 8px; }
+    .table-responsive::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 4px; }
+    .table-responsive::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+    .table-responsive::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+    .form-control, .form-select {
+        padding: 0.6rem 0.9rem;
+        border-radius: 8px;
+        border: 2px solid #e2e8f0;
+        transition: all 0.2s ease;
+    }
+    .form-control:focus, .form-select:focus {
+        border-color: #2563eb;
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+    }
+
+    @media (max-width: 768px) {
+        h1 { font-size: 1.5rem !important; }
+        .table { font-size: 0.85rem; }
+        .badge { font-size: 0.65rem; padding: 0.3rem 0.6rem !important; }
+    }
+
+    @media print {
+        .btn, .pagination, .filter-panel, .card-header .btn { display: none !important; }
+        .card { box-shadow: none !important; border: 1px solid #ccc !important; }
+    }
+</style>
+{% endblock %}
+
+{% block admin_content %}
+
+<!-- ════════════════════════════════════════════════════════════════════════════ -->
+<!-- HEADER PRINCIPAL CON GRADIENTE -->
+<!-- ════════════════════════════════════════════════════════════════════════════ -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card border-0 shadow-lg overflow-hidden"
+             style="background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 50%, #f97316 100%); border-radius: 16px;">
+            <div class="card-body p-4 p-md-5">
+                <div class="row align-items-center">
+                    <div class="col-md-8">
+                        <div class="d-flex align-items-center mb-3">
+                            <div class="rounded-circle d-flex align-items-center justify-content-center me-3"
+                                 style="width: 70px; height: 70px; background: rgba(255,255,255,0.2); border: 2px solid rgba(255,255,255,0.3);">
+                                <i class="fas fa-database text-white" style="font-size: 2rem;"></i>
+                            </div>
+                            <div>
+                                <h1 class="text-white mb-0 fw-bold" style="font-size: 2.2rem; text-shadow: 0 2px 10px rgba(0,0,0,0.2);">
+                                    Historial de Cambios en BD
+                                </h1>
+                                <p class="text-white mb-0 mt-2" style="opacity: 0.9; font-size: 1rem;">
+                                    <i class="fas fa-shield-alt me-2"></i>
+                                    Auditoría completa de modificaciones en la base de datos
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="d-flex flex-wrap gap-2 mt-3">
+                            <span class="px-3 py-2"
+                                  style="background: rgba(255,255,255,0.25); color: #ffffff; border-radius: 25px; font-size: 0.85rem; font-weight: 600; border: 1px solid rgba(255,255,255,0.35);">
+                                <i class="fas fa-clock me-2"></i>
+                                {% now "d/m/Y H:i" %}
+                            </span>
+                            <span class="px-3 py-2"
+                                  style="background: rgba(255,255,255,0.25); color: #ffffff; border-radius: 25px; font-size: 0.85rem; font-weight: 600; border: 1px solid rgba(255,255,255,0.35);">
+                                <i class="fas fa-user-shield me-2"></i>
+                                {{ usuarios_unicos }} usuario{{ usuarios_unicos|pluralize:"s" }} activo{{ usuarios_unicos|pluralize:"s" }}
+                            </span>
+                            <span class="px-3 py-2"
+                                  style="background: rgba(255,255,255,0.25); color: #ffffff; border-radius: 25px; font-size: 0.85rem; font-weight: 600; border: 1px solid rgba(255,255,255,0.35);">
+                                <i class="fas fa-list me-2"></i>
+                                {{ total_registros|intcomma }} registro{{ total_registros|pluralize:"s" }} total{{ total_registros|pluralize:"es" }}
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4 text-md-end mt-4 mt-md-0">
+                        <button class="btn btn-lg shadow w-100 mb-2"
+                                onclick="window.print()"
+                                style="background: #ffffff; color: #1e3a8a; font-weight: 700; border: none; border-radius: 10px;">
+                            <i class="fas fa-print me-2"></i>Imprimir Reporte
+                        </button>
+                        <button class="btn btn-lg shadow w-100"
+                                onclick="exportarCSV()"
+                                style="background: rgba(255,255,255,0.2); color: #ffffff; font-weight: 700; border: 2px solid rgba(255,255,255,0.5); border-radius: 10px;">
+                            <i class="fas fa-file-csv me-2"></i>Exportar CSV
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════════════════════════ -->
+<!-- TARJETAS DE ESTADÍSTICAS -->
+<!-- ════════════════════════════════════════════════════════════════════════════ -->
+<div class="row g-4 mb-4">
+    <!-- Total -->
+    <div class="col-md-3 col-sm-6">
+        <div class="card border-0 shadow-sm h-100 hover-lift" style="transition: all 0.3s ease; border-radius: 12px; overflow: hidden;">
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <div class="rounded-circle d-flex align-items-center justify-content-center"
+                         style="width: 55px; height: 55px; background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%);">
+                        <i class="fas fa-database text-white" style="font-size: 1.5rem;"></i>
+                    </div>
+                    <span class="badge px-3 py-2" style="background: #dbeafe; color: #1e40af; border-radius: 20px; font-weight: 700; font-size: 0.7rem;">
+                        <i class="fas fa-chart-line me-1"></i>TOTAL
+                    </span>
+                </div>
+                <h2 class="fw-bold mb-1" style="color: #1e3a8a; font-size: 2.5rem; line-height: 1;">
+                    {{ total_registros|intcomma }}
+                </h2>
+                <p class="text-muted mb-0 small fw-semibold">
+                    <i class="fas fa-info-circle me-1"></i>
+                    Registros de auditoría
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Creaciones -->
+    <div class="col-md-3 col-sm-6">
+        <div class="card border-0 shadow-sm h-100 hover-lift" style="transition: all 0.3s ease; border-radius: 12px; overflow: hidden;">
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <div class="rounded-circle d-flex align-items-center justify-content-center"
+                         style="width: 55px; height: 55px; background: linear-gradient(135deg, #10b981 0%, #059669 100%);">
+                        <i class="fas fa-plus-circle text-white" style="font-size: 1.5rem;"></i>
+                    </div>
+                    <span class="badge px-3 py-2" style="background: #d1fae5; color: #059669; border-radius: 20px; font-weight: 700; font-size: 0.7rem;">
+                        <i class="fas fa-plus me-1"></i>NUEVOS
+                    </span>
+                </div>
+                <h2 class="fw-bold mb-1" style="color: #059669; font-size: 2.5rem; line-height: 1;">
+                    {{ total_creaciones|intcomma }}
+                </h2>
+                <p class="text-muted mb-0 small fw-semibold">
+                    <i class="fas fa-check-circle me-1"></i>
+                    Registros creados
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modificaciones -->
+    <div class="col-md-3 col-sm-6">
+        <div class="card border-0 shadow-sm h-100 hover-lift" style="transition: all 0.3s ease; border-radius: 12px; overflow: hidden;">
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <div class="rounded-circle d-flex align-items-center justify-content-center"
+                         style="width: 55px; height: 55px; background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);">
+                        <i class="fas fa-edit text-white" style="font-size: 1.5rem;"></i>
+                    </div>
+                    <span class="badge px-3 py-2" style="background: #fed7aa; color: #c2410c; border-radius: 20px; font-weight: 700; font-size: 0.7rem;">
+                        <i class="fas fa-sync me-1"></i>CAMBIOS
+                    </span>
+                </div>
+                <h2 class="fw-bold mb-1" style="color: #ea580c; font-size: 2.5rem; line-height: 1;">
+                    {{ total_modificaciones|intcomma }}
+                </h2>
+                <p class="text-muted mb-0 small fw-semibold">
+                    <i class="fas fa-exclamation-triangle me-1"></i>
+                    Registros modificados
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Eliminaciones -->
+    <div class="col-md-3 col-sm-6">
+        <div class="card border-0 shadow-sm h-100 hover-lift" style="transition: all 0.3s ease; border-radius: 12px; overflow: hidden;">
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <div class="rounded-circle d-flex align-items-center justify-content-center"
+                         style="width: 55px; height: 55px; background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);">
+                        <i class="fas fa-trash-alt text-white" style="font-size: 1.5rem;"></i>
+                    </div>
+                    <span class="badge px-3 py-2" style="background: #fee2e2; color: #dc2626; border-radius: 20px; font-weight: 700; font-size: 0.7rem;">
+                        <i class="fas fa-times me-1"></i>BORRADOS
+                    </span>
+                </div>
+                <h2 class="fw-bold mb-1" style="color: #dc2626; font-size: 2.5rem; line-height: 1;">
+                    {{ total_eliminaciones|intcomma }}
+                </h2>
+                <p class="text-muted mb-0 small fw-semibold">
+                    <i class="fas fa-exclamation-circle me-1"></i>
+                    Registros eliminados
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════════════════════════ -->
+<!-- FILTROS -->
+<!-- ════════════════════════════════════════════════════════════════════════════ -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card border-0 shadow-sm" style="border-radius: 12px; overflow: hidden; background: #ffffff;">
+            <div class="py-3 px-4" style="background: #f8fafc !important; border-bottom: 1px solid #e2e8f0;">
+                <h5 class="mb-0 fw-bold" style="color: #1e293b !important; margin: 0;">
+                    <i class="fas fa-filter me-2" style="color: #2563eb;"></i>
+                    Filtros de Búsqueda Avanzados
+                </h5>
+            </div>
+            <div class="card-body px-4">
+                <form method="GET" id="formFiltros">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-muted small">
+                                <i class="fas fa-search me-1"></i>BÚSQUEDA GENERAL
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-end-0">
+                                    <i class="fas fa-search text-muted"></i>
+                                </span>
+                                <input type="text" name="q" class="form-control border-start-0"
+                                       placeholder="Buscar por usuario, objeto, campo..."
+                                       value="{{ filtros.q }}" autocomplete="off">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label fw-bold text-muted small">
+                                <i class="fas fa-user me-1"></i>USUARIO
+                            </label>
+                            <input type="text" name="usuario" class="form-control"
+                                   placeholder="Username..." value="{{ filtros.usuario }}">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label fw-bold text-muted small">
+                                <i class="fas fa-cog me-1"></i>ACCIÓN
+                            </label>
+                            <select name="accion" class="form-select">
+                                <option value="">Todas</option>
+                                <option value="CREATE" {% if filtros.accion == 'CREATE' %}selected{% endif %}>➕ Creación</option>
+                                <option value="UPDATE" {% if filtros.accion == 'UPDATE' %}selected{% endif %}>✏️ Modificación</option>
+                                <option value="DELETE" {% if filtros.accion == 'DELETE' %}selected{% endif %}>🗑️ Eliminación</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label fw-bold text-muted small">
+                                <i class="fas fa-database me-1"></i>MODELO
+                            </label>
+                            <select name="modelo" class="form-select">
+                                <option value="">Todos</option>
+                                <option value="Municipio" {% if filtros.modelo == 'Municipio' %}selected{% endif %}>🏛️ Municipios</option>
+                                <option value="Circuito" {% if filtros.modelo == 'Circuito' %}selected{% endif %}>⚡ Circuitos</option>
+                                <option value="HerenciaCircuito" {% if filtros.modelo == 'HerenciaCircuito' %}selected{% endif %}>🔗 Herencias</option>
+                                <option value="BloqueAsignacion" {% if filtros.modelo == 'BloqueAsignacion' %}selected{% endif %}>📦 Bloques</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label fw-bold text-muted small">
+                                <i class="fas fa-calendar-alt me-1"></i>DESDE
+                            </label>
+                            <input type="date" name="fecha_desde" class="form-control" value="{{ filtros.fecha_desde }}">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label fw-bold text-muted small">
+                                <i class="fas fa-calendar-alt me-1"></i>HASTA
+                            </label>
+                            <input type="date" name="fecha_hasta" class="form-control" value="{{ filtros.fecha_hasta }}">
+                        </div>
+                        <div class="col-md-3 d-flex align-items-end">
+                            <button type="submit" class="btn btn-primary w-100 shadow-sm fw-bold">
+                                <i class="fas fa-filter me-2"></i>Aplicar Filtros
+                            </button>
+                        </div>
+                        <div class="col-md-3 d-flex align-items-end">
+                            <a href="{% url 'administracionweb:historial_auditoria' %}" class="btn btn-outline-secondary w-100 fw-bold">
+                                <i class="fas fa-times me-2"></i>Limpiar
+                            </a>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════════════════════════ -->
+<!-- TABLA DE REGISTROS -->
+<!-- ════════════════════════════════════════════════════════════════════════════ -->
+<div class="row">
+    <div class="col-12">
+<div class="card border-0 shadow-sm" style="border-radius: 12px; overflow: hidden; background: #ffffff;">
+    <div class="py-3 px-4" style="background: #f8fafc !important; border-bottom: 1px solid #e2e8f0;">
+        <div class="d-flex justify-content-between align-items-center">
+            <h5 class="mb-0 fw-bold" style="color: #1e293b !important; margin: 0;">
+                <i class="fas fa-list-alt me-2" style="color: #2563eb;"></i>
+                Registros de Auditoría
+                <span class="badge ms-2" style="background: #dbeafe !important; color: #1e40af !important; font-weight: 700; padding: 0.5rem 0.9rem; font-size: 0.85rem;">
+                    {{ page_obj.paginator.count|intcomma }} Total
+                </span>
+            </h5>
+        </div>
+    </div>
+
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0 align-middle">
+                        <thead style="background: #f8fafc;">
+                            <tr>
+                                <th class="py-3 px-3" style="font-size: 0.75rem; font-weight: 700; color: #475569; text-transform: uppercase;">
+                                    <i class="fas fa-calendar text-primary me-1"></i>Fecha/Hora
+                                </th>
+                                <th class="py-3 px-3" style="font-size: 0.75rem; font-weight: 700; color: #475569; text-transform: uppercase;">
+                                    <i class="fas fa-user text-primary me-1"></i>Usuario
+                                </th>
+                                <th class="py-3 px-3 text-center" style="font-size: 0.75rem; font-weight: 700; color: #475569; text-transform: uppercase;">
+                                    <i class="fas fa-cog text-primary me-1"></i>Acción
+                                </th>
+                                <th class="py-3 px-3 text-center" style="font-size: 0.75rem; font-weight: 700; color: #475569; text-transform: uppercase;">
+                                    <i class="fas fa-database text-primary me-1"></i>Modelo
+                                </th>
+                                <th class="py-3 px-3" style="font-size: 0.75rem; font-weight: 700; color: #475569; text-transform: uppercase;">
+                                    <i class="fas fa-tag text-primary me-1"></i>Objeto
+                                </th>
+                                <th class="py-3 px-3 text-center" style="font-size: 0.75rem; font-weight: 700; color: #475569; text-transform: uppercase;">
+                                    <i class="fas fa-exchange-alt text-primary me-1"></i>Cambios
+                                </th>
+                                <th class="py-3 px-3" style="font-size: 0.75rem; font-weight: 700; color: #475569; text-transform: uppercase;">
+                                    <i class="fas fa-network-wired text-primary me-1"></i>IP
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for aud in page_obj %}
+                            <tr>
+                                <td class="px-3">
+                                    <div class="d-flex flex-column">
+                                        <span class="fw-bold" style="color: #1e293b;">{{ aud.fecha|date:"d/m/Y" }}</span>
+                                        <small class="text-muted">
+                                            <i class="fas fa-clock me-1"></i>{{ aud.fecha|time:"H:i:s" }}
+                                        </small>
+                                    </div>
+                                </td>
+                                <td class="px-3">
+                                    <div class="d-flex align-items-center">
+                                        <div class="rounded-circle d-flex align-items-center justify-content-center me-2"
+                                             style="width: 38px; height: 38px; background: linear-gradient(135deg, #2563eb 0%, #f97316 100%); color: white; font-weight: 700; font-size: 0.9rem; flex-shrink: 0;">
+                                            {{ aud.username|slice:":1"|upper }}
+                                        </div>
+                                        <div>
+                                            <div class="fw-bold small" style="color: #1e293b;">{{ aud.username }}</div>
+                                            <small class="text-muted">ID: {{ aud.usuario_id|default:"-" }}</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="px-3 text-center">
+                                    {% if aud.accion == 'CREATE' %}
+                                        <span class="badge px-3 py-2" style="background: #d1fae5; color: #059669; border-radius: 20px; font-weight: 700; font-size: 0.7rem;">
+                                            <i class="fas fa-plus-circle me-1"></i>CREACIÓN
+                                        </span>
+                                    {% elif aud.accion == 'UPDATE' %}
+                                        <span class="badge px-3 py-2" style="background: #fed7aa; color: #c2410c; border-radius: 20px; font-weight: 700; font-size: 0.7rem;">
+                                            <i class="fas fa-edit me-1"></i>MODIFICACIÓN
+                                        </span>
+                                    {% elif aud.accion == 'DELETE' %}
+                                        <span class="badge px-3 py-2" style="background: #fee2e2; color: #dc2626; border-radius: 20px; font-weight: 700; font-size: 0.7rem;">
+                                            <i class="fas fa-trash-alt me-1"></i>ELIMINACIÓN
+                                        </span>
+                                    {% endif %}
+                                </td>
+                                <td class="px-3 text-center">
+                                    <span class="badge px-3 py-2" style="background: #e2e8f0; color: #475569; border-radius: 20px; font-weight: 700; font-size: 0.7rem;">
+                                        {% if aud.modelo == 'Municipio' %}<i class="fas fa-map-marked-alt me-1"></i>Municipio
+                                        {% elif aud.modelo == 'Circuito' %}<i class="fas fa-bolt me-1"></i>Circuito
+                                        {% elif aud.modelo == 'HerenciaCircuito' %}<i class="fas fa-link me-1"></i>Herencia
+                                        {% elif aud.modelo == 'BloqueAsignacion' %}<i class="fas fa-cubes me-1"></i>Bloque
+                                        {% else %}<i class="fas fa-database me-1"></i>{{ aud.modelo }}{% endif %}
+                                    </span>
+                                </td>
+                                <td class="px-3">
+                                    <div class="d-flex flex-column">
+                                        <span class="fw-bold small" style="color: #1e293b;">
+                                            {{ aud.objeto_nombre|default:"-"|truncatechars:40 }}
+                                        </span>
+                                        <small class="text-muted">
+                                            <i class="fas fa-fingerprint me-1"></i>ID: {{ aud.objeto_id }}
+                                        </small>
+                                    </div>
+                                </td>
+                                <td class="px-3 text-center">
+                                    {% if aud.campos_modificados %}
+                                        <button class="btn btn-sm shadow-sm fw-bold"
+                                                style="background: #dbeafe; color: #1e40af; border: none; border-radius: 8px;"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#modalCambios{{ aud.pk }}">
+                                            <i class="fas fa-eye me-1"></i>Ver
+                                        </button>
+                                    {% else %}
+                                        <span class="text-muted small">
+                                            <i class="fas fa-minus-circle me-1"></i>Sin cambios
+                                        </span>
+                                    {% endif %}
+                                </td>
+                                <td class="px-3">
+                                    <code class="small fw-bold" style="color: #1e40af; background: #dbeafe; padding: 0.2rem 0.5rem; border-radius: 4px;">
+                                        {{ aud.ip_address|default:"-" }}
+                                    </code>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="7" class="text-center py-5">
+                                    <div style="padding: 3rem 2rem;">
+                                        <i class="fas fa-inbox text-muted mb-3" style="font-size: 4rem; opacity: 0.3;"></i>
+                                        <h5 class="text-muted mb-2 fw-bold">No se encontraron registros</h5>
+                                        <p class="text-muted mb-0">Intenta ajustar los filtros o realiza algunas acciones en el sistema.</p>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Paginación -->
+            {% if page_obj.has_other_pages %}
+            <div class="card-footer bg-white border-top py-3">
+                <nav aria-label="Navegación de páginas">
+                    <ul class="pagination justify-content-center mb-0">
+                        {% if page_obj.has_previous %}
+                        <li class="page-item">
+                            <a class="page-link"
+                               href="?page={{ page_obj.previous_page_number }}&usuario={{ filtros.usuario }}&accion={{ filtros.accion }}&modelo={{ filtros.modelo }}&fecha_desde={{ filtros.fecha_desde }}&fecha_hasta={{ filtros.fecha_hasta }}&q={{ filtros.q }}"
+                               style="border-radius: 8px; margin: 0 4px; color: #1e40af; border-color: #cbd5e1;">
+                                <i class="fas fa-chevron-left"></i>
+                            </a>
+                        </li>
+                        {% endif %}
+                        <li class="page-item active">
+                            <span class="page-link fw-bold" style="border-radius: 8px; margin: 0 4px; background: #2563eb; border-color: #2563eb;">
+                                <i class="fas fa-file-alt me-1"></i>Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}
+                            </span>
+                        </li>
+                        {% if page_obj.has_next %}
+                        <li class="page-item">
+                            <a class="page-link"
+                               href="?page={{ page_obj.next_page_number }}&usuario={{ filtros.usuario }}&accion={{ filtros.accion }}&modelo={{ filtros.modelo }}&fecha_desde={{ filtros.fecha_desde }}&fecha_hasta={{ filtros.fecha_hasta }}&q={{ filtros.q }}"
+                               style="border-radius: 8px; margin: 0 4px; color: #1e40af; border-color: #cbd5e1;">
+                                <i class="fas fa-chevron-right"></i>
+                            </a>
+                        </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════════════════════════ -->
+<!-- 🔧 MODALES FUERA DE LA TABLA (FIX CRÍTICO) -->
+<!-- Los <div> NO pueden estar dentro de <tr>, por eso van aquí aparte -->
+<!-- ════════════════════════════════════════════════════════════════════════════ -->
+{% for aud in page_obj %}
+    {% if aud.campos_modificados %}
+    <div class="modal fade" id="modalCambios{{ aud.pk }}" tabindex="-1">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg" style="border-radius: 16px; overflow: hidden;">
+                <div class="modal-header text-white border-0"
+                     style="background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%); padding: 1.5rem;">
+                    <h5 class="modal-title fw-bold">
+                        <i class="fas fa-exchange-alt me-2"></i>
+                        Detalles de Cambios
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="alert border-0 mb-4"
+                         style="background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%); border-radius: 12px;">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-2">
+                                    <i class="fas fa-user text-primary me-2"></i>
+                                    <strong style="color: #1e3a8a;">Usuario:</strong>
+                                    <span style="color: #1e40af;">{{ aud.username }}</span>
+                                </div>
+                                <div>
+                                    <i class="fas fa-calendar text-primary me-2"></i>
+                                    <strong style="color: #1e3a8a;">Fecha:</strong>
+                                    <span style="color: #1e40af;">{{ aud.fecha|date:"d/m/Y H:i:s" }}</span>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-2">
+                                    <i class="fas fa-cog text-primary me-2"></i>
+                                    <strong style="color: #1e3a8a;">Acción:</strong>
+                                    <span style="color: #1e40af;">{{ aud.get_accion_display }}</span>
+                                </div>
+                                <div>
+                                    <i class="fas fa-tag text-primary me-2"></i>
+                                    <strong style="color: #1e3a8a;">Objeto:</strong>
+                                    <span style="color: #1e40af;">{{ aud.objeto_nombre }}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="table table-bordered mb-0">
+                            <thead>
+                                <tr>
+                                    <th style="width: 25%; background: #f1f5f9; color: #475569; font-size: 0.8rem; text-transform: uppercase; padding: 1rem;">
+                                        <i class="fas fa-tag me-1 text-primary"></i>Campo
+                                    </th>
+                                    <th style="width: 37.5%; background: #fee2e2; color: #991b1b; font-size: 0.8rem; text-transform: uppercase; padding: 1rem;">
+                                        <i class="fas fa-arrow-left me-1"></i>Valor Anterior
+                                    </th>
+                                    <th style="width: 37.5%; background: #d1fae5; color: #065f46; font-size: 0.8rem; text-transform: uppercase; padding: 1rem;">
+                                        <i class="fas fa-arrow-right me-1"></i>Valor Nuevo
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for campo in aud.get_campos_modificados_list %}
+                                <tr>
+                                    <td class="fw-bold" style="color: #1e293b; padding: 1rem;">
+                                        <i class="fas fa-code me-1 text-muted"></i>{{ campo }}
+                                    </td>
+                                    <td style="background: #fef2f2; padding: 1rem;">
+                                        {% with valor_antes=aud.get_cambios_antes_dict|get_item:campo %}
+                                            {% if valor_antes is not None and valor_antes != "" %}
+                                                <code style="color: #dc2626; background: white; padding: 0.3rem 0.6rem; border-radius: 6px; font-size: 0.85rem;">
+                                                    {{ valor_antes }}
+                                                </code>
+                                            {% else %}
+                                                <span class="text-muted fst-italic">— vacío —</span>
+                                            {% endif %}
+                                        {% endwith %}
+                                    </td>
+                                    <td style="background: #f0fdf4; padding: 1rem;">
+                                        {% with valor_despues=aud.get_cambios_despues_dict|get_item:campo %}
+                                            {% if valor_despues is not None and valor_despues != "" %}
+                                                <code style="color: #059669; background: white; padding: 0.3rem 0.6rem; border-radius: 6px; font-size: 0.85rem;">
+                                                    {{ valor_despues }}
+                                                </code>
+                                            {% else %}
+                                                <span class="text-muted fst-italic">— vacío —</span>
+                                            {% endif %}
+                                        {% endwith %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="modal-footer border-0" style="background: #f8fafc; padding: 1rem 1.5rem;">
+                    <button type="button" class="btn btn-secondary fw-bold" data-bs-dismiss="modal" style="border-radius: 8px;">
+                        <i class="fas fa-times me-2"></i>Cerrar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+{% endfor %}
+
+<!-- ════════════════════════════════════════════════════════════════════════════ -->
+<!-- JAVASCRIPT -->
+<!-- ════════════════════════════════════════════════════════════════════════════ -->
+<script>
+    function exportarCSV() {
+        alert('Función de exportación CSV en desarrollo.\n\nPor favor, usa el botón "Imprimir Reporte" por ahora.');
+    }
+</script>
+
+{% endblock %}

@@ -1,0 +1,165 @@
+{% extends "administracionweb/base_admin.html" %}
+{% load static %}
+{% load humanize %}
+
+{% block admin_content %}
+<!-- Panel de Filtros -->
+<div class="filter-panel">
+    <div class="filter-panel-header">
+        <h3>
+            <i class="fas fa-filter"></i>
+            Filtros de Herencias
+        </h3>
+    </div>
+    <form method="GET" id="formFiltros">
+        <div class="filter-form">
+            <div class="filter-group">
+                <label>
+                    <i class="fas fa-search"></i> Buscar
+                </label>
+                <input type="text" name="q" placeholder="Código padre o hijo..." value="{{ query }}">
+            </div>
+            <div class="filter-group">
+                <label>
+                    <i class="fas fa-sitemap"></i> Tipo de Herencia
+                </label>
+                <select name="tipo">
+                    <option value="">Todas</option>
+                    <option value="13a13" {% if tipo == '13a13' %}selected{% endif %}>
+                        Interna 13kV → 13kV ({{ total_13a13 }})
+                    </option>
+                    <option value="33a13" {% if tipo == '33a13' %}selected{% endif %}>
+                        Manual 33kV → 13kV ({{ total_33a13 }})
+                    </option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <button type="submit" class="btn-custom btn-primary w-100">
+                    <i class="fas fa-search"></i> Filtrar
+                </button>
+            </div>
+        </div>
+    </form>
+</div>
+
+<!-- Tabla de Datos -->
+<div class="data-table-container">
+    <div class="data-table-header">
+        <h3>
+            <i class="fas fa-sitemap"></i>
+            Herencias de Circuitos
+        </h3>
+        <div class="d-flex gap-2 align-items-center">
+            <span class="data-table-count">{{ total|intcomma }} Total</span>
+            <a href="{% url 'administracionweb:herencia_crear' %}" class="btn-custom btn-primary">
+                <i class="fas fa-plus"></i> Nueva Herencia
+            </a>
+        </div>
+    </div>
+    
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Código Padre</th>
+                    <th class="text-center">→</th>
+                    <th>Código Hijo</th>
+                    <th class="text-center">Tipo</th>
+                    <th class="text-center">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for h in page_obj %}
+                <tr>
+                    <td>
+                        <code class="fw-bold" style="color: var(--color-info); background: var(--color-info-light); padding: 0.2rem 0.5rem; border-radius: 4px;">
+                            {{ h.codigo_padre }}
+                        </code>
+                    </td>
+                    <td class="text-center">
+                        <i class="fas fa-arrow-right" style="color: var(--color-primary); font-size: 1.2rem;"></i>
+                    </td>
+                    <td>
+                        <code class="fw-bold" style="color: var(--color-accent); background: var(--color-accent-light); padding: 0.2rem 0.5rem; border-radius: 4px;">
+                            {{ h.codigo_hijo }}
+                        </code>
+                    </td>
+                    <td class="text-center">
+                        {% if h.tipo == '13a13' %}
+                            <span class="badge-custom badge-info">
+                                <i class="fas fa-link"></i> 13kV → 13kV
+                            </span>
+                        {% else %}
+                            <span class="badge-custom badge-danger">
+                                <i class="fas fa-link"></i> 33kV → 13kV
+                            </span>
+                        {% endif %}
+                    </td>
+                    <td class="text-center">
+                        <div class="d-flex gap-1 justify-content-center">
+                            <a href="{% url 'administracionweb:herencia_editar' h.pk %}" class="btn-custom btn-sm btn-primary" title="Editar">
+                                <i class="fas fa-edit"></i>
+                            </a>
+                            <button type="button"
+                                    class="btn-custom btn-sm btn-danger"
+                                    title="Eliminar"
+                                    data-url="{% url 'administracionweb:herencia_eliminar' h.pk %}"
+                                    data-title="Eliminar Herencia"
+                                    data-msg="¿Eliminar {{ h.codigo_padre }} → {{ h.codigo_hijo }}?"
+                                    onclick="confirmarAccion(this.dataset.url, this.dataset.title, this.dataset.msg)">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5">
+                        <div class="empty-state">
+                            <i class="fas fa-sitemap"></i>
+                            <h4>No se encontraron herencias</h4>
+                            <p>Intenta con otros filtros o crea una nueva.</p>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    
+    <!-- Paginación -->
+    {% if page_obj.has_other_pages %}
+    <div class="pagination-custom">
+        {% if page_obj.has_previous %}
+        <a href="?page={{ page_obj.previous_page_number }}&q={{ query }}&tipo={{ tipo }}">
+            <i class="fas fa-chevron-left"></i> Anterior
+        </a>
+        {% endif %}
+        <span class="current">
+            Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}
+        </span>
+        {% if page_obj.has_next %}
+        <a href="?page={{ page_obj.next_page_number }}&q={{ query }}&tipo={{ tipo }}">
+            Siguiente <i class="fas fa-chevron-right"></i>
+        </a>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{{ block.super }}
+<script>
+// ═══════════════════════════════════════════════════════════════
+// SOLUCIÓN: Mover el modal al <body> para que ningún contenedor
+// padre lo atrape y bloquee los clics
+// ═══════════════════════════════════════════════════════════════
+document.addEventListener('DOMContentLoaded', function() {
+    var modal = document.getElementById('modalConfirmar');
+    if (modal && modal.parentElement !== document.body) {
+        document.body.appendChild(modal);
+    }
+});
+</script>
+{% endblock %}

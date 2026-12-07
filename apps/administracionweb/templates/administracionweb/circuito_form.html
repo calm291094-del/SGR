@@ -1,0 +1,156 @@
+{% extends "administracionweb/base_admin.html" %}
+
+{% block admin_content %}
+<div class="row justify-content-center">
+    <div class="col-lg-9">
+        <div class="filter-panel" style="padding: 2.5rem;">
+            <div class="d-flex align-items-center mb-4 pb-3 border-bottom">
+                <div class="stat-icon me-3" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: white;">
+                    <i class="fas fa-bolt"></i>
+                </div>
+                <div>
+                    <h3 class="mb-0" style="color: #1e293b; font-weight: 800;">{{ title }}</h3>
+                    <p class="text-muted mb-0 small mt-1">
+                        <i class="fas fa-info-circle me-1"></i>
+                        Configure los datos del circuito eléctrico
+                    </p>
+                </div>
+            </div>
+            
+            <form method="POST" novalidate>
+                {% csrf_token %}
+                
+                {% if form.errors %}
+                <div class="alert alert-danger d-flex align-items-center" style="border-radius: 12px; border-left: 4px solid #ef4444;">
+                    <i class="fas fa-exclamation-triangle fa-2x me-3" style="color: #ef4444;"></i>
+                    <div>
+                        <strong>Errores en el formulario:</strong>
+                        <ul class="mb-0 mt-1 small">
+                            {% for field, errors in form.errors.items %}
+                                {% for error in errors %}
+                                <li>{{ field }}: {{ error }}</li>
+                                {% endfor %}
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </div>
+                {% endif %}
+                
+                <!-- Sección: Identificación -->
+                <div class="mb-4">
+                    <h6 class="fw-bold mb-3" style="color: #475569;">
+                        <i class="fas fa-id-card me-2" style="color: #10b981;"></i>
+                        Identificación del Circuito
+                    </h6>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">
+                                Código <span class="text-danger">*</span>
+                            </label>
+                            {{ form.codigo }}
+                            <small class="form-text text-muted">
+                                <i class="fas fa-key me-1 text-warning"></i>
+                                Código único (ej: H1035, 4035, O536)
+                            </small>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">
+                                Voltaje <span class="text-danger">*</span>
+                            </label>
+                            {{ form.voltaje }}
+                            <small class="form-text text-muted">
+                                <i class="fas fa-bolt me-1"></i>
+                                Nivel de tensión del circuito
+                            </small>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-bold">
+                                Nombre del Circuito <span class="text-danger">*</span>
+                            </label>
+                            {{ form.nombre }}
+                            <small class="form-text text-muted">
+                                <i class="fas fa-tag me-1"></i>
+                                Nombre descriptivo (ej: Cto Birán, Cto Holguín 1)
+                            </small>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Sección: Ubicación -->
+                <div class="mb-4">
+                    <h6 class="fw-bold mb-3" style="color: #475569;">
+                        <i class="fas fa-map-marker-alt me-2" style="color: #ef4444;"></i>
+                        Ubicación y Clasificación
+                    </h6>
+                    <div class="row g-3">
+                        <div class="col-md-8">
+                            <label class="form-label fw-bold">
+                                Municipio
+                            </label>
+                            {{ form.municipio }}
+                            <small class="form-text text-muted">
+                                <i class="fas fa-map me-1"></i>
+                                Municipio al que pertenece el circuito
+                            </small>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold">
+                                Número
+                            </label>
+                            {{ form.numero }}
+                            <small class="form-text text-muted">
+                                <i class="fas fa-hashtag me-1"></i>
+                                Número secuencial
+                            </small>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Vista Previa -->
+                {% if circuito %}
+                <div class="card border-0 shadow-sm mb-4" style="background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%); border-radius: 12px;">
+                    <div class="card-body">
+                        <h6 class="fw-bold mb-3" style="color: #059669;">
+                            <i class="fas fa-eye me-2"></i>Estado Actual
+                        </h6>
+                        <div class="row g-2">
+                            <div class="col-md-3">
+                                <small class="text-muted">Código</small><br>
+                                <code class="fw-bold" style="color: #6366f1;">{{ circuito.codigo }}</code>
+                            </div>
+                            <div class="col-md-3">
+                                <small class="text-muted">Voltaje</small><br>
+                                {% if circuito.voltaje == '13kV' %}
+                                    <span class="badge-custom badge-13kv"><i class="fas fa-bolt"></i>13kV</span>
+                                {% else %}
+                                    <span class="badge-custom badge-33kv"><i class="fas fa-bolt"></i>33kV</span>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-3">
+                                <small class="text-muted">Municipio</small><br>
+                                <strong>{{ circuito.municipio.nombre_canonico|default:"Sin asignar" }}</strong>
+                            </div>
+                            <div class="col-md-3">
+                                <small class="text-muted">Herencias</small><br>
+                                <i class="fas fa-sitemap text-info"></i> Verificar en módulo de herencias
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+                
+                <!-- Botones de Acción -->
+                <hr class="my-4">
+                <div class="d-flex justify-content-between">
+                    <a href="{% url 'administracionweb:circuitos' %}" class="btn-action" style="background: #f1f5f9; color: #475569; padding: 0.75rem 1.5rem;">
+                        <i class="fas fa-arrow-left"></i>Cancelar
+                    </a>
+                    <button type="submit" class="btn-action btn-action-success" style="padding: 0.75rem 2rem;">
+                        <i class="fas fa-save"></i>{{ accion }} Circuito
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,83 @@
+{% extends "tiu/base_tiu.html" %}
+{% load acciones_extras %}  <!-- ⚡ IMPORTANTE: Cargar nuestro archivo de tags -->
+
+{% block tiu_content %}
+<div class="filter-section">
+    <form method="GET" class="row g-3 align-items-end">
+        <div class="col-md-4">
+            <label class="form-label text-muted small fw-bold">Unidad</label>
+            <select name="IdEA" class="form-select">
+                <option value="%">Todas</option>
+                {% for u in unidades %}
+                <option value="{{ u.Obe }}" {% if filtros.IdEA == u.Obe %}selected{% endif %}>{{ u.Nombre }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-4">
+            <button type="submit" class="btn btn-primary w-100">Actualizar Tabla</button>
+        </div>
+        <div class="col-md-4 text-end">
+             <!-- Corrección: url 'accionesigere:anuales' en lugar de acciones:... -->
+             <a href="{% url 'accionesigere:anuales' %}" class="btn btn-outline-primary w-100">
+                <i class="fas fa-building"></i> Ver por Unidades
+             </a>
+        </div>
+    </form>
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="card-header bg-info text-white">
+        <h5 class="mb-0"><i class="fas fa-cogs me-2"></i>Actualizaciones por Módulos (Anual)</h5>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-bordered table-striped table-sm mb-0 text-center align-middle">
+                <thead class="bg-light">
+                    <tr>
+                        <th rowspan="2" style="width: 20%;">Módulo</th>
+                        <th colspan="12" style="width: 80%;">Meses</th>
+                    </tr>
+                    <tr>
+                        <th>Ene</th><th>Feb</th><th>Mar</th><th>Abr</th><th>May</th><th>Jun</th>
+                        <th>Jul</th><th>Ago</th><th>Sep</th><th>Oct</th><th>Nov</th><th>Dic</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if data %}
+                    {% for row in data %}
+                    <tr>
+                        <td class="text-start fw-bold">{{ row.Modulo }}</td>
+                        
+                        <!-- Usamos celda_estilo_simple si no quieres enlace, o celda_anual_modulo si quieres enlace -->
+                        <!-- Aquí uso celda_anual_modulo para mantener funcionalidad completa de navegación -->
+                        <td>{% celda_anual_modulo row.Enero 1 filtros.IdEA row.IdMod %}</td>
+                        <td>{% celda_anual_modulo row.Febrero 2 filtros.IdEA row.IdMod %}</td>
+                        <td>{% celda_anual_modulo row.Marzo 3 filtros.IdEA row.IdMod %}</td>
+                        <td>{% celda_anual_modulo row.Abril 4 filtros.IdEA row.IdMod %}</td>
+                        <td>{% celda_anual_modulo row.Mayo 5 filtros.IdEA row.IdMod %}</td>
+                        <td>{% celda_anual_modulo row.Junio 6 filtros.IdEA row.IdMod %}</td>
+                        <td>{% celda_anual_modulo row.Julio 7 filtros.IdEA row.IdMod %}</td>
+                        <td>{% celda_anual_modulo row.Agosto 8 filtros.IdEA row.IdMod %}</td>
+                        <td>{% celda_anual_modulo row.Septiembre 9 filtros.IdEA row.IdMod %}</td>
+                        <td>{% celda_anual_modulo row.Octubre 10 filtros.IdEA row.IdMod %}</td>
+                        <td>{% celda_anual_modulo row.Noviembre 11 filtros.IdEA row.IdMod %}</td>
+                        <td>{% celda_anual_modulo row.Diciembre 12 filtros.IdEA row.IdMod %}</td>
+                        
+                        <!-- OPCIÓN SIMPLE (Solo color, sin enlace), descomenta si prefieres:
+                        <td>{% celda_estilo_simple row.Enero %}</td>
+                        <td>{% celda_estilo_simple row.Febrero %}</td>
+                        ... etc ...
+                        -->
+
+                        <td class="bg-info text-white fw-bold">{{ row.Total }}</td>
+                    </tr>
+                    {% endfor %}
+                    {% else %}
+                    <tr><td colspan="14" class="text-center text-muted">Sin datos</td></tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

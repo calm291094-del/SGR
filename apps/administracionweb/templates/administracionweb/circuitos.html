@@ -1,0 +1,159 @@
+{% extends "administracionweb/base_admin.html" %}
+{% load static %}
+{% load humanize %}
+
+{% block admin_content %}
+<!-- Panel de Filtros -->
+<div class="filter-panel">
+    <div class="filter-panel-header">
+        <h3>
+            <i class="fas fa-filter"></i>
+            Filtros Avanzados
+        </h3>
+    </div>
+    <form method="GET" id="formFiltros">
+        <div class="filter-form">
+            <div class="filter-group">
+                <label>
+                    <i class="fas fa-search"></i> Búsqueda
+                </label>
+                <input type="text" name="q" placeholder="Código o nombre..." value="{{ query }}">
+            </div>
+            <div class="filter-group">
+                <label>
+                    <i class="fas fa-bolt"></i> Voltaje
+                </label>
+                <select name="voltaje">
+                    <option value="">Todos</option>
+                    <option value="13kV" {% if voltaje == '13kV' %}selected{% endif %}>13kV ({{ total_13kv }})</option>
+                    <option value="33kV" {% if voltaje == '33kV' %}selected{% endif %}>33kV ({{ total_33kv }})</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label>
+                    <i class="fas fa-map-marker-alt"></i> Municipio
+                </label>
+                <select name="municipio">
+                    <option value="">Todos</option>
+                    {% for mun in municipios %}
+                    <option value="{{ mun.pk }}" {% if municipio_id == mun.pk|stringformat:"s" %}selected{% endif %}>
+                        {{ mun.nombre_canonico }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="filter-group">
+                <button type="submit" class="btn-custom btn-primary w-100">
+                    <i class="fas fa-search"></i> Filtrar
+                </button>
+            </div>
+        </div>
+    </form>
+</div>
+
+<!-- Tabla de Datos -->
+<div class="data-table-container">
+    <div class="data-table-header">
+        <h3>
+            <i class="fas fa-bolt"></i>
+            Circuitos Eléctricos
+        </h3>
+        <div class="d-flex gap-2 align-items-center">
+            <span class="data-table-count">{{ total|intcomma }} Total</span>
+            <a href="{% url 'administracionweb:circuito_crear' %}" class="btn-custom btn-primary">
+                <i class="fas fa-plus"></i> Nuevo Circuito
+            </a>
+        </div>
+    </div>
+    
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Código</th>
+                    <th>Nombre</th>
+                    <th class="text-center">Voltaje</th>
+                    <th>Municipio</th>
+                    <th class="text-center">Número</th>
+                    <th class="text-center">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for circ in page_obj %}
+                <tr>
+                    <td>
+                        <code class="fw-bold" style="color: var(--color-primary); background: var(--color-info-light); padding: 0.2rem 0.5rem; border-radius: 4px;">
+                            {{ circ.codigo }}
+                        </code>
+                    </td>
+                    <td><strong>{{ circ.nombre }}</strong></td>
+                    <td class="text-center">
+                        {% if circ.voltaje == '13kV' %}
+                            <span class="badge-custom badge-success">
+                                <i class="fas fa-bolt"></i> 13kV
+                            </span>
+                        {% else %}
+                            <span class="badge-custom badge-warning">
+                                <i class="fas fa-bolt"></i> 33kV
+                            </span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if circ.municipio %}
+                            <i class="fas fa-map-marker-alt text-muted me-1"></i>
+                            {{ circ.municipio.nombre_canonico }}
+                        {% else %}
+                            <span class="text-muted">Sin asignar</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-center">{{ circ.numero|default:"-" }}</td>
+                    <td class="text-center">
+                        <div class="d-flex gap-1 justify-content-center">
+                            <a href="{% url 'administracionweb:circuito_editar' circ.pk %}" class="btn-custom btn-sm btn-primary" title="Editar">
+                                <i class="fas fa-edit"></i>
+                            </a>
+                            <button onclick="confirmarAccion(
+                                '{% url 'administracionweb:circuito_eliminar' circ.pk %}',
+                                'Eliminar Circuito',
+                                '¿Eliminar {{ circ.codigo }} - {{ circ.nombre }}?'
+                            )" class="btn-custom btn-sm btn-danger" title="Eliminar">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6">
+                        <div class="empty-state">
+                            <i class="fas fa-bolt"></i>
+                            <h4>No se encontraron circuitos</h4>
+                            <p>Intenta con otros filtros o crea uno nuevo.</p>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    
+    <!-- Paginación -->
+    {% if page_obj.has_other_pages %}
+    <div class="pagination-custom">
+        {% if page_obj.has_previous %}
+        <a href="?page={{ page_obj.previous_page_number }}&q={{ query }}&voltaje={{ voltaje }}&municipio={{ municipio_id }}">
+            <i class="fas fa-chevron-left"></i> Anterior
+        </a>
+        {% endif %}
+        <span class="current">
+            Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}
+        </span>
+        {% if page_obj.has_next %}
+        <a href="?page={{ page_obj.next_page_number }}&q={{ query }}&voltaje={{ voltaje }}&municipio={{ municipio_id }}">
+            Siguiente <i class="fas fa-chevron-right"></i>
+        </a>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

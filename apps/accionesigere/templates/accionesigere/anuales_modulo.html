@@ -1,0 +1,159 @@
+{% extends "accionesigere/base_acciones.html" %}
+{% load static acciones_extras %}
+
+{% block title %}Anual por Módulos - SIGERE{% endblock %}
+
+{% block acc_content %}
+
+<!-- HEADER -->
+<div class="acc-alert acc-alert-info">
+    <div class="acc-alert-icon">
+        <i class="fas fa-chart-line"></i>
+    </div>
+    <div style="flex: 1;">
+        <div class="acc-alert-title">Actualizaciones por Módulos (Anual)</div>
+        <div class="acc-alert-text">
+            Resumen anual de las actualizaciones realizadas en cada módulo del sistema SIGERE, mes a mes. Permite identificar qué módulos tienen mayor actividad.
+        </div>
+    </div>
+    <div style="display: flex; gap: 10px;">
+        <a href="{% url 'accionesigere:anuales' %}" class="acc-btn acc-btn-outline">
+            <i class="fas fa-exchange-alt"></i>
+            Ver por Unidades
+        </a>
+        <button class="acc-btn acc-btn-outline" onclick="window.print()">
+            <i class="fas fa-print"></i> Imprimir
+        </button>
+    </div>
+</div>
+
+<!-- FILTRO -->
+<div class="acc-card">
+    <div class="acc-card-header">
+        <div class="acc-card-title">
+            <i class="fas fa-filter"></i>
+            Filtros de Búsqueda
+        </div>
+    </div>
+    
+    <form method="get" class="acc-filters" style="background: transparent; border: none; padding: 0; margin: 0;">
+        <div class="acc-filter-group">
+            <label class="acc-filter-label">Unidad</label>
+            <select name="unidad" class="acc-filter-select">
+                <option value="">Todas</option>
+                {% for u in unidades %}
+                <option value="{{ u.id }}" {% if request.GET.unidad == u.id|stringformat:"s" %}selected{% endif %}>
+                    {{ u.Nombre }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="acc-filter-group" style="justify-content: flex-end;">
+            <button type="submit" class="acc-btn acc-btn-primary">
+                <i class="fas fa-sync-alt"></i>
+                Actualizar Tabla
+            </button>
+        </div>
+    </form>
+</div>
+
+<!-- TABLA ANUAL -->
+<div class="acc-card">
+    <div class="acc-card-header">
+        <div class="acc-card-title">
+            <i class="fas fa-th-large"></i>
+            Actualizaciones por Módulos (Anual)
+        </div>
+        {% if data %}
+        <span class="acc-pill acc-pill-purple">
+            <span class="acc-pill-dot"></span>
+            {{ data|length }} módulo{{ data|length|pluralize }}
+        </span>
+        {% endif %}
+    </div>
+
+    <div class="acc-table-wrapper">
+        <table class="acc-table">
+            <thead>
+                <tr>
+                    <th rowspan="2" style="vertical-align: middle; border-right: 2px solid #ddd6fe;">Módulo</th>
+                    <th colspan="12" style="text-align: center; border-right: 2px solid #ddd6fe;">Meses</th>
+                    <th rowspan="2" style="text-align: center; vertical-align: middle; border-left: 2px solid #ddd6fe;">Total</th>
+                </tr>
+                <tr>
+                    <th style="text-align: center;">Ene</th>
+                    <th style="text-align: center;">Feb</th>
+                    <th style="text-align: center;">Mar</th>
+                    <th style="text-align: center;">Abr</th>
+                    <th style="text-align: center;">May</th>
+                    <th style="text-align: center;">Jun</th>
+                    <th style="text-align: center;">Jul</th>
+                    <th style="text-align: center;">Ago</th>
+                    <th style="text-align: center;">Sep</th>
+                    <th style="text-align: center;">Oct</th>
+                    <th style="text-align: center;">Nov</th>
+                    <th style="text-align: center; border-right: 2px solid #ddd6fe;">Dic</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if data %}
+                {% for row in data %}
+                <tr>
+                    <td style="font-weight: 700; color: #1e293b; border-right: 2px solid #ddd6fe;">
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <div style="width: 32px; height: 32px; border-radius: 8px; background: linear-gradient(135deg, #ede9fe, #ddd6fe); display: flex; align-items: center; justify-content: center; font-size: 14px;">
+                                <i class="fas fa-cube" style="color: #7c3aed;"></i>
+                            </div>
+                            {{ row.Modulo }}
+                        </div>
+                    </td>
+                    <td style="text-align: center;">{% celda_anual_modulo row.Enero 1 filtros.IdEA row.IdMod %}</td>
+                    <td style="text-align: center;">{% celda_anual_modulo row.Febrero 2 filtros.IdEA row.IdMod %}</td>
+                    <td style="text-align: center;">{% celda_anual_modulo row.Marzo 3 filtros.IdEA row.IdMod %}</td>
+                    <td style="text-align: center;">{% celda_anual_modulo row.Abril 4 filtros.IdEA row.IdMod %}</td>
+                    <td style="text-align: center;">{% celda_anual_modulo row.Mayo 5 filtros.IdEA row.IdMod %}</td>
+                    <td style="text-align: center;">{% celda_anual_modulo row.Junio 6 filtros.IdEA row.IdMod %}</td>
+                    <td style="text-align: center;">{% celda_anual_modulo row.Julio 7 filtros.IdEA row.IdMod %}</td>
+                    <td style="text-align: center;">{% celda_anual_modulo row.Agosto 8 filtros.IdEA row.IdMod %}</td>
+                    <td style="text-align: center;">{% celda_anual_modulo row.Septiembre 9 filtros.IdEA row.IdMod %}</td>
+                    <td style="text-align: center;">{% celda_anual_modulo row.Octubre 10 filtros.IdEA row.IdMod %}</td>
+                    <td style="text-align: center;">{% celda_anual_modulo row.Noviembre 11 filtros.IdEA row.IdMod %}</td>
+                    <td style="text-align: center; border-right: 2px solid #ddd6fe;">{% celda_anual_modulo row.Diciembre 12 filtros.IdEA row.IdMod %}</td>
+                    <td style="text-align: center; border-left: 2px solid #ddd6fe;">
+                        <span style="font-weight: 900; color: #7c3aed; font-size: 16px; font-family: 'SF Mono', monospace;">
+                            {{ row.Total }}
+                        </span>
+                    </td>
+                </tr>
+                {% endfor %}
+                {% else %}
+                <tr>
+                    <td colspan="14">
+                        <div class="acc-empty">
+                            <div class="acc-empty-icon">📊</div>
+                            <div class="acc-empty-title">Sin datos</div>
+                            <div class="acc-empty-text">No hay actualizaciones registradas para los filtros seleccionados.</div>
+                        </div>
+                    </td>
+                </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- LEYENDA -->
+    <div style="margin-top: 20px; padding: 16px; background: #f8fafc; border-radius: 12px; border: 1px solid #e2e8f0;">
+        <div style="font-weight: 700; color: #1e293b; margin-bottom: 12px; font-size: 13px;">
+            <i class="fas fa-info-circle" style="color: #8b5cf6;"></i>
+            Información de la Tabla
+        </div>
+        <div style="font-size: 12px; color: #64748b; line-height: 1.6;">
+            Las celdas muestran la cantidad de actualizaciones realizadas en cada módulo durante el mes. 
+            Los colores indican el nivel de actividad según los criterios definidos en el sistema. 
+            La columna <strong>Total</strong> muestra la suma anual de todas las actualizaciones del módulo.
+        </div>
+    </div>
+</div>
+
+{% endblock %}

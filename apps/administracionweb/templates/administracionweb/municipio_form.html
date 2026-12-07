@@ -1,0 +1,139 @@
+{% extends "administracionweb/base_admin.html" %}
+
+{% block admin_content %}
+<div class="row justify-content-center">
+    <div class="col-lg-9">
+        <!-- Card Principal del Formulario -->
+        <div class="filter-panel" style="padding: 2.5rem;">
+            <div class="d-flex align-items-center mb-4 pb-3 border-bottom">
+                <div class="stat-icon me-3" style="background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%); color: white;">
+                    <i class="fas fa-map-marked-alt"></i>
+                </div>
+                <div>
+                    <h3 class="mb-0" style="color: #1e293b; font-weight: 800;">{{ title }}</h3>
+                    <p class="text-muted mb-0 small mt-1">
+                        <i class="fas fa-info-circle me-1"></i>
+                        Complete los datos del municipio
+                    </p>
+                </div>
+            </div>
+            
+            <form method="POST" novalidate>
+                {% csrf_token %}
+                
+                {% if form.errors %}
+                <div class="alert alert-danger d-flex align-items-center" style="border-radius: 12px; border-left: 4px solid #ef4444;">
+                    <i class="fas fa-exclamation-triangle fa-2x me-3" style="color: #ef4444;"></i>
+                    <div>
+                        <strong>Errores en el formulario:</strong>
+                        <ul class="mb-0 mt-1 small">
+                            {% for field, errors in form.errors.items %}
+                                {% for error in errors %}
+                                <li>{{ field }}: {{ error }}</li>
+                                {% endfor %}
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </div>
+                {% endif %}
+                
+                <!-- Sección: Información Básica -->
+                <div class="mb-4">
+                    <h6 class="fw-bold mb-3" style="color: #475569;">
+                        <i class="fas fa-info-circle me-2" style="color: #6366f1;"></i>
+                        Información Básica
+                    </h6>
+                    <div class="row g-3">
+                        <div class="col-md-8">
+                            <label class="form-label fw-bold">
+                                Nombre Canónico <span class="text-danger">*</span>
+                            </label>
+                            {{ form.nombre_canonico }}
+                            <small class="form-text text-muted">
+                                <i class="fas fa-lightbulb me-1 text-warning"></i>
+                                Nombre oficial del municipio (ej: Holguín, Frank País)
+                            </small>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold">
+                                Orden de Visualización
+                            </label>
+                            {{ form.orden }}
+                            <small class="form-text text-muted">
+                                <i class="fas fa-sort-numeric-down me-1"></i>
+                                Prioridad en listados
+                            </small>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Sección: Estadísticas -->
+                <div class="mb-4">
+                    <h6 class="fw-bold mb-3" style="color: #475569;">
+                        <i class="fas fa-chart-bar me-2" style="color: #10b981;"></i>
+                        Estadísticas Demográficas
+                    </h6>
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold">
+                                <i class="fas fa-users me-1 text-primary"></i>Población
+                            </label>
+                            {{ form.poblacion }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold">
+                                <i class="fas fa-bolt me-1 text-success"></i>Circuitos Primarios
+                            </label>
+                            {{ form.cp }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold">
+                                <i class="fas fa-bolt me-1 text-warning"></i>Circuitos Totales
+                            </label>
+                            {{ form.circ }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">
+                                <i class="fas fa-home me-1 text-info"></i>Total Clientes
+                            </label>
+                            {{ form.clientes }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">
+                                <i class="fas fa-network-wired me-1 text-secondary"></i>Cantidad de Circuitos
+                            </label>
+                            {{ form.cant_circuitos }}
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Info Box -->
+                {% if municipio %}
+                <div class="alert alert-info d-flex align-items-center" style="border-radius: 12px; border-left: 4px solid #06b6d4;">
+                    <i class="fas fa-info-circle fa-2x me-3"></i>
+                    <div>
+                        <strong>Información:</strong> 
+                        Este municipio tiene <strong>{{ municipio.alias.count }}</strong> alias configurados y 
+                        <strong>{{ municipio.circuitos.count }}</strong> circuitos asociados.
+                        <a href="{% url 'administracionweb:municipio_alias' municipio.pk %}" class="ms-2">
+                            <i class="fas fa-external-link-alt"></i> Gestionar alias
+                        </a>
+                    </div>
+                </div>
+                {% endif %}
+                
+                <!-- Botones de Acción -->
+                <hr class="my-4">
+                <div class="d-flex justify-content-between">
+                    <a href="{% url 'administracionweb:municipios' %}" class="btn-action" style="background: #f1f5f9; color: #475569; padding: 0.75rem 1.5rem;">
+                        <i class="fas fa-arrow-left"></i>Cancelar
+                    </a>
+                    <button type="submit" class="btn-action btn-action-primary" style="padding: 0.75rem 2rem;">
+                        <i class="fas fa-save"></i>{{ accion }} Municipio
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

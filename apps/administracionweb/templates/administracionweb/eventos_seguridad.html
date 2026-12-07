@@ -1,0 +1,163 @@
+{% extends "administracionweb/base_admin.html" %}
+{% load static %}
+{% load humanize %}
+
+{% block admin_content %}
+
+<!-- Tarjetas de estadísticas (sobre el queryset FILTRADO) -->
+<div class="metrics-grid">
+    <div class="metric-card">
+        <div class="metric-card-header">
+            <div class="metric-card-icon"><i class="fas fa-shield-alt"></i></div>
+            <span class="metric-card-badge">Filtrado</span>
+        </div>
+        <div class="metric-card-value">{{ total_eventos|intcomma }}</div>
+        <div class="metric-card-label">Eventos encontrados</div>
+    </div>
+
+    <div class="metric-card warning">
+        <div class="metric-card-header">
+            <div class="metric-card-icon"><i class="fas fa-clock"></i></div>
+            <span class="metric-card-badge">Recepción</span>
+        </div>
+        <div class="metric-card-value">{{ eventos_24h|intcomma }}</div>
+        <div class="metric-card-label">Recibidos en últimas 24 h</div>
+    </div>
+
+    <div class="metric-card accent">
+        <div class="metric-card-header">
+            <div class="metric-card-icon"><i class="fas fa-users"></i></div>
+            <span class="metric-card-badge">Filtrado</span>
+        </div>
+        <div class="metric-card-value">{{ usuarios_unicos|intcomma }}</div>
+        <div class="metric-card-label">Usuarios implicados</div>
+    </div>
+
+    <div class="metric-card success">
+        <div class="metric-card-header">
+            <div class="metric-card-icon"><i class="fas fa-tags"></i></div>
+            <span class="metric-card-badge">BD</span>
+        </div>
+        <div class="metric-card-value">{{ tipos_disponibles|length }}</div>
+        <div class="metric-card-label">Tipos de evento distintos</div>
+    </div>
+</div>
+
+<!-- Filtros -->
+<div class="data-table-container">
+    <div class="data-table-header">
+        <h3><i class="fas fa-filter"></i> Filtros</h3>
+        <a href="{% url 'administracionweb:eventos_seguridad' %}" class="btn-custom btn-outline">
+            <i class="fas fa-eraser"></i> Limpiar
+        </a>
+    </div>
+    <div class="p-4">
+        <form method="GET" class="row g-3">
+            <div class="col-md-3">
+                <label class="form-label">Usuario (contiene)</label>
+                <input type="text" name="usuario" value="{{ filtros.usuario }}"
+                       class="form-control" placeholder="username">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Tipo de evento</label>
+                <select name="tipo" class="form-select">
+                    <option value="">— Todos los tipos —</option>
+                    {% for t in tipos_disponibles %}
+                        <option value="{{ t }}" {% if filtros.tipo == t %}selected{% endif %}>{{ t }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Desde</label>
+                <input type="date" name="fecha_desde" value="{{ filtros.fecha_desde }}" class="form-control">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Hasta</label>
+                <input type="date" name="fecha_hasta" value="{{ filtros.fecha_hasta }}" class="form-control">
+            </div>
+            <div class="col-md-2 d-flex align-items-end">
+                <button type="submit" class="btn-custom btn-primary w-100">
+                    <i class="fas fa-search"></i> Filtrar
+                </button>
+            </div>
+            <div class="col-12">
+                <label class="form-label">Búsqueda libre (detalle, página o username)</label>
+                <input type="text" name="q" value="{{ filtros.q }}" class="form-control"
+                       placeholder="p. ej. Ctrl+S, /admin/, jperez...">
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Tabla de eventos -->
+<div class="data-table-container">
+    <div class="data-table-header">
+        <h3><i class="fas fa-list"></i> Eventos registrados</h3>
+        <span class="data-table-count">Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-striped table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Fecha evento (navegador)</th>
+                    <th>Tipo</th>
+                    <th>Detalle</th>
+                    <th>Página</th>
+                    <th>Usuario</th>
+                    <th>IP</th>
+                    <th>Recibido (servidor)</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for ev in page_obj %}
+                <tr>
+                    <td class="text-nowrap">{{ ev.fecha_evento|date:"d/m/Y H:i:s" }}</td>
+                    <td>
+                        <span class="badge-custom badge-warning">
+                            <i class="fas fa-triangle-exclamation"></i> {{ ev.tipo }}
+                        </span>
+                    </td>
+                    <td class="small">{{ ev.detalle|truncatechars:120 }}</td>
+                    <td class="small text-muted" title="{{ ev.pagina }}">{{ ev.pagina|truncatechars:60 }}</td>
+                    <td>
+                        <strong>{{ ev.username }}</strong>
+                        {% if ev.sesion_key %}<br><span class="text-muted small">sesión …{{ ev.sesion_key|truncatechars:8 }}</span>{% endif %}
+                    </td>
+                    <td class="text-nowrap">{{ ev.ip_address|default:"—" }}</td>
+                    <td class="text-nowrap small text-muted">{{ ev.fecha_registro|date:"d/m/Y H:i:s" }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="text-center text-muted py-4">
+                        <i class="fas fa-inbox"></i>
+                        No hay eventos con estos filtros. La capa frontal envía lotes
+                        cuando acumula 5 eventos o al cerrar la página.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Paginación que CONSERVA los filtros activos -->
+    {% if page_obj.paginator.num_pages > 1 %}
+    <div class="p-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <div>
+            Mostrando {{ page_obj.start_index }}–{{ page_obj.end_index }} de
+            {{ page_obj.paginator.count|intcomma }} evento(s)
+        </div>
+        <div class="btn-group">
+            {% if page_obj.has_previous %}
+            <a href="?page={{ page_obj.previous_page_number }}&usuario={{ filtros.usuario|urlencode }}&tipo={{ filtros.tipo|urlencode }}&fecha_desde={{ filtros.fecha_desde|urlencode }}&fecha_hasta={{ filtros.fecha_hasta|urlencode }}&q={{ filtros.q|urlencode }}"
+               class="btn-custom btn-outline">&laquo; Anterior</a>
+            {% endif %}
+            {% if page_obj.has_next %}
+            <a href="?page={{ page_obj.next_page_number }}&usuario={{ filtros.usuario|urlencode }}&tipo={{ filtros.tipo|urlencode }}&fecha_desde={{ filtros.fecha_desde|urlencode }}&fecha_hasta={{ filtros.fecha_hasta|urlencode }}&q={{ filtros.q|urlencode }}"
+               class="btn-custom btn-outline">Siguiente &raquo;</a>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

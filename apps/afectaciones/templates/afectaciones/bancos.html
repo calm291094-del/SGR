@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% load static %}
+{% load humanize %}
+
+{% block title %}Bancos de Transformadores | SIGERE{% endblock %}
+
+{% block extra_css %}
+<style>
+    :root { --azul-primario: #0d6efd; --azul-oscuro: #0a58ca; --naranja-acento: #fd7e14; --blanco: #ffffff; --gris-claro: #f8f9fa; --borde: #dee2e6; }
+    body { background: var(--gris-claro); }
+    .sigere-card { background: var(--blanco); border: 1px solid var(--borde); border-radius: 12px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); padding: 1.5rem; margin-bottom: 1.5rem; }
+    .sigere-header { color: var(--azul-oscuro); border-bottom: 3px solid var(--naranja-acento); padding-bottom: 0.5rem; margin-bottom: 1rem; font-weight: 700; }
+    .sigere-table { width: 100%; border-collapse: separate; border-spacing: 0; }
+    .sigere-table thead { background-color: var(--azul-primario); color: var(--blanco); }
+    .sigere-table th { padding: 0.75rem; font-weight: 500; text-align: left; border-bottom: 2px solid var(--naranja-acento); }
+    .sigere-table td { padding: 0.75rem; border-bottom: 1px solid var(--borde); vertical-align: middle; }
+    .sigere-table tbody tr:hover { background-color: #e9f2ff; }
+    .note-box { background: #fff8f0; border-left: 4px solid var(--naranja-acento); padding: 1rem; border-radius: 0 8px 8px 0; margin-bottom: 1.5rem; font-size: 0.95rem; color: #5c4033; }
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+    .stat-box { background: var(--blanco); border-left: 4px solid var(--naranja-acento); padding: 1.25rem; border-radius: 0 8px 8px 0; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+    .stat-value { font-size: 1.75rem; font-weight: bold; color: var(--azul-oscuro); }
+    .stat-label { font-size: 0.85rem; color: #6c757d; text-transform: uppercase; letter-spacing: 0.5px; }
+    .btn-outline-sigere { background: transparent; color: var(--azul-primario); border: 1px solid var(--azul-primario); padding: 0.5rem 1rem; border-radius: 6px; text-decoration: none; }
+    .btn-outline-sigere:hover { background: var(--azul-primario); color: white; }
+    .badge-code { background: #e9ecef; color: #495057; padding: 0.25em 0.5em; border-radius: 4px; font-size: 0.8em; margin-right: 0.25rem; font-family: monospace; }
+    .progress { height: 8px; background-color: #e9ecef; border-radius: 4px; overflow: hidden; }
+    .progress-bar-custom { background-color: var(--naranja-acento); height: 100%; transition: width 0.3s ease; }
+    .total-row { background-color: #f8f9fa !important; font-weight: bold; color: var(--azul-oscuro); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4 py-3">
+    <nav class="mb-3">
+        <a href="{% url 'afectaciones:home' %}" style="color: var(--azul-primario); text-decoration: none;">🏠 Afectaciones</a> / <span class="text-muted">Bancos de Transformadores</span>
+    </nav>
+
+    <h1 class="sigere-header">Bancos de Transformadores</h1>
+
+    <div class="note-box">
+        <strong>ℹ️ Nota:</strong> Los bancos se agrupan por municipio según el código interno (los dígitos 3-7 del código identifican el municipio).
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-box">
+            <div class="stat-label">Total Bancos</div>
+            <div class="stat-value">{{ total_bancos|intcomma }}</div>
+        </div>
+        <div class="stat-box">
+            <div class="stat-label">Municipios</div>
+            <div class="stat-value">{{ total_municipios }}</div>
+        </div>
+        <div class="stat-box">
+            <div class="stat-label">Promedio / Municipio</div>
+            <div class="stat-value">
+                {% if total_municipios > 0 %}
+                    {% widthratio total_bancos total_municipios 1 %}
+                {% else %}
+                    0
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="sigere-card">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="mb-0">📊 Distribución por Municipio</h5>
+            <button onclick="window.print()" class="btn-outline-sigere">🖨️ Imprimir</button>
+        </div>
+
+        {% if datos %}
+        <div class="table-responsive">
+            <table class="sigere-table">
+                <thead>
+                    <tr>
+                        <th style="width: 50px;">#</th>
+                        <th>Municipio</th>
+                        <th style="width: 120px;">Total Bancos</th>
+                        <th style="width: 200px;">% del Total</th>
+                        <th>Códigos (muestra)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in datos %}
+                    <tr>
+                        <td>{{ forloop.counter }}</td>
+                        <td><strong>{{ row.municipio }}</strong></td>
+                        <td>{{ row.total_bancos|intcomma }}</td>
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="progress flex-grow-1">
+                                    <div class="progress-bar-custom" style="width: {% widthratio row.total_bancos total_bancos 100 %}%;"></div>
+                                </div>
+                                <span class="text-muted small">{% widthratio row.total_bancos total_bancos 100 %}%</span>
+                            </div>
+                        </td>
+                        <td>
+                            {% for codigo in row.codigos|slice:":5" %}
+                                <span class="badge-code">{{ codigo }}</span>
+                            {% endfor %}
+                            {% if row.codigos|length > 5 %}
+                                <span class="text-muted small">... y {{ row.codigos|length|add:"-5" }} más</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                    <tr class="total-row">
+                        <td></td>
+                        <td>TOTAL GENERAL</td>
+                        <td>{{ total_bancos|intcomma }}</td>
+                        <td>100%</td>
+                        <td></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-5">
+            <div class="fs-1">🔌</div>
+            <h5 class="text-muted mt-2">No se encontraron datos</h5>
+            <p class="text-secondary">No hay registros de bancos de transformadores en la base de datos.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

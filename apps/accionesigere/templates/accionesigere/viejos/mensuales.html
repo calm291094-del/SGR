@@ -1,0 +1,72 @@
+{% extends "tiu/base_tiu.html" %}
+
+{% block tiu_content %}
+
+
+<div class="filter-section">
+    <form method="GET" class="row g-3 align-items-end">
+        <div class="col-md-3">
+            <label class="form-label text-muted small fw-bold">Unidad (UEB)</label>
+            <select name="Ueb" class="form-select">
+                <option value="%">Todas</option>
+                {% for u in unidades %}
+                <option value="{{ u.Obe }}" {% if unidad == u.Obe %}selected{% endif %}>{{ u.Nombre }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label text-muted small fw-bold">Módulo</label>
+            <select name="IdMod" class="form-select">
+                <option value="%">Todos</option>
+                {% for m in modulos %}
+                <option value="{{ m.IdM }}" {% if modulo == m.IdM %}selected{% endif %}>{{ m.Modulo }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label text-muted small fw-bold">Mes</label>
+            <select name="Mes" class="form-select">
+                <option value="0" {% if mes == '0' %}selected{% endif %}>Seleccionar Mes</option>
+                {% for m in meses_lista %}
+                <option value="{{ m.num }}" {% if mes == m.num|stringformat:"s" %}selected{% endif %}>{{ m.nombre }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-3">
+            <button type="submit" class="btn btn-primary w-100"><i class="fas fa-chart-bar me-2"></i>Consultar</button>
+        </div>
+    </form>
+</div>
+
+<div class="card shadow-sm mb-3">
+    <div class="card-header bg-primary text-white">
+        <h5 class="mb-0"><i class="fas fa-users-gear me-2"></i>Días de Trabajo y Promedio de Acciones</h5>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-striped table-hover align-middle mb-0">
+                <thead class="table-dark">
+                    <tr>
+                        <th style="width: 50%;">Nombre de Usuarios</th>
+                        <th class="text-end">Cant. Días</th>
+                        <th class="text-end">Promedio Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if data %}
+                    {% for row in data %}
+                    <tr>
+                        <td class="fw-bold text-primary">{{ row.Usuario }}</td>
+                        <td class="text-end">{{ row.Dias }}</td>
+                        <td class="text-end fw-bold text-success">{{ row.Promedio }}</td>
+                    </tr>
+                    {% endfor %}
+                    {% else %}
+                    <tr><td colspan="3" class="text-center text-muted py-3">No existen datos para mostrar</td></tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

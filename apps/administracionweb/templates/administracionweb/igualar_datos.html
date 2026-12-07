@@ -1,0 +1,323 @@
+{% extends "administracionweb/base_admin.html" %}
+
+{% block admin_content %}
+<div class="row justify-content-center">
+    <div class="col-lg-11">
+        <!-- Header con gradiente especial -->
+        <div class="filter-panel mb-4" style="background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%); border: 2px solid #93c5fd;">
+            <div class="d-flex align-items-center">
+                <div class="stat-icon me-3" style="background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%); color: white;">
+                    <i class="fas fa-magic"></i>
+                </div>
+                <div>
+                    <h3 class="mb-0" style="color: #1e3a8a; font-weight: 800;">
+                        Herramientas de Mantenimiento
+                    </h3>
+                    <p class="text-muted mb-0 small mt-1">
+                        <i class="fas fa-tools me-1"></i>
+                        Utilidades avanzadas para normalizar, verificar y optimizar los datos del sistema
+                    </p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Grid de Herramientas -->
+        <div class="row g-4 mb-4">
+            <!-- Herramienta 1: Normalizar Municipios -->
+            <div class="col-md-6">
+                <div class="filter-panel h-100">
+                    <div class="d-flex align-items-center mb-3 pb-3 border-bottom">
+                        <div class="stat-icon me-3" style="background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%); color: white;">
+                            <i class="fas fa-map-marked-alt"></i>
+                        </div>
+                        <div>
+                            <h5 class="mb-0 fw-bold" style="color: #1e293b;">
+                                Normalizar Municipios
+                            </h5>
+                            <small class="text-muted">Unificar nombres de municipios</small>
+                        </div>
+                    </div>
+                    
+                    <p class="text-muted small mb-3">
+                        <i class="fas fa-info-circle me-1 text-primary"></i>
+                        Actualiza automáticamente todos los circuitos para usar el nombre 
+                        canónico correcto del municipio, corrigiendo inconsistencias como:
+                    </p>
+                    
+                    <ul class="list-unstyled small mb-3">
+                        <li class="mb-1">
+                            <i class="fas fa-check-circle text-success me-2"></i>
+                            <code>Fpais</code> → <code>Frank País</code>
+                        </li>
+                        <li class="mb-1">
+                            <i class="fas fa-check-circle text-success me-2"></i>
+                            <code>Holguin</code> → <code>Holguín</code>
+                        </li>
+                        <li class="mb-1">
+                            <i class="fas fa-check-circle text-success me-2"></i>
+                            <code>SAGUA</code> → <code>Sagua de Tánamo</code>
+                        </li>
+                    </ul>
+                    
+                    <form method="POST" action="{% url 'administracionweb:igualar_datos' %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="accion" value="normalizar_municipios">
+                        
+                        <div class="alert alert-warning small d-flex align-items-center" style="border-radius: 10px; border-left: 4px solid #f59e0b;">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            <span>Esta acción invalidará la caché del sistema.</span>
+                        </div>
+                        
+                        <button type="submit" class="btn-action btn-action-primary w-100">
+                            <i class="fas fa-sync-alt"></i>Ejecutar Normalización
+                        </button>
+                    </form>
+                </div>
+            </div>
+            
+            <!-- Herramienta 2: Verificar Integridad -->
+            <div class="col-md-6">
+                <div class="filter-panel h-100">
+                    <div class="d-flex align-items-center mb-3 pb-3 border-bottom">
+                        <div class="stat-icon me-3" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: white;">
+                            <i class="fas fa-search"></i>
+                        </div>
+                        <div>
+                            <h5 class="mb-0 fw-bold" style="color: #1e293b;">
+                                Verificar Integridad
+                            </h5>
+                            <small class="text-muted">Auditar calidad de datos</small>
+                        </div>
+                    </div>
+                    
+                    <p class="text-muted small mb-3">
+                        <i class="fas fa-info-circle me-1 text-success"></i>
+                        Realiza un análisis completo de los datos buscando:
+                    </p>
+                    
+                    <ul class="list-unstyled small mb-3">
+                        <li class="mb-1">
+                            <i class="fas fa-check-circle text-success me-2"></i>
+                            Códigos de circuitos duplicados
+                        </li>
+                        <li class="mb-1">
+                            <i class="fas fa-check-circle text-success me-2"></i>
+                            Circuitos sin municipio asignado
+                        </li>
+                        <li class="mb-1">
+                            <i class="fas fa-check-circle text-success me-2"></i>
+                            Herencias circulares o inválidas
+                        </li>
+                        <li class="mb-1">
+                            <i class="fas fa-check-circle text-success me-2"></i>
+                            Municipios sin circuitos asociados
+                        </li>
+                    </ul>
+                    
+                    <form method="POST" action="{% url 'administracionweb:igualar_datos' %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="accion" value="verificar_integridad">
+                        
+                        <button type="submit" class="btn-action btn-action-success w-100">
+                            <i class="fas fa-clipboard-check"></i>Ejecutar Auditoría
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Herramienta 3: Sincronizar Estadísticas -->
+        <div class="row g-4 mb-4">
+            <div class="col-md-6">
+                <div class="filter-panel h-100">
+                    <div class="d-flex align-items-center mb-3 pb-3 border-bottom">
+                        <div class="stat-icon me-3" style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); color: white;">
+                            <i class="fas fa-calculator"></i>
+                        </div>
+                        <div>
+                            <h5 class="mb-0 fw-bold" style="color: #1e293b;">
+                                Sincronizar Estadísticas
+                            </h5>
+                            <small class="text-muted">Recalcular contadores</small>
+                        </div>
+                    </div>
+                    
+                    <p class="text-muted small mb-3">
+                        <i class="fas fa-info-circle me-1 text-warning"></i>
+                        Recalcula automáticamente las estadísticas de cada municipio 
+                        basándose en los circuitos reales asignados:
+                    </p>
+                    
+                    <ul class="list-unstyled small mb-3">
+                        <li class="mb-1">
+                            <i class="fas fa-check-circle text-success me-2"></i>
+                            Cantidad de circuitos por municipio
+                        </li>
+                        <li class="mb-1">
+                            <i class="fas fa-check-circle text-success me-2"></i>
+                            Total de circuitos primarios
+                        </li>
+                        <li class="mb-1">
+                            <i class="fas fa-check-circle text-success me-2"></i>
+                            Cantidad de alias configurados
+                        </li>
+                    </ul>
+                    
+                    <form method="POST" action="{% url 'administracionweb:igualar_datos' %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="accion" value="sincronizar_estadisticas">
+                        <button type="submit" class="btn-action w-100" style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); color: white;">
+                            <i class="fas fa-sync"></i>Sincronizar Ahora
+                        </button>
+                    </form>
+                </div>
+            </div>
+            
+            <div class="col-md-6">
+                <div class="filter-panel h-100">
+                    <div class="d-flex align-items-center mb-3 pb-3 border-bottom">
+                        <div class="stat-icon me-3" style="background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%); color: white;">
+                            <i class="fas fa-broom"></i>
+                        </div>
+                        <div>
+                            <h5 class="mb-0 fw-bold" style="color: #1e293b;">
+                                Limpiar Caché Global
+                            </h5>
+                            <small class="text-muted">Forzar recarga de datos</small>
+                        </div>
+                    </div>
+                    
+                    <p class="text-muted small mb-3">
+                        <i class="fas fa-info-circle me-1 text-danger"></i>
+                        Elimina toda la información cacheada del sistema. Útil cuando:
+                    </p>
+                    
+                    <ul class="list-unstyled small mb-3">
+                        <li class="mb-1">
+                            <i class="fas fa-check-circle text-success me-2"></i>
+                            Los cambios no se reflejan inmediatamente
+                        </li>
+                        <li class="mb-1">
+                            <i class="fas fa-check-circle text-success me-2"></i>
+                            Después de migraciones masivas
+                        </li>
+                        <li class="mb-1">
+                            <i class="fas fa-check-circle text-success me-2"></i>
+                            Errores de inconsistencia de datos
+                        </li>
+                    </ul>
+                    
+                    <form method="POST" action="{% url 'administracionweb:invalidar_cache' %}">
+                        {% csrf_token %}
+                        <button type="submit" class="btn-action w-100" style="background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%); color: white;">
+                            <i class="fas fa-trash-alt"></i>Limpiar Caché
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Panel de Resultados -->
+        {% if resultados %}
+        <div class="filter-panel">
+            <div class="d-flex align-items-center mb-3 pb-3 border-bottom">
+                <i class="fas fa-clipboard-list fa-2x me-3" style="color: #6366f1;"></i>
+                <h4 class="mb-0 fw-bold" style="color: #1e293b;">
+                    Resultados de la Operación
+                </h4>
+            </div>
+            
+            <!-- Éxitos -->
+            {% if resultados.normalizados %}
+            <div class="alert d-flex align-items-center mb-3" style="background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%); border: none; border-radius: 12px; border-left: 4px solid #10b981;">
+                <i class="fas fa-check-circle fa-2x me-3" style="color: #059669;"></i>
+                <div>
+                    <strong class="d-block" style="color: #065f46;">Normalización Exitosa</strong>
+                    <span style="color: #047857;">
+                        Se actualizaron correctamente <strong>{{ resultados.normalizados }}</strong> circuitos.
+                    </span>
+                </div>
+            </div>
+            {% endif %}
+            
+            <!-- Sincronizados -->
+            {% if resultados.sincronizados %}
+            <div class="alert d-flex align-items-center mb-3" style="background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%); border: none; border-radius: 12px; border-left: 4px solid #f59e0b;">
+                <i class="fas fa-sync-alt fa-2x me-3" style="color: #d97706;"></i>
+                <div>
+                    <strong class="d-block" style="color: #92400e;">Sincronización Completa</strong>
+                    <span style="color: #b45309;">
+                        Se actualizaron las estadísticas de <strong>{{ resultados.sincronizados }}</strong> municipios.
+                    </span>
+                </div>
+            </div>
+            {% endif %}
+            
+            <!-- Advertencias -->
+            {% if resultados.duplicados %}
+            <div class="alert mb-3" style="background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%); border: none; border-radius: 12px; border-left: 4px solid #f59e0b;">
+                <div class="d-flex align-items-center mb-2">
+                    <i class="fas fa-exclamation-triangle fa-2x me-3" style="color: #d97706;"></i>
+                    <strong style="color: #92400e;">
+                        Códigos Duplicados Encontrados ({{ resultados.duplicados|length }})
+                    </strong>
+                </div>
+                <div class="ms-5">
+                    <small style="color: #b45309;">Los siguientes códigos aparecen más de una vez:</small>
+                    <div class="mt-2">
+                        {% for dup in resultados.duplicados %}
+                        <code class="me-2 mb-1 d-inline-block" style="background: white; padding: 0.3rem 0.6rem; border-radius: 6px; color: #dc2626;">
+                            {{ dup }}
+                        </code>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+            
+            <!-- Sin Circuito -->
+            {% if resultados.sin_circuito %}
+            <div class="alert mb-3" style="background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%); border: none; border-radius: 12px; border-left: 4px solid #ef4444;">
+                <div class="d-flex align-items-center mb-2">
+                    <i class="fas fa-exclamation-circle fa-2x me-3" style="color: #dc2626;"></i>
+                    <strong style="color: #991b1b;">
+                        Municipios sin Circuitos ({{ resultados.sin_circuito|length }})
+                    </strong>
+                </div>
+                <div class="ms-5">
+                    <small style="color: #b91c1c;">Estos municipios no tienen circuitos asignados:</small>
+                    <div class="mt-2">
+                        {% for mun in resultados.sin_circuito %}
+                        <span class="badge bg-danger me-1 mb-1">{{ mun }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+            
+            <!-- Errores -->
+            {% if resultados.errores %}
+            <div class="alert mb-3" style="background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%); border: none; border-radius: 12px; border-left: 4px solid #ef4444;">
+                <div class="d-flex align-items-center mb-2">
+                    <i class="fas fa-times-circle fa-2x me-3" style="color: #dc2626;"></i>
+                    <strong style="color: #991b1b;">Errores Detectados</strong>
+                </div>
+                <ul class="mb-0 ms-5 small" style="color: #b91c1c;">
+                    {% for error in resultados.errores %}
+                    <li>{{ error }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+        </div>
+        {% endif %}
+        
+        <!-- Botón Volver -->
+        <div class="mt-4">
+            <a href="{% url 'administracionweb:dashboard' %}" class="btn-action" style="background: #f1f5f9; color: #475569; padding: 0.75rem 1.5rem;">
+                <i class="fas fa-arrow-left"></i>Volver al Dashboard
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

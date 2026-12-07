@@ -1,0 +1,433 @@
+{% extends "administracionweb/base_admin.html" %}
+{% load static %}
+{% load humanize %}
+
+{% block title %}Usuarios/IPs Bloqueados | SIGERE{% endblock %}
+
+{% block admin_content %}
+
+<!-- ════════════════════════════════════════════════════════════════════════════ -->
+<!-- ESTADÍSTICAS -->
+<!-- ════════════════════════════════════════════════════════════════════════════ -->
+<div class="metrics-grid">
+    <!-- Total bloqueados -->
+    <div class="metric-card danger">
+        <div class="metric-card-header">
+            <div class="metric-card-icon">
+                <i class="fas fa-ban"></i>
+            </div>
+            <span class="metric-card-badge">Activos</span>
+        </div>
+        <div class="metric-card-value">{{ total_bloqueados|intcomma }}</div>
+        <div class="metric-card-label">Bloqueos Activos</div>
+        <div class="mt-2">
+            <span class="badge-custom badge-danger">
+                <i class="fas fa-clock"></i> {{ axes_cooloff_minutes }} min
+            </span>
+            <span class="badge-custom badge-secondary">
+                <i class="fas fa-fire"></i> ≥ {{ axes_limit }} fallos
+            </span>
+        </div>
+    </div>
+    
+    <!-- Usuarios únicos -->
+    <div class="metric-card warning">
+        <div class="metric-card-header">
+            <div class="metric-card-icon">
+                <i class="fas fa-user-slash"></i>
+            </div>
+            <span class="metric-card-badge">Únicos</span>
+        </div>
+        <div class="metric-card-value">{{ total_usuarios_unicos|intcomma }}</div>
+        <div class="metric-card-label">Usuarios Bloqueados</div>
+    </div>
+    
+    <!-- IPs únicas -->
+    <div class="metric-card accent">
+        <div class="metric-card-header">
+            <div class="metric-card-icon">
+                <i class="fas fa-network-wired"></i>
+            </div>
+            <span class="metric-card-badge">Únicas</span>
+        </div>
+        <div class="metric-card-value">{{ total_ips_unicas|intcomma }}</div>
+        <div class="metric-card-label">IPs Bloqueadas</div>
+    </div>
+    
+    <!-- Últimas 24h -->
+    <div class="metric-card success">
+        <div class="metric-card-header">
+            <div class="metric-card-icon">
+                <i class="fas fa-history"></i>
+            </div>
+            <span class="metric-card-badge">24 horas</span>
+        </div>
+        <div class="metric-card-value">{{ bloqueados_24h|intcomma }}</div>
+        <div class="metric-card-label">Bloqueos Recientes</div>
+    </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════════════════════════ -->
+<!-- TOP 5 (USUARIOS E IPs CON MÁS FALLOS) -->
+<!-- ════════════════════════════════════════════════════════════════════════════ -->
+<div class="row g-3 mb-4">
+    <!-- Top IPs -->
+    <div class="col-md-6">
+        <div class="filter-panel h-100" style="background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%); border-left: 4px solid #ef4444;">
+            <h6 class="fw-bold mb-3" style="color: #991b1b;">
+                <i class="fas fa-fire me-2"></i>
+                Top 5 IPs con más fallos
+            </h6>
+            {% if top_ips %}
+            <ul class="list-unstyled mb-0">
+                {% for item in top_ips %}
+                <li class="d-flex justify-content-between align-items-center mb-2 pb-2 border-bottom">
+                    <code style="color: #7f1d1d; font-size: 0.9rem;">{{ item.ip_address }}</code>
+                    <span class="badge-custom badge-danger">{{ item.total }} registros</span>
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <p class="text-muted small mb-0">Sin datos disponibles</p>
+            {% endif %}
+        </div>
+    </div>
+    
+    <!-- Top Usuarios -->
+    <div class="col-md-6">
+        <div class="filter-panel h-100" style="background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%); border-left: 4px solid #f59e0b;">
+            <h6 class="fw-bold mb-3" style="color: #92400e;">
+                <i class="fas fa-user-times me-2"></i>
+                Top 5 usuarios con más fallos
+            </h6>
+            {% if top_usuarios %}
+            <ul class="list-unstyled mb-0">
+                {% for item in top_usuarios %}
+                <li class="d-flex justify-content-between align-items-center mb-2 pb-2 border-bottom">
+                    <code style="color: #78350f; font-size: 0.9rem;">{{ item.username }}</code>
+                    <span class="badge-custom badge-warning">{{ item.total }} registros</span>
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <p class="text-muted small mb-0">Sin datos disponibles</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════════════════════════ -->
+<!-- ALERTA + BOTÓN DESBLOQUEO MASIVO -->
+<!-- ════════════════════════════════════════════════════════════════════════════ -->
+{% if total_historial > 0 %}
+<div class="alert d-flex align-items-center justify-content-between mb-4" 
+     style="background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%); border: none; border-radius: 12px; border-left: 4px solid #f59e0b; padding: 1.25rem;">
+    <div class="d-flex align-items-center">
+        <i class="fas fa-exclamation-triangle fa-2x me-3" style="color: #d97706;"></i>
+        <div>
+            <strong style="color: #92400e;">¿Necesitas desbloquear a todos?</strong>
+            <p class="mb-0 small" style="color: #78350f;">
+                Úsalo con precaución. Se eliminarán <strong>{{ total_historial }}</strong> registros de intentos fallidos.
+            </p>
+        </div>
+    </div>
+    <button type="button" 
+            class="btn-custom btn-danger" 
+            onclick="confirmarDesbloqueoMasivo()"
+            style="padding: 0.75rem 1.5rem; white-space: nowrap;">
+        <i class="fas fa-unlock-alt"></i> Desbloquear TODOS
+    </button>
+</div>
+{% endif %}
+
+<!-- ════════════════════════════════════════════════════════════════════════════ -->
+<!-- FILTROS -->
+<!-- ════════════════════════════════════════════════════════════════════════════ -->
+<div class="filter-panel">
+    <div class="filter-panel-header">
+        <h3>
+            <i class="fas fa-filter"></i>
+            Filtros de Búsqueda
+        </h3>
+    </div>
+    <form method="GET" id="formFiltros">
+        <div class="filter-form">
+            <div class="filter-group">
+                <label>
+                    <i class="fas fa-user"></i> Usuario
+                </label>
+                <input type="text" name="usuario" placeholder="Buscar usuario..." value="{{ filtros.usuario }}">
+            </div>
+            <div class="filter-group">
+                <label>
+                    <i class="fas fa-network-wired"></i> IP
+                </label>
+                <input type="text" name="ip" placeholder="Buscar IP..." value="{{ filtros.ip }}">
+            </div>
+            <div class="filter-group">
+                <label>
+                    <i class="fas fa-eye"></i> Estado
+                </label>
+                <select name="solo_activos">
+                    <option value="1" {% if filtros.solo_activos %}selected{% endif %}>Solo bloqueados activos</option>
+                    <option value="0" {% if not filtros.solo_activos %}selected{% endif %}>Todo el historial</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <button type="submit" class="btn-custom btn-primary w-100">
+                    <i class="fas fa-search"></i> Filtrar
+                </button>
+            </div>
+            <div class="filter-group">
+                <a href="{% url 'administracionweb:bloqueos' %}" class="btn-custom btn-outline w-100">
+                    <i class="fas fa-times"></i> Limpiar
+                </a>
+            </div>
+        </div>
+    </form>
+</div>
+
+<!-- ════════════════════════════════════════════════════════════════════════════ -->
+<!-- TABLA DE BLOQUEOS -->
+<!-- ════════════════════════════════════════════════════════════════════════════ -->
+<div class="data-table-container">
+    <div class="data-table-header">
+        <h3>
+            <i class="fas fa-list-alt"></i>
+            Registros de Intentos Fallidos
+        </h3>
+        <span class="data-table-count">{{ page_obj.paginator.count|intcomma }} Registros</span>
+    </div>
+    
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Usuario</th>
+                    <th>IP</th>
+                    <th class="text-center">Fallos</th>
+                    <th>Último Intento</th>
+                    <th>Navegador</th>
+                    <th class="text-center">Estado</th>
+                    <th class="text-center">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for intento in page_obj %}
+                <tr>
+                    <!-- Usuario -->
+                    <td>
+                        <div class="d-flex align-items-center">
+                            <div class="rounded-circle d-flex align-items-center justify-content-center me-2"
+                                 style="width: 35px; height: 35px; background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%); color: white; font-weight: 700; font-size: 0.9rem;">
+                                {{ intento.username|slice:":1"|upper }}
+                            </div>
+                            <div>
+                                <div class="fw-bold text-dark small">{{ intento.username|truncatechars:20 }}</div>
+                                <small class="text-muted">Usuario</small>
+                            </div>
+                        </div>
+                    </td>
+                    
+                    <!-- IP -->
+                    <td>
+                        <code style="color: var(--color-primary); background: var(--color-info-light); padding: 0.2rem 0.5rem; border-radius: 4px; font-size: 0.85rem;">
+                            {{ intento.ip_address|default:"-" }}
+                        </code>
+                    </td>
+                    
+                    <!-- Fallos -->
+                    <td class="text-center">
+                        {% if intento.failures_since_start >= axes_limit %}
+                            <span class="badge-custom badge-danger">
+                                <i class="fas fa-fire"></i> {{ intento.failures_since_start }}
+                            </span>
+                        {% else %}
+                            <span class="badge-custom badge-warning">
+                                <i class="fas fa-exclamation-triangle"></i> {{ intento.failures_since_start }}
+                            </span>
+                        {% endif %}
+                    </td>
+                    
+                    <!-- Último intento -->
+                    <td>
+                        <div class="d-flex flex-column">
+                            <span class="fw-bold text-dark small">
+                                {{ intento.attempt_time|date:"d/m/Y" }}
+                            </span>
+                            <small class="text-muted">
+                                <i class="fas fa-clock me-1"></i>
+                                {{ intento.attempt_time|time:"H:i:s" }}
+                            </small>
+                        </div>
+                    </td>
+                    
+                    <!-- Navegador -->
+                    <td>
+                        {% if intento.user_agent %}
+                        <small class="text-muted" title="{{ intento.user_agent }}">
+                            <i class="fas fa-laptop me-1"></i>
+                            {{ intento.user_agent|truncatechars:35 }}
+                        </small>
+                        {% else %}
+                        <span class="text-muted small">-</span>
+                        {% endif %}
+                    </td>
+                    
+                    <!-- Estado -->
+                    <td class="text-center">
+                        {% if intento.failures_since_start >= axes_limit %}
+                            <span class="badge-custom badge-danger">
+                                <i class="fas fa-lock"></i> BLOQUEADO
+                            </span>
+                        {% else %}
+                            <span class="badge-custom badge-secondary">
+                                <i class="fas fa-unlock"></i> No bloqueado
+                            </span>
+                        {% endif %}
+                    </td>
+                    
+                    <!-- Acciones -->
+                    <td class="text-center">
+                        <div class="d-flex gap-1 justify-content-center flex-wrap">
+                            <!-- Desbloquear combinación -->
+                            <form method="POST" action="{% url 'administracionweb:desbloquear_combinacion' %}" class="d-inline">
+                                {% csrf_token %}
+                                <input type="hidden" name="username" value="{{ intento.username }}">
+                                <input type="hidden" name="ip_address" value="{{ intento.ip_address }}">
+                                <button type="submit" 
+                                        class="btn-custom btn-sm btn-success" 
+                                        title="Desbloquear esta combinación"
+                                        onclick="return confirm('¿Desbloquear la combinación {{ intento.username }} + {{ intento.ip_address }}?')">
+                                    <i class="fas fa-unlock"></i>
+                                </button>
+                            </form>
+                            
+                            <!-- Desbloquear usuario completo -->
+                            <form method="POST" action="{% url 'administracionweb:desbloquear_usuario' %}" class="d-inline">
+                                {% csrf_token %}
+                                <input type="hidden" name="username" value="{{ intento.username }}">
+                                <button type="submit" 
+                                        class="btn-custom btn-sm btn-primary" 
+                                        title="Desbloquear TODOS los registros del usuario"
+                                        onclick="return confirm('¿Desbloquear TODOS los registros del usuario {{ intento.username }}?')">
+                                    <i class="fas fa-user-check"></i>
+                                </button>
+                            </form>
+                            
+                            <!-- Desbloquear IP completa -->
+                            {% if intento.ip_address %}
+                            <form method="POST" action="{% url 'administracionweb:desbloquear_ip' %}" class="d-inline">
+                                {% csrf_token %}
+                                <input type="hidden" name="ip_address" value="{{ intento.ip_address }}">
+                                <button type="submit" 
+                                        class="btn-custom btn-sm btn-outline" 
+                                        title="Desbloquear TODOS los registros de esta IP"
+                                        onclick="return confirm('¿Desbloquear TODOS los registros de la IP {{ intento.ip_address }}?')">
+                                    <i class="fas fa-network-wired"></i>
+                                </button>
+                            </form>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7">
+                        <div class="empty-state">
+                            <i class="fas fa-shield-alt"></i>
+                            <h4>No hay usuarios bloqueados</h4>
+                            <p>¡Excelente! Ningún usuario ni IP está bloqueado por intentos fallidos.</p>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    
+    <!-- Paginación -->
+    {% if page_obj.has_other_pages %}
+    <div class="pagination-custom">
+        {% if page_obj.has_previous %}
+        <a href="?page={{ page_obj.previous_page_number }}&usuario={{ filtros.usuario }}&ip={{ filtros.ip }}&solo_activos={% if filtros.solo_activos %}1{% else %}0{% endif %}">
+            <i class="fas fa-chevron-left"></i> Anterior
+        </a>
+        {% endif %}
+        <span class="current">
+            Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}
+        </span>
+        {% if page_obj.has_next %}
+        <a href="?page={{ page_obj.next_page_number }}&usuario={{ filtros.usuario }}&ip={{ filtros.ip }}&solo_activos={% if filtros.solo_activos %}1{% else %}0{% endif %}">
+            Siguiente <i class="fas fa-chevron-right"></i>
+        </a>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+
+<!-- ════════════════════════════════════════════════════════════════════════════ -->
+<!-- LEYENDA DE ACCIONES -->
+<!-- ════════════════════════════════════════════════════════════════════════════ -->
+<div class="filter-panel mt-4">
+    <h6 class="fw-bold mb-3" style="color: #475569;">
+        <i class="fas fa-info-circle me-2"></i>
+        Guía de Acciones
+    </h6>
+    <div class="row g-3">
+        <div class="col-md-4">
+            <div class="d-flex align-items-center">
+                <span class="btn-custom btn-sm btn-success me-2">
+                    <i class="fas fa-unlock"></i>
+                </span>
+                <small><strong>Desbloquear combinación:</strong> Solo el registro usuario+IP seleccionado</small>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="d-flex align-items-center">
+                <span class="btn-custom btn-sm btn-primary me-2">
+                    <i class="fas fa-user-check"></i>
+                </span>
+                <small><strong>Desbloquear usuario:</strong> Todos los registros de ese usuario (cualquier IP)</small>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="d-flex align-items-center">
+                <span class="btn-custom btn-sm btn-outline me-2">
+                    <i class="fas fa-network-wired"></i>
+                </span>
+                <small><strong>Desbloquear IP:</strong> Todos los registros desde esa IP (cualquier usuario)</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════════════════════════ -->
+<!-- FORM OCULTO PARA DESBLOQUEO MASIVO -->
+<!-- ════════════════════════════════════════════════════════════════════════════ -->
+<form id="formDesbloqueoMasivo" method="POST" action="{% url 'administracionweb:desbloquear_todos' %}" style="display: none;">
+    {% csrf_token %}
+    <input type="hidden" name="confirmado" value="true">
+</form>
+
+{% endblock %}
+
+{% block extra_js %}
+{{ block.super }}
+<script>
+function confirmarDesbloqueoMasivo() {
+    const total = {{ total_historial|default:0 }};
+    const mensaje = `⚠️ ADVERTENCIA ⚠️\n\n` +
+                    `Estás a punto de desbloquear TODOS los registros (${total}).\n\n` +
+                    `Esta acción:\n` +
+                    `• Eliminará todos los intentos fallidos\n` +
+                    `• Permitirá que usuarios/IPs bloqueados vuelvan a intentar login\n` +
+                    `• Quedará registrada en el log de seguridad\n\n` +
+                    `¿Deseas continuar?`;
+    
+    if (confirm(mensaje)) {
+        document.getElementById('formDesbloqueoMasivo').submit();
+    }
+}
+</script>
+{% endblock %}

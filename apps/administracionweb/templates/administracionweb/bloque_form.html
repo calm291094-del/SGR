@@ -1,0 +1,120 @@
+{% extends "administracionweb/base_admin.html" %}
+
+{% block admin_content %}
+<div class="row justify-content-center">
+    <div class="col-lg-9">
+        <div class="filter-panel" style="padding: 2.5rem;">
+            <div class="d-flex align-items-center mb-4 pb-3 border-bottom">
+                <div class="stat-icon me-3" style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); color: white;">
+                    <i class="fas fa-cubes"></i>
+                </div>
+                <div>
+                    <h3 class="mb-0" style="color: #1e293b; font-weight: 800;">{{ title }}</h3>
+                    <p class="text-muted mb-0 small mt-1">
+                        <i class="fas fa-info-circle me-1"></i>
+                        Configure la asignación del circuito a un bloque de switching
+                    </p>
+                </div>
+            </div>
+            
+            <form method="POST" novalidate>
+                {% csrf_token %}
+                
+                {% if form.errors %}
+                <div class="alert alert-danger d-flex align-items-center" style="border-radius: 12px; border-left: 4px solid #ef4444;">
+                    <i class="fas fa-exclamation-triangle fa-2x me-3" style="color: #ef4444;"></i>
+                    <div>
+                        <strong>Errores en el formulario:</strong>
+                        <ul class="mb-0 mt-1 small">
+                            {% for field, errors in form.errors.items %}
+                                {% for error in errors %}
+                                <li>{{ field }}: {{ error }}</li>
+                                {% endfor %}
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </div>
+                {% endif %}
+                
+                <!-- Sección: Datos de la Asignación -->
+                <div class="mb-4">
+                    <h6 class="fw-bold mb-3" style="color: #475569;">
+                        <i class="fas fa-cube me-2" style="color: #f59e0b;"></i>
+                        Datos de la Asignación
+                    </h6>
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label class="form-label fw-bold">
+                                Nombre Original <span class="text-danger">*</span>
+                            </label>
+                            {{ form.nombre_original }}
+                            <small class="form-text text-muted">
+                                <i class="fas fa-tag me-1"></i>
+                                Nombre completo tal como aparece en el sistema legacy
+                            </small>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">
+                                Código <span class="text-danger">*</span>
+                            </label>
+                            {{ form.codigo }}
+                            <small class="form-text text-muted">
+                                <i class="fas fa-key me-1 text-warning"></i>
+                                Código del circuito (ej: H1035, 4035)
+                            </small>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">
+                                Bloque <span class="text-danger">*</span>
+                            </label>
+                            {{ form.bloque }}
+                            <small class="form-text text-muted">
+                                <i class="fas fa-layer-group me-1"></i>
+                                Bloque de switching (ej: Bloque 1, Bloque 2)
+                            </small>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Info Box: ¿Qué son los Bloques? -->
+                <div class="card border-0 shadow-sm mb-4" style="background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%); border-radius: 12px;">
+                    <div class="card-body">
+                        <h6 class="fw-bold mb-2" style="color: #92400e;">
+                            <i class="fas fa-lightbulb me-2"></i>
+                            ¿Qué son los Bloques de Switching?
+                        </h6>
+                        <p class="mb-0 small" style="color: #78350f;">
+                            Los bloques de switching son agrupaciones lógicas de circuitos que se manipulan juntos
+                            durante operaciones de mantenimiento o emergencia. Un circuito puede pertenecer a un
+                            bloque específico para facilitar la gestión coordinada de apagones programados.
+                        </p>
+                    </div>
+                </div>
+                
+                <!-- Vista Previa -->
+                {% if bloque_obj %}
+                <div class="alert alert-info d-flex align-items-center" style="border-radius: 12px; border-left: 4px solid #06b6d4;">
+                    <i class="fas fa-eye fa-2x me-3"></i>
+                    <div>
+                        <strong>Asignación actual:</strong> 
+                        <code>{{ bloque_obj.codigo }}</code> pertenece a 
+                        <span class="badge bg-warning text-dark">{{ bloque_obj.bloque }}</span>
+                    </div>
+                </div>
+                {% endif %}
+                
+                <!-- Botones de Acción -->
+                <hr class="my-4">
+                <div class="d-flex justify-content-between">
+                    <a href="{% url 'administracionweb:bloques' %}" class="btn-action" style="background: #f1f5f9; color: #475569; padding: 0.75rem 1.5rem;">
+                        <i class="fas fa-arrow-left"></i>Cancelar
+                    </a>
+                    <button type="submit" class="btn-action btn-action-primary" style="padding: 0.75rem 2rem;">
+                        <i class="fas fa-save"></i>{{ accion }} Asignación
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

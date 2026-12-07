@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Detalle Alumbrado Público | SIGERE{% endblock %}
+
+{% block extra_css %}
+<style>
+    :root { --azul-primario: #0d6efd; --azul-oscuro: #0a58ca; --naranja-acento: #fd7e14; --blanco: #ffffff; --gris-claro: #f8f9fa; --borde: #dee2e6; }
+    body { background: var(--gris-claro); }
+    .sigere-card { background: var(--blanco); border: 1px solid var(--borde); border-radius: 12px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); padding: 1.5rem; margin-bottom: 1.5rem; }
+    .sigere-header { color: var(--azul-oscuro); border-bottom: 3px solid var(--naranja-acento); padding-bottom: 0.5rem; margin-bottom: 1rem; font-weight: 700; }
+    .sigere-table { width: 100%; border-collapse: separate; border-spacing: 0; }
+    .sigere-table thead { background-color: var(--azul-primario); color: var(--blanco); }
+    .sigere-table th { padding: 0.75rem; font-weight: 500; text-align: left; border-bottom: 2px solid var(--naranja-acento); }
+    .sigere-table td { padding: 0.75rem; border-bottom: 1px solid var(--borde); }
+    .sigere-table tbody tr:hover { background-color: #e9f2ff; }
+    .btn-back { background: transparent; color: var(--azul-primario); border: 1px solid var(--azul-primario); padding: 0.5rem 1rem; border-radius: 6px; text-decoration: none; display: inline-flex; align-items: center; gap: 0.5rem; }
+    .btn-back:hover { background: var(--azul-primario); color: white; }
+    .badge-count { background: var(--naranja-acento); color: white; padding: 0.25em 0.6em; border-radius: 4px; font-size: 0.85em; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4 py-3">
+    <nav class="mb-3">
+        <a href="{% url 'afectaciones:home' %}" style="color: var(--azul-primario); text-decoration: none;">🏠 Afectaciones</a> / 
+        <a href="{% url 'afectaciones:alumbrado_publico' %}" style="color: var(--azul-primario); text-decoration: none;">💡 Alumbrado Público</a> / 
+        <span class="text-muted">Detalle</span>
+    </nav>
+
+    <div class="d-flex justify-content-between align-items-start mb-3">
+        <div>
+            <h1 class="sigere-header">Detalle: {{ unidad }}</h1>
+            <p class="text-muted mb-0">Resumen de <span class="fw-bold">{{ plan_real|title }}</span></p>
+        </div>
+        <a href="{% url 'afectaciones:alumbrado_publico' %}?fecha1={{ fecha_ini }}&fecha2={{ fecha_fin }}&tipo={{ tipo }}" class="btn-back">← Volver</a>
+    </div>
+
+    <div class="sigere-card">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="mb-0">📋 Registros</h5>
+            <span class="badge-count">{{ datos|length }} registro{{ datos|length|pluralize }}</span>
+        </div>
+
+        {% if datos %}
+        <div class="table-responsive">
+            <table class="sigere-table">
+                <thead>
+                    <tr>
+                        {% for key in datos.0.keys %}
+                        <th>{{ key }}</th>
+                        {% endfor %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in datos %}
+                    <tr>
+                        {% for key, value in row.items %}
+                        <td>{{ value|default:"---" }}</td>
+                        {% endfor %}
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-5">
+            <div class="fs-1">🔍</div>
+            <h5 class="text-muted mt-2">Sin registros</h5>
+            <p class="text-secondary">No hay detalles para mostrar con los criterios actuales.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,210 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Acción masiva sobre usuarios{% endblock %}
+
+{% block extra_css %}
+<style>
+:root {
+    --primary-50:  #eef4fb;  --primary-100: #d7e6f5;
+    --primary-200: #b0cde9;  --primary-300: #7aa9d4;
+    --primary-500: #1e5f8e;  --primary-600: #0a3d62;  --primary-700: #082e4a;
+    --success-50:  #eff8f1;  --success-500: #2f8f4e;  --success-700: #1f6b3a;
+    --warning-50:  #fef8ec;  --warning-500: #d68c1c;  --warning-600: #b07316;
+    --danger-50:   #fdf0f0;  --danger-500:  #b93333;  --danger-600:  #992626;
+    --gray-50:  #f9fafb; --gray-100: #f3f4f6; --gray-200: #e5e7eb;
+    --gray-300: #d1d5db; --gray-400: #9ca3af; --gray-500: #6b7280;
+    --gray-600: #4b5563; --gray-700: #374151; --gray-800: #1f2937; --gray-900: #111827;
+    --shadow-sm: 0 1px 3px rgba(10, 61, 98, 0.08), 0 1px 2px rgba(10, 61, 98, 0.04);
+    --shadow-md: 0 4px 8px -1px rgba(10, 61, 98, 0.10), 0 2px 4px -1px rgba(10, 61, 98, 0.06);
+    --shadow-lg: 0 10px 20px -3px rgba(10, 61, 98, 0.12), 0 4px 8px -2px rgba(10, 61, 98, 0.06);
+    --radius-sm: 4px; --radius-md: 6px; --radius-lg: 10px; --radius-xl: 16px; --radius-full: 9999px;
+    --font-family-base: 'Lato', 'Segoe UI', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Roboto', 'Arial', sans-serif;
+    --bg-page: #eef2f6;
+}
+.page-wrap { font-family: var(--font-family-base); background: var(--bg-page); min-height: 100vh; color: var(--gray-900); padding: 24px; }
+
+/* ── HERO ── */
+.page-hero {
+    background: linear-gradient(135deg, var(--primary-600) 0%, var(--primary-500) 60%, #2b7a9e 100%);
+    border-radius: var(--radius-xl); padding: 28px 32px; margin-bottom: 22px;
+    position: relative; overflow: hidden;
+    box-shadow: 0 20px 60px -15px rgba(10, 61, 98, 0.4); color: white;
+}
+.page-hero::before {
+    content: ''; position: absolute; inset: 0;
+    background-image: radial-gradient(circle at 2px 2px, rgba(255,255,255,0.06) 1px, transparent 0);
+    background-size: 40px 40px; opacity: 0.6;
+}
+.page-hero-content { position: relative; z-index: 2; display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap; }
+
+.page-hero h2 { color: #ffffff !important; }
+.page-hero h2 i { color: #93c5fd !important; }
+
+.card-une-header,
+.card-une-header h5,
+.card-une-header h5 * {
+    color: #ffffff !important;
+}
+.card-une-header h5 i { color: #bfdbfe !important; }
+
+.page-hero p { margin: 0; color: #94a3b8; font-size: 14px; }
+
+/* ── BUTTONS ── */
+.btn-une {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 9px 16px; font-family: var(--font-family-base);
+    font-size: 12.5px; font-weight: 700; border-radius: var(--radius-md);
+    border: 1.5px solid transparent; cursor: pointer; text-decoration: none;
+    transition: all 0.25s ease; letter-spacing: 0.3px;
+}
+.btn-une-primary {
+    background: linear-gradient(135deg, var(--primary-600), var(--primary-500));
+    color: white; box-shadow: 0 4px 12px -2px rgba(10, 61, 98, 0.35);
+}
+.btn-une-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 18px -3px rgba(10, 61, 98, 0.45); color: white; }
+.btn-une-outline { background: white; color: var(--gray-700); border-color: var(--gray-300); }
+.btn-une-outline:hover { border-color: var(--primary-500); color: var(--primary-600); background: var(--primary-50); }
+.btn-une-lg { padding: 12px 24px; font-size: 13.5px; }
+
+/* ── CARDS ── */
+.card-une {
+    background: white; border-radius: var(--radius-lg); box-shadow: var(--shadow-md);
+    border: 1px solid var(--gray-100); overflow: hidden; margin-bottom: 18px;
+}
+.card-une-header {
+    padding: 16px 22px; border-bottom: 1px solid var(--gray-100);
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 14px; font-weight: 800; color: white;
+    text-transform: uppercase; letter-spacing: 0.8px;
+}
+.card-une-header.primary { background: linear-gradient(135deg, var(--primary-600), var(--primary-500)); }
+.card-une-header h5 { margin: 0; font-size: 14px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+.card-une-body { padding: 22px; }
+
+/* ── FORM ── */
+.form-label-une {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 11px; font-weight: 800; text-transform: uppercase;
+    letter-spacing: 0.6px; color: var(--gray-600); margin-bottom: 8px;
+}
+.form-control-une, .form-select-une {
+    width: 100%; padding: 11px 14px;
+    font-family: var(--font-family-base); font-size: 14px;
+    color: var(--gray-900); background: white;
+    border: 1.5px solid var(--gray-200); border-radius: var(--radius-md);
+    transition: all 0.2s ease;
+}
+.form-control-une:focus, .form-select-une:focus {
+    outline: none; border-color: var(--primary-500);
+    box-shadow: 0 0 0 3px rgba(30, 95, 142, 0.12);
+}
+
+/* ── USERS BOX ── */
+.users-box {
+    border: 1.5px solid var(--gray-200);
+    border-radius: var(--radius-md);
+    padding: 16px;
+    max-height: 420px;
+    overflow-y: auto;
+    background: var(--gray-50);
+}
+.users-box::-webkit-scrollbar { width: 8px; }
+.users-box::-webkit-scrollbar-track { background: var(--gray-100); border-radius: var(--radius-full); }
+.users-box::-webkit-scrollbar-thumb { background: var(--primary-300); border-radius: var(--radius-full); }
+.users-box::-webkit-scrollbar-thumb:hover { background: var(--primary-500); }
+
+.user-item {
+    display: flex; align-items: center; gap: 8px;
+    padding: 8px 12px; margin-bottom: 6px;
+    background: white; border: 1.5px solid var(--gray-200);
+    border-radius: var(--radius-sm);
+    transition: all 0.2s ease;
+}
+.user-item:hover { background: var(--primary-50); border-color: var(--primary-300); transform: translateX(3px); }
+.user-item input[type="checkbox"] {
+    transform: scale(1.25); cursor: pointer; accent-color: var(--primary-600);
+}
+.user-item label { font-size: 13px; font-weight: 600; color: var(--gray-800); cursor: pointer; margin: 0; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-wrap">
+
+    <!-- ═══════════ HERO ═══════════ -->
+    <div class="page-hero">
+        <div class="page-hero-content">
+            <div>
+                <h2><i class="fas fa-bolt"></i> Acción masiva sobre usuarios</h2>
+                <p>Agrega o quita un grupo a varios usuarios a la vez</p>
+            </div>
+            <a href="{% url 'administracionweb:usuarios_lista' %}" class="btn-une btn-une-outline">
+                <i class="fas fa-arrow-left"></i> Volver
+            </a>
+        </div>
+    </div>
+
+    <!-- ═══════════ CARD PRINCIPAL ═══════════ -->
+    <div class="card-une">
+        <div class="card-une-header primary">
+            <h5><i class="fas fa-sliders-h"></i> Configurar acción masiva</h5>
+        </div>
+        <div class="card-une-body">
+            <form method="POST">
+                {% csrf_token %}
+
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <label class="form-label-une"><i class="fas fa-users-cog"></i> Grupo</label>
+                        {{ form.grupo }}
+                        {% if form.grupo.errors %}
+                            <div class="text-danger small mt-1">{{ form.grupo.errors }}</div>
+                        {% endif %}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label-une"><i class="fas fa-cog"></i> Acción</label>
+                        {{ form.accion }}
+                        {% if form.accion.errors %}
+                            <div class="text-danger small mt-1">{{ form.accion.errors }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label-une">
+                        <i class="fas fa-user-check"></i> Usuarios a afectar
+                        <small style="text-transform:none; letter-spacing:0; font-weight:500; color:var(--gray-500); margin-left:6px;">(marca los que quieras)</small>
+                    </label>
+                    <div class="users-box">
+                        <div class="row">
+                            {% for choice in form.usuarios %}
+                            <div class="col-md-4 mb-2">
+                                <div class="user-item">
+                                    {{ choice.tag }}
+                                    <label for="{{ choice.id_for_label }}">{{ choice.choice_label }}</label>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% if form.usuarios.errors %}
+                        <div class="text-danger small mt-2">{{ form.usuarios.errors }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="d-flex justify-content-end gap-2">
+                    <a href="{% url 'administracionweb:usuarios_lista' %}" class="btn-une btn-une-outline btn-une-lg">
+                        Cancelar
+                    </a>
+                    <button type="submit" class="btn-une btn-une-primary btn-une-lg">
+                        <i class="fas fa-bolt"></i> Aplicar acción
+                    </button>
+                </div>
+
+            </form>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

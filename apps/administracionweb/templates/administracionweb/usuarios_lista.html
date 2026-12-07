@@ -1,0 +1,428 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Usuarios y Permisos | Administración{% endblock %}
+
+{% block extra_css %}
+<style>
+/* ═══════════════════════════════════════════════════════════════
+   DESIGN SYSTEM — Empresa Eléctrica Holguín
+   ═══════════════════════════════════════════════════════════════ */
+:root {
+    --primary-50:  #eef4fb;
+    --primary-100: #d7e6f5;
+    --primary-200: #b0cde9;
+    --primary-400: #4a80b5;
+    --primary-500: #1e5f8e;
+    --primary-600: #0a3d62;
+    --primary-700: #082e4a;
+    --primary-800: #052235;
+
+    --success-50:  #eff8f1;
+    --success-500: #2f8f4e;
+    --success-700: #1f6b3a;
+
+    --warning-50:  #fef8ec;
+    --warning-500: #d68c1c;
+    --warning-600: #b07316;
+
+    --danger-50:   #fdf0f0;
+    --danger-500:  #b93333;
+    --danger-600:  #992626;
+
+    --purple-50:  #f5f2fa;
+    --purple-500: #5c4a8a;
+
+    --gray-50:  #f9fafb;
+    --gray-100: #f3f4f6;
+    --gray-200: #e5e7eb;
+    --gray-300: #d1d5db;
+    --gray-400: #9ca3af;
+    --gray-500: #6b7280;
+    --gray-600: #4b5563;
+    --gray-700: #374151;
+    --gray-800: #1f2937;
+    --gray-900: #111827;
+
+    --shadow-xs: 0 1px 2px rgba(10, 61, 98, 0.06);
+    --shadow-sm: 0 1px 3px rgba(10, 61, 98, 0.08), 0 1px 2px rgba(10, 61, 98, 0.04);
+    --shadow-md: 0 4px 8px -1px rgba(10, 61, 98, 0.10), 0 2px 4px -1px rgba(10, 61, 98, 0.06);
+    --shadow-lg: 0 10px 20px -3px rgba(10, 61, 98, 0.12), 0 4px 8px -2px rgba(10, 61, 98, 0.06);
+
+    --radius-sm: 4px;
+    --radius-md: 6px;
+    --radius-lg: 10px;
+    --radius-xl: 16px;
+    --radius-full: 9999px;
+
+    --font-family-base: 'Lato', 'Segoe UI', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Roboto', 'Arial', sans-serif;
+    --bg-page: #eef2f6;
+}
+
+.page-wrap {
+    font-family: var(--font-family-base);
+    background: var(--bg-page);
+    min-height: 100vh;
+    color: var(--gray-900);
+    padding: 24px;
+}
+
+/* ── HERO HEADER ─────────────────────────────────────────── */
+.page-hero {
+    background: linear-gradient(135deg, var(--primary-600) 0%, var(--primary-500) 60%, #2b7a9e 100%);
+    border-radius: var(--radius-xl);
+    padding: 28px 32px;
+    margin-bottom: 22px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 20px 60px -15px rgba(10, 61, 98, 0.4);
+    color: white;
+}
+.page-hero::before {
+    content: '';
+    position: absolute; inset: 0;
+    background-image: radial-gradient(circle at 2px 2px, rgba(255,255,255,0.06) 1px, transparent 0);
+    background-size: 40px 40px;
+    opacity: 0.6;
+}
+.page-hero-content { position: relative; z-index: 2; display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap; }
+.page-hero h2 {
+    font-size: 26px; font-weight: 700; margin: 0 0 6px;
+    letter-spacing: 0.3px; display: flex; align-items: center; gap: 12px;
+    color: #ffffff !important;          /* ← añadir */
+}
+
+.page-hero p { margin: 0; color: #94a3b8; font-size: 14px; font-weight: 500; }
+
+/* ── STATS CARDS ─────────────────────────────────────────── */
+.stats-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 22px; }
+.stat-card {
+    background: white;
+    border-radius: var(--radius-lg);
+    padding: 18px 20px;
+    box-shadow: var(--shadow-md);
+    border-left: 4px solid var(--primary-600);
+    transition: all 0.3s ease;
+    border-top: 1px solid var(--gray-100);
+    border-right: 1px solid var(--gray-100);
+    border-bottom: 1px solid var(--gray-100);
+}
+.stat-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); }
+.stat-card.green  { border-left-color: var(--success-500); }
+.stat-card.amber  { border-left-color: var(--warning-500); }
+.stat-card.red    { border-left-color: var(--danger-500); }
+
+.stat-label { font-size: 10.5px; color: var(--gray-500); text-transform: uppercase; letter-spacing: 0.8px; font-weight: 700; margin-bottom: 6px; }
+.stat-value { font-size: 30px; font-weight: 900; color: var(--primary-600); line-height: 1; }
+.stat-card.green .stat-value { color: var(--success-500); }
+.stat-card.amber .stat-value { color: var(--warning-600); }
+.stat-card.red   .stat-value { color: var(--danger-500); }
+
+/* ── FILTERS CARD ────────────────────────────────────────── */
+.card-une {
+    background: white;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+    border: 1px solid var(--gray-100);
+    overflow: hidden;
+    margin-bottom: 18px;
+}
+.card-une-header {
+    padding: 14px 22px;
+    background: linear-gradient(135deg, var(--primary-600), var(--primary-500));
+    border-bottom: 1px solid var(--primary-700);
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 13px; font-weight: 800; color: #ffffff !important;
+    text-transform: uppercase; letter-spacing: 0.8px;
+}
+.card-une-header i { color: #bfdbfe !important; margin-right: 8px; }
+.card-une-header span { color: #ffffff !important; }
+
+.form-label-une {
+    font-size: 11px; font-weight: 800; text-transform: uppercase;
+    letter-spacing: 0.6px; color: var(--gray-600); margin-bottom: 6px; display: block;
+}
+.form-control-une, .form-select-une {
+    width: 100%;
+    padding: 9px 12px;
+    font-family: var(--font-family-base);
+    font-size: 13.5px;
+    color: var(--gray-900);
+    background: white;
+    border: 1.5px solid var(--gray-200);
+    border-radius: var(--radius-md);
+    transition: all 0.2s ease;
+}
+.form-control-une:focus, .form-select-une:focus {
+    outline: none;
+    border-color: var(--primary-500);
+    box-shadow: 0 0 0 3px rgba(30, 95, 142, 0.12);
+}
+
+/* ── BUTTONS ─────────────────────────────────────────────── */
+.btn-une {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 9px 16px;
+    font-family: var(--font-family-base);
+    font-size: 12.5px; font-weight: 700;
+    border-radius: var(--radius-md);
+    border: 1.5px solid transparent;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.25s ease;
+    letter-spacing: 0.3px;
+}
+.btn-une-primary {
+    background: linear-gradient(135deg, var(--primary-600), var(--primary-500));
+    color: white;
+    box-shadow: 0 4px 12px -2px rgba(10, 61, 98, 0.35);
+}
+.btn-une-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 18px -3px rgba(10, 61, 98, 0.45); color: white; }
+.btn-une-outline {
+    background: white; color: var(--gray-700);
+    border-color: var(--gray-300);
+}
+.btn-une-outline:hover { border-color: var(--primary-500); color: var(--primary-600); background: var(--primary-50); }
+.btn-une-sm { padding: 6px 12px; font-size: 11.5px; }
+
+/* ── TABLE ───────────────────────────────────────────────── */
+.table-une { width: 100%; border-collapse: collapse; }
+.table-une thead th {
+    padding: 13px 14px;
+    text-align: left;
+    font-size: 10.5px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--gray-500);
+    background: linear-gradient(135deg, #f8fafc, #f1f5f9);
+    border-bottom: 2px solid var(--gray-200);
+    white-space: nowrap;
+}
+.table-une tbody tr {
+    border-bottom: 1px solid var(--gray-100);
+    transition: all 0.2s ease;
+}
+.table-une tbody tr:hover { background: linear-gradient(90deg, #eff6ff, #f8fafc); }
+.table-une tbody td {
+    padding: 12px 14px;
+    font-size: 13px;
+    color: var(--gray-700);
+    vertical-align: middle;
+}
+
+.badge-une {
+    display: inline-flex; align-items: center;
+    padding: 4px 10px;
+    font-size: 10.5px;
+    font-weight: 800;
+    border-radius: var(--radius-full);
+    letter-spacing: 0.4px;
+    border: 1px solid transparent;
+}
+.badge-une-primary { background: var(--primary-50); color: var(--primary-700); border-color: var(--primary-200); }
+.badge-une-success { background: var(--success-50); color: var(--success-700); border-color: #bbf7d0; }
+.badge-une-danger  { background: var(--danger-50);  color: var(--danger-600);  border-color: #fecaca; }
+.badge-une-warning { background: var(--warning-50); color: var(--warning-600); border-color: #fde68a; }
+.badge-une-muted   { background: var(--gray-100);   color: var(--gray-500);   border-color: var(--gray-200); }
+
+.username-cell { font-weight: 800; color: var(--gray-900); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+/* ── PAGINATION ──────────────────────────────────────────── */
+.pagination-une { display: flex; gap: 6px; align-items: center; }
+.pagination-une a, .pagination-une span {
+    padding: 6px 12px;
+    font-size: 12px; font-weight: 700;
+    border-radius: var(--radius-sm);
+    text-decoration: none;
+    border: 1px solid var(--gray-200);
+    color: var(--gray-700);
+    background: white;
+    transition: all 0.2s;
+}
+.pagination-une a:hover { background: var(--primary-50); border-color: var(--primary-300); color: var(--primary-700); }
+.pagination-une .active {
+    background: linear-gradient(135deg, var(--primary-600), var(--primary-500));
+    color: white; border-color: transparent;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-wrap">
+
+    <!-- ═══════════ HERO HEADER ═══════════ -->
+    <div class="page-hero">
+        <div class="page-hero-content">
+            <div>
+                <h2><i class="fas fa-users"></i> Usuarios y Permisos</h2>
+                <p>Administra los grupos y permisos de todos los usuarios del sistema</p>
+            </div>
+            <div class="d-flex gap-2 flex-wrap">
+                <a href="{% url 'administracionweb:usuarios_accion_masiva' %}" class="btn-une btn-une-primary">
+                    <i class="fas fa-bolt"></i> Acción masiva
+                </a>
+                <a href="{% url 'administracionweb:dashboard' %}" class="btn-une btn-une-outline">
+                    <i class="fas fa-arrow-left"></i> Volver
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════ STATS ═══════════ -->
+    <div class="stats-row">
+        <div class="stat-card">
+            <div class="stat-label"><i class="fas fa-users"></i> Total Usuarios</div>
+            <div class="stat-value">{{ stats.total }}</div>
+        </div>
+        <div class="stat-card green">
+            <div class="stat-label"><i class="fas fa-user-check"></i> Activos</div>
+            <div class="stat-value">{{ stats.activos }}</div>
+        </div>
+        <div class="stat-card amber">
+            <div class="stat-label"><i class="fas fa-user-shield"></i> Staff / Admin</div>
+            <div class="stat-value">{{ stats.staff }}</div>
+        </div>
+        <div class="stat-card red">
+            <div class="stat-label"><i class="fas fa-user-slash"></i> Sin grupo</div>
+            <div class="stat-value">{{ stats.sin_grupo }}</div>
+        </div>
+    </div>
+
+    <!-- ═══════════ FILTROS ═══════════ -->
+    <div class="card-une">
+        <div class="card-une-header"><span><i class="fas fa-filter"></i> Filtros de búsqueda</span></div>
+        <div class="card-une-body">
+            <form method="GET" class="row g-3 align-items-end">
+                <div class="col-md-4">
+                    <label class="form-label-une"><i class="fas fa-search"></i> Buscar</label>
+                    <input type="text" name="q" class="form-control-une"
+                           placeholder="Username, nombre, email..."
+                           value="{{ query }}">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label-une"><i class="fas fa-users-cog"></i> Grupo</label>
+                    <select name="grupo" class="form-select-une">
+                        <option value="">— Todos los grupos —</option>
+                        {% for g in grupos %}
+                        <option value="{{ g.name }}" {% if grupo_filtro == g.name %}selected{% endif %}>
+                            {{ g.name }} ({{ g.total_usuarios }})
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label-une"><i class="fas fa-toggle-on"></i> Estado</label>
+                    <select name="activo" class="form-select-une">
+                        <option value="">— Todos —</option>
+                        <option value="1" {% if activo_filtro == '1' %}selected{% endif %}>✅ Activos</option>
+                        <option value="0" {% if activo_filtro == '0' %}selected{% endif %}>❌ Inactivos</option>
+                    </select>
+                </div>
+                <div class="col-md-3 d-flex gap-2">
+                    <button type="submit" class="btn-une btn-une-primary flex-fill justify-content-center">
+                        <i class="fas fa-search"></i> Filtrar
+                    </button>
+                    <a href="{% url 'administracionweb:usuarios_lista' %}" class="btn-une btn-une-outline">
+                        <i class="fas fa-eraser"></i>
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ═══════════ TABLA ═══════════ -->
+    <div class="card-une">
+        <div class="card-une-header">
+            <span><i class="fas fa-list"></i> Listado de usuarios</span>
+            <span class="badge-une badge-une-primary">{{ page_obj.paginator.count }} usuarios</span>
+        </div>
+        <div class="table-responsive">
+            <table class="table-une">
+                <thead>
+                    <tr>
+                        <th style="width:180px;">Usuario</th>
+                        <th>Nombre completo</th>
+                        <th>Email</th>
+                        <th>Grupos</th>
+                        <th class="text-center" style="width:110px;">Estado</th>
+                        <th class="text-center" style="width:140px;">Último acceso</th>
+                        <th class="text-center" style="width:110px;">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for u in page_obj %}
+                    <tr>
+                        <td>
+                            <div class="username-cell">
+                                <i class="fas fa-user-circle" style="color: var(--primary-500); font-size: 16px;"></i>
+                                {{ u.username }}
+                                {% if u.is_superuser %}
+                                    <span class="badge-une badge-une-danger">Super</span>
+                                {% elif u.is_staff %}
+                                    <span class="badge-une badge-une-warning">Staff</span>
+                                {% endif %}
+                            </div>
+                        </td>
+                        <td>{{ u.get_full_name|default:"—" }}</td>
+                        <td>{{ u.email|default:"—" }}</td>
+                        <td>
+                            {% for g in u.groups.all %}
+                                <span class="badge-une badge-une-primary me-1 mb-1">{{ g.name }}</span>
+                            {% empty %}
+                                <span class="text-muted small fst-italic">Sin grupo</span>
+                            {% endfor %}
+                        </td>
+                        <td class="text-center">
+                            {% if u.is_active %}
+                                <span class="badge-une badge-une-success"><i class="fas fa-check"></i> Activo</span>
+                            {% else %}
+                                <span class="badge-une badge-une-muted"><i class="fas fa-times"></i> Inactivo</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-center text-muted small">
+                            {{ u.last_login|date:"d/m/Y H:i"|default:"Nunca" }}
+                        </td>
+                        <td class="text-center">
+                            <a href="{% url 'administracionweb:usuario_grupos_editar' u.pk %}"
+                               class="btn-une btn-une-primary btn-une-sm" title="Editar grupos y permisos">
+                                <i class="fas fa-cog"></i> Editar
+                            </a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="text-center py-5 text-muted">
+                            <i class="fas fa-inbox" style="font-size: 32px; color: var(--gray-300); display: block; margin-bottom: 10px;"></i>
+                            No se encontraron usuarios con esos filtros.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if page_obj.has_other_pages %}
+        <div style="padding: 14px 20px; background: var(--gray-50); border-top: 1px solid var(--gray-200); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+            <small style="color: var(--gray-500); font-weight: 600;">
+                Mostrando {{ page_obj.start_index }}–{{ page_obj.end_index }} de {{ page_obj.paginator.count }}
+            </small>
+            <div class="pagination-une">
+                {% if page_obj.has_previous %}
+                <a href="?page={{ page_obj.previous_page_number }}&q={{ query }}&grupo={{ grupo_filtro }}&activo={{ activo_filtro }}">
+                    <i class="fas fa-chevron-left"></i>
+                </a>
+                {% endif %}
+                <span class="active">{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+                {% if page_obj.has_next %}
+                <a href="?page={{ page_obj.next_page_number }}&q={{ query }}&grupo={{ grupo_filtro }}&activo={{ activo_filtro }}">
+                    <i class="fas fa-chevron-right"></i>
+                </a>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+</div>
+{% endblock %}

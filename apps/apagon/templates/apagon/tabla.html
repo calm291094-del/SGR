@@ -1,0 +1,566 @@
+{% extends "base.html" %}
+{% load static %}
+{% load humanize %}
+
+{% block title %}{{ title }} - Apagón{% endblock %}
+
+{% block extra_css %}
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{% static 'css/bootstrap.min.css' %}">
+<link rel="stylesheet" href="{% static 'css/all.min.css' %}">
+<link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css">
+
+<style>
+    :root {
+        --azul-primario: #1e40af;
+        --azul-oscuro: #1e3a8a;
+        --azul-claro: #3b82f6;
+        --azul-suave: #dbeafe;
+        --naranja-primario: #f97316;
+        --naranja-oscuro: #ea580c;
+        --blanco: #ffffff;
+        --gris-fondo: #f8fafc;
+        --gris-borde: #e2e8f0;
+        --gris-texto: #64748b;
+        --texto-oscuro: #1e293b;
+    }
+
+    body {
+        font-family: 'Inter', sans-serif;
+        background: var(--gris-fondo);
+        color: var(--texto-oscuro);
+    }
+
+    .tabla-container {
+        max-width: 1600px;
+        margin: 0 auto;
+        padding: 24px;
+    }
+
+    /* HEADER */
+    .tabla-header {
+        background: linear-gradient(135deg, var(--azul-oscuro) 0%, var(--azul-primario) 50%, var(--azul-claro) 100%);
+        border-radius: 16px;
+        padding: 32px 40px;
+        margin-bottom: 24px;
+        box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .tabla-header::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -10%;
+        width: 400px;
+        height: 400px;
+        background: radial-gradient(circle, rgba(249, 115, 22, 0.15) 0%, transparent 70%);
+        border-radius: 50%;
+    }
+
+    .header-content {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 20px;
+    }
+
+    .header-title {
+        color: var(--blanco);
+    }
+
+    .header-title h1 {
+        font-size: 28px;
+        font-weight: 800;
+        margin: 0 0 8px 0;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .header-title h1 i {
+        color: var(--naranja-primario);
+        font-size: 32px;
+    }
+
+    .header-title p {
+        font-size: 15px;
+        margin: 0;
+        opacity: 0.9;
+    }
+
+    .header-badge {
+        background: rgba(255, 255, 255, 0.15);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        padding: 12px 24px;
+        border-radius: 12px;
+        text-align: center;
+        color: var(--blanco);
+    }
+
+    .header-badge .numero {
+        font-size: 32px;
+        font-weight: 800;
+        display: block;
+        line-height: 1;
+    }
+
+    .header-badge .etiqueta {
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        opacity: 0.9;
+        margin-top: 4px;
+        display: block;
+    }
+
+    .btn-volver {
+        background: rgba(255, 255, 255, 0.15);
+        color: var(--blanco);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        padding: 12px 24px;
+        border-radius: 12px;
+        font-weight: 600;
+        font-size: 14px;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        transition: all 0.3s ease;
+        text-decoration: none;
+    }
+
+    .btn-volver:hover {
+        background: rgba(255, 255, 255, 0.25);
+        color: var(--blanco);
+        transform: translateY(-2px);
+    }
+
+    /* TARJETA DE TABLA */
+    .tabla-card {
+        background: var(--blanco);
+        border-radius: 16px;
+        box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+        overflow: hidden;
+    }
+
+    .tabla-card-header {
+        padding: 20px 24px;
+        background: var(--gris-fondo);
+        border-bottom: 2px solid var(--gris-borde);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .tabla-card-header h3 {
+        font-size: 16px;
+        font-weight: 700;
+        color: var(--texto-oscuro);
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .tabla-card-header h3 i {
+        color: var(--azul-primario);
+    }
+
+    .tabla-card-body {
+        padding: 0;
+        overflow-x: auto;
+    }
+
+    /* TABLA */
+    table.dataTable {
+        width: 100% !important;
+        border-collapse: collapse !important;
+        font-size: 13px;
+    }
+
+    table.dataTable thead th {
+        background: var(--azul-primario) !important;
+        color: var(--blanco) !important;
+        font-weight: 700;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        padding: 14px 12px !important;
+        border: none !important;
+        white-space: nowrap;
+        position: sticky;
+        top: 0;
+        z-index: 10;
+    }
+
+    table.dataTable tbody tr {
+        transition: all 0.2s ease;
+    }
+
+    table.dataTable tbody tr:nth-child(even) {
+        background: var(--gris-fondo);
+    }
+
+    table.dataTable tbody tr:hover {
+        background: var(--azul-suave) !important;
+    }
+
+    table.dataTable tbody td {
+        padding: 12px !important;
+        border-bottom: 1px solid var(--gris-borde);
+        color: var(--texto-oscuro);
+        vertical-align: middle;
+    }
+
+    /* Celdas específicas */
+    .celda-instalacion {
+        font-weight: 600;
+        color: var(--azul-primario);
+        max-width: 200px;
+    }
+
+    .celda-fecha {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 12px;
+        color: var(--gris-texto);
+        white-space: nowrap;
+    }
+
+    .celda-falla {
+        text-align: center;
+    }
+
+    .badge-falla {
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 700;
+        display: inline-block;
+    }
+
+    .badge-falla.tipo-1 { background: #fee2e2; color: #991b1b; }
+    .badge-falla.tipo-2 { background: #fef3c7; color: #92400e; }
+    .badge-falla.tipo-3 { background: #dbeafe; color: #1e40af; }
+    .badge-falla.tipo-4 { background: #fce7f3; color: #9d174d; }
+    .badge-falla.tipo-5 { background: #d1fae5; color: #065f46; }
+
+    .celda-codigo {
+        font-family: 'JetBrains Mono', monospace;
+        font-weight: 700;
+        color: var(--naranja-primario);
+        background: var(--naranja-suave);
+        padding: 4px 10px;
+        border-radius: 6px;
+        display: inline-block;
+        font-size: 12px;
+    }
+
+    .celda-consumidores {
+        text-align: right;
+        font-weight: 700;
+        font-family: 'JetBrains Mono', monospace;
+        color: var(--texto-oscuro);
+    }
+
+    .celda-observaciones {
+        max-width: 300px;
+        font-size: 12px;
+        color: var(--gris-texto);
+    }
+
+    /* DataTables personalización */
+    .dataTables_wrapper .dataTables_length,
+    .dataTables_wrapper .dataTables_filter,
+    .dataTables_wrapper .dataTables_info,
+    .dataTables_wrapper .dataTables_paginate {
+        padding: 16px 24px;
+        font-size: 13px;
+        color: var(--gris-texto);
+    }
+
+    .dataTables_wrapper .dataTables_filter input {
+        border: 1px solid var(--gris-borde);
+        border-radius: 8px;
+        padding: 8px 12px;
+        font-size: 13px;
+        transition: all 0.2s ease;
+    }
+
+    .dataTables_wrapper .dataTables_filter input:focus {
+        border-color: var(--azul-primario);
+        box-shadow: 0 0 0 3px rgba(30, 64, 175, 0.1);
+        outline: none;
+    }
+
+    .dataTables_wrapper .dataTables_paginate .paginate_button {
+        border: 1px solid var(--gris-borde) !important;
+        border-radius: 8px !important;
+        padding: 6px 12px !important;
+        margin: 0 2px !important;
+        background: var(--blanco) !important;
+        color: var(--texto-oscuro) !important;
+        transition: all 0.2s ease !important;
+    }
+
+    .dataTables_wrapper .dataTables_paginate .paginate_button:hover {
+        background: var(--azul-suave) !important;
+        border-color: var(--azul-primario) !important;
+        color: var(--azul-primario) !important;
+    }
+
+    .dataTables_wrapper .dataTables_paginate .paginate_button.current {
+        background: var(--azul-primario) !important;
+        border-color: var(--azul-primario) !important;
+        color: var(--blanco) !important;
+        box-shadow: 0 2px 8px rgba(30, 64, 175, 0.3);
+    }
+
+    /* FOOTER */
+    .tabla-footer {
+        padding: 16px 24px;
+        background: var(--gris-fondo);
+        border-top: 1px solid var(--gris-borde);
+        font-size: 12px;
+        color: var(--gris-texto);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .tabla-footer strong {
+        color: var(--azul-primario);
+    }
+
+    /* RESPONSIVE */
+    @media (max-width: 768px) {
+        .tabla-container { padding: 16px; }
+        .tabla-header { padding: 24px; }
+        .header-title h1 { font-size: 22px; }
+        .header-content { flex-direction: column; align-items: flex-start; }
+        table.dataTable { font-size: 11px; }
+        table.dataTable thead th,
+        table.dataTable tbody td { padding: 8px !important; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="tabla-container">
+
+    <!-- HEADER -->
+    <div class="tabla-header">
+        <div class="header-content">
+            <div class="header-title">
+                <h1>
+                    <i class="fas fa-table"></i>
+                    Listado de Afectaciones
+                </h1>
+                <p>Registro histórico completo de interrupciones del sistema eléctrico</p>
+            </div>
+            <div style="display: flex; gap: 16px; align-items: center;">
+                <div class="header-badge">
+                    <span class="numero">{{ total }}</span>
+                    <span class="etiqueta">Registros</span>
+                </div>
+                <a href="{% url 'apagon:home' %}" class="btn-volver">
+                    <i class="fas fa-arrow-left"></i>
+                    Volver
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- TARJETA DE TABLA -->
+    <div class="tabla-card">
+        <div class="tabla-card-header">
+            <h3>
+                <i class="fas fa-bolt"></i>
+                Afectaciones de Línea
+            </h3>
+            <small style="color: var(--gris-texto);">
+                <i class="fas fa-sync-alt"></i> Datos actualizados desde SQL Server
+            </small>
+        </div>
+
+        <div class="tabla-card-body">
+            {% if data %}
+            <table id="tabla-afectaciones" class="table table-striped table-hover" style="width:100%">
+                <thead>
+                    <tr>
+                        <th><i class="fas fa-building"></i> Instalación</th>
+                        <th><i class="fas fa-calendar-plus"></i> Fecha Inicio</th>
+                        <th><i class="fas fa-calendar-check"></i> Fecha Fin</th>
+                        <th><i class="fas fa-exclamation-triangle"></i> Falla En</th>
+                        <th><i class="fas fa-bolt"></i> Fallada</th>
+                        <th><i class="fas fa-hashtag"></i> Código Circuito</th>
+                        <th><i class="fas fa-search"></i> Causa</th>
+                        <th><i class="fas fa-users"></i> Consumidores</th>
+                        <th><i class="fas fa-comment"></i> Observaciones</th>
+                        <th><i class="fas fa-layer-group"></i> Fase</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in data %}
+                    <tr>
+                        <td class="celda-instalacion">{{ row.Instalacion|default:"—" }}</td>
+                        <td class="celda-fecha">
+                            {% if row.FechaInicio %}
+                                {{ row.FechaInicio|date:"d/m/Y H:i" }}
+                            {% else %}
+                                —
+                            {% endif %}
+                        </td>
+                        <td class="celda-fecha">
+                            {% if row.FechaFin %}
+                                {{ row.FechaFin|date:"d/m/Y H:i" }}
+                            {% else %}
+                                <span style="color: var(--naranja-primario); font-weight: 600;">En curso</span>
+                            {% endif %}
+                        </td>
+                        <td class="celda-falla">
+                            {% with falla=row.FallaEn|default:"" %}
+                                {% if falla == "1" or falla == 1 %}
+                                    <span class="badge-falla tipo-1">Tipo 1</span>
+                                {% elif falla == "2" or falla == 2 %}
+                                    <span class="badge-falla tipo-2">Tipo 2</span>
+                                {% elif falla == "3" or falla == 3 %}
+                                    <span class="badge-falla tipo-3">Tipo 3</span>
+                                {% elif falla == "4" or falla == 4 %}
+                                    <span class="badge-falla tipo-4">Déficit</span>
+                                {% elif falla == "5" or falla == 5 %}
+                                    <span class="badge-falla tipo-5">Tipo 5</span>
+                                {% else %}
+                                    <span class="badge-falla">{{ falla|default:"—" }}</span>
+                                {% endif %}
+                            {% endwith %}
+                        </td>
+                        <td>{{ row.Fallada|default:"—" }}</td>
+                        <td>
+                            {% if row.CodigoCircuito %}
+                                <span class="celda-codigo">{{ row.CodigoCircuito }}</span>
+                            {% else %}
+                                —
+                            {% endif %}
+                        </td>
+                        <td>{{ row.Causa|default:"—" }}</td>
+                        <td class="celda-consumidores">
+                            {% if row.Consumidores %}
+                                {{ row.Consumidores }}
+                            {% else %}
+                                0
+                            {% endif %}
+                        </td>
+                        <td class="celda-observaciones">
+                            {% if row.Observaciones %}
+                                <span title="{{ row.Observaciones }}">
+                                    {{ row.Observaciones|truncatechars:80 }}
+                                </span>
+                            {% else %}
+                                —
+                            {% endif %}
+                        </td>
+                        <td>{{ row.Fase|default:"—" }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <div style="text-align: center; padding: 60px 20px; color: var(--gris-texto);">
+                <i class="fas fa-inbox" style="font-size: 64px; margin-bottom: 16px; opacity: 0.3;"></i>
+                <h3 style="font-size: 18px; font-weight: 600; margin-bottom: 8px; color: var(--texto-oscuro);">
+                    No hay datos disponibles
+                </h3>
+                <p style="font-size: 14px;">
+                    No se pudieron cargar los registros de afectaciones.
+                </p>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="tabla-footer">
+            <span>
+                <i class="fas fa-database"></i>
+                Fuente: <strong>dbo.AfectacionesLinea</strong> (SQL Server)
+            </span>
+            <span>
+                <i class="fas fa-clock"></i>
+                Generado: {% now "d/m/Y H:i" %}
+            </span>
+        </div>
+    </div>
+
+</div>
+
+<!-- SCRIPTS -->
+<script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+
+<script>
+$(document).ready(function() {
+    $('#tabla-afectaciones').DataTable({
+        // Configuración de paginación
+        pageLength: 25,
+        lengthMenu: [[10, 25, 50, 100, -1], [10, 25, 50, 100, "Todos"]],
+        
+        // Ordenamiento por fecha inicio descendente
+        order: [[1, 'desc']],
+        
+        // Búsqueda
+        searching: true,
+        search: {
+            caseInsensitive: true
+        },
+        
+        // Idioma español
+        language: {
+            processing: "Procesando...",
+            search: "Buscar:",
+            lengthMenu: "Mostrar _MENU_ registros",
+            info: "Mostrando _START_ a _END_ de _TOTAL_ registros",
+            infoEmpty: "No hay registros disponibles",
+            infoFiltered: "(filtrado de _MAX_ registros totales)",
+            infoPostFix: "",
+            loadingRecords: "Cargando...",
+            zeroRecords: "No se encontraron registros coincidentes",
+            emptyTable: "No hay datos disponibles en la tabla",
+            paginate: {
+                first: "Primero",
+                previous: "Anterior",
+                next: "Siguiente",
+                last: "Último"
+            },
+            aria: {
+                sortAscending: ": activar para ordenar ascendente",
+                sortDescending: ": activar para ordenar descendente"
+            }
+        },
+        
+        // Responsive
+        responsive: true,
+        
+        // Scroll
+        scrollX: true,
+        
+        // Estado (recordar paginación al volver)
+        stateSave: true,
+        stateDuration: 86400, // 24 horas
+        
+        // Callback cuando se dibuja la tabla
+        drawCallback: function() {
+            // Agregar efecto hover mejorado
+            $('#tabla-afectaciones tbody tr').hover(
+                function() { $(this).css('cursor', 'pointer'); },
+                function() { $(this).css('cursor', 'default'); }
+            );
+        }
+    });
+});
+</script>
+{% endblock %}

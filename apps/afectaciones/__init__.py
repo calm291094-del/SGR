@@ -1,0 +1,1 @@
+# Módulo Afectaciones - Migración de ASP a Django

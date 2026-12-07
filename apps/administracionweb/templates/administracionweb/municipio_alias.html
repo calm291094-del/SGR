@@ -1,0 +1,99 @@
+{% extends "administracionweb/base_admin.html" %}
+
+{% block admin_content %}
+<div class="row">
+    <!-- Formulario de Alias -->
+    <div class="col-lg-4">
+        <div class="filter-panel">
+            <h5><i class="fas fa-plus-circle"></i>Agregar Alias</h5>
+            <form method="POST">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Tipo</label>
+                    {{ form.tipo }}
+                    <small class="text-muted">
+                        <strong>Normalización:</strong> Para unificar nombres<br>
+                        <strong>Patrón:</strong> Para búsqueda flexible
+                    </small>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Valor</label>
+                    {{ form.valor }}
+                    <small class="text-muted">Ej: HOLGUIN, FPAIS, etc.</small>
+                </div>
+                <button type="submit" class="btn-action btn-action-primary w-100">
+                    <i class="fas fa-plus"></i>Agregar Alias
+                </button>
+            </form>
+        </div>
+        
+        <a href="{% url 'administracionweb:municipios' %}" class="btn-action w-100 mt-3" style="background: #f1f5f9; color: #475569;">
+            <i class="fas fa-arrow-left"></i>Volver a Municipios
+        </a>
+    </div>
+    
+    <!-- Lista de Alias -->
+    <div class="col-lg-8">
+        <div class="data-table-container">
+            <div class="data-table-header">
+                <h5>
+                    <i class="fas fa-tags me-2"></i>
+                    Alias de {{ municipio.nombre_canonico }}
+                </h5>
+                <span class="badge bg-light text-dark">
+                    <i class="fas fa-database me-1"></i>{{ aliases|length }} alias
+                </span>
+            </div>
+            
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Tipo</th>
+                            <th>Valor</th>
+                            <th class="text-center">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for alias in aliases %}
+                        <tr>
+                            <td>
+                                {% if alias.tipo == 'normalizacion' %}
+                                    <span class="badge-custom badge-normalizacion">
+                                        <i class="fas fa-exchange-alt"></i>Normalización
+                                    </span>
+                                {% else %}
+                                    <span class="badge-custom badge-patron">
+                                        <i class="fas fa-search"></i>Patrón
+                                    </span>
+                                {% endif %}
+                            </td>
+                            <td><code class="fw-bold">{{ alias.valor }}</code></td>
+                            <td class="text-center">
+                                <button onclick="confirmarAccion(
+                                    '{% url 'administracionweb:municipio_eliminar' alias.pk %}',
+                                    'Eliminar Alias',
+                                    '¿Eliminar el alias {{ alias.valor }}?'
+                                )" class="btn-action btn-action-delete">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="3">
+                                <div class="empty-state">
+                                    <i class="fas fa-tags"></i>
+                                    <h5>Sin alias</h5>
+                                    <p>Agrega alias para facilitar la búsqueda de este municipio.</p>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

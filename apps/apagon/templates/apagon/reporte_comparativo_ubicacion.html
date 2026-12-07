@@ -1,0 +1,448 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Ciudad vs Fuera - SIGEDE{% endblock %}
+
+{% block extra_head %}
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .ubicacion-container { max-width: 1600px; margin: 0 auto; padding: 24px; }
+    .ubicacion-header { background: linear-gradient(135deg, #1e3a8a 0%, #1e40af 50%, #3b82f6 100%); border-radius: 20px; padding: 32px 40px; margin-bottom: 32px; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1); position: relative; overflow: hidden; }
+    .ubicacion-header .header-content { position: relative; z-index: 1; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 20px; }
+    .ubicacion-header h1 { font-size: 28px; font-weight: 800; margin: 0 0 8px 0; color: white; display: flex; align-items: center; gap: 12px; }
+    .ubicacion-header p { font-size: 15px; margin: 0; opacity: 0.9; color: white; }
+    .ubicacion-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 32px; }
+    .seccion-ubicacion { background: white; border-radius: 20px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); border: 1px solid #e2e8f0; overflow: hidden; }
+    .seccion-header-ub { padding: 20px 24px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+    .seccion-header-ub.ciudad { background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%); color: white; }
+    .seccion-header-ub.fuera { background: linear-gradient(135deg, #065f46 0%, #10b981 100%); color: white; }
+    .seccion-header-ub h2 { font-size: 18px; font-weight: 700; margin: 0; color: white; display: flex; align-items: center; gap: 10px; }
+    .seccion-header-ub p { font-size: 12px; opacity: 0.9; margin: 4px 0 0 0; }
+    .badge-total-ub { background: rgba(255,255,255,0.2); color: white; padding: 5px 14px; border-radius: 20px; font-size: 13px; font-weight: 600; border: 1px solid rgba(255,255,255,0.3); }
+    .sub-seccion { border-top: 1px solid #e2e8f0; }
+    .sub-header { padding: 12px 20px; font-weight: 700; font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px; display: flex; align-items: center; gap: 8px; }
+    .sub-header.abiertos { background: #fef2f2; color: #991b1b; }
+    .sub-header.cerrados { background: #f0fdf4; color: #065f46; }
+    .tabla-datos-ub { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 13px; }
+    .tabla-datos-ub thead { background: #f8fafc; }
+    .tabla-datos-ub thead th { padding: 10px 14px; text-align: left; font-weight: 700; font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px; color: #64748b; border-bottom: 2px solid #e2e8f0; white-space: nowrap; }
+    .tabla-datos-ub tbody tr { transition: all 0.2s ease; }
+    .tabla-datos-ub tbody tr:hover { background: #dbeafe; }
+    .tabla-datos-ub tbody td { padding: 10px 14px; border-bottom: 1px solid #e2e8f0; color: #1e293b; vertical-align: middle; }
+    .tabla-datos-ub tbody tr:last-child td { border-bottom: none; }
+    .celda-codigo-ub { font-family: 'JetBrains Mono', monospace; font-weight: 700; color: #1e40af; background: #dbeafe; padding: 4px 10px; border-radius: 8px; display: inline-block; font-size: 12px; }
+    .celda-fecha-ub { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #64748b; white-space: nowrap; }
+    .badge-tiempo-ub { padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; gap: 5px; }
+    .badge-tiempo-ub.peligro { background: #fee2e2; color: #991b1b; }
+    .badge-tiempo-ub.advertencia { background: #fef3c7; color: #92400e; }
+    .badge-tiempo-ub.exito { background: #d1fae5; color: #065f46; }
+    .stats-mini-ub { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 14px 20px; background: #f8fafc; border-top: 1px solid #e2e8f0; }
+    .stat-mini-ub { text-align: center; padding: 10px; background: white; border-radius: 12px; border: 1px solid #e2e8f0; }
+    .stat-mini-ub-label { font-size: 10px; font-weight: 600; color: #64748b; text-transform: uppercase; margin-bottom: 4px; }
+    .stat-mini-ub-value { font-size: 18px; font-weight: 800; color: #1e293b; }
+    .stat-mini-ub-value.naranja { color: #f97316; }
+    .stat-mini-ub-value.azul { color: #1e40af; }
+    .estado-vacio-ub { text-align: center; padding: 30px 20px; color: #64748b; }
+    .estado-vacio-ub i { font-size: 36px; margin-bottom: 10px; opacity: 0.5; }
+    .estado-vacio-ub h3 { font-size: 15px; font-weight: 600; margin-bottom: 4px; color: #1e293b; }
+    .estado-vacio-ub p { font-size: 13px; }
+    .reporte-footer { text-align: center; padding: 24px; color: #64748b; font-size: 13px; border-top: 1px solid #e2e8f0; margin-top: 40px; }
+    .reporte-footer strong { color: #1e40af; }
+    .btn-volver-ub { background: rgba(255,255,255,0.15); color: white; border: 1px solid rgba(255,255,255,0.3); padding: 12px 24px; border-radius: 12px; font-weight: 600; font-size: 14px; cursor: pointer; display: flex; align-items: center; gap: 8px; transition: all 0.3s ease; text-decoration: none; }
+    .btn-volver-ub:hover { background: rgba(255,255,255,0.25); color: white; }
+    .btn-excel-ub { background: #10b981; color: white; border: none; padding: 12px 24px; border-radius: 12px; font-weight: 600; font-size: 14px; cursor: pointer; display: flex; align-items: center; gap: 8px; transition: all 0.3s ease; text-decoration: none; }
+    .btn-excel-ub:hover { background: #059669; color: white; }
+    .btn-correo-ub { background: #1e40af; color: white; border: none; padding: 12px 24px; border-radius: 12px; font-weight: 600; font-size: 14px; cursor: pointer; display: flex; align-items: center; gap: 8px; transition: all 0.3s ease; }
+    .btn-correo-ub:hover { background: #1e3a8a; color: white; }
+    .btn-exportar-ub { background: #f97316; color: white; border: none; padding: 12px 24px; border-radius: 12px; font-weight: 600; font-size: 14px; cursor: pointer; display: flex; align-items: center; gap: 8px; transition: all 0.3s ease; text-decoration: none; }
+    .btn-exportar-ub:hover { background: #ea580c; color: white; }
+    .header-actions-ub { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+    @media (max-width: 1200px) { .ubicacion-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 768px) {
+        .ubicacion-container { padding: 16px; }
+        .ubicacion-header { padding: 24px; }
+        .ubicacion-header .header-content { flex-direction: column; align-items: flex-start; }
+        .ubicacion-header h1 { font-size: 22px; }
+        .header-actions-ub { width: 100%; flex-direction: column; }
+        .btn-volver-ub, .btn-excel-ub, .btn-correo-ub, .btn-exportar-ub { width: 100%; justify-content: center; }
+    }
+    @media print {
+        .btn-volver-ub, .btn-excel-ub, .btn-correo-ub, .btn-exportar-ub { display: none !important; }
+        .ubicacion-grid { grid-template-columns: 1fr 1fr; }
+        .seccion-ubicacion { break-inside: avoid; page-break-inside: avoid; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="ubicacion-container">
+    <div class="ubicacion-header">
+        <div class="header-content">
+            <div>
+                <h1><i class="fas fa-map-marker-alt"></i> Ciudad vs Fuera de Ciudad</h1>
+                <p>Análisis comparativo por ubicación geográfica</p>
+            </div>
+            <div class="header-actions-ub">
+                <a href="{% url 'apagon:home' %}" class="btn-volver-ub">
+                    <i class="fas fa-arrow-left"></i> Volver
+                </a>
+
+                {% if user.is_authenticated and user.is_active and user.is_staff %}
+                <button onclick="exportarReporteUbicacion()" class="btn-exportar-ub">
+                    <i class="fas fa-file-word"></i> Exportar DOC
+                </button>
+                <a href="{% url 'apagon:exportar_reporte_comparativo_ubicacion_excel' %}" class="btn-excel-ub">
+                    <i class="fas fa-file-excel"></i> Exportar Excel
+                </a>
+                <button type="button" class="btn-correo-ub" data-bs-toggle="modal" data-bs-target="#modalEnviarUbicacion">
+                    <i class="fas fa-envelope"></i> Enviar por Correo
+                </button>
+                {% endif %}
+
+            </div>
+        </div>
+    </div>
+
+    <div class="ubicacion-grid">
+        <!-- CIUDAD -->
+        <div class="seccion-ubicacion">
+            <div class="seccion-header-ub ciudad">
+                <div>
+                    <h2><i class="fas fa-city"></i> Ciudad (Holguín)</h2>
+                    <p>Circuitos dentro del perímetro urbano</p>
+                </div>
+                <span class="badge-total-ub">{{ abiertos_ciudad|length }} Ctos Abiertos Ciudad</span>
+                <span class="badge-total-ub">{{ cerrados_ciudad|length }} Ctos Cerrados Ciudad</span>
+            </div>
+            <div class="sub-seccion">
+                {% if abiertos_ciudad %}
+                <table class="tabla-datos-ub">
+                    <thead><tr><th>DESC</th><th>Circuito (Ctos)</th><th>Inicio</th><th>Tiempo</th></tr></thead>
+                    <tbody>
+                        {% for row in abiertos_ciudad %}
+                        <tr>
+                            <td><span class="celda-codigo-ub">{{ row.DESCONECTIVO|default:"—" }}</span></td>
+                            <td>{{ row.NOMBRECIRCUITO|truncatewords:3 }}</td>
+                            <td><span class="celda-fecha-ub">{{ row.FECHA_A1|date:"d/m H:i" }}</span></td>
+                            <td>
+                                {% with minutos=row.MIN_CONTINUO|default:0 %}
+                                    {% if minutos >= 1440 %}
+                                        <span class="badge-tiempo-ub peligro">{{ row.TIEMPO_CONTINUO }}</span>
+                                    {% elif minutos >= 240 %}
+                                        <span class="badge-tiempo-ub advertencia">{{ row.TIEMPO_CONTINUO }}</span>
+                                    {% else %}
+                                        <span class="badge-tiempo-ub exito">{{ row.TIEMPO_CONTINUO }}</span>
+                                    {% endif %}
+                                {% endwith %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <div class="estado-vacio-ub">
+                    <i class="fas fa-check-circle"></i>
+                    <h3>Sin registros</h3>
+                    <p>Todos los circuitos están operando</p>
+                </div>
+                {% endif %}
+                <div class="stats-mini-ub">
+                    <div class="stat-mini-ub">
+                        <div class="stat-mini-ub-label">Clientes Afectados</div>
+                        <div class="stat-mini-ub-value naranja">{{ stats_ac.total_clientes }}</div>
+                    </div>
+                    <div class="stat-mini-ub">
+                        <div class="stat-mini-ub-label">Tiempo Promedio</div>
+                        <div class="stat-mini-ub-value azul">{{ stats_ac.tiempo_promedio_str }}</div>
+                    </div>
+                </div>
+            </div>
+            <div class="sub-seccion">
+                <div class="sub-header cerrados">
+                    <i class="fas fa-plug"></i> RESTAURADO - Cerrados Ciudad (Total: {{ cerrados_ciudad|length }})
+                </div>
+                {% if cerrados_ciudad %}
+                <table class="tabla-datos-ub">
+                    <thead><tr><th>DESC</th><th>Circuito (Ctos)</th><th>Cierre</th><th>c/ Serv.</th></tr></thead>
+                    <tbody>
+                        {% for row in cerrados_ciudad %}
+                        <tr>
+                            <td><span class="celda-codigo-ub">{{ row.DESCONECTIVO|default:"—" }}</span></td>
+                            <td>{{ row.NOMBRECIRCUITO|truncatewords:3 }}</td>
+                            <td><span class="celda-fecha-ub">{{ row.FECHA_A2|date:"d/m H:i" }}</span></td>
+                            <td>
+                                {% with minutos=row.MIN_SERVICIO|default:0 %}
+                                    {% if minutos >= 180 %}
+                                        <span class="badge-tiempo-ub peligro">{{ row.TIEMPO_SERVICIO }}</span>
+                                    {% elif minutos >= 60 %}
+                                        <span class="badge-tiempo-ub advertencia">{{ row.TIEMPO_SERVICIO }}</span>
+                                    {% else %}
+                                        <span class="badge-tiempo-ub exito">{{ row.TIEMPO_SERVICIO }}</span>
+                                    {% endif %}
+                                {% endwith %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <div class="estado-vacio-ub">
+                    <i class="fas fa-info-circle"></i>
+                    <h3>Sin registros</h3>
+                    <p>No hay restauraciones recientes</p>
+                </div>
+                {% endif %}
+                <div class="stats-mini-ub">
+                    <div class="stat-mini-ub">
+                        <div class="stat-mini-ub-label">Clientes Restituidos</div>
+                        <div class="stat-mini-ub-value naranja">{{ stats_cc.total_clientes }}</div>
+                    </div>
+                    <div class="stat-mini-ub">
+                        <div class="stat-mini-ub-label">Promedio</div>
+                        <div class="stat-mini-ub-value azul">{{ stats_cc.tiempo_promedio_str }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- FUERA DE CIUDAD -->
+        <div class="seccion-ubicacion">
+            <div class="seccion-header-ub fuera">
+                <div>
+                    <h2><i class="fas fa-tree"></i> Fuera de Ciudad</h2>
+                    <p>Circuitos en zonas rurales y suburbanas</p>
+                </div>
+                <span class="badge-total-ub">{{ abiertos_fuera|length }} Ctos Abiertos Fuera Ciudad</span>
+                                    <span class="badge-total-ub">{{ cerrados_fuera|length }} Ctos Cerrados Fuera Ciudad</span>
+            </div>
+            <div class="sub-seccion">
+                {% if abiertos_fuera %}
+                <table class="tabla-datos-ub">
+                    <thead><tr><th>DESC</th><th>Circuito (Ctos)</th><th>Inicio</th><th>Tiempo</th></tr></thead>
+                    <tbody>
+                        {% for row in abiertos_fuera %}
+                        <tr>
+                            <td><span class="celda-codigo-ub">{{ row.DESCONECTIVO|default:"—" }}</span></td>
+                            <td>{{ row.NOMBRECIRCUITO|truncatewords:3 }}</td>
+                            <td><span class="celda-fecha-ub">{{ row.FECHA_A1|date:"d/m H:i" }}</span></td>
+                            <td>
+                                {% with minutos=row.MIN_CONTINUO|default:0 %}
+                                    {% if minutos >= 1440 %}
+                                        <span class="badge-tiempo-ub peligro">{{ row.TIEMPO_CONTINUO }}</span>
+                                    {% elif minutos >= 240 %}
+                                        <span class="badge-tiempo-ub advertencia">{{ row.TIEMPO_CONTINUO }}</span>
+                                    {% else %}
+                                        <span class="badge-tiempo-ub exito">{{ row.TIEMPO_CONTINUO }}</span>
+                                    {% endif %}
+                                {% endwith %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <div class="estado-vacio-ub">
+                    <i class="fas fa-check-circle"></i>
+                    <h3>Sin registros</h3>
+                    <p>Todos los circuitos están operando</p>
+                </div>
+                {% endif %}
+                <div class="stats-mini-ub">
+                    <div class="stat-mini-ub">
+                        <div class="stat-mini-ub-label">Clientes Afectados</div>
+                        <div class="stat-mini-ub-value naranja">{{ stats_af.total_clientes }}</div>
+                    </div>
+                    <div class="stat-mini-ub">
+                        <div class="stat-mini-ub-label">Promedio</div>
+                        <div class="stat-mini-ub-value azul">{{ stats_af.tiempo_promedio_str }}</div>
+                    </div>
+                </div>
+            </div>
+            <div class="sub-seccion">
+                <div class="sub-header cerrados">
+                    <i class="fas fa-plug"></i> RESTAURADO - Cerrados Fuera (Total: {{ cerrados_fuera|length }})
+                </div>
+                {% if cerrados_fuera %}
+                <table class="tabla-datos-ub">
+                    <thead><tr><th>DESC</th><th>Circuito (Ctos)</th><th>Cierre</th><th>c/ Serv.</th></tr></thead>
+                    <tbody>
+                        {% for row in cerrados_fuera %}
+                        <tr>
+                            <td><span class="celda-codigo-ub">{{ row.DESCONECTIVO|default:"—" }}</span></td>
+                            <td>{{ row.NOMBRECIRCUITO|truncatewords:3 }}</td>
+                            <td><span class="celda-fecha-ub">{{ row.FECHA_A2|date:"d/m H:i" }}</span></td>
+                            <td>
+                                {% with minutos=row.MIN_SERVICIO|default:0 %}
+                                    {% if minutos >= 180 %}
+                                        <span class="badge-tiempo-ub peligro">{{ row.TIEMPO_SERVICIO }}</span>
+                                    {% elif minutos >= 60 %}
+                                        <span class="badge-tiempo-ub advertencia">{{ row.TIEMPO_SERVICIO }}</span>
+                                    {% else %}
+                                        <span class="badge-tiempo-ub exito">{{ row.TIEMPO_SERVICIO }}</span>
+                                    {% endif %}
+                                {% endwith %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <div class="estado-vacio-ub">
+                    <i class="fas fa-info-circle"></i>
+                    <h3>Sin registros</h3>
+                    <p>No hay restauraciones recientes</p>
+                </div>
+                {% endif %}
+                <div class="stats-mini-ub">
+                    <div class="stat-mini-ub">
+                        <div class="stat-mini-ub-label">Clientes Restituidos</div>
+                        <div class="stat-mini-ub-value naranja">{{ stats_cf.total_clientes }}</div>
+                    </div>
+                    <div class="stat-mini-ub">
+                        <div class="stat-mini-ub-label">Promedio</div>
+                        <div class="stat-mini-ub-value azul">{{ stats_cf.tiempo_promedio_str }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="reporte-footer">
+        <p><strong>SIGEDE</strong> - Sistema de Gestión Eléctrica | UNE Holguín | Generado el {% now "d/m/Y H:i" %}</p>
+    </div>
+</div>
+
+<div id="export-source-ub" style="display: none;">
+    <h2>Ciudad vs Fuera de Ciudad</h2>
+    <p><strong>Fecha de generación:</strong> {% now "d/m/Y H:i" %}</p>
+    <h3>Ciudad - Abiertos ({{ abiertos_ciudad|length }})</h3>
+    <table border="1" cellpadding="5" style="width:100%;border-collapse:collapse;">
+        <thead><tr><th>DESC</th><th>Circuito</th><th>Inicio</th><th>Tiempo</th></tr></thead>
+        <tbody>{% for row in abiertos_ciudad %}<tr><td>{{ row.DESCONECTIVO|default:"—" }}</td><td>{{ row.NOMBRECIRCUITO }}</td><td>{{ row.FECHA_A1|date:"d/m/Y H:i"|default:"—" }}</td><td>{{ row.TIEMPO_CONTINUO }}</td></tr>{% endfor %}</tbody>
+    </table>
+    <h3>Ciudad - Cerrados ({{ cerrados_ciudad|length }})</h3>
+    <table border="1" cellpadding="5" style="width:100%;border-collapse:collapse;">
+        <thead><tr><th>DESC</th><th>Circuito</th><th>Cierre</th><th>c/ Serv.</th></tr></thead>
+        <tbody>{% for row in cerrados_ciudad %}<tr><td>{{ row.DESCONECTIVO|default:"—" }}</td><td>{{ row.NOMBRECIRCUITO }}</td><td>{{ row.FECHA_A2|date:"d/m/Y H:i"|default:"—" }}</td><td>{{ row.TIEMPO_SERVICIO }}</td></tr>{% endfor %}</tbody>
+    </table>
+    <h3>Fuera - Abiertos ({{ abiertos_fuera|length }})</h3>
+    <table border="1" cellpadding="5" style="width:100%;border-collapse:collapse;">
+        <thead><tr><th>DESC</th><th>Circuito</th><th>Inicio</th><th>Tiempo</th></tr></thead>
+        <tbody>{% for row in abiertos_fuera %}<tr><td>{{ row.DESCONECTIVO|default:"—" }}</td><td>{{ row.NOMBRECIRCUITO }}</td><td>{{ row.FECHA_A1|date:"d/m/Y H:i"|default:"—" }}</td><td>{{ row.TIEMPO_CONTINUO }}</td></tr>{% endfor %}</tbody>
+    </table>
+    <h3>Fuera - Cerrados ({{ cerrados_fuera|length }})</h3>
+    <table border="1" cellpadding="5" style="width:100%;border-collapse:collapse;">
+        <thead><tr><th>DESC</th><th>Circuito</th><th>Cierre</th><th>c/ Serv.</th></tr></thead>
+        <tbody>{% for row in cerrados_fuera %}<tr><td>{{ row.DESCONECTIVO|default:"—" }}</td><td>{{ row.NOMBRECIRCUITO }}</td><td>{{ row.FECHA_A2|date:"d/m/Y H:i"|default:"—" }}</td><td>{{ row.TIEMPO_SERVICIO }}</td></tr>{% endfor %}</tbody>
+    </table>
+</div>
+
+<!-- MODAL - IGUAL QUE CUADRO DE MANDO -->
+<div class="modal fade" id="modalEnviarUbicacion" tabindex="-1" aria-labelledby="modalEnviarUbicacionLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalEnviarUbicacionLabel">📧 Enviar Reporte Ubicación por Correo</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body">
+                <p class="text-muted small">Excel adjunto automáticamente</p>
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label for="ub_email_user" class="form-label">Tu correo electrónico</label>
+                    <input type="email" class="form-control" id="ub_email_user" placeholder="usuario@dominio.com">
+                    <small class="text-muted">Usa tu correo institucional (Zimbra).</small>
+                </div>
+                <div class="mb-3">
+                    <label for="ub_email_password" class="form-label">Contraseña</label>
+                    <input type="password" class="form-control" id="ub_email_password">
+                    <small class="text-muted">La contraseña no se almacena, solo se usa para enviar el correo.</small>
+                </div>
+                <div class="mb-3">
+                    <label for="ub_destinatarios" class="form-label">Destinatarios (separados por coma)</label>
+                    <input type="text" class="form-control" id="ub_destinatarios" placeholder="correo1@dominio.com, correo2@dominio.com">
+                    <small class="text-muted">Si se deja vacío, se usará tu correo como destinatario.</small>
+                </div>
+                <div id="ub_email_alert"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-primary" id="btnEnviarUbicacion">📤 Enviar</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function exportarReporteUbicacion() {
+    var content = document.getElementById('export-source-ub').innerHTML;
+    var fecha = new Date().toISOString().split('T')[0];
+    var htmlContent = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>Ciudad vs Fuera</title><style>body{font-family:Calibri,Arial,sans-serif;font-size:11pt;color:#333;margin:2cm}h1{color:#1e40af;border-bottom:3px solid #f97316;padding-bottom:10px;font-size:20pt}h3{color:#333;margin-top:20px;font-size:14pt}table{border-collapse:collapse;width:100%;margin:15px 0;font-size:10pt}th{background-color:#1e40af;color:white;padding:10px;text-align:left;font-weight:bold;border:1px solid #1e3a8a}td{border:1px solid #e2e8f0;padding:8px;text-align:left}tr:nth-child(even){background-color:#f8fafc}.footer{margin-top:30px;font-size:9pt;color:#888;text-align:center}</style></head><body><h1>📍 Ciudad vs Fuera de Ciudad</h1>' + content + '<div class="footer"><p><strong>SIGEDE</strong> - UNE Holguín</p><p>Generado: ' + new Date().toLocaleString('es-ES') + '</p></div></body></html>';
+    var blob = new Blob(['\ufeff', htmlContent], { type: 'application/msword' });
+    var url = URL.createObjectURL(blob);
+    var link = document.createElement('a');
+    link.href = url;
+    link.download = 'Reporte_Ubicacion_' + fecha + '.doc';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+}
+</script>
+
+<script>
+(function () {
+    var btn = document.getElementById('btnEnviarUbicacion');
+    if (!btn) return;
+
+    btn.addEventListener('click', function () {
+        var email_user = document.getElementById('ub_email_user').value.trim();
+        var email_password = document.getElementById('ub_email_password').value.trim();
+        var destinatarios = document.getElementById('ub_destinatarios').value.trim();
+        var alertBox = document.getElementById('ub_email_alert');
+
+        if (!email_user || !email_password) {
+            alertBox.innerHTML = '<div class="alert alert-warning mt-2">Usuario y contraseña son obligatorios.</div>';
+            return;
+        }
+
+        btn.disabled = true;
+        btn.innerHTML = '⏳ Enviando...';
+
+        var csrfInput = document.querySelector('input[name=csrfmiddlewaretoken]');
+        var csrfToken = csrfInput ? csrfInput.value : '';
+
+        fetch("{% url 'apagon:enviar_reporte_comparativo_ubicacion_email' %}", {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrfToken },
+            body: JSON.stringify({
+                email_user: email_user,
+                email_password: email_password,
+                destinatarios: destinatarios
+            })
+        })
+        .then(function(response) { return response.json(); })
+        .then(function(data) {
+            if (data.success) {
+                alertBox.innerHTML = '<div class="alert alert-success mt-2">✅ ' + data.message + '</div>';
+                document.getElementById('ub_email_password').value = '';
+            } else {
+                alertBox.innerHTML = '<div class="alert alert-danger mt-2">❌ ' + (data.error || 'Error al enviar') + '</div>';
+            }
+        })
+        .catch(function(err) {
+            alertBox.innerHTML = '<div class="alert alert-danger mt-2">❌ Error de red: ' + err + '</div>';
+        })
+        .finally(function() {
+            btn.disabled = false;
+            btn.innerHTML = '📤 Enviar';
+        });
+    });
+})();
+</script>
+{% endblock %}
