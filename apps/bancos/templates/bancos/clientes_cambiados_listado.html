@@ -1,0 +1,118 @@
+{% extends "bancos/base_bancos.html" %}
+{% load static %}
+
+{% block title %}Listado de Clientes Cambiados - Bancos{% endblock %}
+
+{% block bancos_content %}
+
+<!-- HEADER -->
+<div class="ban-alert ban-alert-info">
+    <div class="ban-alert-icon">
+        <i class="fas fa-list"></i>
+    </div>
+    <div style="flex: 1;">
+        <div class="ban-alert-title">Listado Detallado de Clientes Cambiados</div>
+        <div class="ban-alert-text">
+            Registro completo de todos los cambios de banco realizados a clientes, con información de fecha, hora y ubicación.
+        </div>
+    </div>
+    <button class="ban-btn ban-btn-outline" onclick="window.print()">
+        <i class="fas fa-print"></i> Imprimir
+    </button>
+</div>
+
+<!-- RESULTADOS -->
+{% if datos %}
+<div class="ban-card">
+    <div class="ban-card-header">
+        <div class="ban-card-title">
+            <i class="fas fa-exchange-alt"></i>
+            Detalle de Cambios Realizados
+        </div>
+        <span class="ban-pill ban-pill-orange">
+            <span class="ban-pill-dot"></span>
+            {{ datos|length }} cambio{{ datos|length|pluralize }}
+        </span>
+    </div>
+
+    <div class="ban-table-wrapper">
+        <table class="ban-table">
+            <thead>
+                <tr>
+                    <th>CodCli</th>
+                    <th>Ruta</th>
+                    <th>Folio</th>
+                    <th>Nombre</th>
+                    <th>Dirección</th>
+                    <th>Banco</th>
+                    <th>Fecha</th>
+                    <th>Hora</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in datos %}
+                <tr>
+                    <td>
+                        <span style="font-family: 'SF Mono', monospace; font-weight: 600; color: #ea580c; background: #fff7ed; padding: 4px 10px; border-radius: 6px;">
+                            {{ row.CodCli }}
+                        </span>
+                    </td>
+                    <td>
+                        <span style="font-family: 'SF Mono', monospace; font-weight: 600; color: #475569;">
+                            {{ row.Ruta }}
+                        </span>
+                    </td>
+                    <td>
+                        <span style="font-family: 'SF Mono', monospace; font-weight: 600; color: #475569;">
+                            {{ row.Folio }}
+                        </span>
+                    </td>
+                    <td style="font-weight: 600; color: #1e293b;">{{ row.Nombre }}</td>
+                    <td style="color: #475569; font-size: 12px;">{{ row.Direccion }}</td>
+                    <td>
+                        <a href="{% url 'bancos:detalle_banco' %}?Banco={{ row.Banco }}" style="text-decoration: none;">
+                            <span style="font-family: 'SF Mono', monospace; font-weight: 600; color: #ea580c; background: #fff7ed; padding: 4px 10px; border-radius: 6px; transition: all 0.3s;" onmouseover="this.style.background='#ffedd5'" onmouseout="this.style.background='#fff7ed'">
+                                {{ row.Banco }}
+                            </span>
+                        </a>
+                    </td>
+                    <td>
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            <i class="fas fa-calendar-day" style="color: #ea580c; font-size: 12px;"></i>
+                            <span style="color: #475569;">{{ row.Fecha }}</span>
+                        </div>
+                    </td>
+                    <td>
+                        <span class="ban-pill ban-pill-info">
+                            <i class="fas fa-clock" style="font-size: 9px;"></i>
+                            {{ row.Hora }}
+                        </span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- NOTA -->
+    <div style="margin-top: 20px; padding: 16px; background: linear-gradient(135deg, #fff7ed, #ffedd5); border-radius: 12px; border: 1px solid #fed7aa;">
+        <div style="display: flex; align-items: flex-start; gap: 12px;">
+            <div style="width: 32px; height: 32px; border-radius: 8px; background: #ea580c; color: white; display: flex; align-items: center; justify-content: center; font-size: 14px; flex-shrink: 0;">
+                <i class="fas fa-info-circle"></i>
+            </div>
+            <div style="font-size: 13px; color: #9a3412; line-height: 1.6;">
+                <strong>Información:</strong> Este listado muestra todos los cambios de banco realizados a clientes. 
+                Haga clic en el código del banco para ver más detalles del banco actual.
+            </div>
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="ban-empty">
+    <div class="ban-empty-icon">📋</div>
+    <div class="ban-empty-title">No se encontraron cambios</div>
+    <div class="ban-empty-text">No hay registros de clientes cambiados para mostrar.</div>
+</div>
+{% endif %}
+
+{% endblock %}

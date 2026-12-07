@@ -1,0 +1,190 @@
+{% extends "bancos/base_bancos.html" %}
+{% load static %}
+
+{% block title %}Bancos Remodelados - Bancos{% endblock %}
+
+{% block bancos_content %}
+
+<!-- HEADER -->
+<div class="ban-alert ban-alert-info">
+    <div class="ban-alert-icon">
+        <i class="fas fa-sync"></i>
+    </div>
+    <div style="flex: 1;">
+        <div class="ban-alert-title">Bancos Remodelados con Certificación</div>
+        <div class="ban-alert-text">
+            Listado de bancos que han sido remodelados, mostrando el tiempo desde la certificación y la efectividad de la intervención.
+        </div>
+    </div>
+    <button class="ban-btn ban-btn-outline" onclick="window.print()">
+        <i class="fas fa-print"></i> Imprimir
+    </button>
+</div>
+
+<!-- FILTROS -->
+<div class="ban-card">
+    <div class="ban-card-header">
+        <div class="ban-card-title">
+            <i class="fas fa-filter"></i>
+            Filtros de Búsqueda
+        </div>
+    </div>
+    
+    <form method="get" class="ban-filters" style="background: transparent; border: none; padding: 0; margin: 0;">
+        <div class="ban-filter-group">
+            <label class="ban-filter-label">Unidad (OBE)</label>
+            <select name="unidad" class="ban-filter-select">
+                <option value="">Todas</option>
+                <option value="UEB 1" {% if request.GET.unidad == 'UEB 1' %}selected{% endif %}>UEB 1</option>
+                <option value="UEB 2" {% if request.GET.unidad == 'UEB 2' %}selected{% endif %}>UEB 2</option>
+                <option value="UEB 3" {% if request.GET.unidad == 'UEB 3' %}selected{% endif %}>UEB 3</option>
+            </select>
+        </div>
+
+        <div class="ban-filter-group" style="justify-content: flex-end;">
+            <button type="submit" class="ban-btn ban-btn-primary">
+                <i class="fas fa-search"></i>
+                Buscar
+            </button>
+        </div>
+    </form>
+</div>
+
+<!-- RESULTADOS -->
+{% if datos %}
+<div class="ban-card">
+    <div class="ban-card-header">
+        <div class="ban-card-title">
+            <i class="fas fa-sync"></i>
+            Bancos Remodelados
+        </div>
+        <span class="ban-pill ban-pill-orange">
+            <span class="ban-pill-dot"></span>
+            {{ datos|length }} banco{{ datos|length|pluralize }}
+        </span>
+    </div>
+
+    <div class="ban-table-wrapper">
+        <table class="ban-table">
+            <thead>
+                <tr>
+                    <th>Banco</th>
+                    <th>Fecha Certificado</th>
+                    <th style="text-align: center;">Días</th>
+                    <th style="text-align: center;">Averías Antes</th>
+                    <th style="text-align: center;">Averías Después</th>
+                    <th style="text-align: center;">% Efectividad</th>
+                    <th style="text-align: center;">Transf. Dañados</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in datos %}
+                <tr>
+                    <td>
+                        <a href="{% url 'bancos:detalle_banco' %}?Banco={{ item.Codigo }}" style="text-decoration: none;">
+                            <span style="font-family: 'SF Mono', monospace; font-weight: 600; color: #ea580c; background: #fff7ed; padding: 4px 10px; border-radius: 6px; transition: all 0.3s;" onmouseover="this.style.background='#ffedd5'" onmouseout="this.style.background='#fff7ed'">
+                                {{ item.Codigo }}
+                            </span>
+                        </a>
+                    </td>
+                    <td>
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            <i class="fas fa-calendar-check" style="color: #10b981; font-size: 12px;"></i>
+                            <span style="color: #475569;">{{ item.Fecha }}</span>
+                        </div>
+                    </td>
+                    <td style="text-align: center;">
+                        <span style="font-weight: 900; color: #ea580c; font-size: 18px; font-family: 'SF Mono', monospace;">
+                            {{ item.Dias }}
+                        </span>
+                        <div style="font-size: 10px; color: #64748b; text-transform: uppercase;">días</div>
+                    </td>
+                    <td style="text-align: center;">
+                        <span class="ban-pill ban-pill-danger">
+                            <i class="fas fa-bolt" style="font-size: 9px;"></i>
+                            {{ item.SecHist }}
+                        </span>
+                    </td>
+                    <td style="text-align: center;">
+                        <span class="ban-pill {% if item.SecRmd == 0 %}ban-pill-success{% else %}ban-pill-warning{% endif %}">
+                            <i class="fas fa-bolt" style="font-size: 9px;"></i>
+                            {{ item.SecRmd }}
+                        </span>
+                    </td>
+                    <td style="text-align: center;">
+                        {% if item.SecHist > 0 %}
+                        {% widthratio item.SecRmd item.SecHist 100 as porcentaje_reduccion %}
+                        {% with efectividad=100|add:"-"|add:porcentaje_reduccion %}
+                        <div style="display: flex; flex-direction: column; align-items: center; gap: 6px;">
+                            <span style="font-weight: 900; font-size: 18px; font-family: 'SF Mono', monospace;
+                                {% if efectividad >= 80 %}color: #10b981;
+                                {% elif efectividad >= 50 %}color: #f59e0b;
+                                {% else %}color: #ef4444;{% endif %}">
+                                {{ efectividad }}%
+                            </span>
+                            <div style="width: 60px; height: 6px; background: #f1f5f9; border-radius: 10px; overflow: hidden;">
+                                <div style="width: {{ efectividad }}%; height: 100%; 
+                                    {% if efectividad >= 80 %}background: #10b981;
+                                    {% elif efectividad >= 50 %}background: #f59e0b;
+                                    {% else %}background: #ef4444;{% endif %}
+                                    border-radius: 10px;"></div>
+                            </div>
+                        </div>
+                        {% endwith %}
+                        {% else %}
+                        <span style="color: #94a3b8;">—</span>
+                        {% endif %}
+                    </td>
+                    <td style="text-align: center;">
+                        {% if item.Quemados > 0 %}
+                        <span class="ban-pill ban-pill-danger">
+                            <i class="fas fa-fire" style="font-size: 9px;"></i>
+                            {{ item.Quemados }}
+                        </span>
+                        {% else %}
+                        <span class="ban-pill ban-pill-success">
+                            <i class="fas fa-check" style="font-size: 9px;"></i>
+                            0
+                        </span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- LEYENDA -->
+    <div style="margin-top: 20px; padding: 16px; background: #f8fafc; border-radius: 12px; border: 1px solid #e2e8f0;">
+        <div style="font-weight: 700; color: #1e293b; margin-bottom: 12px; font-size: 13px;">
+            <i class="fas fa-info-circle" style="color: #ea580c;"></i>
+            Interpretación de Resultados
+        </div>
+        <div style="display: flex; gap: 16px; flex-wrap: wrap; font-size: 12px;">
+            <div style="display: flex; align-items: center; gap: 6px;">
+                <span style="width: 12px; height: 12px; border-radius: 50%; background: #10b981;"></span>
+                <strong style="color: #10b981;">≥ 80%:</strong>
+                <span style="color: #64748b;">Remodelación muy efectiva</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 6px;">
+                <span style="width: 12px; height: 12px; border-radius: 50%; background: #f59e0b;"></span>
+                <strong style="color: #f59e0b;">50-79%:</strong>
+                <span style="color: #64748b;">Remodelación parcialmente efectiva</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 6px;">
+                <span style="width: 12px; height: 12px; border-radius: 50%; background: #ef4444;"></span>
+                <strong style="color: #ef4444;">&lt; 50%:</strong>
+                <span style="color: #64748b;">Remodelación poco efectiva</span>
+            </div>
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="ban-empty">
+    <div class="ban-empty-icon">🔄</div>
+    <div class="ban-empty-title">No se encontraron bancos remodelados</div>
+    <div class="ban-empty-text">No hay bancos remodelados para los filtros seleccionados.</div>
+</div>
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,76 @@
+<!-- SigeDe/apps/bancos/templates/bancos/interrupciones_anuales.html -->
+{% extends "bancos/base_bancos.html" %}
+
+{% block bancos_content %}
+<form method="get" class="card p-3 mb-4">
+    <div class="row">
+        <div class="col-md-4">
+            <label>Código de Banco</label>
+            <input type="text" name="Codigo" value="{{ codigo }}" class="form-control" placeholder="Ej: 12345">
+        </div>
+        <div class="col-md-2 d-flex align-items-end">
+            <button type="submit" class="btn btn-primary w-100">
+                <i class="fas fa-search"></i> Consultar
+            </button>
+        </div>
+    </div>
+</form>
+
+{% if codigo %}
+<h4 class="mb-3">Interrupciones del Banco <span class="text-danger">{{ codigo }}</span> por Años</h4>
+
+{% if datos %}
+<div class="table-responsive">
+    <table class="table table-striped table-hover">
+        <thead class="table-dark">
+            <tr>
+                <th>Año</th>
+                <th>Ene</th>
+                <th>Feb</th>
+                <th>Mar</th>
+                <th>Abr</th>
+                <th>May</th>
+                <th>Jun</th>
+                <th>Jul</th>
+                <th>Ago</th>
+                <th>Sep</th>
+                <th>Oct</th>
+                <th>Nov</th>
+                <th>Dic</th>
+                <th>Total</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in datos %}
+            <tr>
+                <td><strong>{{ item.Ano }}</strong></td>
+                <td>{{ item.Ene }}</td>
+                <td>{{ item.Feb }}</td>
+                <td>{{ item.Mar }}</td>
+                <td>{{ item.Abr }}</td>
+                <td>{{ item.May }}</td>
+                <td>{{ item.Jun }}</td>
+                <td>{{ item.Jul }}</td>
+                <td>{{ item.Ago }}</td>
+                <td>{{ item.Sep }}</td>
+                <td>{{ item.Oct }}</td>
+                <td>{{ item.Nov }}</td>
+                <td>{{ item.Dic }}</td>
+                <td class="text-danger"><strong>{{ item.Total }}</strong></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+<div class="mt-3">
+    <a href="{% url 'bancos:interrupciones_anuales_listado' %}?Codigo={{ codigo }}" class="btn btn-primary">
+        <i class="fas fa-list"></i> Mostrar Listado de Interrupciones
+    </a>
+</div>
+{% else %}
+<div class="alert alert-warning">
+    <i class="fas fa-exclamation-triangle"></i> No se encontraron datos de interrupciones para este banco.
+</div>
+{% endif %}
+{% endif %}
+{% endblock %}

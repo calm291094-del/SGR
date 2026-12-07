@@ -1,0 +1,413 @@
+{% extends "bancos/base_bancos.html" %}
+{% load static %}
+
+{% block title %}Dashboard Bancos - SIGERE{% endblock %}
+
+{% block bancos_content %}
+
+<!-- HERO ESPECIAL DASHBOARD -->
+<section style="background: linear-gradient(135deg, rgba(124, 45, 18, 0.98) 0%, rgba(194, 65, 12, 0.95) 50%, rgba(234, 88, 12, 0.92) 100%); backdrop-filter: blur(20px); border-radius: 24px; padding: 40px; margin-bottom: 32px; position: relative; overflow: hidden; border: 1px solid rgba(251, 146, 60, 0.3); box-shadow: 0 25px 70px -15px rgba(0,0,0,0.4), 0 0 100px rgba(234, 88, 12, 0.15);">
+    
+    <!-- Decoraciones -->
+    <div style="position: absolute; top: -50px; right: -50px; width: 200px; height: 200px; background: radial-gradient(circle, rgba(251, 146, 60, 0.2) 0%, transparent 70%); border-radius: 50%;"></div>
+    <div style="position: absolute; bottom: -80px; left: -80px; width: 250px; height: 250px; background: radial-gradient(circle, rgba(220, 38, 38, 0.15) 0%, transparent 70%); border-radius: 50%;"></div>
+    
+    <div style="position: relative; z-index: 2;">
+        <div style="display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; background: rgba(251, 146, 60, 0.2); backdrop-filter: blur(12px); border-radius: 50px; color: #fed7aa; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.2px; margin-bottom: 20px; border: 1px solid rgba(251, 146, 60, 0.3);">
+            <span style="width: 8px; height: 8px; background: linear-gradient(135deg, #fed7aa, #fb923c); border-radius: 50%; animation: ban-pulse-dot 2s infinite;"></span>
+            <span>Sistema Bancos · Gestión de Transformadores</span>
+        </div>
+        
+        <h1 style="font-size: clamp(32px, 5vw, 48px); font-weight: 900; color: white; line-height: 1.1; margin-bottom: 16px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap;">
+            <div style="width: 60px; height: 60px; background: linear-gradient(135deg, #ea580c, #dc2626); border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 28px; box-shadow: 0 10px 25px rgba(234, 88, 12, 0.4);">
+                🔌
+            </div>
+            <div>
+                <div style="font-size: 16px; color: #fed7aa; font-weight: 500; margin-bottom: 4px;">Módulo de Bancos</div>
+                <div>Transformadores y Distribución</div>
+            </div>
+        </h1>
+        
+        <p style="font-size: 16px; color: #ffedd5; max-width: 700px; line-height: 1.6; margin-bottom: 28px;">
+            Gestión integral de bancos de transformadores: inventario, mantenimientos, disparos, clientes y problemas. 
+            Accede a todas las secciones desde un solo lugar.
+        </p>
+        
+        <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+            <div style="display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; background: rgba(255,255,255,0.1); border-radius: 10px; font-size: 13px; color: #ffedd5; backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.1);">
+                <i class="fas fa-bolt" style="color: #fbbf24;"></i>
+                SIGERE — UNE Holguín
+            </div>
+            <div style="display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; background: rgba(255,255,255,0.1); border-radius: 10px; font-size: 13px; color: #ffedd5; backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.1);">
+                <i class="fas fa-clock" style="color: #fed7aa;"></i>
+                <strong>{% now "d/m/Y H:i" %} hrs.</strong>
+            </div>
+            <div style="display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; background: rgba(255,255,255,0.1); border-radius: 10px; font-size: 13px; color: #ffedd5; backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.1);">
+                <i class="fas fa-th-list" style="color: #fed7aa;"></i>
+                <strong>35</strong> secciones disponibles
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- STATS CARDS - 6 CATEGORÍAS -->
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 32px;">
+    
+    <!-- Búsqueda -->
+    <div style="background: linear-gradient(135deg, #fff7ed, #ffedd5); border-radius: 16px; padding: 20px; border: 1px solid #fed7aa; position: relative; overflow: hidden; transition: all 0.3s;" onmouseover="this.style.transform='translateY(-4px)'; this.style.boxShadow='0 12px 30px rgba(234, 88, 12, 0.15)'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='none'">
+        <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 12px;">
+            <div style="width: 44px; height: 44px; border-radius: 12px; background: linear-gradient(135deg, #ea580c, #c2410c); display: flex; align-items: center; justify-content: center; font-size: 20px; color: white; box-shadow: 0 6px 15px rgba(234, 88, 12, 0.3);">
+                <i class="fas fa-search"></i>
+            </div>
+            <div>
+                <div style="font-size: 11px; color: #9a3412; text-transform: uppercase; letter-spacing: 0.8px; font-weight: 700;">Categoría</div>
+                <div style="font-size: 16px; font-weight: 800; color: #9a3412;">Búsqueda</div>
+            </div>
+        </div>
+        <div style="font-size: 13px; color: #c2410c; line-height: 1.5;">
+            <strong>7</strong> vistas de inventario y búsqueda
+        </div>
+    </div>
+
+    <!-- Mantenimientos -->
+    <div style="background: linear-gradient(135deg, #dbeafe, #bfdbfe); border-radius: 16px; padding: 20px; border: 1px solid #93c5fd; position: relative; overflow: hidden; transition: all 0.3s;" onmouseover="this.style.transform='translateY(-4px)'; this.style.boxShadow='0 12px 30px rgba(59, 130, 246, 0.15)'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='none'">
+        <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 12px;">
+            <div style="width: 44px; height: 44px; border-radius: 12px; background: linear-gradient(135deg, #3b82f6, #2563eb); display: flex; align-items: center; justify-content: center; font-size: 20px; color: white; box-shadow: 0 6px 15px rgba(59, 130, 246, 0.3);">
+                <i class="fas fa-tools"></i>
+            </div>
+            <div>
+                <div style="font-size: 11px; color: #1e40af; text-transform: uppercase; letter-spacing: 0.8px; font-weight: 700;">Categoría</div>
+                <div style="font-size: 16px; font-weight: 800; color: #1e40af;">Mantenimientos</div>
+            </div>
+        </div>
+        <div style="font-size: 13px; color: #1e3a8a; line-height: 1.5;">
+            <strong>6</strong> reportes de mantenimiento
+        </div>
+    </div>
+
+    <!-- Disparos -->
+    <div style="background: linear-gradient(135deg, #fee2e2, #fecaca); border-radius: 16px; padding: 20px; border: 1px solid #fca5a5; position: relative; overflow: hidden; transition: all 0.3s;" onmouseover="this.style.transform='translateY(-4px)'; this.style.boxShadow='0 12px 30px rgba(239, 68, 68, 0.15)'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='none'">
+        <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 12px;">
+            <div style="width: 44px; height: 44px; border-radius: 12px; background: linear-gradient(135deg, #ef4444, #dc2626); display: flex; align-items: center; justify-content: center; font-size: 20px; color: white; box-shadow: 0 6px 15px rgba(239, 68, 68, 0.3);">
+                <i class="fas fa-bolt"></i>
+            </div>
+            <div>
+                <div style="font-size: 11px; color: #991b1b; text-transform: uppercase; letter-spacing: 0.8px; font-weight: 700;">Categoría</div>
+                <div style="font-size: 16px; font-weight: 800; color: #991b1b;">Disparos</div>
+            </div>
+        </div>
+        <div style="font-size: 13px; color: #7f1d1d; line-height: 1.5;">
+            <strong>7</strong> vistas de averías y disparos
+        </div>
+    </div>
+
+    <!-- Clientes -->
+    <div style="background: linear-gradient(135deg, #d1fae5, #a7f3d0); border-radius: 16px; padding: 20px; border: 1px solid #6ee7b7; position: relative; overflow: hidden; transition: all 0.3s;" onmouseover="this.style.transform='translateY(-4px)'; this.style.boxShadow='0 12px 30px rgba(16, 185, 129, 0.15)'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='none'">
+        <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 12px;">
+            <div style="width: 44px; height: 44px; border-radius: 12px; background: linear-gradient(135deg, #10b981, #059669); display: flex; align-items: center; justify-content: center; font-size: 20px; color: white; box-shadow: 0 6px 15px rgba(16, 185, 129, 0.3);">
+                <i class="fas fa-users"></i>
+            </div>
+            <div>
+                <div style="font-size: 11px; color: #065f46; text-transform: uppercase; letter-spacing: 0.8px; font-weight: 700;">Categoría</div>
+                <div style="font-size: 16px; font-weight: 800; color: #065f46;">Clientes</div>
+            </div>
+        </div>
+        <div style="font-size: 13px; color: #047857; line-height: 1.5;">
+            <strong>9</strong> reportes SIGECO y clientes
+        </div>
+    </div>
+
+    <!-- Problemas -->
+    <div style="background: linear-gradient(135deg, #fef3c7, #fde68a); border-radius: 16px; padding: 20px; border: 1px solid #fcd34d; position: relative; overflow: hidden; transition: all 0.3s;" onmouseover="this.style.transform='translateY(-4px)'; this.style.boxShadow='0 12px 30px rgba(245, 158, 11, 0.15)'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='none'">
+        <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 12px;">
+            <div style="width: 44px; height: 44px; border-radius: 12px; background: linear-gradient(135deg, #f59e0b, #d97706); display: flex; align-items: center; justify-content: center; font-size: 20px; color: white; box-shadow: 0 6px 15px rgba(245, 158, 11, 0.3);">
+                <i class="fas fa-exclamation-triangle"></i>
+            </div>
+            <div>
+                <div style="font-size: 11px; color: #92400e; text-transform: uppercase; letter-spacing: 0.8px; font-weight: 700;">Categoría</div>
+                <div style="font-size: 16px; font-weight: 800; color: #92400e;">Problemas</div>
+            </div>
+        </div>
+        <div style="font-size: 13px; color: #78350f; line-height: 1.5;">
+            <strong>5</strong> vistas de inconsistencias
+        </div>
+    </div>
+
+    <!-- Especiales -->
+    <div style="background: linear-gradient(135deg, #ede9fe, #ddd6fe); border-radius: 16px; padding: 20px; border: 1px solid #c4b5fd; position: relative; overflow: hidden; transition: all 0.3s;" onmouseover="this.style.transform='translateY(-4px)'; this.style.boxShadow='0 12px 30px rgba(139, 92, 246, 0.15)'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='none'">
+        <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 12px;">
+            <div style="width: 44px; height: 44px; border-radius: 12px; background: linear-gradient(135deg, #8b5cf6, #7c3aed); display: flex; align-items: center; justify-content: center; font-size: 20px; color: white; box-shadow: 0 6px 15px rgba(139, 92, 246, 0.3);">
+                <i class="fas fa-star"></i>
+            </div>
+            <div>
+                <div style="font-size: 11px; color: #5b21b6; text-transform: uppercase; letter-spacing: 0.8px; font-weight: 700;">Categoría</div>
+                <div style="font-size: 16px; font-weight: 800; color: #5b21b6;">Especiales</div>
+            </div>
+        </div>
+        <div style="font-size: 13px; color: #4c1d95; line-height: 1.5;">
+            <strong>1</strong> dashboard principal
+        </div>
+    </div>
+
+</div>
+
+<!-- SECCIÓN: ACCESOS RÁPIDOS -->
+<div style="margin-bottom: 32px;">
+    <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 20px; padding: 12px 16px; background: linear-gradient(135deg, #fff7ed, #ffedd5); border-radius: 12px; border-left: 4px solid #ea580c;">
+        <div style="width: 36px; height: 36px; border-radius: 10px; background: linear-gradient(135deg, #ea580c, #c2410c); color: white; display: flex; align-items: center; justify-content: center; font-size: 16px;">
+            <i class="fas fa-tachometer-alt"></i>
+        </div>
+        <h2 style="font-size: 18px; font-weight: 800; color: #9a3412; margin: 0;">Accesos Rápidos</h2>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px;">
+        
+        <!-- Buscar Bancos -->
+        <a href="{% url 'bancos:buscar' %}" style="text-decoration: none; display: block; background: white; border-radius: 20px; padding: 28px; box-shadow: 0 4px 20px rgba(0,0,0,0.06); border: 1px solid #e2e8f0; transition: all 0.3s; position: relative; overflow: hidden;" onmouseover="this.style.transform='translateY(-6px)'; this.style.boxShadow='0 20px 40px rgba(234, 88, 12, 0.15)'; this.style.borderColor='#ea580c'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 20px rgba(0,0,0,0.06)'; this.style.borderColor='#e2e8f0'">
+            <div style="display: flex; align-items: center; gap: 16px; margin-bottom: 16px;">
+                <div style="width: 56px; height: 56px; border-radius: 16px; background: linear-gradient(135deg, #ea580c, #c2410c); display: flex; align-items: center; justify-content: center; font-size: 26px; color: white; box-shadow: 0 8px 20px rgba(234, 88, 12, 0.3);">
+                    <i class="fas fa-search"></i>
+                </div>
+                <div style="flex: 1;">
+                    <div style="font-size: 18px; font-weight: 800; color: #1e293b; margin-bottom: 4px;">Buscar Bancos</div>
+                    <div style="font-size: 13px; color: #64748b;">Búsqueda avanzada de bancos de transformadores</div>
+                </div>
+            </div>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                <span style="display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; background: #ffedd5; color: #9a3412; border-radius: 6px; font-size: 11px; font-weight: 600;">
+                    <i class="fas fa-filter" style="font-size: 10px;"></i> Filtros
+                </span>
+                <span style="display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; background: #dbeafe; color: #1e40af; border-radius: 6px; font-size: 11px; font-weight: 600;">
+                    <i class="fas fa-list" style="font-size: 10px;"></i> Resultados
+                </span>
+            </div>
+            <div style="margin-top: 16px; display: flex; align-items: center; justify-content: space-between;">
+                <span style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; background: linear-gradient(135deg, #ea580c, #c2410c); color: white; border-radius: 8px; font-size: 12px; font-weight: 700;">
+                    <i class="fas fa-arrow-right"></i>
+                    Buscar
+                </span>
+            </div>
+        </a>
+
+        <!-- Inventario -->
+        <a href="{% url 'bancos:inventario' %}" style="text-decoration: none; display: block; background: white; border-radius: 20px; padding: 28px; box-shadow: 0 4px 20px rgba(0,0,0,0.06); border: 1px solid #e2e8f0; transition: all 0.3s; position: relative; overflow: hidden;" onmouseover="this.style.transform='translateY(-6px)'; this.style.boxShadow='0 20px 40px rgba(59, 130, 246, 0.15)'; this.style.borderColor='#3b82f6'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 20px rgba(0,0,0,0.06)'; this.style.borderColor='#e2e8f0'">
+            <div style="display: flex; align-items: center; gap: 16px; margin-bottom: 16px;">
+                <div style="width: 56px; height: 56px; border-radius: 16px; background: linear-gradient(135deg, #3b82f6, #2563eb); display: flex; align-items: center; justify-content: center; font-size: 26px; color: white; box-shadow: 0 8px 20px rgba(59, 130, 246, 0.3);">
+                    <i class="fas fa-list"></i>
+                </div>
+                <div style="flex: 1;">
+                    <div style="font-size: 18px; font-weight: 800; color: #1e293b; margin-bottom: 4px;">Inventario</div>
+                    <div style="font-size: 13px; color: #64748b;">Listado maestro de transformadores</div>
+                </div>
+            </div>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                <span style="display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; background: #dbeafe; color: #1e40af; border-radius: 6px; font-size: 11px; font-weight: 600;">
+                    <i class="fas fa-database" style="font-size: 10px;"></i> Maestro
+                </span>
+                <span style="display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; background: #d1fae5; color: #065f46; border-radius: 6px; font-size: 11px; font-weight: 600;">
+                    <i class="fas fa-bolt" style="font-size: 10px;"></i> Voltajes
+                </span>
+            </div>
+            <div style="margin-top: 16px; display: flex; align-items: center; justify-content: space-between;">
+                <span style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; background: linear-gradient(135deg, #3b82f6, #2563eb); color: white; border-radius: 8px; font-size: 12px; font-weight: 700;">
+                    <i class="fas fa-arrow-right"></i>
+                    Ver Inventario
+                </span>
+            </div>
+        </a>
+
+        <!-- Resumen KVA -->
+        <a href="{% url 'bancos:resumen_bancos' %}" style="text-decoration: none; display: block; background: white; border-radius: 20px; padding: 28px; box-shadow: 0 4px 20px rgba(0,0,0,0.06); border: 1px solid #e2e8f0; transition: all 0.3s; position: relative; overflow: hidden;" onmouseover="this.style.transform='translateY(-6px)'; this.style.boxShadow='0 20px 40px rgba(16, 185, 129, 0.15)'; this.style.borderColor='#10b981'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 20px rgba(0,0,0,0.06)'; this.style.borderColor='#e2e8f0'">
+            <div style="display: flex; align-items: center; gap: 16px; margin-bottom: 16px;">
+                <div style="width: 56px; height: 56px; border-radius: 16px; background: linear-gradient(135deg, #10b981, #059669); display: flex; align-items: center; justify-content: center; font-size: 26px; color: white; box-shadow: 0 8px 20px rgba(16, 185, 129, 0.3);">
+                    <i class="fas fa-chart-bar"></i>
+                </div>
+                <div style="flex: 1;">
+                    <div style="font-size: 18px; font-weight: 800; color: #1e293b; margin-bottom: 4px;">Resumen KVA</div>
+                    <div style="font-size: 13px; color: #64748b;">Totales de capacidad por banco</div>
+                </div>
+            </div>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                <span style="display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; background: #d1fae5; color: #065f46; border-radius: 6px; font-size: 11px; font-weight: 600;">
+                    <i class="fas fa-chart-bar" style="font-size: 10px;"></i> KVA
+                </span>
+                <span style="display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; background: #ffedd5; color: #9a3412; border-radius: 6px; font-size: 11px; font-weight: 600;">
+                    <i class="fas fa-calculator" style="font-size: 10px;"></i> Totales
+                </span>
+            </div>
+            <div style="margin-top: 16px; display: flex; align-items: center; justify-content: space-between;">
+                <span style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; background: linear-gradient(135deg, #10b981, #059669); color: white; border-radius: 8px; font-size: 12px; font-weight: 700;">
+                    <i class="fas fa-arrow-right"></i>
+                    Ver Resumen
+                </span>
+            </div>
+        </a>
+
+        <!-- Mantenimientos -->
+        <a href="{% url 'bancos:resumen_mtto' %}" style="text-decoration: none; display: block; background: white; border-radius: 20px; padding: 28px; box-shadow: 0 4px 20px rgba(0,0,0,0.06); border: 1px solid #e2e8f0; transition: all 0.3s; position: relative; overflow: hidden;" onmouseover="this.style.transform='translateY(-6px)'; this.style.boxShadow='0 20px 40px rgba(139, 92, 246, 0.15)'; this.style.borderColor='#8b5cf6'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 20px rgba(0,0,0,0.06)'; this.style.borderColor='#e2e8f0'">
+            <div style="display: flex; align-items: center; gap: 16px; margin-bottom: 16px;">
+                <div style="width: 56px; height: 56px; border-radius: 16px; background: linear-gradient(135deg, #8b5cf6, #7c3aed); display: flex; align-items: center; justify-content: center; font-size: 26px; color: white; box-shadow: 0 8px 20px rgba(139, 92, 246, 0.3);">
+                    <i class="fas fa-tools"></i>
+                </div>
+                <div style="flex: 1;">
+                    <div style="font-size: 18px; font-weight: 800; color: #1e293b; margin-bottom: 4px;">Mantenimientos</div>
+                    <div style="font-size: 13px; color: #64748b;">Resumen Plan vs Real</div>
+                </div>
+            </div>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                <span style="display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; background: #ede9fe; color: #5b21b6; border-radius: 6px; font-size: 11px; font-weight: 600;">
+                    <i class="fas fa-chart-line" style="font-size: 10px;"></i> Plan vs Real
+                </span>
+                <span style="display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; background: #fef3c7; color: #92400e; border-radius: 6px; font-size: 11px; font-weight: 600;">
+                    <i class="fas fa-calendar" style="font-size: 10px;"></i> Anual
+                </span>
+            </div>
+            <div style="margin-top: 16px; display: flex; align-items: center; justify-content: space-between;">
+                <span style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; background: linear-gradient(135deg, #8b5cf6, #7c3aed); color: white; border-radius: 8px; font-size: 12px; font-weight: 700;">
+                    <i class="fas fa-arrow-right"></i>
+                    Ver Mtto
+                </span>
+            </div>
+        </a>
+
+        <!-- Disparos -->
+        <a href="{% url 'bancos:resumen_disparos' %}" style="text-decoration: none; display: block; background: white; border-radius: 20px; padding: 28px; box-shadow: 0 4px 20px rgba(0,0,0,0.06); border: 1px solid #e2e8f0; transition: all 0.3s; position: relative; overflow: hidden;" onmouseover="this.style.transform='translateY(-6px)'; this.style.boxShadow='0 20px 40px rgba(239, 68, 68, 0.15)'; this.style.borderColor='#ef4444'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 20px rgba(0,0,0,0.06)'; this.style.borderColor='#e2e8f0'">
+            <div style="display: flex; align-items: center; gap: 16px; margin-bottom: 16px;">
+                <div style="width: 56px; height: 56px; border-radius: 16px; background: linear-gradient(135deg, #ef4444, #dc2626); display: flex; align-items: center; justify-content: center; font-size: 26px; color: white; box-shadow: 0 8px 20px rgba(239, 68, 68, 0.3);">
+                    <i class="fas fa-bolt"></i>
+                </div>
+                <div style="flex: 1;">
+                    <div style="font-size: 18px; font-weight: 800; color: #1e293b; margin-bottom: 4px;">Disparos</div>
+                    <div style="font-size: 13px; color: #64748b;">Estadísticas de disparos en bancos</div>
+                </div>
+            </div>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                <span style="display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; background: #fee2e2; color: #991b1b; border-radius: 6px; font-size: 11px; font-weight: 600;">
+                    <i class="fas fa-chart-line" style="font-size: 10px;"></i> Estadísticas
+                </span>
+                <span style="display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; background: #fef3c7; color: #92400e; border-radius: 6px; font-size: 11px; font-weight: 600;">
+                    <i class="fas fa-exclamation" style="font-size: 10px;"></i> Averías
+                </span>
+            </div>
+            <div style="margin-top: 16px; display: flex; align-items: center; justify-content: space-between;">
+                <span style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; background: linear-gradient(135deg, #ef4444, #dc2626); color: white; border-radius: 8px; font-size: 12px; font-weight: 700;">
+                    <i class="fas fa-arrow-right"></i>
+                    Ver Disparos
+                </span>
+            </div>
+        </a>
+
+        <!-- Clientes SIGECO -->
+        <a href="{% url 'bancos:resumen_sigeco' %}" style="text-decoration: none; display: block; background: white; border-radius: 20px; padding: 28px; box-shadow: 0 4px 20px rgba(0,0,0,0.06); border: 1px solid #e2e8f0; transition: all 0.3s; position: relative; overflow: hidden;" onmouseover="this.style.transform='translateY(-6px)'; this.style.boxShadow='0 20px 40px rgba(245, 158, 11, 0.15)'; this.style.borderColor='#f59e0b'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 20px rgba(0,0,0,0.06)'; this.style.borderColor='#e2e8f0'">
+            <div style="display: flex; align-items: center; gap: 16px; margin-bottom: 16px;">
+                <div style="width: 56px; height: 56px; border-radius: 16px; background: linear-gradient(135deg, #f59e0b, #d97706); display: flex; align-items: center; justify-content: center; font-size: 26px; color: white; box-shadow: 0 8px 20px rgba(245, 158, 11, 0.3);">
+                    <i class="fas fa-users"></i>
+                </div>
+                <div style="flex: 1;">
+                    <div style="font-size: 18px; font-weight: 800; color: #1e293b; margin-bottom: 4px;">Clientes SIGECO</div>
+                    <div style="font-size: 13px; color: #64748b;">Bancos declarados en SIGECO</div>
+                </div>
+            </div>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                <span style="display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; background: #fef3c7; color: #92400e; border-radius: 6px; font-size: 11px; font-weight: 600;">
+                    <i class="fas fa-chart-pie" style="font-size: 10px;"></i> Resumen
+                </span>
+                <span style="display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; background: #d1fae5; color: #065f46; border-radius: 6px; font-size: 11px; font-weight: 600;">
+                    <i class="fas fa-users" style="font-size: 10px;"></i> Clientes
+                </span>
+            </div>
+            <div style="margin-top: 16px; display: flex; align-items: center; justify-content: space-between;">
+                <span style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; background: linear-gradient(135deg, #f59e0b, #d97706); color: white; border-radius: 8px; font-size: 12px; font-weight: 700;">
+                    <i class="fas fa-arrow-right"></i>
+                    Ver SIGECO
+                </span>
+            </div>
+        </a>
+
+    </div>
+</div>
+
+<!-- SECCIÓN: PROBLEMAS Y ALERTAS -->
+<div style="margin-bottom: 32px;">
+    <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 20px; padding: 12px 16px; background: linear-gradient(135deg, #fee2e2, #fecaca); border-radius: 12px; border-left: 4px solid #ef4444;">
+        <div style="width: 36px; height: 36px; border-radius: 10px; background: linear-gradient(135deg, #ef4444, #dc2626); color: white; display: flex; align-items: center; justify-content: center; font-size: 16px;">
+            <i class="fas fa-exclamation-triangle"></i>
+        </div>
+        <h2 style="font-size: 18px; font-weight: 800; color: #991b1b; margin: 0;">Problemas e Inconsistencias</h2>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px;">
+        
+        <!-- Problemas Bancos -->
+        <a href="{% url 'bancos:problemas_bancos' %}" style="text-decoration: none; display: block; background: white; border-radius: 16px; padding: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); border: 1px solid #e2e8f0; transition: all 0.3s;" onmouseover="this.style.transform='translateY(-4px)'; this.style.boxShadow='0 12px 25px rgba(239, 68, 68, 0.12)'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 15px rgba(0,0,0,0.05)'">
+            <div style="display: flex; align-items: center; gap: 12px;">
+                <div style="width: 44px; height: 44px; border-radius: 12px; background: linear-gradient(135deg, #fee2e2, #fecaca); display: flex; align-items: center; justify-content: center; font-size: 18px;">
+                    <i class="fas fa-car-battery" style="color: #dc2626;"></i>
+                </div>
+                <div>
+                    <div style="font-size: 15px; font-weight: 700; color: #1e293b;">Problemas en Bancos</div>
+                    <div style="font-size: 12px; color: #64748b;">Inconsistencias detectadas</div>
+                </div>
+            </div>
+        </a>
+
+        <!-- Problemas Transformadores -->
+        <a href="{% url 'bancos:problemas_transf' %}" style="text-decoration: none; display: block; background: white; border-radius: 16px; padding: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); border: 1px solid #e2e8f0; transition: all 0.3s;" onmouseover="this.style.transform='translateY(-4px)'; this.style.boxShadow='0 12px 25px rgba(239, 68, 68, 0.12)'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 15px rgba(0,0,0,0.05)'">
+            <div style="display: flex; align-items: center; gap: 12px;">
+                <div style="width: 44px; height: 44px; border-radius: 12px; background: linear-gradient(135deg, #fee2e2, #fecaca); display: flex; align-items: center; justify-content: center; font-size: 18px;">
+                    <i class="fas fa-microchip" style="color: #dc2626;"></i>
+                </div>
+                <div>
+                    <div style="font-size: 15px; font-weight: 700; color: #1e293b;">Problemas Transformadores</div>
+                    <div style="font-size: 12px; color: #64748b;">Datos erróneos</div>
+                </div>
+            </div>
+        </a>
+
+        <!-- Bancos Mal SIGECO -->
+        <a href="{% url 'bancos:bancos_mal_sigeco' %}" style="text-decoration: none; display: block; background: white; border-radius: 16px; padding: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); border: 1px solid #e2e8f0; transition: all 0.3s;" onmouseover="this.style.transform='translateY(-4px)'; this.style.boxShadow='0 12px 25px rgba(245, 158, 11, 0.12)'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 15px rgba(0,0,0,0.05)'">
+            <div style="display: flex; align-items: center; gap: 12px;">
+                <div style="width: 44px; height: 44px; border-radius: 12px; background: linear-gradient(135deg, #fef3c7, #fde68a); display: flex; align-items: center; justify-content: center; font-size: 18px;">
+                    <i class="fas fa-exclamation-triangle" style="color: #d97706;"></i>
+                </div>
+                <div>
+                    <div style="font-size: 15px; font-weight: 700; color: #1e293b;">Clientes Mal SIGECO</div>
+                    <div style="font-size: 12px; color: #64748b;">Inconsistencias de asignación</div>
+                </div>
+            </div>
+        </a>
+
+        <!-- Bancos sin Clientes -->
+        <a href="{% url 'bancos:bancos_falta_clientes' %}" style="text-decoration: none; display: block; background: white; border-radius: 16px; padding: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); border: 1px solid #e2e8f0; transition: all 0.3s;" onmouseover="this.style.transform='translateY(-4px)'; this.style.boxShadow='0 12px 25px rgba(245, 158, 11, 0.12)'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 15px rgba(0,0,0,0.05)'">
+            <div style="display: flex; align-items: center; gap: 12px;">
+                <div style="width: 44px; height: 44px; border-radius: 12px; background: linear-gradient(135deg, #fef3c7, #fde68a); display: flex; align-items: center; justify-content: center; font-size: 18px;">
+                    <i class="fas fa-user-minus" style="color: #d97706;"></i>
+                </div>
+                <div>
+                    <div style="font-size: 15px; font-weight: 700; color: #1e293b;">Bancos sin Clientes</div>
+                    <div style="font-size: 12px; color: #64748b;">Falta asignación</div>
+                </div>
+            </div>
+        </a>
+
+    </div>
+</div>
+
+<!-- NOTA INFORMATIVA -->
+<div style="padding: 24px; background: linear-gradient(135deg, #fff7ed, #ffedd5); border-radius: 16px; border: 1px solid #fed7aa; margin-top: 32px;">
+    <div style="display: flex; align-items: flex-start; gap: 16px;">
+        <div style="width: 44px; height: 44px; border-radius: 12px; background: linear-gradient(135deg, #ea580c, #c2410c); color: white; display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0;">
+            <i class="fas fa-lightbulb"></i>
+        </div>
+        <div style="flex: 1;">
+            <div style="font-weight: 700; font-size: 16px; color: #9a3412; margin-bottom: 6px;">Consejo de Uso</div>
+            <div style="font-size: 14px; color: #c2410c; line-height: 1.6;">
+                Utiliza la navegación agrupada por categorías para acceder rápidamente a las diferentes secciones del módulo. 
+                Las categorías se pueden colapsar/expandir haciendo clic en el encabezado. 
+                Revisa regularmente la sección de <strong>Problemas</strong> para mantener la integridad de los datos.
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,152 @@
+{% extends "bancos/base_bancos.html" %}
+{% load static %}
+
+{% block title %}Listado Interrupciones - Bancos{% endblock %}
+
+{% block bancos_content %}
+
+<!-- HEADER -->
+<div class="ban-alert ban-alert-info">
+    <div class="ban-alert-icon">
+        <i class="fas fa-list-ol"></i>
+    </div>
+    <div style="flex: 1;">
+        <div class="ban-alert-title">Listado Detallado de Interrupciones</div>
+        <div class="ban-alert-text">
+            Registro completo de todas las interrupciones del banco <strong>{{ codigo }}</strong>, con información de causa, subcausa y estado del trabajo.
+        </div>
+    </div>
+    <button class="ban-btn ban-btn-outline" onclick="window.print()">
+        <i class="fas fa-print"></i> Imprimir
+    </button>
+</div>
+
+<!-- FILTROS -->
+<div class="ban-card">
+    <div class="ban-card-header">
+        <div class="ban-card-title">
+            <i class="fas fa-filter"></i>
+            Selección de Banco
+        </div>
+    </div>
+    
+    <form method="get" class="ban-filters" style="background: transparent; border: none; padding: 0; margin: 0;">
+        <div class="ban-filter-group" style="flex: 1;">
+            <label class="ban-filter-label">Código de Banco</label>
+            <input type="text" name="Codigo" class="ban-filter-input" value="{{ codigo }}" placeholder="Ej: BCO-001" style="width: 100%;">
+        </div>
+
+        <div class="ban-filter-group" style="justify-content: flex-end;">
+            <button type="submit" class="ban-btn ban-btn-primary">
+                <i class="fas fa-search"></i>
+                Consultar
+            </button>
+        </div>
+    </form>
+</div>
+
+<!-- RESULTADOS -->
+{% if codigo %}
+    {% if datos %}
+    <div class="ban-card">
+        <div class="ban-card-header">
+            <div class="ban-card-title">
+                <i class="fas fa-bolt"></i>
+                Interrupciones del Banco {{ codigo }}
+            </div>
+            <span class="ban-pill ban-pill-danger">
+                <span class="ban-pill-dot"></span>
+                {{ datos|length }} interrupción{{ datos|length|pluralize }}
+            </span>
+        </div>
+
+        <div class="ban-table-wrapper">
+            <table class="ban-table">
+                <thead>
+                    <tr>
+                        <th style="text-align: center; width: 60px;">Folio</th>
+                        <th>Fecha</th>
+                        <th>Hora</th>
+                        <th>Causa</th>
+                        <th>Subcausa</th>
+                        <th style="text-align: center;">Estado</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in datos %}
+                    <tr>
+                        <td style="text-align: center;">
+                            <div style="width: 36px; height: 36px; margin: 0 auto; border-radius: 10px; background: linear-gradient(135deg, #ffedd5, #fed7aa); display: flex; align-items: center; justify-content: center; font-weight: 900; color: #ea580c; font-size: 12px;">
+                                {{ item.Folio }}
+                            </div>
+                        </td>
+                        <td>
+                            <div style="display: flex; align-items: center; gap: 8px;">
+                                <i class="fas fa-calendar-day" style="color: #ea580c; font-size: 12px;"></i>
+                                <span style="color: #475569;">{{ item.Fecha }}</span>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="ban-pill ban-pill-info">
+                                <i class="fas fa-clock" style="font-size: 9px;"></i>
+                                {{ item.Hora }}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="ban-pill ban-pill-warning">
+                                <i class="fas fa-exclamation-triangle" style="font-size: 9px;"></i>
+                                {{ item.Causa }}
+                            </span>
+                        </td>
+                        <td style="color: #475569; font-size: 12px;">{{ item.Subcausa }}</td>
+                        <td style="text-align: center;">
+                            {% if item.Trabajo == 'Terminado' or item.Trabajo == 'Cerrado' %}
+                            <span class="ban-pill ban-pill-success">
+                                <i class="fas fa-check-circle" style="font-size: 9px;"></i>
+                                {{ item.Trabajo }}
+                            </span>
+                            {% elif item.Trabajo == 'Pendiente' or item.Trabajo == 'En Proceso' %}
+                            <span class="ban-pill ban-pill-warning">
+                                <i class="fas fa-spinner" style="font-size: 9px;"></i>
+                                {{ item.Trabajo }}
+                            </span>
+                            {% else %}
+                            <span class="ban-pill ban-pill-gray">
+                                {{ item.Trabajo|default:"—" }}
+                            </span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- BOTONES -->
+        <div style="margin-top: 20px; display: flex; gap: 12px; flex-wrap: wrap;">
+            <a href="{% url 'bancos:interrupciones_anuales' %}?Codigo={{ codigo }}" class="ban-btn ban-btn-outline">
+                <i class="fas fa-chart-bar"></i>
+                Ver Resumen Anual
+            </a>
+            <a href="{% url 'bancos:detalle_banco' %}?Banco={{ codigo }}" class="ban-btn ban-btn-outline">
+                <i class="fas fa-info-circle"></i>
+                Ver Ficha del Banco
+            </a>
+        </div>
+    </div>
+    {% else %}
+    <div class="ban-empty">
+        <div class="ban-empty-icon">📅</div>
+        <div class="ban-empty-title">Sin interrupciones</div>
+        <div class="ban-empty-text">No se encontraron interrupciones registradas para el banco <strong>{{ codigo }}</strong>.</div>
+    </div>
+    {% endif %}
+{% else %}
+<div class="ban-empty">
+    <div class="ban-empty-icon">🔍</div>
+    <div class="ban-empty-title">Ingrese un código de banco</div>
+    <div class="ban-empty-text">Escriba el código del banco para ver el listado detallado de interrupciones.</div>
+</div>
+{% endif %}
+
+{% endblock %}

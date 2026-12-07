@@ -1,0 +1,55 @@
+<!-- SigeDe/apps/bancos/templates/bancos/interrupciones_anuales_listado.html -->
+{% extends "bancos/base_bancos.html" %}
+
+{% block bancos_content %}
+<form method="get" class="card p-3 mb-4">
+    <div class="row">
+        <div class="col-md-4">
+            <label>Código de Banco</label>
+            <input type="text" name="Codigo" value="{{ codigo }}" class="form-control" placeholder="Ej: 12345">
+        </div>
+        <div class="col-md-2 d-flex align-items-end">
+            <button type="submit" class="btn btn-primary w-100">
+                <i class="fas fa-search"></i> Consultar
+            </button>
+        </div>
+    </div>
+</form>
+
+{% if codigo %}
+<h4 class="mb-3">Listado de Interrupciones del Banco <span class="text-danger">{{ codigo }}</span></h4>
+
+{% if datos %}
+<div class="table-responsive">
+    <table class="table table-striped table-hover">
+        <thead class="table-dark">
+            <tr>
+                <th>Folio</th>
+                <th>Fecha</th>
+                <th>Hora</th>
+                <th>Causa</th>
+                <th>Subcausa</th>
+                <th>Trabajo</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in datos %}
+            <tr>
+                <td>{{ item.Folio }}</td>
+                <td>{{ item.Fecha }}</td>
+                <td>{{ item.Hora }}</td>
+                <td>{{ item.Causa }}</td>
+                <td>{{ item.Subcausa }}</td>
+                <td>{{ item.Trabajo }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="alert alert-warning">
+    <i class="fas fa-exclamation-triangle"></i> No se encontraron interrupciones para este banco.
+</div>
+{% endif %}
+{% endif %}
+{% endblock %}

@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}Resumen de Clientes por Municipio{% endblock %}
+{% block content %}
+<div class="container-fluid mt-4 px-4">
+    <h2 class="mb-4 text-center"><i class="fas fa-chart-bar"></i> Resumen por Municipios de Clientes en el SIGERE</h2>
+    
+    {% if datos %}
+    <div class="table-responsive shadow-sm">
+        <table class="table table-bordered table-sm align-middle text-center" style="font-size: 0.85rem;">
+            <thead class="table-info">
+                <tr>
+                    <th rowspan="2" class="align-middle">Unidad</th>
+                    <th colspan="3">Total</th>
+                    <th colspan="6">Esquema Radial</th>
+                    <th colspan="5">Esquema Mallado</th>
+                </tr>
+                <tr>
+                    <th>SIGECO</th>
+                    <th>Enlace</th>
+                    <th>Dif</th>
+                    <th>Bco</th>
+                    <th>Secciones</th>
+                    <th>Suma</th>
+                    <th>Dif</th>
+                    <th>Int-Interrup</th>
+                    <th>Dif</th>
+                    <th>Bco</th>
+                    <th>Secciones</th>
+                    <th>Dif</th>
+                    <th>Malla</th>
+                    <th>Dif</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in datos %}
+                <tr>
+                    <td class="text-start fw-bold">{{ row.Nombre }}</td>
+                    <td>{{ row.CliComercial|intcomma }}</td>
+                    <td>{{ row.Enlace|intcomma }}</td>
+                    <td class="text-danger fw-bold">{{ row.DifComercial|intcomma }}</td>
+                    <td>{{ row.CliBcoR|intcomma }}</td>
+                    <td>{{ row.CliSecR|intcomma }}</td>
+                    <td>{{ row.CliRadialT|intcomma }}</td>
+                    <td class="text-danger fw-bold">{{ row.DifRadial|intcomma }}</td>
+                    <td>{{ row.CliIIR|intcomma }}</td>
+                    <td class="text-danger fw-bold">{{ row.DifRadialII|intcomma }}</td>
+                    <td>{{ row.CliBcoM|intcomma }}</td>
+                    <td>{{ row.CliSecM|intcomma }}</td>
+                    <td class="text-danger fw-bold">{{ row.DifMalla|intcomma }}</td>
+                    <td>{{ row.Malla|intcomma }}</td>
+                    <td class="text-danger fw-bold">{{ row.DifMallaSecM|intcomma }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="alert alert-warning text-center">No se encontraron datos.</div>
+    {% endif %}
+</div>
+{% endblock %}

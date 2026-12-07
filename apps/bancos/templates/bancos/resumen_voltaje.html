@@ -1,0 +1,140 @@
+{% extends "bancos/base_bancos.html" %}
+{% load humanize %}
+
+{% block bancos_content %}
+
+{% if datos %}
+<div class="ban-card">
+    <div class="ban-card-header">
+        <div class="ban-card-title">
+            <i class="fas fa-bolt"></i>
+            Distribución por Voltaje y Unidad
+        </div>
+        <span class="ban-pill ban-pill-orange">
+            <span class="ban-pill-dot"></span>
+            {{ datos|length }} unidad{{ datos|length|pluralize }}
+        </span>
+    </div>
+
+    <div class="ban-table-wrapper">
+        <table class="ban-table">
+            <thead>
+                <tr>
+                    <th rowspan="2" style="vertical-align: middle; border-right: 2px solid #fed7aa;">Unidad</th>
+                    <th colspan="3" style="text-align: center; border-right: 2px solid #fed7aa;">Totales</th>
+                    <th colspan="3" style="text-align: center; border-right: 2px solid #fed7aa; background: linear-gradient(135deg, #dbeafe, #bfdbfe);">
+                        <i class="fas fa-bolt" style="color: #3b82f6;"></i> 4 KV
+                    </th>
+                    <th colspan="3" style="text-align: center; border-right: 2px solid #fed7aa; background: linear-gradient(135deg, #d1fae5, #a7f3d0);">
+                        <i class="fas fa-bolt" style="color: #10b981;"></i> 13 KV
+                    </th>
+                    <th colspan="3" style="text-align: center; background: linear-gradient(135deg, #fef3c7, #fde68a);">
+                        <i class="fas fa-bolt" style="color: #f59e0b;"></i> 33 KV
+                    </th>
+                </tr>
+                <tr>
+                    <th style="text-align: center;">Bancos</th>
+                    <th style="text-align: center;">Transf</th>
+                    <th style="text-align: center; border-right: 2px solid #fed7aa;">KVA</th>
+                    <th style="text-align: center;">Bancos</th>
+                    <th style="text-align: center;">Transf</th>
+                    <th style="text-align: center; border-right: 2px solid #fed7aa;">KVA</th>
+                    <th style="text-align: center;">Bancos</th>
+                    <th style="text-align: center;">Transf</th>
+                    <th style="text-align: center; border-right: 2px solid #fed7aa;">KVA</th>
+                    <th style="text-align: center;">Bancos</th>
+                    <th style="text-align: center;">Transf</th>
+                    <th style="text-align: center;">KVA</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in datos %}
+                <tr>
+                    <td style="font-weight: 700; color: #1e293b; border-right: 2px solid #fed7aa;">
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <div style="width: 32px; height: 32px; border-radius: 8px; background: linear-gradient(135deg, #ffedd5, #fed7aa); display: flex; align-items: center; justify-content: center; font-size: 14px;">
+                                <i class="fas fa-building" style="color: #ea580c;"></i>
+                            </div>
+                            {{ item.OBEs }}
+                        </div>
+                    </td>
+                    <!-- Totales -->
+                    <td style="text-align: center; font-family: 'SF Mono', monospace; font-weight: 700; color: #ea580c;">
+                        {{ item.Bancos|intcomma }}
+                    </td>
+                    <td style="text-align: center; font-family: 'SF Mono', monospace; font-weight: 700; color: #3b82f6;">
+                        {{ item.Transformadores|intcomma }}
+                    </td>
+                    <td style="text-align: center; font-family: 'SF Mono', monospace; font-weight: 700; color: #059669; border-right: 2px solid #fed7aa;">
+                        {{ item.KVA|intcomma }}
+                    </td>
+                    <!-- 4 KV -->
+                    <td style="text-align: center; font-family: 'SF Mono', monospace; color: #3b82f6;">
+                        {{ item.Bancos4|intcomma }}
+                    </td>
+                    <td style="text-align: center; font-family: 'SF Mono', monospace; color: #3b82f6;">
+                        {{ item.Transformadores4|intcomma }}
+                    </td>
+                    <td style="text-align: center; font-family: 'SF Mono', monospace; color: #3b82f6; border-right: 2px solid #fed7aa;">
+                        {{ item.KVA4|intcomma }}
+                    </td>
+                    <!-- 13 KV -->
+                    <td style="text-align: center; font-family: 'SF Mono', monospace; color: #10b981;">
+                        {{ item.Bancos13|intcomma }}
+                    </td>
+                    <td style="text-align: center; font-family: 'SF Mono', monospace; color: #10b981;">
+                        {{ item.Transformadores13|intcomma }}
+                    </td>
+                    <td style="text-align: center; font-family: 'SF Mono', monospace; color: #10b981; border-right: 2px solid #fed7aa;">
+                        {{ item.KVA13|intcomma }}
+                    </td>
+                    <!-- 33 KV -->
+                    <td style="text-align: center; font-family: 'SF Mono', monospace; color: #f59e0b;">
+                        {{ item.Bancos19|intcomma }}
+                    </td>
+                    <td style="text-align: center; font-family: 'SF Mono', monospace; color: #f59e0b;">
+                        {{ item.Transformadores19|intcomma }}
+                    </td>
+                    <td style="text-align: center; font-family: 'SF Mono', monospace; color: #f59e0b;">
+                        {{ item.KVA19|intcomma }}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- LEYENDA -->
+    <div style="margin-top: 20px; padding: 16px; background: #f8fafc; border-radius: 12px; border: 1px solid #e2e8f0;">
+        <div style="font-weight: 700; color: #1e293b; margin-bottom: 12px; font-size: 13px;">
+            <i class="fas fa-info-circle" style="color: #ea580c;"></i>
+            Niveles de Voltaje
+        </div>
+        <div style="display: flex; gap: 20px; flex-wrap: wrap; font-size: 12px;">
+            <div style="display: flex; align-items: center; gap: 6px;">
+                <span style="width: 12px; height: 12px; border-radius: 50%; background: #3b82f6;"></span>
+                <strong style="color: #3b82f6;">4 KV:</strong>
+                <span style="color: #64748b;">Baja tensión (distribución local)</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 6px;">
+                <span style="width: 12px; height: 12px; border-radius: 50%; background: #10b981;"></span>
+                <strong style="color: #10b981;">13 KV:</strong>
+                <span style="color: #64748b;">Media tensión (primario)</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 6px;">
+                <span style="width: 12px; height: 12px; border-radius: 50%; background: #f59e0b;"></span>
+                <strong style="color: #f59e0b;">33 KV:</strong>
+                <span style="color: #64748b;">Alta tensión (subtransmisión)</span>
+            </div>
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="ban-empty">
+    <div class="ban-empty-icon">🔌</div>
+    <div class="ban-empty-title">Sin datos de voltaje</div>
+    <div class="ban-empty-text">No hay información de activos por voltaje disponible en este momento.</div>
+</div>
+{% endif %}
+
+{% endblock %}

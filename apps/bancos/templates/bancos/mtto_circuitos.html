@@ -1,0 +1,162 @@
+{% extends "bancos/base_bancos.html" %}
+{% load static %}
+
+{% block title %}Mantenimiento por Circuitos - Bancos{% endblock %}
+
+{% block bancos_content %}
+
+<!-- HEADER -->
+<div class="ban-alert ban-alert-info">
+    <div class="ban-alert-icon">
+        <i class="fas fa-project-diagram"></i>
+    </div>
+    <div style="flex: 1;">
+        <div class="ban-alert-title">Mantenimiento de Transformadores por Circuitos</div>
+        <div class="ban-alert-text">
+            Histórico anual de mantenimientos realizados a transformadores, organizado por circuito y año.
+        </div>
+    </div>
+    <button class="ban-btn ban-btn-outline" onclick="window.print()">
+        <i class="fas fa-print"></i> Imprimir
+    </button>
+</div>
+
+<!-- FILTROS -->
+<div class="ban-card">
+    <div class="ban-card-header">
+        <div class="ban-card-title">
+            <i class="fas fa-filter"></i>
+            Filtros de Búsqueda
+        </div>
+    </div>
+    
+    <form method="get" class="ban-filters" style="background: transparent; border: none; padding: 0; margin: 0;">
+        <div class="ban-filter-group">
+            <label class="ban-filter-label">Unidad (OBE)</label>
+            <select name="unidad" class="ban-filter-select">
+                <option value="">Todas</option>
+                {% for u in unidades %}
+                <option value="{{ u.id }}" {% if request.GET.unidad == u.id|stringformat:"s" %}selected{% endif %}>
+                    {{ u.Nombre }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="ban-filter-group" style="justify-content: flex-end;">
+            <button type="submit" class="ban-btn ban-btn-primary">
+                <i class="fas fa-search"></i>
+                Seleccionar
+            </button>
+        </div>
+    </form>
+</div>
+
+<!-- RESULTADOS -->
+{% if datos %}
+<div class="ban-card">
+    <div class="ban-card-header">
+        <div class="ban-card-title">
+            <i class="fas fa-project-diagram"></i>
+            Mantenimientos por Circuito
+        </div>
+        <span class="ban-pill ban-pill-orange">
+            <span class="ban-pill-dot"></span>
+            {{ datos|length }} circuito{{ datos|length|pluralize }}
+        </span>
+    </div>
+
+    <div class="ban-table-wrapper">
+        <table class="ban-table">
+            <thead>
+                <tr>
+                    <th>Circuito</th>
+                    <th style="text-align: center;">Bancos</th>
+                    <th style="text-align: center;">Año -5</th>
+                    <th style="text-align: center;">Año -4</th>
+                    <th style="text-align: center;">Año -3</th>
+                    <th style="text-align: center;">Año -2</th>
+                    <th style="text-align: center;">Año -1</th>
+                    <th style="text-align: center;">Actual</th>
+                    <th style="text-align: center;">Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in datos %}
+                <tr>
+                    <td>
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <div style="width: 32px; height: 32px; border-radius: 8px; background: linear-gradient(135deg, #ffedd5, #fed7aa); display: flex; align-items: center; justify-content: center; font-size: 14px;">
+                                <i class="fas fa-project-diagram" style="color: #ea580c;"></i>
+                            </div>
+                            <span style="font-weight: 700; color: #1e293b;">{{ row.Circuito }}</span>
+                        </div>
+                    </td>
+                    <td style="text-align: center;">
+                        <span style="font-weight: 900; color: #ea580c; font-size: 18px; font-family: 'SF Mono', monospace;">
+                            {{ row.Bancos }}
+                        </span>
+                    </td>
+                    <td style="text-align: center;">
+                        <span style="font-family: 'SF Mono', monospace; font-weight: 600; color: {% if row.Ano1 > 0 %}#10b981{% else %}#94a3b8{% endif %};">
+                            {{ row.Ano1|default:"0" }}
+                        </span>
+                    </td>
+                    <td style="text-align: center;">
+                        <span style="font-family: 'SF Mono', monospace; font-weight: 600; color: {% if row.Ano2 > 0 %}#10b981{% else %}#94a3b8{% endif %};">
+                            {{ row.Ano2|default:"0" }}
+                        </span>
+                    </td>
+                    <td style="text-align: center;">
+                        <span style="font-family: 'SF Mono', monospace; font-weight: 600; color: {% if row.Ano3 > 0 %}#10b981{% else %}#94a3b8{% endif %};">
+                            {{ row.Ano3|default:"0" }}
+                        </span>
+                    </td>
+                    <td style="text-align: center;">
+                        <span style="font-family: 'SF Mono', monospace; font-weight: 600; color: {% if row.Ano4 > 0 %}#10b981{% else %}#94a3b8{% endif %};">
+                            {{ row.Ano4|default:"0" }}
+                        </span>
+                    </td>
+                    <td style="text-align: center;">
+                        <span style="font-family: 'SF Mono', monospace; font-weight: 600; color: {% if row.Ano5 > 0 %}#10b981{% else %}#94a3b8{% endif %};">
+                            {{ row.Ano5|default:"0" }}
+                        </span>
+                    </td>
+                    <td style="text-align: center;">
+                        <span style="font-family: 'SF Mono', monospace; font-weight: 700; color: {% if row.AnoActual > 0 %}#3b82f6{% else %}#94a3b8{% endif %}; font-size: 15px;">
+                            {{ row.AnoActual|default:"0" }}
+                        </span>
+                    </td>
+                    <td style="text-align: center;">
+                        <span style="font-weight: 900; color: #ea580c; font-size: 18px; font-family: 'SF Mono', monospace;">
+                            {{ row.Total|default:"0" }}
+                        </span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- LEYENDA -->
+    <div style="margin-top: 20px; padding: 16px; background: #f8fafc; border-radius: 12px; border: 1px solid #e2e8f0;">
+        <div style="font-weight: 700; color: #1e293b; margin-bottom: 12px; font-size: 13px;">
+            <i class="fas fa-info-circle" style="color: #ea580c;"></i>
+            Información de la Tabla
+        </div>
+        <div style="display: flex; gap: 20px; flex-wrap: wrap; font-size: 12px; color: #64748b;">
+            <div><strong style="color: #10b981;">Verde:</strong> Años con mantenimientos realizados</div>
+            <div><strong style="color: #3b82f6;">Azul:</strong> Año actual en curso</div>
+            <div><strong style="color: #94a3b8;">Gris:</strong> Sin mantenimientos</div>
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="ban-empty">
+    <div class="ban-empty-icon">🔧</div>
+    <div class="ban-empty-title">No se encontraron datos</div>
+    <div class="ban-empty-text">No hay registros de mantenimientos por circuito para los filtros seleccionados.</div>
+</div>
+{% endif %}
+
+{% endblock %}

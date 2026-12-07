@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Listado de Mantenimientos{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <div class="card">
+        <div class="card-header bg-info text-white">
+            <h5 class="mb-0">Listado de Mantenimientos por Bancos</h5>
+        </div>
+        <div class="card-body">
+            <form method="get" class="row g-3 mb-4">
+                <div class="col-md-3">
+                    <label class="form-label">Unidad</label>
+                    <select name="obe" class="form-select">
+                        <option value="">Todas</option>
+                        {% for u in unidades %}
+                        <option value="{{ u.Id_EAdministrativa }}" {% if request.GET.obe == u.Id_EAdministrativa|stringformat:"s" %}selected{% endif %}>{{ u.Nombre }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Mes</label>
+                    <select name="mes" class="form-select">
+                        <option value="">Todos</option>
+                        <option value="1" {% if request.GET.mes == '1' %}selected{% endif %}>Enero</option>
+                        <option value="2" {% if request.GET.mes == '2' %}selected{% endif %}>Febrero</option>
+                        <option value="3" {% if request.GET.mes == '3' %}selected{% endif %}>Marzo</option>
+                        <option value="4" {% if request.GET.mes == '4' %}selected{% endif %}>Abril</option>
+                        <option value="5" {% if request.GET.mes == '5' %}selected{% endif %}>Mayo</option>
+                        <option value="6" {% if request.GET.mes == '6' %}selected{% endif %}>Junio</option>
+                        <option value="7" {% if request.GET.mes == '7' %}selected{% endif %}>Julio</option>
+                        <option value="8" {% if request.GET.mes == '8' %}selected{% endif %}>Agosto</option>
+                        <option value="9" {% if request.GET.mes == '9' %}selected{% endif %}>Septiembre</option>
+                        <option value="10" {% if request.GET.mes == '10' %}selected{% endif %}>Octubre</option>
+                        <option value="11" {% if request.GET.mes == '11' %}selected{% endif %}>Noviembre</option>
+                        <option value="12" {% if request.GET.mes == '12' %}selected{% endif %}>Diciembre</option>
+                    </select>
+                </div>
+                <div class="col-md-2 d-flex align-items-end">
+                    <button type="submit" class="btn btn-primary">Seleccionar</button>
+                </div>
+            </form>
+
+            {% if datos %}
+            <div class="table-responsive">
+                <table class="table table-striped table-hover">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Banco</th>
+                            <th>Fecha</th>
+                            <th>Calle</th>
+                            <th>Pueblo/Rpto</th>
+                            <th>Conexión</th>
+                            <th>Fase</th>
+                            <th>Capacidad</th>
+                            <th>Observaciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in datos %}
+                        <tr>
+                            <td><strong>{{ row.Codigo }}</strong></td>
+                            <td>{{ row.Fecha }}</td>
+                            <td>{{ row.Calle }}</td>
+                            <td>{{ row.BarrioPueblo }}</td>
+                            <td>{{ row.Conexion }}</td>
+                            <td>{{ row.Fase }}</td>
+                            <td>{{ row.Capacidad }}</td>
+                            <td>{{ row.Observaciones }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="alert alert-info">No se encontraron datos.</div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

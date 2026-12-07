@@ -1,0 +1,162 @@
+{% extends "bancos/base_bancos.html" %}
+{% load static %}
+
+{% block title %}Desconectivos - Bancos{% endblock %}
+
+{% block bancos_content %}
+
+<!-- HEADER -->
+<div class="ban-alert ban-alert-info">
+    <div class="ban-alert-icon">
+        <i class="fas fa-plug"></i>
+    </div>
+    <div style="flex: 1;">
+        <div class="ban-alert-title">Búsqueda de Desconectivos</div>
+        <div class="ban-alert-text">
+            Inventario completo de desconectivos (interruptores, reclosers, seccionalizadores) con información de tipo, función y ubicación.
+        </div>
+    </div>
+    <button class="ban-btn ban-btn-outline" onclick="window.print()">
+        <i class="fas fa-print"></i> Imprimir
+    </button>
+</div>
+
+<!-- FILTROS -->
+<div class="ban-card">
+    <div class="ban-card-header">
+        <div class="ban-card-title">
+            <i class="fas fa-filter"></i>
+            Filtros de Búsqueda
+        </div>
+    </div>
+    
+    <form method="get" class="ban-filters" style="background: transparent; border: none; padding: 0; margin: 0;">
+        <div class="ban-filter-group">
+            <label class="ban-filter-label">Unidad</label>
+            <select name="unidad" class="ban-filter-select">
+                <option value="">Todas</option>
+                {% for unidad in unidades %}
+                <option value="{{ unidad.id }}" {% if request.GET.unidad == unidad.id|stringformat:"s" %}selected{% endif %}>
+                    {{ unidad.Nombre }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="ban-filter-group">
+            <label class="ban-filter-label">Circuito</label>
+            <select name="circuito" class="ban-filter-select">
+                <option value="">Todos</option>
+                {% for circuito in circuitos %}
+                <option value="{{ circuito.id }}" {% if request.GET.circuito == circuito.id|stringformat:"s" %}selected{% endif %}>
+                    {{ circuito.NombreAntiguo }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="ban-filter-group" style="justify-content: flex-end;">
+            <button type="submit" class="ban-btn ban-btn-primary">
+                <i class="fas fa-search"></i>
+                Buscar
+            </button>
+        </div>
+    </form>
+</div>
+
+<!-- RESULTADOS -->
+{% if resultados %}
+<div class="ban-card">
+    <div class="ban-card-header">
+        <div class="ban-card-title">
+            <i class="fas fa-plug"></i>
+            Desconectivos Encontrados
+        </div>
+        <span class="ban-pill ban-pill-orange">
+            <span class="ban-pill-dot"></span>
+            {{ resultados|length }} desconectivo{{ resultados|length|pluralize }}
+        </span>
+    </div>
+
+    <div class="ban-table-wrapper">
+        <table class="ban-table">
+            <thead>
+                <tr>
+                    <th>Código</th>
+                    <th>Nombre</th>
+                    <th>Tipo</th>
+                    <th>Función</th>
+                    <th>Padre</th>
+                    <th style="text-align: center;">Fases</th>
+                    <th style="text-align: center;">Fusible</th>
+                    <th>Calle</th>
+                    <th>Barrio</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in resultados %}
+                <tr>
+                    <td>
+                        <span style="font-family: 'SF Mono', monospace; font-weight: 600; color: #ea580c; background: #fff7ed; padding: 4px 10px; border-radius: 6px;">
+                            {{ item.Codigo }}
+                        </span>
+                    </td>
+                    <td style="font-weight: 600; color: #1e293b;">{{ item.Nombre }}</td>
+                    <td>
+                        <span class="ban-pill ban-pill-info">
+                            <i class="fas fa-tag" style="font-size: 9px;"></i>
+                            {{ item.TipoDesconectivo }}
+                        </span>
+                    </td>
+                    <td>
+                        <span class="ban-pill ban-pill-purple">
+                            <i class="fas fa-cogs" style="font-size: 9px;"></i>
+                            {{ item.FuncionDesconectivos }}
+                        </span>
+                    </td>
+                    <td style="color: #475569; font-size: 12px;">{{ item.Padre }}</td>
+                    <td style="text-align: center;">
+                        <span style="font-weight: 700; color: #ea580c; font-family: 'SF Mono', monospace;">
+                            {{ item.NumeroFases }}
+                        </span>
+                    </td>
+                    <td style="text-align: center;">
+                        {% if item.Fusible %}
+                        <span class="ban-pill ban-pill-success">
+                            <i class="fas fa-check" style="font-size: 9px;"></i>
+                            Sí
+                        </span>
+                        {% else %}
+                        <span class="ban-pill ban-pill-gray">No</span>
+                        {% endif %}
+                    </td>
+                    <td style="color: #475569; font-size: 12px;">{{ item.Calle }}</td>
+                    <td style="color: #475569; font-size: 12px;">{{ item.BarrioPueblo }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- LEYENDA -->
+    <div style="margin-top: 20px; padding: 16px; background: #f8fafc; border-radius: 12px; border: 1px solid #e2e8f0;">
+        <div style="font-weight: 700; color: #1e293b; margin-bottom: 12px; font-size: 13px;">
+            <i class="fas fa-info-circle" style="color: #ea580c;"></i>
+            Tipos de Desconectivos
+        </div>
+        <div style="display: flex; gap: 20px; flex-wrap: wrap; font-size: 12px; color: #64748b;">
+            <div><strong>Interruptor:</strong> Dispositivo de maniobra y protección</div>
+            <div><strong>Recloser:</strong> Reconectador automático</div>
+            <div><strong>Seccionalizador:</strong> Aislamiento de secciones</div>
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="ban-empty">
+    <div class="ban-empty-icon">🔌</div>
+    <div class="ban-empty-title">No se encontraron desconectivos</div>
+    <div class="ban-empty-text">No hay desconectivos para los filtros seleccionados. Intente con otros criterios de búsqueda.</div>
+</div>
+{% endif %}
+
+{% endblock %}

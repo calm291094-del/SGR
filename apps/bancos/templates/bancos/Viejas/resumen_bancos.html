@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% load humanize %}  <!-- <--- AGREGAR ESTA LÍNEA AQUÍ -->
+{% block title %}Resumen Bancos{% endblock %}
+{% block content %}
+<div class="container mt-4">
+    <h2 class="mb-4">Resumen de Activos</h2>
+    
+    <div class="card mb-4 bg-primary text-white shadow">
+        <div class="card-body text-center">
+            <h5 class="border-bottom border-white border-opacity-25 pb-2">TOTALES PROVINCIALES</h5>
+            <div class="row text-center mt-3">
+                <div class="col-3"><h3>{{ totales.bancos|intcomma }}</h3><small>Bancos</small></div>
+                <div class="col-3"><h3>{{ totales.transformadores|intcomma }}</h3><small>Transf</small></div>
+                <div class="col-3"><h3>{{ totales.kva|intcomma }}</h3><small>KVA Total</small></div>
+                <div class="col-3"><h3>{{ totales.kva_ex|intcomma }}</h3><small>KVA Exclusivos</small></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-header bg-white fw-bold">Desglose por Unidades</div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-bordered text-center align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th rowspan="2">Unidad</th>
+                            <th colspan="3" class="table-primary text-white">General</th>
+                            <th colspan="3" class="table-success text-white">Exclusivos</th>
+                        </tr>
+                        <tr>
+                            <th>Bancos</th><th>Transf</th><th>KVA</th>
+                            <th>Bancos</th><th>Transf</th><th>KVA</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for u in unidades %}
+                        <tr>
+                            <td class="text-start fw-bold">{{ u.OBEs }}</td>
+                            <td>{{ u.Bancos }}</td><td>{{ u.Transformadores }}</td><td>{{ u.KVA|intcomma }}</td>
+                            <td>{{ u.BancosEx }}</td><td>{{ u.TransformadoresEx }}</td><td>{{ u.KVAEx|intcomma }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

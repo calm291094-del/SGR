@@ -1,0 +1,118 @@
+{% extends "bancos/base_bancos.html" %}
+{% load static %}
+
+{% block title %}Inconformidades - Bancos{% endblock %}
+
+{% block bancos_content %}
+
+<!-- HEADER -->
+<div class="ban-alert" style="background: linear-gradient(135deg, #fef3c7, #fde68a); border-color: #fcd34d; color: #92400e;">
+    <div class="ban-alert-icon" style="background: #f59e0b; color: white;">
+        <i class="fas fa-exclamation-circle"></i>
+    </div>
+    <div style="flex: 1;">
+        <div class="ban-alert-title">Registro de Inconformidades y Quejas</div>
+        <div class="ban-alert-text">
+            Listado de quejas reportadas por los usuarios relacionadas con el servicio eléctrico.
+        </div>
+    </div>
+    <button class="ban-btn ban-btn-outline" onclick="window.print()">
+        <i class="fas fa-print"></i> Imprimir
+    </button>
+</div>
+
+<!-- BOTÓN FILTRAR -->
+<div class="ban-card">
+    <div style="display: flex; justify-content: flex-end;">
+        <form method="get">
+            <button type="submit" class="ban-btn ban-btn-primary">
+                <i class="fas fa-sync-alt"></i>
+                Filtrar / Actualizar
+            </button>
+        </form>
+    </div>
+</div>
+
+<!-- RESULTADOS -->
+{% if request.GET %}
+{% if datos %}
+<div class="ban-card">
+    <div class="ban-card-header">
+        <div class="ban-card-title">
+            <i class="fas fa-list-alt"></i>
+            Inconformidades Registradas
+        </div>
+        <span class="ban-pill ban-pill-warning">
+            <span class="ban-pill-dot"></span>
+            {{ datos|length }} queja{{ datos|length|pluralize }}
+        </span>
+    </div>
+
+    <div class="ban-table-wrapper">
+        <table class="ban-table">
+            <thead>
+                <tr>
+                    <th style="width: 60px;">Folio</th>
+                    <th>F. Recepción</th>
+                    <th>F. Solución</th>
+                    <th>Informante</th>
+                    <th>Municipio</th>
+                    <th>Dirección</th>
+                    <th>Descripción</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in datos %}
+                <tr>
+                    <td>
+                        <span style="font-family: 'SF Mono', monospace; font-weight: 600; color: #ea580c; background: #fff7ed; padding: 4px 10px; border-radius: 6px;">
+                            {{ row.folio }}
+                        </span>
+                    </td>
+                    <td>
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            <i class="fas fa-calendar-day" style="color: #ea580c; font-size: 12px;"></i>
+                            <span style="color: #475569;">{{ row.fecha|date:"d/m/Y" }}</span>
+                        </div>
+                    </td>
+                    <td>
+                        {% if row.fechafin %}
+                        <span class="ban-pill ban-pill-success">
+                            <i class="fas fa-check" style="font-size: 9px;"></i> {{ row.fechafin|date:"d/m/Y" }}
+                        </span>
+                        {% else %}
+                        <span class="ban-pill ban-pill-danger">
+                            <i class="fas fa-clock" style="font-size: 9px;"></i> Pendiente
+                        </span>
+                        {% endif %}
+                    </td>
+                    <td style="font-weight: 600; color: #1e293b;">{{ row.informante }}</td>
+                    <td>
+                        <span class="ban-pill ban-pill-info">{{ row.municipio }}</span>
+                    </td>
+                    <td style="color: #475569; font-size: 12px;">{{ row.direccion }}</td>
+                    <td style="color: #475569; font-size: 12px;">
+                        <div style="max-width: 300px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="{{ row.descripcion }}">
+                            {{ row.descripcion }}
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" style="text-align: center; padding: 20px;">No hay datos</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% else %}
+<div class="ban-empty">
+    <div class="ban-empty-icon">🔍</div>
+    <div class="ban-empty-title">Presione Filtrar</div>
+    <div class="ban-empty-text">Haga clic en "Filtrar" para ver los registros.</div>
+</div>
+{% endif %}
+{% endif %}
+
+{% endblock %}

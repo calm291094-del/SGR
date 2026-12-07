@@ -1,0 +1,130 @@
+{% extends "bancos/base_bancos.html" %}
+{% load static %}
+
+{% block title %}Quejas del Banco - Bancos{% endblock %}
+
+{% block bancos_content %}
+
+<!-- HEADER -->
+<div class="ban-alert ban-alert-info">
+    <div class="ban-alert-icon">
+        <i class="fas fa-clipboard-list"></i>
+    </div>
+    <div style="flex: 1;">
+        <div class="ban-alert-title">Listado de Quejas del Banco</div>
+        <div class="ban-alert-text">
+            Registro de quejas y reclamos asociados al banco de transformadores, con información de causa, subcausa y estado del trabajo.
+        </div>
+    </div>
+    <button class="ban-btn ban-btn-outline" onclick="window.print()">
+        <i class="fas fa-print"></i> Imprimir
+    </button>
+</div>
+
+<!-- RESULTADOS -->
+{% if datos %}
+<div class="ban-card">
+    <div class="ban-card-header">
+        <div class="ban-card-title">
+            <i class="fas fa-clipboard-list"></i>
+            Quejas Registradas
+        </div>
+        <span class="ban-pill ban-pill-orange">
+            <span class="ban-pill-dot"></span>
+            {{ datos|length }} queja{{ datos|length|pluralize }}
+        </span>
+    </div>
+
+    <div class="ban-table-wrapper">
+        <table class="ban-table">
+            <thead>
+                <tr>
+                    <th style="text-align: center;">Folio</th>
+                    <th>Fecha</th>
+                    <th>Hora</th>
+                    <th>Causa</th>
+                    <th>Subcausa</th>
+                    <th style="text-align: center;">Estado Trabajo</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in datos %}
+                <tr>
+                    <td style="text-align: center;">
+                        <div style="width: 36px; height: 36px; margin: 0 auto; border-radius: 10px; background: linear-gradient(135deg, #ffedd5, #fed7aa); display: flex; align-items: center; justify-content: center; font-weight: 900; color: #ea580c; font-size: 12px;">
+                            {{ row.Folio }}
+                        </div>
+                    </td>
+                    <td>
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            <i class="fas fa-calendar-day" style="color: #ea580c; font-size: 12px;"></i>
+                            <span style="color: #475569;">{{ row.Fecha }}</span>
+                        </div>
+                    </td>
+                    <td>
+                        <span class="ban-pill ban-pill-info">
+                            <i class="fas fa-clock" style="font-size: 9px;"></i>
+                            {{ row.Hora }}
+                        </span>
+                    </td>
+                    <td>
+                        <span class="ban-pill ban-pill-warning">
+                            <i class="fas fa-exclamation-triangle" style="font-size: 9px;"></i>
+                            {{ row.Causa }}
+                        </span>
+                    </td>
+                    <td style="color: #475569; font-size: 12px;">{{ row.Subcausa }}</td>
+                    <td style="text-align: center;">
+                        {% if row.Trabajo == 'Terminado' or row.Trabajo == 'Cerrado' %}
+                        <span class="ban-pill ban-pill-success">
+                            <i class="fas fa-check-circle" style="font-size: 9px;"></i>
+                            {{ row.Trabajo }}
+                        </span>
+                        {% elif row.Trabajo == 'Pendiente' or row.Trabajo == 'En Proceso' %}
+                        <span class="ban-pill ban-pill-warning">
+                            <i class="fas fa-spinner" style="font-size: 9px;"></i>
+                            {{ row.Trabajo }}
+                        </span>
+                        {% else %}
+                        <span class="ban-pill ban-pill-gray">
+                            {{ row.Trabajo|default:"—" }}
+                        </span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- LEYENDA -->
+    <div style="margin-top: 20px; padding: 16px; background: #f8fafc; border-radius: 12px; border: 1px solid #e2e8f0;">
+        <div style="font-weight: 700; color: #1e293b; margin-bottom: 12px; font-size: 13px;">
+            <i class="fas fa-info-circle" style="color: #ea580c;"></i>
+            Estados de Trabajo
+        </div>
+        <div style="display: flex; gap: 16px; flex-wrap: wrap; font-size: 12px;">
+            <div style="display: flex; align-items: center; gap: 6px;">
+                <span class="ban-pill ban-pill-success" style="padding: 3px 8px;"><i class="fas fa-check-circle" style="font-size: 9px;"></i> Terminado</span>
+                <span style="color: #64748b;">Queja resuelta</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 6px;">
+                <span class="ban-pill ban-pill-warning" style="padding: 3px 8px;"><i class="fas fa-spinner" style="font-size: 9px;"></i> Pendiente</span>
+                <span style="color: #64748b;">En proceso de atención</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 6px;">
+                <span class="ban-pill ban-pill-gray" style="padding: 3px 8px;">Otro</span>
+                <span style="color: #64748b;">Estado no estándar</span>
+            </div>
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="ban-empty">
+    <div class="ban-empty-icon">📋</div>
+    <div class="ban-empty-title">No se encontraron quejas</div>
+    <div class="ban-empty-text">No hay quejas registradas para este banco en este momento.</div>
+</div>
+{% endif %}
+
+{% endblock %}

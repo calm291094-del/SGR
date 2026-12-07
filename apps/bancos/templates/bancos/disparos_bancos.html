@@ -1,0 +1,220 @@
+{% extends "bancos/base_bancos.html" %}
+{% load static %}
+
+{% block title %}Disparos en Bancos - SIGERE{% endblock %}
+
+{% block bancos_content %}
+
+<!-- HEADER -->
+<div class="ban-alert" style="background: linear-gradient(135deg, #fee2e2, #fecaca); border-color: #fca5a5; color: #991b1b;">
+    <div class="ban-alert-icon" style="background: #ef4444; color: white;">
+        <i class="fas fa-bolt"></i>
+    </div>
+    <div style="flex: 1;">
+        <div class="ban-alert-title">Disparos en Bancos de Transformadores</div>
+        <div class="ban-alert-text">
+            Estadísticas de disparos por banco, incluyendo sobrecargas, eventos repetitivos y estado de solución.
+        </div>
+    </div>
+    <button class="ban-btn ban-btn-outline" onclick="window.print()">
+        <i class="fas fa-print"></i> Imprimir
+    </button>
+</div>
+
+<!-- FILTROS -->
+<div class="ban-card">
+    <div class="ban-card-header">
+        <div class="ban-card-title">
+            <i class="fas fa-filter"></i>
+            Filtros de Búsqueda
+        </div>
+    </div>
+    
+    <form method="get" class="ban-filters" style="background: transparent; border: none; padding: 0; margin: 0;">
+        <div class="ban-filter-group">
+            <label class="ban-filter-label">Unidad</label>
+            <select name="unidad" class="ban-filter-select">
+                <option value="">Todas</option>
+                {% for u in unidades %}
+                <option value="{{ u.OBE }}" {% if request.GET.unidad == u.OBE %}selected{% endif %}>
+                    {{ u.OBE }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="ban-filter-group">
+            <label class="ban-filter-label">Total Disparos</label>
+            <select name="total" class="ban-filter-select">
+                <option value="">Todos</option>
+                <option value="1" {% if request.GET.total == '1' %}selected{% endif %}>1 disparo</option>
+                <option value="2" {% if request.GET.total == '2' %}selected{% endif %}>2 disparos</option>
+                <option value="3" {% if request.GET.total == '3' %}selected{% endif %}>3+ disparos</option>
+            </select>
+        </div>
+
+        <div class="ban-filter-group">
+            <label class="ban-filter-label">Última Fecha</label>
+            <input type="date" name="fecha" class="ban-filter-input" value="{{ request.GET.fecha }}">
+        </div>
+
+        <div class="ban-filter-group">
+            <label class="ban-filter-label">Tipo</label>
+            <select name="tipo" class="ban-filter-select">
+                <option value="">Todos</option>
+                <option value="repetitivo" {% if request.GET.tipo == 'repetitivo' %}selected{% endif %}>Repetitivos</option>
+                <option value="sobrecarga" {% if request.GET.tipo == 'sobrecarga' %}selected{% endif %}>Sobrecarga</option>
+                <option value="pendiente" {% if request.GET.tipo == 'pendiente' %}selected{% endif %}>Pendientes</option>
+            </select>
+        </div>
+
+        <div class="ban-filter-group">
+            <label class="ban-filter-label">Solución</label>
+            <select name="solucion" class="ban-filter-select">
+                <option value="">Todas</option>
+                {% for s in soluciones %}
+                <option value="{{ s.Dato }}" {% if request.GET.solucion == s.Dato %}selected{% endif %}>
+                    {{ s.Dato }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="ban-filter-group" style="justify-content: flex-end;">
+            <button type="submit" class="ban-btn ban-btn-primary">
+                <i class="fas fa-search"></i>
+                Seleccionar
+            </button>
+        </div>
+    </form>
+</div>
+
+<!-- RESULTADOS -->
+{% if datos %}
+<div class="ban-card">
+    <div class="ban-card-header">
+        <div class="ban-card-title">
+            <i class="fas fa-bolt"></i>
+            Bancos con Disparos
+        </div>
+        <span class="ban-pill ban-pill-danger">
+            <span class="ban-pill-dot"></span>
+            {{ datos|length }} banco{{ datos|length|pluralize }}
+        </span>
+    </div>
+
+    <div class="ban-table-wrapper">
+        <table class="ban-table">
+            <thead>
+                <tr>
+                    <th>Banco</th>
+                    <th style="text-align: center;">Total</th>
+                    <th style="text-align: center;">Sobrecarga</th>
+                    <th style="text-align: center;">Repetitivo</th>
+                    <th>Último</th>
+                    <th>Calle</th>
+                    <th>Entre</th>
+                    <th>Pueblo</th>
+                    <th>Solución</th>
+                    <th>Fecha</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in datos %}
+                <tr>
+                    <td>
+                        <a href="{% url 'bancos:detalle_banco' %}?Banco={{ row.Codigo }}" style="text-decoration: none;">
+                            <span style="font-family: 'SF Mono', monospace; font-weight: 600; color: #ea580c; background: #fff7ed; padding: 4px 10px; border-radius: 6px; transition: all 0.3s;" onmouseover="this.style.background='#ffedd5'" onmouseout="this.style.background='#fff7ed'">
+                                {{ row.Codigo }}
+                            </span>
+                        </a>
+                    </td>
+                    <td style="text-align: center;">
+                        <div style="display: inline-flex; flex-direction: column; align-items: center; gap: 2px;">
+                            <span style="font-weight: 900; color: #ea580c; font-size: 20px; font-family: 'SF Mono', monospace;">
+                                {{ row.Disparos }}
+                            </span>
+                            <span style="font-size: 10px; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px;">disparos</span>
+                        </div>
+                    </td>
+                    <td style="text-align: center;">
+                        {% if row.Sobrecarga > 0 %}
+                        <span class="ban-pill ban-pill-danger">
+                            <i class="fas fa-fire" style="font-size: 9px;"></i>
+                            {{ row.Sobrecarga }}
+                        </span>
+                        {% else %}
+                        <span style="color: #94a3b8;">0</span>
+                        {% endif %}
+                    </td>
+                    <td style="text-align: center;">
+                        {% if row.Repetitivo > 0 %}
+                        <span class="ban-pill ban-pill-warning">
+                            <i class="fas fa-redo" style="font-size: 9px;"></i>
+                            {{ row.Repetitivo }}
+                        </span>
+                        {% else %}
+                        <span style="color: #94a3b8;">0</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <span style="font-family: 'SF Mono', monospace; font-weight: 600; color: #475569;">
+                            {{ row.Ultimo }}
+                        </span>
+                    </td>
+                    <td style="color: #475569; font-size: 12px;">{{ row.Calle }}</td>
+                    <td style="color: #475569; font-size: 12px;">{{ row.Entre1 }} y {{ row.Entre2 }}</td>
+                    <td style="color: #475569; font-size: 12px;">{{ row.Barrio }}</td>
+                    <td>
+                        {% if row.Solucion %}
+                        <span class="ban-pill ban-pill-info">
+                            <i class="fas fa-wrench" style="font-size: 9px;"></i>
+                            {{ row.Solucion }}
+                        </span>
+                        {% else %}
+                        <span class="ban-pill ban-pill-gray">Sin solución</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            <i class="fas fa-calendar-day" style="color: #ea580c; font-size: 12px;"></i>
+                            <span style="color: #475569; font-size: 12px;">{{ row.Fecha }}</span>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- LEYENDA -->
+    <div style="margin-top: 20px; padding: 16px; background: linear-gradient(135deg, #fee2e2, #fecaca); border-radius: 12px; border: 1px solid #fca5a5;">
+        <div style="font-weight: 700; color: #991b1b; margin-bottom: 12px; font-size: 13px;">
+            <i class="fas fa-info-circle"></i>
+            Tipos de Disparos
+        </div>
+        <div style="display: flex; gap: 16px; flex-wrap: wrap; font-size: 12px;">
+            <div style="display: flex; align-items: center; gap: 6px;">
+                <span class="ban-pill ban-pill-danger" style="padding: 3px 8px;"><i class="fas fa-fire" style="font-size: 9px;"></i> Sobrecarga</span>
+                <span style="color: #64748b;">Exceso de demanda</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 6px;">
+                <span class="ban-pill ban-pill-warning" style="padding: 3px 8px;"><i class="fas fa-redo" style="font-size: 9px;"></i> Repetitivo</span>
+                <span style="color: #64748b;">Múltiples disparos</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 6px;">
+                <span class="ban-pill ban-pill-info" style="padding: 3px 8px;"><i class="fas fa-wrench" style="font-size: 9px;"></i> Solución</span>
+                <span style="color: #64748b;">Acción correctiva aplicada</span>
+            </div>
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="ban-empty">
+    <div class="ban-empty-icon">⚡</div>
+    <div class="ban-empty-title">No se encontraron disparos</div>
+    <div class="ban-empty-text">No hay bancos con disparos para los filtros seleccionados.</div>
+</div>
+{% endif %}
+
+{% endblock %}

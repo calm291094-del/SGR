@@ -1,0 +1,128 @@
+{% extends "bancos/base_bancos.html" %}
+{% load static %}
+
+{% block title %}Bancos Remodelados - Bancos{% endblock %}
+
+{% block bancos_content %}
+
+<!-- HEADER -->
+<div class="ban-alert ban-alert-info">
+    <div class="ban-alert-icon">
+        <i class="fas fa-sync"></i>
+    </div>
+    <div style="flex: 1;">
+        <div class="ban-alert-title">Bancos Remodelados con Disparos</div>
+        <div class="ban-alert-text">
+            Listado de bancos que han sido remodelados pero continúan presentando disparos en el sistema.
+        </div>
+    </div>
+    <button class="ban-btn ban-btn-outline" onclick="window.print()">
+        <i class="fas fa-print"></i> Imprimir
+    </button>
+</div>
+
+<!-- FILTROS -->
+<div class="ban-card">
+    <div class="ban-card-header">
+        <div class="ban-card-title">
+            <i class="fas fa-filter"></i>
+            Filtros de Búsqueda
+        </div>
+    </div>
+    
+    <form method="get" class="ban-filters" style="background: transparent; border: none; padding: 0; margin: 0;">
+        <div class="ban-filter-group">
+            <label class="ban-filter-label">Año</label>
+            <select name="ano" class="ban-filter-select">
+                <option value="">Todos</option>
+                <option value="2026" {% if request.GET.ano == '2026' %}selected{% endif %}>2026</option>
+                <option value="2025" {% if request.GET.ano == '2025' %}selected{% endif %}>2025</option>
+            </select>
+        </div>
+
+        <div class="ban-filter-group" style="justify-content: flex-end;">
+            <button type="submit" class="ban-btn ban-btn-primary">
+                <i class="fas fa-search"></i>
+                Seleccionar
+            </button>
+        </div>
+    </form>
+</div>
+
+<!-- RESULTADOS -->
+{% if datos %}
+<div class="ban-card">
+    <div class="ban-card-header">
+        <div class="ban-card-title">
+            <i class="fas fa-list"></i>
+            Bancos Remodelados
+        </div>
+        <span class="ban-pill ban-pill-orange">
+            <span class="ban-pill-dot"></span>
+            {{ datos|length }} banco{{ datos|length|pluralize }}
+        </span>
+    </div>
+
+    <div class="ban-table-wrapper">
+        <table class="ban-table">
+            <thead>
+                <tr>
+                    <th>Banco</th>
+                    <th>Año Actual</th>
+                    <th style="text-align: center;">Total</th>
+                    <th style="text-align: center;">Sobrecarga</th>
+                    <th style="text-align: center;">Repetitivo</th>
+                    <th>Ubicación</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in datos %}
+                <tr>
+                    <td>
+                        <a href="{% url 'bancos:detalle_banco' %}?Banco={{ row.Codigo }}" style="text-decoration: none;">
+                            <span style="font-family: 'SF Mono', monospace; font-weight: 600; color: #ea580c; background: #fff7ed; padding: 4px 10px; border-radius: 6px; transition: all 0.3s;" onmouseover="this.style.background='#ffedd5'" onmouseout="this.style.background='#fff7ed'">
+                                {{ row.Codigo }}
+                            </span>
+                        </a>
+                    </td>
+                    <td style="text-align: center;">
+                        <span class="ban-pill ban-pill-info">{{ row.Ano }}</span>
+                    </td>
+                    <td style="text-align: center;">
+                        <span style="font-weight: 900; color: #ef4444; font-family: 'SF Mono', monospace;">{{ row.Total }}</span>
+                    </td>
+                    <td style="text-align: center;">
+                        {% if row.Sobrecarga > 0 %}
+                        <span class="ban-pill ban-pill-danger">{{ row.Sobrecarga }}</span>
+                        {% else %}
+                        <span style="color: #94a3b8;">0</span>
+                        {% endif %}
+                    </td>
+                    <td style="text-align: center;">
+                        {% if row.Repetitivo > 0 %}
+                        <span class="ban-pill ban-pill-warning">{{ row.Repetitivo }}</span>
+                        {% else %}
+                        <span style="color: #94a3b8;">0</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <div style="font-size: 12px;">
+                            <div style="font-weight: 600; color: #1e293b;">{{ row.Calle }}</div>
+                            <div style="color: #64748b;">{{ row.Barrio }}</div>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% else %}
+<div class="ban-empty">
+    <div class="ban-empty-icon">🔄</div>
+    <div class="ban-empty-title">No se encontraron registros</div>
+    <div class="ban-empty-text">No hay bancos remodelados con disparos para el filtro seleccionado.</div>
+</div>
+{% endif %}
+
+{% endblock %}

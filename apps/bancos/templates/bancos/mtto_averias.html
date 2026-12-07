@@ -1,0 +1,197 @@
+{% extends "bancos/base_bancos.html" %}
+{% load static %}
+
+{% block title %}Averías en Mantenimiento - Bancos{% endblock %}
+
+{% block bancos_content %}
+
+<!-- HEADER -->
+<div class="ban-alert" style="background: linear-gradient(135deg, #fee2e2, #fecaca); border-color: #fca5a5; color: #991b1b;">
+    <div class="ban-alert-icon" style="background: #ef4444; color: white;">
+        <i class="fas fa-wrench"></i>
+    </div>
+    <div style="flex: 1;">
+        <div class="ban-alert-title">Averías en Bancos con Mantenimiento</div>
+        <div class="ban-alert-text">
+            Comparación de averías antes y después del mantenimiento realizado en bancos de transformadores.
+        </div>
+    </div>
+    <button class="ban-btn ban-btn-outline" onclick="window.print()">
+        <i class="fas fa-print"></i> Imprimir
+    </button>
+</div>
+
+<!-- FILTROS -->
+<div class="ban-card">
+    <div class="ban-card-header">
+        <div class="ban-card-title">
+            <i class="fas fa-filter"></i>
+            Filtros de Búsqueda
+        </div>
+    </div>
+    
+    <form method="get" class="ban-filters" style="background: transparent; border: none; padding: 0; margin: 0;">
+        <div class="ban-filter-group">
+            <label class="ban-filter-label">Unidad</label>
+            <select name="unidad" class="ban-filter-select">
+                <option value="">Todas</option>
+                {% for u in unidades %}
+                <option value="{{ u.id }}" {% if request.GET.unidad == u.id|stringformat:"s" %}selected{% endif %}>
+                    {{ u.Nombre }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="ban-filter-group">
+            <label class="ban-filter-label">Circuito</label>
+            <select name="circuito" class="ban-filter-select">
+                <option value="">Todos</option>
+                {% for c in circuitos %}
+                <option value="{{ c.id }}" {% if request.GET.circuito == c.id|stringformat:"s" %}selected{% endif %}>
+                    {{ c.Nombre }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="ban-filter-group">
+            <label class="ban-filter-label">Causa</label>
+            <select name="causa" class="ban-filter-select">
+                <option value="">Todas</option>
+                {% for c in causas %}
+                <option value="{{ c.id }}" {% if request.GET.causa == c.id|stringformat:"s" %}selected{% endif %}>
+                    {{ c.Causa }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="ban-filter-group" style="justify-content: flex-end;">
+            <button type="submit" class="ban-btn ban-btn-primary">
+                <i class="fas fa-search"></i>
+                Seleccionar
+            </button>
+        </div>
+    </form>
+</div>
+
+<!-- RESULTADOS -->
+{% if datos %}
+<div class="ban-card">
+    <div class="ban-card-header">
+        <div class="ban-card-title">
+            <i class="fas fa-wrench"></i>
+            Bancos con Mantenimiento y Averías
+        </div>
+        <span class="ban-pill ban-pill-danger">
+            <span class="ban-pill-dot"></span>
+            {{ datos|length }} banco{{ datos|length|pluralize }}
+        </span>
+    </div>
+
+    <div class="ban-table-wrapper">
+        <table class="ban-table">
+            <thead>
+                <tr>
+                    <th>Unidad</th>
+                    <th>Circuito</th>
+                    <th>Código</th>
+                    <th style="text-align: center;">Antes</th>
+                    <th style="text-align: center;">Mantenimiento</th>
+                    <th style="text-align: center;">Después</th>
+                    <th>Última Avería</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in datos %}
+                <tr>
+                    <td>
+                        <span class="ban-pill ban-pill-purple">
+                            <i class="fas fa-building" style="font-size: 9px;"></i>
+                            {{ row.Unidad }}
+                        </span>
+                    </td>
+                    <td>
+                        <span style="font-family: 'SF Mono', monospace; font-weight: 600; color: #3b82f6;">
+                            {{ row.Circuito }}
+                        </span>
+                    </td>
+                    <td>
+                        <a href="{% url 'bancos:detalle_banco' %}?Banco={{ row.Codigo }}" style="text-decoration: none;">
+                            <span style="font-family: 'SF Mono', monospace; font-weight: 600; color: #ea580c; background: #fff7ed; padding: 4px 10px; border-radius: 6px; transition: all 0.3s;" onmouseover="this.style.background='#ffedd5'" onmouseout="this.style.background='#fff7ed'">
+                                {{ row.Codigo }}
+                            </span>
+                        </a>
+                    </td>
+                    <td style="text-align: center;">
+                        <div style="display: inline-flex; flex-direction: column; align-items: center; gap: 2px;">
+                            <span style="font-weight: 900; color: #ef4444; font-size: 20px; font-family: 'SF Mono', monospace;">
+                                {{ row.Antes }}
+                            </span>
+                            <span style="font-size: 10px; color: #64748b; text-transform: uppercase;">averías</span>
+                        </div>
+                    </td>
+                    <td style="text-align: center;">
+                        <div style="display: inline-flex; flex-direction: column; align-items: center; gap: 2px;">
+                            <span style="font-weight: 900; color: #f59e0b; font-size: 20px; font-family: 'SF Mono', monospace;">
+                                {{ row.Mantenimiento }}
+                            </span>
+                            <span style="font-size: 10px; color: #64748b; text-transform: uppercase;">mtto</span>
+                        </div>
+                    </td>
+                    <td style="text-align: center;">
+                        <div style="display: inline-flex; flex-direction: column; align-items: center; gap: 2px;">
+                            <span style="font-weight: 900; 
+                                {% if row.Despues == 0 %}color: #10b981;
+                                {% elif row.Despues < row.Antes %}color: #f59e0b;
+                                {% else %}color: #ef4444;{% endif %}
+                                font-size: 20px; font-family: 'SF Mono', monospace;">
+                                {{ row.Despues }}
+                            </span>
+                            <span style="font-size: 10px; color: #64748b; text-transform: uppercase;">averías</span>
+                        </div>
+                    </td>
+                    <td>
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            <i class="fas fa-calendar-day" style="color: #ea580c; font-size: 12px;"></i>
+                            <span style="color: #475569; font-size: 12px;">{{ row.Ultima }}</span>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- LEYENDA -->
+    <div style="margin-top: 20px; padding: 16px; background: linear-gradient(135deg, #fee2e2, #fecaca); border-radius: 12px; border: 1px solid #fca5a5;">
+        <div style="font-weight: 700; color: #991b1b; margin-bottom: 12px; font-size: 13px;">
+            <i class="fas fa-info-circle"></i>
+            Interpretación de Resultados
+        </div>
+        <div style="display: flex; gap: 16px; flex-wrap: wrap; font-size: 12px;">
+            <div style="display: flex; align-items: center; gap: 6px;">
+                <span style="font-weight: 900; color: #ef4444; font-size: 16px;">Antes</span>
+                <span style="color: #64748b;">Averías previas al mantenimiento</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 6px;">
+                <span style="font-weight: 900; color: #f59e0b; font-size: 16px;">Mtto</span>
+                <span style="color: #64748b;">Fecha del mantenimiento realizado</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 6px;">
+                <span style="font-weight: 900; color: #10b981; font-size: 16px;">Después</span>
+                <span style="color: #64748b;">Averías posteriores (0 = efectivo)</span>
+            </div>
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="ban-empty">
+    <div class="ban-empty-icon">🔧</div>
+    <div class="ban-empty-title">No se encontraron datos</div>
+    <div class="ban-empty-text">No hay registros de averías en mantenimiento para los filtros seleccionados.</div>
+</div>
+{% endif %}
+
+{% endblock %}

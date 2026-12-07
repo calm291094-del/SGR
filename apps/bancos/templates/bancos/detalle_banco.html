@@ -1,0 +1,359 @@
+{% extends "bancos/base_bancos.html" %}
+{% load static %}
+
+{% block title %}Detalle Banco {{ datos_banco.0.Codigo|default:"" }} - SIGERE{% endblock %}
+
+{% block bancos_content %}
+
+{% if datos_banco %}
+<!-- ═══════════════════════════════════════════════════════════════
+     CASO 1: BANCO ENCONTRADO - MOSTRAR FICHA TÉCNICA COMPLETA
+     ═══════════════════════════════════════════════════════════════ -->
+
+<!-- HEADER DE FICHA TÉCNICA -->
+<div class="ban-card" style="background: linear-gradient(135deg, rgba(124, 45, 18, 0.95) 0%, rgba(194, 65, 12, 0.92) 50%, rgba(234, 88, 12, 0.88) 100%); color: white; border: 1px solid rgba(251, 146, 60, 0.3); margin-bottom: 24px;">
+    <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px;">
+        <div style="display: flex; align-items: center; gap: 16px;">
+            <div style="width: 60px; height: 60px; background: linear-gradient(135deg, #ea580c, #dc2626); border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 28px; box-shadow: 0 8px 20px rgba(234, 88, 12, 0.4);">
+                🔌
+            </div>
+            <div>
+                <div style="font-size: 12px; color: #fed7aa; text-transform: uppercase; letter-spacing: 1px; font-weight: 600; margin-bottom: 4px;">Ficha Técnica</div>
+                <div style="font-size: 28px; font-weight: 900; color: white;">Banco {{ datos_banco.0.Codigo }}</div>
+            </div>
+        </div>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+            <a href="{% url 'bancos:ingreso_revision' %}?Unidades={{ datos_banco.0.Obe }}" class="ban-btn" style="background: rgba(255,255,255,0.15); color: white; border: 1px solid rgba(255,255,255,0.3); backdrop-filter: blur(10px);">
+                <i class="fas fa-edit"></i>
+                Ingresar Revisión
+            </a>
+            <button class="ban-btn" style="background: rgba(255,255,255,0.15); color: white; border: 1px solid rgba(255,255,255,0.3); backdrop-filter: blur(10px);" onclick="window.print()">
+                <i class="fas fa-print"></i>
+                Imprimir
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- INFORMACIÓN GENERAL DEL BANCO -->
+<div class="ban-card">
+    <div class="ban-card-header">
+        <div class="ban-card-title">
+            <i class="fas fa-info-circle"></i>
+            Información General
+        </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px;">
+        
+        <div style="padding: 16px; background: linear-gradient(135deg, #fff7ed, #ffedd5); border-radius: 12px; border-left: 4px solid #ea580c;">
+            <div style="font-size: 11px; color: #9a3412; text-transform: uppercase; letter-spacing: 0.8px; font-weight: 700; margin-bottom: 6px;">
+                <i class="fas fa-building"></i> OBE
+            </div>
+            <div style="font-size: 16px; font-weight: 700; color: #1e293b;">{{ datos_banco.0.Obe }}</div>
+        </div>
+
+        <div style="padding: 16px; background: linear-gradient(135deg, #dbeafe, #bfdbfe); border-radius: 12px; border-left: 4px solid #3b82f6;">
+            <div style="font-size: 11px; color: #1e40af; text-transform: uppercase; letter-spacing: 0.8px; font-weight: 700; margin-bottom: 6px;">
+                <i class="fas fa-project-diagram"></i> Circuito
+            </div>
+            <div style="font-size: 16px; font-weight: 700; color: #1e293b;">{{ datos_banco.0.Cto }}</div>
+        </div>
+
+        <div style="padding: 16px; background: linear-gradient(135deg, #d1fae5, #a7f3d0); border-radius: 12px; border-left: 4px solid #10b981;">
+            <div style="font-size: 11px; color: #065f46; text-transform: uppercase; letter-spacing: 0.8px; font-weight: 700; margin-bottom: 6px;">
+                <i class="fas fa-map-marker-alt"></i> Seccionalizador
+            </div>
+            <div style="font-size: 16px; font-weight: 700; color: #1e293b;">{{ datos_banco.0.Seccionalizador }}</div>
+        </div>
+
+        <div style="padding: 16px; background: linear-gradient(135deg, #fef3c7, #fde68a); border-radius: 12px; border-left: 4px solid #f59e0b;">
+            <div style="font-size: 11px; color: #92400e; text-transform: uppercase; letter-spacing: 0.8px; font-weight: 700; margin-bottom: 6px;">
+                <i class="fas fa-arrow-right"></i> Tipo de Salida
+            </div>
+            <div style="font-size: 16px; font-weight: 700; color: #1e293b;">{{ datos_banco.0.TipoSalida }}</div>
+        </div>
+
+        <div style="padding: 16px; background: linear-gradient(135deg, #ede9fe, #ddd6fe); border-radius: 12px; border-left: 4px solid #8b5cf6; grid-column: span 2;">
+            <div style="font-size: 11px; color: #5b21b6; text-transform: uppercase; letter-spacing: 0.8px; font-weight: 700; margin-bottom: 6px;">
+                <i class="fas fa-road"></i> Dirección
+            </div>
+            <div style="font-size: 14px; font-weight: 600; color: #1e293b;">
+                {{ datos_banco.0.Calle }} e/ {{ datos_banco.0.Entrecalle1 }} y {{ datos_banco.0.Entrecalle2 }}
+            </div>
+            <div style="font-size: 12px; color: #64748b; margin-top: 4px;">
+                <i class="fas fa-city"></i> {{ datos_banco.0.BarrioPueblo }}
+            </div>
+        </div>
+
+        <div style="padding: 16px; background: linear-gradient(135deg, #fee2e2, #fecaca); border-radius: 12px; border-left: 4px solid #ef4444;">
+            <div style="font-size: 11px; color: #991b1b; text-transform: uppercase; letter-spacing: 0.8px; font-weight: 700; margin-bottom: 6px;">
+                <i class="fas fa-plug"></i> Conexión
+            </div>
+            <div style="font-size: 16px; font-weight: 700; color: #1e293b;">{{ datos_banco.0.Conexion }}</div>
+        </div>
+
+        <div style="padding: 16px; background: linear-gradient(135deg, #f1f5f9, #e2e8f0); border-radius: 12px; border-left: 4px solid #64748b;">
+            <div style="font-size: 11px; color: #475569; text-transform: uppercase; letter-spacing: 0.8px; font-weight: 700; margin-bottom: 6px;">
+                <i class="fas fa-user"></i> Cliente Excl.
+            </div>
+            <div style="font-size: 16px; font-weight: 700; color: #1e293b;">{{ datos_banco.0.Cliente|default:"---" }}</div>
+        </div>
+
+    </div>
+</div>
+
+<!-- TRANSFORMADORES -->
+<div class="ban-card">
+    <div class="ban-card-header">
+        <div class="ban-card-title">
+            <i class="fas fa-microchip"></i>
+            Transformadores del Banco
+        </div>
+        <span class="ban-pill ban-pill-orange">
+            <span class="ban-pill-dot"></span>
+            {{ transformadores|length }} transformador{{ transformadores|length|pluralize }}
+        </span>
+    </div>
+
+    <div class="ban-table-wrapper">
+        <table class="ban-table">
+            <thead>
+                <tr>
+                    <th style="text-align: center;">Fase</th>
+                    <th style="text-align: center;">#</th>
+                    <th style="text-align: center;">Posición</th>
+                    <th style="text-align: right;">kVA</th>
+                    <th>Serie</th>
+                    <th>Fabricante</th>
+                    <th>Voltaje (Prim/Sec)</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for t in transformadores %}
+                <tr>
+                    <td style="text-align: center;">
+                        <span class="ban-pill ban-pill-info">{{ t.Fase }}</span>
+                    </td>
+                    <td style="text-align: center;">
+                        <span style="font-weight: 700; color: #ea580c; font-family: 'SF Mono', monospace;">{{ t.NumFase }}</span>
+                    </td>
+                    <td style="text-align: center;">
+                        <span style="color: #475569;">{{ t.PosicionBanco }}</span>
+                    </td>
+                    <td style="text-align: right;">
+                        <span style="font-weight: 900; color: #10b981; font-size: 16px; font-family: 'SF Mono', monospace;">
+                            {{ t.Capacidad }}
+                        </span>
+                        <span style="color: #64748b; font-size: 11px; margin-left: 4px;">kVA</span>
+                    </td>
+                    <td>
+                        <span style="font-family: 'SF Mono', monospace; font-weight: 600; color: #475569;">{{ t.NoSerie }}</span>
+                    </td>
+                    <td>
+                        <span class="ban-pill ban-pill-purple">{{ t.Fabricante }}</span>
+                    </td>
+                    <td>
+                        <span style="font-family: 'SF Mono', monospace; font-weight: 600; color: #1e293b;">
+                            {{ t.VoltPrim }}/{{ t.VoltSec }}
+                        </span>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7">
+                        <div class="ban-empty" style="padding: 30px;">
+                            <div class="ban-empty-icon" style="width: 60px; height: 60px; font-size: 28px;">🔌</div>
+                            <div class="ban-empty-title">Sin transformadores</div>
+                            <div class="ban-empty-text">No hay transformadores registrados para este banco.</div>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- SECCIONES INFERIORES: DAÑADOS Y DISPAROS -->
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 20px;">
+
+    <!-- TRANSFORMADORES DAÑADOS -->
+    <div class="ban-card">
+        <div class="ban-card-header">
+            <div class="ban-card-title">
+                <i class="fas fa-fire" style="color: #ef4444;"></i>
+                Transformadores Dañados
+            </div>
+            {% if quemados %}
+            <span class="ban-pill ban-pill-danger">
+                <span class="ban-pill-dot"></span>
+                {{ quemados|length }} registro{{ quemados|length|pluralize }}
+            </span>
+            {% endif %}
+        </div>
+
+        {% if quemados %}
+        <div class="ban-table-wrapper">
+            <table class="ban-table">
+                <thead>
+                    <tr>
+                        <th>Fecha Dañado</th>
+                        <th style="text-align: right;">Capacidad</th>
+                        <th>Causa</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for q in quemados %}
+                    <tr>
+                        <td>
+                            <div style="display: flex; align-items: center; gap: 8px;">
+                                <i class="fas fa-calendar-day" style="color: #ef4444; font-size: 12px;"></i>
+                                <span style="color: #475569;">{{ q.FechaDañado|date:"d/m/Y" }}</span>
+                            </div>
+                        </td>
+                        <td style="text-align: right;">
+                            <span style="font-weight: 700; color: #10b981; font-family: 'SF Mono', monospace;">
+                                {{ q.Capacidad }} kVA
+                            </span>
+                        </td>
+                        <td>
+                            <span class="ban-pill ban-pill-warning">
+                                <i class="fas fa-exclamation-triangle" style="font-size: 9px;"></i>
+                                {{ q.Causa }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div style="text-align: center; padding: 30px; color: #64748b;">
+            <i class="fas fa-check-circle" style="font-size: 36px; color: #10b981; margin-bottom: 12px;"></i>
+            <div style="font-weight: 600; color: #1e293b; margin-bottom: 4px;">Sin daños registrados</div>
+            <div style="font-size: 12px;">No hay transformadores dañados en este banco.</div>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- DISPAROS AÑO ACTUAL -->
+    <div class="ban-card">
+        <div class="ban-card-header">
+            <div class="ban-card-title">
+                <i class="fas fa-bolt" style="color: #f59e0b;"></i>
+                Disparos Año Actual
+            </div>
+            {% if disparos %}
+            <span class="ban-pill ban-pill-warning">
+                <span class="ban-pill-dot"></span>
+                {{ disparos|length }} disparo{{ disparos|length|pluralize }}
+            </span>
+            {% endif %}
+        </div>
+
+        {% if disparos %}
+        <div class="ban-table-wrapper">
+            <table class="ban-table">
+                <thead>
+                    <tr>
+                        <th>Fecha y Hora</th>
+                        <th>Causa</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for d in disparos %}
+                    <tr>
+                        <td>
+                            <div style="display: flex; flex-direction: column; gap: 2px;">
+                                <div style="font-size: 12px; color: #64748b;">{{ d.Fecha|date:"d/m/Y" }}</div>
+                                <div style="font-weight: 600; color: #1e293b;">{{ d.Hora|time:"H:i" }}</div>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="ban-pill ban-pill-danger">
+                                <i class="fas fa-bolt" style="font-size: 9px;"></i>
+                                {{ d.Causa }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div style="text-align: center; padding: 30px; color: #64748b;">
+            <i class="fas fa-check-circle" style="font-size: 36px; color: #10b981; margin-bottom: 12px;"></i>
+            <div style="font-weight: 600; color: #1e293b; margin-bottom: 4px;">Sin disparos este año</div>
+            <div style="font-size: 12px;">No se han registrado disparos en el año actual.</div>
+        </div>
+        {% endif %}
+    </div>
+
+</div>
+
+<!-- BOTONES DE ACCIÓN -->
+<div style="display: flex; gap: 12px; margin-top: 24px; flex-wrap: wrap;">
+    <a href="{% url 'bancos:disparos_quejas' %}?Banco={{ datos_banco.0.Codigo }}" class="ban-btn ban-btn-outline">
+        <i class="fas fa-clipboard-list"></i>
+        Ver Quejas
+    </a>
+    <a href="{% url 'bancos:buscar' %}" class="ban-btn ban-btn-outline">
+        <i class="fas fa-arrow-left"></i>
+        Volver a Búsqueda
+    </a>
+    <button class="ban-btn ban-btn-primary" onclick="window.print()">
+        <i class="fas fa-print"></i>
+        Imprimir Ficha
+    </button>
+</div>
+
+{% elif codigo_bancado %}
+<!-- ═══════════════════════════════════════════════════════════════
+     CASO 2: SE ESPECIFICÓ CÓDIGO PERO NO SE ENCONTRÓ EL BANCO
+     ═══════════════════════════════════════════════════════════════ -->
+<div class="ban-empty">
+    <div class="ban-empty-icon">🔍</div>
+    <div class="ban-empty-title">Banco no encontrado</div>
+    <div class="ban-empty-text">
+        No se encontró información para el código de banco <strong>"{{ codigo_bancado }}"</strong>. 
+        Verifique que el código sea correcto o intente con otro.
+    </div>
+    <div style="display: flex; gap: 12px; margin-top: 20px; justify-content: center; flex-wrap: wrap;">
+        <a href="{% url 'bancos:buscar' %}" class="ban-btn ban-btn-primary">
+            <i class="fas fa-search"></i>
+            Ir a Búsqueda
+        </a>
+        <button class="ban-btn ban-btn-outline" onclick="history.back()">
+            <i class="fas fa-arrow-left"></i>
+            Volver
+        </button>
+    </div>
+</div>
+
+{% else %}
+<!-- ═══════════════════════════════════════════════════════════════
+     CASO 3: NO SE ESPECIFICÓ NINGÚN CÓDIGO DE BANCO
+     ═══════════════════════════════════════════════════════════════ -->
+<div class="ban-empty">
+    <div class="ban-empty-icon">⚠️</div>
+    <div class="ban-empty-title">Código de banco requerido</div>
+    <div class="ban-empty-text">
+        Para ver los detalles de un banco, debe especificar el código en la URL.
+        <br><br>
+        <strong>Ejemplo:</strong> <code style="background: #f1f5f9; padding: 4px 8px; border-radius: 4px;">/bancos/detalle-banco/?Banco=CODIGO</code>
+    </div>
+    <div style="display: flex; gap: 12px; margin-top: 20px; justify-content: center; flex-wrap: wrap;">
+        <a href="{% url 'bancos:buscar' %}" class="ban-btn ban-btn-primary">
+            <i class="fas fa-search"></i>
+            Buscar Banco
+        </a>
+        <a href="{% url 'bancos:home' %}" class="ban-btn ban-btn-outline">
+            <i class="fas fa-home"></i>
+            Ir al Dashboard
+        </a>
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}

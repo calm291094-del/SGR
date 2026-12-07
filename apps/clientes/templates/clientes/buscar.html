@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}Buscar Clientes{% endblock %}
+{% block content %}
+<div class="container mt-4">
+    <h2 class="mb-4"><i class="fas fa-search"></i> Búsqueda Detallada de Clientes</h2>
+    <form method="get" class="row g-3 mb-4 p-3 bg-light rounded shadow-sm">
+        <div class="col-md-4">
+            <label class="form-label fw-bold">Unidad</label>
+            <select name="Obe" class="form-select" onchange="this.form.submit()">
+                <option value="%" {% if obe == '%' or not obe %}selected{% endif %}>Todas</option>
+                {% for u in unidades %}
+                <option value="{{ u.Id_EAdministrativa }}" {% if obe == u.Id_EAdministrativa|stringformat:"s" %}selected{% endif %}>{{ u.Nombre }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label fw-bold">Tipo</label>
+            <select name="tipo" class="form-select">
+                <option value="%" {% if tipo == '%' %}selected{% endif %}>Todas</option>
+                <option value="1" {% if tipo == '1' %}selected{% endif %}>Menor</option>
+                <option value="2" {% if tipo == '2' %}selected{% endif %}>Mayor</option>
+                <option value="3" {% if tipo == '3' %}selected{% endif %}>Prepago</option>
+            </select>
+        </div>
+        
+        {% if obe and obe != '%' %}
+        <div class="col-md-3">
+            <label class="form-label fw-bold">Ruta</label>
+            <select name="Ruta" class="form-select">
+                <option value="%" {% if ruta == '%' %}selected{% endif %}>Todas</option>
+                {% for r in rutas %}
+                <option value="{{ r.Ruta }}" {% if ruta == r.Ruta %}selected{% endif %}>{{ r.Ruta }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label fw-bold">Banco</label>
+            <select name="Bco" class="form-select">
+                <option value="%" {% if bco == '%' %}selected{% endif %}>Todos</option>
+                {% for b in bancos %}
+                <option value="{{ b.Bco }}" {% if bco == b.Bco %}selected{% endif %}>{{ b.Bco }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label fw-bold">Código Cliente</label>
+            <input type="text" name="Codigo" class="form-control" value="{{ codcli }}" placeholder="Ej: 123456" maxlength="12">
+        </div>
+        <div class="col-md-3">
+            <label class="form-label fw-bold">Mes</label>
+            <input type="text" name="Mes" class="form-control" value="{{ mes }}" placeholder="Ej: 01" maxlength="2">
+        </div>
+        {% endif %}
+        
+        <div class="col-12 d-flex justify-content-end">
+            <button type="submit" class="btn btn-primary px-4"><i class="fas fa-search"></i> Buscar</button>
+        </div>
+    </form>
+
+    {% if clientes %}
+    <div class="alert alert-info">Se encontraron <strong>{{ clientes|length }}</strong> clientes.</div>
+    <div class="table-responsive shadow-sm">
+        <table class="table table-sm table-bordered table-hover align-middle" style="font-size: 0.9rem;">
+            <thead class="table-primary text-center">
+                <tr>
+                    <th>CodCli</th>
+                    <th>Ruta</th>
+                    <th>Folio</th>
+                    <th>Nombre</th>
+                    <th>Dirección</th>
+                    <th>Mes</th>
+                    <th>Año</th>
+                    <th>Consumo</th>
+                    <th>Banco</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for c in clientes %}
+                <tr class="{% if c.Bco == 'Nulo' %}table-danger{% else %}table-light{% endif %}">
+                    <td class="fw-bold">{{ c.CodCli }}</td>
+                    <td>{{ c.Ruta }}</td>
+                    <td>{{ c.Folio }}</td>
+                    <td>{{ c.Nombre }}</td>
+                    <td>{{ c.Direccion }}</td>
+                    <td class="text-center">{{ c.Mes }}</td>
+                    <td class="text-center">{{ c.Ano }}</td>
+                    <td class="text-center">{{ c.Consumo }}</td>
+                    <td class="text-center">{{ c.Bco }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% elif request.GET and obe != '%' %}
+    <div class="alert alert-warning text-center">No se encontraron datos para los filtros seleccionados.</div>
+    {% endif %}
+</div>
+{% endblock %}

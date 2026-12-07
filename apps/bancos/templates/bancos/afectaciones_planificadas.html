@@ -1,0 +1,147 @@
+{% extends "bancos/base_bancos.html" %}
+{% load static %}
+
+{% block title %}Afectaciones Planificadas - Bancos{% endblock %}
+
+{% block bancos_content %}
+
+<!-- HEADER -->
+<div class="ban-alert ban-alert-info">
+    <div class="ban-alert-icon">
+        <i class="fas fa-calendar-check"></i>
+    </div>
+    <div style="flex: 1;">
+        <div class="ban-alert-title">Afectaciones Planificadas</div>
+        <div class="ban-alert-text">
+            Cortes programados de energía eléctrica por municipio, con información de horario, circuito y zonas afectadas.
+        </div>
+    </div>
+    <button class="ban-btn ban-btn-outline" onclick="window.print()">
+        <i class="fas fa-print"></i> Imprimir
+    </button>
+</div>
+
+<!-- FILTROS -->
+<div class="ban-card">
+    <div class="ban-card-header">
+        <div class="ban-card-title">
+            <i class="fas fa-filter"></i>
+            Filtros de Búsqueda
+        </div>
+    </div>
+    
+    <form method="get" class="ban-filters" style="background: transparent; border: none; padding: 0; margin: 0;">
+        <div class="ban-filter-group">
+            <label class="ban-filter-label">Fecha Desde</label>
+            <input type="date" name="fecha_desde" class="ban-filter-input" value="{{ request.GET.fecha_desde }}">
+        </div>
+
+        <div class="ban-filter-group">
+            <label class="ban-filter-label">Fecha Hasta</label>
+            <input type="date" name="fecha_hasta" class="ban-filter-input" value="{{ request.GET.fecha_hasta }}">
+        </div>
+
+        <div class="ban-filter-group">
+            <label class="ban-filter-label">Municipio</label>
+            <select name="municipio" class="ban-filter-select">
+                <option value="">Todos</option>
+                {% for mun in municipios %}
+                <option value="{{ mun.Municipio }}" {% if request.GET.municipio == mun.Municipio %}selected{% endif %}>
+                    {{ mun.Municipio }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="ban-filter-group" style="justify-content: flex-end;">
+            <button type="submit" class="ban-btn ban-btn-primary">
+                <i class="fas fa-search"></i>
+                Seleccionar
+            </button>
+        </div>
+    </form>
+</div>
+
+<!-- RESULTADOS -->
+{% if datos %}
+<div class="ban-card">
+    <div class="ban-card-header">
+        <div class="ban-card-title">
+            <i class="fas fa-calendar-alt"></i>
+            Cortes Programados
+        </div>
+        <span class="ban-pill ban-pill-orange">
+            <span class="ban-pill-dot"></span>
+            {{ datos|length }} afectación{{ datos|length|pluralize }}
+        </span>
+    </div>
+
+    <div class="ban-table-wrapper">
+        <table class="ban-table">
+            <thead>
+                <tr>
+                    <th>Fecha</th>
+                    <th>Horario</th>
+                    <th>Unidad</th>
+                    <th>Instalación</th>
+                    <th>Observaciones</th>
+                    <th>Zonas Afectadas</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in datos %}
+                <tr>
+                    <td>
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <div style="width: 32px; height: 32px; border-radius: 8px; background: linear-gradient(135deg, #ffedd5, #fed7aa); display: flex; align-items: center; justify-content: center; font-size: 14px;">
+                                <i class="fas fa-calendar-day" style="color: #ea580c;"></i>
+                            </div>
+                            <span style="font-weight: 600; color: #1e293b;">{{ row.Fecha }}</span>
+                        </div>
+                    </td>
+                    <td>
+                        <span class="ban-pill ban-pill-info">
+                            <i class="fas fa-clock" style="font-size: 9px;"></i>
+                            {{ row.Horario }}
+                        </span>
+                    </td>
+                    <td style="font-weight: 600; color: #1e293b;">{{ row.Municipio }}</td>
+                    <td>
+                        <span style="font-family: 'SF Mono', monospace; font-weight: 600; color: #ea580c; background: #fff7ed; padding: 4px 10px; border-radius: 6px;">
+                            {{ row.Nombre_del_Circuito }}
+                        </span>
+                    </td>
+                    <td>
+                        <span style="font-size: 12px; color: #64748b;">{{ row.Observaciones }}</span>
+                    </td>
+                    <td>
+                        <span style="font-size: 12px; color: #475569;">{{ row.Zona_que_Alimenta }}</span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- NOTA -->
+    <div style="margin-top: 20px; padding: 16px; background: linear-gradient(135deg, #fff7ed, #ffedd5); border-radius: 12px; border: 1px solid #fed7aa;">
+        <div style="display: flex; align-items: flex-start; gap: 12px;">
+            <div style="width: 32px; height: 32px; border-radius: 8px; background: #ea580c; color: white; display: flex; align-items: center; justify-content: center; font-size: 14px; flex-shrink: 0;">
+                <i class="fas fa-info-circle"></i>
+            </div>
+            <div style="font-size: 13px; color: #9a3412; line-height: 1.6;">
+                <strong>Información:</strong> Los cortes programados son planificados con antelación para realizar trabajos de mantenimiento en la red eléctrica. 
+                Se recomienda notificar a los clientes afectados con al menos 24 horas de anticipación.
+            </div>
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="ban-empty">
+    <div class="ban-empty-icon">📅</div>
+    <div class="ban-empty-title">No se encontraron datos</div>
+    <div class="ban-empty-text">No hay afectaciones planificadas para los filtros seleccionados.</div>
+</div>
+{% endif %}
+
+{% endblock %}

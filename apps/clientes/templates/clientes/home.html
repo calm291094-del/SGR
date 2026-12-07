@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Módulo de Clientes{% endblock %}
+{% block content %}
+<div class="container mt-4">
+    <h2 class="mb-4"><i class="fas fa-users-cog"></i> Gestión y Consulta de Clientes</h2>
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body text-center">
+                    <i class="fas fa-map-marked-alt fa-3x text-primary mb-3"></i>
+                    <h5 class="card-title">Por Circuito y Banco</h5>
+                    <p class="card-text">Consulta clientes agrupados por municipio y circuito.</p>
+                    <a href="{% url 'clientes:circuito_banco' %}" class="btn btn-primary">Ir al reporte</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body text-center">
+                    <i class="fas fa-search fa-3x text-success mb-3"></i>
+                    <h5 class="card-title">Buscar Cliente</h5>
+                    <p class="card-text">Búsqueda detallada por unidad, ruta, banco o código de cliente.</p>
+                    <a href="{% url 'clientes:buscar' %}" class="btn btn-success">Buscar ahora</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body text-center">
+                    <i class="fas fa-home fa-3x text-info mb-3"></i>
+                    <h5 class="card-title">Por Lugar Habitado</h5>
+                    <p class="card-text">Consulta clientes agrupados por municipio y barrio/pueblo.</p>
+                    <a href="{% url 'clientes:lugar_habitado' %}" class="btn btn-info text-white">Ir al reporte</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body text-center">
+                    <i class="fas fa-chart-bar fa-3x text-warning mb-3"></i>
+                    <h5 class="card-title">Resumen por Municipio</h5>
+                    <p class="card-text">Comparativa de clientes SIGECO vs SIGERE (Radial y Mallado).</p>
+                    <a href="{% url 'clientes:resumen_municipio' %}" class="btn btn-warning text-white">Ver resumen</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body text-center">
+                    <i class="fas fa-globe fa-3x text-danger mb-3"></i>
+                    <h5 class="card-title">Resumen Provincial</h5>
+                    <p class="card-text">Totales provinciales de clientes y diferencias por esquema.</p>
+                    <a href="{% url 'clientes:resumen_provincial' %}" class="btn btn-danger">Ver provincial</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body text-center">
+                    <i class="fas fa-exchange-alt fa-3x text-secondary mb-3"></i>
+                    <h5 class="card-title">TIU vs SIGECO</h5>
+                    <p class="card-text">Comparación de clientes reportados en TIU contra SIGECO.</p>
+                    <a href="{% url 'clientes:tiu_sigeco' %}" class="btn btn-secondary">Comparar</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

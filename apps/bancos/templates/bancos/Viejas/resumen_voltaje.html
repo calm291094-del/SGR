@@ -1,0 +1,51 @@
+<!-- SigeDe/apps/bancos/templates/bancos/resumen_voltaje.html -->
+{% extends "bancos/base_bancos.html" %}
+
+{% block bancos_content %}
+{% if datos %}
+<div class="table-responsive">
+    <table class="table table-striped table-hover">
+        <thead class="table-dark">
+            <tr>
+                <th>Unidad</th>
+                <th>Total Bancos</th>
+                <th>Total Transformadores</th>
+                <th>Total KVA</th>
+                <th>Bancos 4KV</th>
+                <th>Transf 4KV</th>
+                <th>KVA 4KV</th>
+                <th>Bancos 13KV</th>
+                <th>Transf 13KV</th>
+                <th>KVA 13KV</th>
+                <th>Bancos 33KV</th>
+                <th>Transf 33KV</th>
+                <th>KVA 33KV</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in datos %}
+            <tr>
+                <td><strong>{{ item.OBEs }}</strong></td>
+                <td>{{ item.Bancos }}</td>
+                <td>{{ item.Transformadores }}</td>
+                <td>{{ item.KVA }}</td>
+                <td>{{ item.Bancos4 }}</td>
+                <td>{{ item.Transformadores4 }}</td>
+                <td>{{ item.KVA4 }}</td>
+                <td>{{ item.Bancos13 }}</td>
+                <td>{{ item.Transformadores13 }}</td>
+                <td>{{ item.KVA13 }}</td>
+                <td>{{ item.Bancos19 }}</td>
+                <td>{{ item.Transformadores19 }}</td>
+                <td>{{ item.KVA19 }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="alert alert-warning">
+    <i class="fas fa-exclamation-triangle"></i> No hay datos disponibles.
+</div>
+{% endif %}
+{% endblock %}

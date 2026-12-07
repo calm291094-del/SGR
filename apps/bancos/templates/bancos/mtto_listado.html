@@ -1,0 +1,168 @@
+{% extends "bancos/base_bancos.html" %}
+{% load static %}
+
+{% block title %}Listado de Mantenimientos - Bancos{% endblock %}
+
+{% block bancos_content %}
+
+<!-- HEADER -->
+<div class="ban-alert ban-alert-info">
+    <div class="ban-alert-icon">
+        <i class="fas fa-list-alt"></i>
+    </div>
+    <div style="flex: 1;">
+        <div class="ban-alert-title">Listado Detallado de Mantenimientos</div>
+        <div class="ban-alert-text">
+            Registro completo de mantenimientos realizados a bancos de transformadores, con información de ubicación y capacidad.
+        </div>
+    </div>
+    <button class="ban-btn ban-btn-outline" onclick="window.print()">
+        <i class="fas fa-print"></i> Imprimir
+    </button>
+</div>
+
+<!-- FILTROS -->
+<div class="ban-card">
+    <div class="ban-card-header">
+        <div class="ban-card-title">
+            <i class="fas fa-filter"></i>
+            Filtros de Búsqueda
+        </div>
+    </div>
+    
+    <form method="get" class="ban-filters" style="background: transparent; border: none; padding: 0; margin: 0;">
+        <div class="ban-filter-group">
+            <label class="ban-filter-label">Unidad</label>
+            <select name="unidad" class="ban-filter-select">
+                <option value="">Todas</option>
+                {% for u in unidades %}
+                <option value="{{ u.id }}" {% if request.GET.unidad == u.id|stringformat:"s" %}selected{% endif %}>
+                    {{ u.Nombre }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="ban-filter-group">
+            <label class="ban-filter-label">Mes</label>
+            <select name="mes" class="ban-filter-select">
+                <option value="">Todos</option>
+                <option value="1" {% if request.GET.mes == '1' %}selected{% endif %}>Enero</option>
+                <option value="2" {% if request.GET.mes == '2' %}selected{% endif %}>Febrero</option>
+                <option value="3" {% if request.GET.mes == '3' %}selected{% endif %}>Marzo</option>
+                <option value="4" {% if request.GET.mes == '4' %}selected{% endif %}>Abril</option>
+                <option value="5" {% if request.GET.mes == '5' %}selected{% endif %}>Mayo</option>
+                <option value="6" {% if request.GET.mes == '6' %}selected{% endif %}>Junio</option>
+                <option value="7" {% if request.GET.mes == '7' %}selected{% endif %}>Julio</option>
+                <option value="8" {% if request.GET.mes == '8' %}selected{% endif %}>Agosto</option>
+                <option value="9" {% if request.GET.mes == '9' %}selected{% endif %}>Septiembre</option>
+                <option value="10" {% if request.GET.mes == '10' %}selected{% endif %}>Octubre</option>
+                <option value="11" {% if request.GET.mes == '11' %}selected{% endif %}>Noviembre</option>
+                <option value="12" {% if request.GET.mes == '12' %}selected{% endif %}>Diciembre</option>
+            </select>
+        </div>
+
+        <div class="ban-filter-group" style="justify-content: flex-end;">
+            <button type="submit" class="ban-btn ban-btn-primary">
+                <i class="fas fa-search"></i>
+                Seleccionar
+            </button>
+        </div>
+    </form>
+</div>
+
+<!-- RESULTADOS -->
+{% if datos %}
+<div class="ban-card">
+    <div class="ban-card-header">
+        <div class="ban-card-title">
+            <i class="fas fa-list-alt"></i>
+            Mantenimientos Realizados
+        </div>
+        <span class="ban-pill ban-pill-orange">
+            <span class="ban-pill-dot"></span>
+            {{ datos|length }} mantenimiento{{ datos|length|pluralize }}
+        </span>
+    </div>
+
+    <div class="ban-table-wrapper">
+        <table class="ban-table">
+            <thead>
+                <tr>
+                    <th>Banco</th>
+                    <th>Fecha</th>
+                    <th>Calle</th>
+                    <th>Pueblo/Rpto</th>
+                    <th>Conexión</th>
+                    <th style="text-align: center;">Fase</th>
+                    <th style="text-align: right;">Capacidad</th>
+                    <th>Observaciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in datos %}
+                <tr>
+                    <td>
+                        <a href="{% url 'bancos:detalle_banco' %}?Banco={{ row.Codigo }}" style="text-decoration: none;">
+                            <span style="font-family: 'SF Mono', monospace; font-weight: 600; color: #ea580c; background: #fff7ed; padding: 4px 10px; border-radius: 6px; transition: all 0.3s;" onmouseover="this.style.background='#ffedd5'" onmouseout="this.style.background='#fff7ed'">
+                                {{ row.Codigo }}
+                            </span>
+                        </a>
+                    </td>
+                    <td>
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            <i class="fas fa-calendar-day" style="color: #ea580c; font-size: 12px;"></i>
+                            <span style="color: #475569;">{{ row.Fecha }}</span>
+                        </div>
+                    </td>
+                    <td style="color: #475569; font-size: 12px;">{{ row.Calle }}</td>
+                    <td style="color: #475569; font-size: 12px;">{{ row.BarrioPueblo }}</td>
+                    <td>
+                        <span class="ban-pill ban-pill-info">
+                            <i class="fas fa-plug" style="font-size: 9px;"></i>
+                            {{ row.Conexion }}
+                        </span>
+                    </td>
+                    <td style="text-align: center;">
+                        <span class="ban-pill ban-pill-purple">
+                            {{ row.Fase }}
+                        </span>
+                    </td>
+                    <td style="text-align: right;">
+                        <span style="font-weight: 900; color: #10b981; font-size: 16px; font-family: 'SF Mono', monospace;">
+                            {{ row.Capacidad }}
+                        </span>
+                        <span style="color: #64748b; font-size: 11px; margin-left: 4px;">kVA</span>
+                    </td>
+                    <td>
+                        <div style="max-width: 250px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="{{ row.Observaciones }}">
+                            <span style="font-size: 12px; color: #64748b;">{{ row.Observaciones|default:"—" }}</span>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- NOTA -->
+    <div style="margin-top: 20px; padding: 16px; background: linear-gradient(135deg, #fff7ed, #ffedd5); border-radius: 12px; border: 1px solid #fed7aa;">
+        <div style="display: flex; align-items: flex-start; gap: 12px;">
+            <div style="width: 32px; height: 32px; border-radius: 8px; background: #ea580c; color: white; display: flex; align-items: center; justify-content: center; font-size: 14px; flex-shrink: 0;">
+                <i class="fas fa-info-circle"></i>
+            </div>
+            <div style="font-size: 13px; color: #9a3412; line-height: 1.6;">
+                <strong>Información:</strong> Mostrando {{ datos|length }} registros de mantenimientos. Haga clic en el código del banco para ver la ficha técnica completa.
+            </div>
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="ban-empty">
+    <div class="ban-empty-icon">🔧</div>
+    <div class="ban-empty-title">No se encontraron mantenimientos</div>
+    <div class="ban-empty-text">No hay registros de mantenimientos para los filtros seleccionados.</div>
+</div>
+{% endif %}
+
+{% endblock %}

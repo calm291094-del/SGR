@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}Clientes por Circuito y Banco{% endblock %}
+{% block content %}
+<div class="container mt-4">
+    <h2 class="mb-4"><i class="fas fa-map-marked-alt"></i> Clientes por Municipio, Circuito y Banco</h2>
+    <form method="get" class="row g-3 mb-4 p-3 bg-light rounded shadow-sm">
+        <div class="col-md-5">
+            <label class="form-label fw-bold">Municipio</label>
+            <select name="Municipio" class="form-select">
+                <option value="%" {% if request.GET.Municipio == '%' or not request.GET.Municipio %}selected{% endif %}>Todos</option>
+                {% for m in municipios %}
+                <option value="{{ m.nombre }}" {% if request.GET.Municipio == m.nombre %}selected{% endif %}>{{ m.nombre }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-5">
+            <label class="form-label fw-bold">Circuito</label>
+            <select name="Voltaje" class="form-select">
+                <option value="%" {% if request.GET.Voltaje == '%' or not request.GET.Voltaje %}selected{% endif %}>Todos</option>
+                {% for c in circuitos %}
+                <option value="{{ c.nombre }}" {% if request.GET.Voltaje == c.nombre %}selected{% endif %}>{{ c.nombre }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-2 d-flex align-items-end">
+            <button type="submit" class="btn btn-primary w-100"><i class="fas fa-search"></i> Consultar</button>
+        </div>
+    </form>
+
+    {% if datos %}
+    <div class="table-responsive shadow-sm">
+        <table class="table table-striped table-bordered table-hover align-middle">
+            <thead class="table-primary text-center">
+                <tr>
+                    <th>Municipio</th>
+                    <th>Circuito</th>
+                    <th>Bancos</th>
+                    <th>Clientes</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in datos %}
+                <tr>
+                    <td>{{ row.municipio }}</td>
+                    <td>{{ row.circuito }}</td>
+                    <td class="text-center fw-bold">{{ row.bancos }}</td>
+                    <td class="text-center fw-bold text-primary">{{ row.clientes|intcomma }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% elif request.GET %}
+    <div class="alert alert-warning text-center">No se encontraron datos para los filtros seleccionados.</div>
+    {% endif %}
+</div>
+{% endblock %}

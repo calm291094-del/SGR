@@ -1,0 +1,137 @@
+{% extends "bancos/base_bancos.html" %}
+{% load static %}
+
+{% block title %}Bancos Nuevos - SIGERE{% endblock %}
+
+{% block bancos_content %}
+
+<!-- HEADER -->
+<div class="ban-alert ban-alert-info">
+    <div class="ban-alert-icon">
+        <i class="fas fa-plus-circle"></i>
+    </div>
+    <div style="flex: 1;">
+        <div class="ban-alert-title">Bancos Nuevos sin Clientes en SIGECO</div>
+        <div class="ban-alert-text">
+            Listado de bancos de transformadores recientemente instalados que aún no tienen clientes declarados en el sistema SIGECO.
+        </div>
+    </div>
+    <button class="ban-btn ban-btn-outline" onclick="window.print()">
+        <i class="fas fa-print"></i> Imprimir
+    </button>
+</div>
+
+<!-- FILTROS -->
+<div class="ban-card">
+    <div class="ban-card-header">
+        <div class="ban-card-title">
+            <i class="fas fa-filter"></i>
+            Filtros de Búsqueda
+        </div>
+    </div>
+    
+    <form method="get" class="ban-filters" style="background: transparent; border: none; padding: 0; margin: 0;">
+        <div class="ban-filter-group">
+            <label class="ban-filter-label">Unidad (OBE)</label>
+            <select name="obe" class="ban-filter-select">
+                <option value="">-- Seleccione una Unidad --</option>
+                <option value="UEB 1" {% if obe == 'UEB 1' %}selected{% endif %}>UEB 1</option>
+                <option value="UEB 2" {% if obe == 'UEB 2' %}selected{% endif %}>UEB 2</option>
+                <option value="UEB 3" {% if obe == 'UEB 3' %}selected{% endif %}>UEB 3</option>
+            </select>
+        </div>
+
+        <div class="ban-filter-group" style="justify-content: flex-end;">
+            <button type="submit" class="ban-btn ban-btn-primary">
+                <i class="fas fa-search"></i>
+                Buscar
+            </button>
+        </div>
+    </form>
+</div>
+
+<!-- RESULTADOS -->
+{% if obe %}
+    {% if datos %}
+    <div class="ban-card">
+        <div class="ban-card-header">
+            <div class="ban-card-title">
+                <i class="fas fa-plus-circle"></i>
+                Bancos Nuevos Encontrados
+            </div>
+            <span class="ban-pill ban-pill-orange">
+                <span class="ban-pill-dot"></span>
+                {{ datos|length }} banco{{ datos|length|pluralize }}
+            </span>
+        </div>
+
+        <div class="ban-table-wrapper">
+            <table class="ban-table">
+                <thead>
+                    <tr>
+                        <th>Banco</th>
+                        <th>Fecha</th>
+                        <th>Tipo de Salida</th>
+                        <th>Calle</th>
+                        <th>Pueblo o Rpto</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in datos %}
+                    <tr>
+                        <td>
+                            <a href="{% url 'bancos:detalle_banco' %}?Banco={{ item.Codigo }}" style="text-decoration: none;">
+                                <span style="font-family: 'SF Mono', monospace; font-weight: 600; color: #ea580c; background: #fff7ed; padding: 4px 10px; border-radius: 6px; transition: all 0.3s;" onmouseover="this.style.background='#ffedd5'" onmouseout="this.style.background='#fff7ed'">
+                                    {{ item.Codigo }}
+                                </span>
+                            </a>
+                        </td>
+                        <td>
+                            <div style="display: flex; align-items: center; gap: 8px;">
+                                <i class="fas fa-calendar-day" style="color: #ea580c; font-size: 12px;"></i>
+                                <span style="color: #475569;">{{ item.Fecha }}</span>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="ban-pill ban-pill-info">
+                                <i class="fas fa-arrow-right" style="font-size: 9px;"></i>
+                                {{ item.TipoSalida }}
+                            </span>
+                        </td>
+                        <td style="color: #475569;">{{ item.Calle }}</td>
+                        <td style="color: #475569;">{{ item.BarrioPueblo }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- NOTA -->
+        <div style="margin-top: 20px; padding: 16px; background: linear-gradient(135deg, #fff7ed, #ffedd5); border-radius: 12px; border: 1px solid #fed7aa;">
+            <div style="display: flex; align-items: flex-start; gap: 12px;">
+                <div style="width: 32px; height: 32px; border-radius: 8px; background: #ea580c; color: white; display: flex; align-items: center; justify-content: center; font-size: 14px; flex-shrink: 0;">
+                    <i class="fas fa-info-circle"></i>
+                </div>
+                <div style="font-size: 13px; color: #9a3412; line-height: 1.6;">
+                    <strong>Importante:</strong> Estos bancos nuevos requieren asignación de clientes en SIGECO. 
+                    Haga clic en el código del banco para ver más detalles o contactar al departamento de planificación.
+                </div>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="ban-empty">
+        <div class="ban-empty-icon">✅</div>
+        <div class="ban-empty-title">No se encontraron bancos nuevos</div>
+        <div class="ban-empty-text">No hay bancos nuevos sin clientes para la unidad seleccionada.</div>
+    </div>
+    {% endif %}
+{% else %}
+<div class="ban-empty">
+    <div class="ban-empty-icon">🔍</div>
+    <div class="ban-empty-title">Seleccione una Unidad</div>
+    <div class="ban-empty-text">Por favor seleccione una unidad (OBE) para ver los bancos nuevos sin clientes.</div>
+</div>
+{% endif %}
+
+{% endblock %}

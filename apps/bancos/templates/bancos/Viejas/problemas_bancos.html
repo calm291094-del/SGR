@@ -1,0 +1,57 @@
+<!-- SigeDe/apps/bancos/templates/bancos/problemas_bancos.html -->
+{% extends "bancos/base_bancos.html" %}
+
+{% block bancos_content %}
+<form method="get" class="card p-3 mb-4">
+    <div class="row">
+        <div class="col-md-4">
+            <label>Seleccionar Unidad</label>
+            <select name="Unidad" class="form-control">
+                <option value="0" {% if unidad == "0" %}selected{% endif %}>Todas</option>
+                <option value="1" {% if unidad == "1" %}selected{% endif %}>UEB 1</option>
+                <option value="2" {% if unidad == "2" %}selected{% endif %}>UEB 2</option>
+                <option value="3" {% if unidad == "3" %}selected{% endif %}>UEB 3</option>
+            </select>
+        </div>
+        <div class="col-md-2 d-flex align-items-end">
+            <button type="submit" class="btn btn-primary w-100">
+                <i class="fas fa-search"></i> Buscar
+            </button>
+        </div>
+    </div>
+</form>
+
+{% if datos %}
+<div class="alert alert-info">
+    <i class="fas fa-info-circle"></i> Se encontraron <strong>{{ datos|length }}</strong> bancos con problemas.
+</div>
+<div class="table-responsive">
+    <table class="table table-striped table-hover">
+        <thead class="table-dark">
+            <tr>
+                <th>Código</th>
+                <th>Calle</th>
+                <th>Entre</th>
+                <th>Pueblo/Rpto</th>
+                <th>Problema</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in datos %}
+            <tr>
+                <td><a href="{% url 'bancos:detalle_banco' %}?Banco={{ item.Codigo }}">{{ item.Codigo }}</a></td>
+                <td>{{ item.Calle }}</td>
+                <td>{{ item.Entrecalle1 }} y {{ item.Entrecalle2 }}</td>
+                <td>{{ item.BarrioPueblo }}</td>
+                <td class="text-danger">{{ item.Problema }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="alert alert-warning">
+    <i class="fas fa-exclamation-triangle"></i> No se encontraron bancos con problemas.
+</div>
+{% endif %}
+{% endblock %}

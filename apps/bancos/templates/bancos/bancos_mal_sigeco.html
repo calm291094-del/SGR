@@ -1,0 +1,145 @@
+{% extends "bancos/base_bancos.html" %}
+{% load static %}
+
+{% block title %}Clientes Mal SIGECO - Bancos{% endblock %}
+
+{% block bancos_content %}
+
+<!-- HEADER -->
+<div class="ban-alert" style="background: linear-gradient(135deg, #fef3c7, #fde68a); border-color: #fcd34d; color: #92400e;">
+    <div class="ban-alert-icon" style="background: #f59e0b; color: white;">
+        <i class="fas fa-exclamation-triangle"></i>
+    </div>
+    <div style="flex: 1;">
+        <div class="ban-alert-title">Clientes Mal Asignados en SIGECO</div>
+        <div class="ban-alert-text">
+            Clientes que están asignados a bancos incorrectos o que presentan inconsistencias en el sistema SIGECO.
+        </div>
+    </div>
+    <button class="ban-btn ban-btn-outline" onclick="window.print()">
+        <i class="fas fa-print"></i> Imprimir
+    </button>
+</div>
+
+<!-- FILTROS -->
+<div class="ban-card">
+    <div class="ban-card-header">
+        <div class="ban-card-title">
+            <i class="fas fa-filter"></i>
+            Filtros de Búsqueda
+        </div>
+    </div>
+    
+    <form method="get" class="ban-filters" style="background: transparent; border: none; padding: 0; margin: 0;">
+        <div class="ban-filter-group">
+            <label class="ban-filter-label">Unidad (OBE)</label>
+            <select name="obe" class="ban-filter-select">
+                <option value="0">Todas</option>
+                <option value="UEB 1" {% if obe == 'UEB 1' %}selected{% endif %}>UEB 1</option>
+                <option value="UEB 2" {% if obe == 'UEB 2' %}selected{% endif %}>UEB 2</option>
+                <option value="UEB 3" {% if obe == 'UEB 3' %}selected{% endif %}>UEB 3</option>
+            </select>
+        </div>
+
+        <div class="ban-filter-group">
+            <label class="ban-filter-label">Código de Banco (opcional)</label>
+            <input type="text" name="bco" class="ban-filter-input" value="{{ bco }}" placeholder="Ej: BCO-001">
+        </div>
+
+        <div class="ban-filter-group" style="justify-content: flex-end;">
+            <button type="submit" class="ban-btn ban-btn-primary">
+                <i class="fas fa-search"></i>
+                Buscar
+            </button>
+        </div>
+    </form>
+</div>
+
+<!-- RESULTADOS -->
+{% if bco != '0' or obe != '0' %}
+    {% if datos %}
+    <div class="ban-card">
+        <div class="ban-card-header">
+            <div class="ban-card-title">
+                <i class="fas fa-exclamation-triangle"></i>
+                Clientes Mal Asignados
+            </div>
+            <span class="ban-pill ban-pill-warning">
+                <span class="ban-pill-dot"></span>
+                {{ datos|length }} cliente{{ datos|length|pluralize }}
+            </span>
+        </div>
+
+        <div class="ban-table-wrapper">
+            <table class="ban-table">
+                <thead>
+                    <tr>
+                        <th>Ruta</th>
+                        <th>Folio</th>
+                        <th>CodCli</th>
+                        <th>Nombre</th>
+                        <th>Dirección</th>
+                        <th>Banco</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in datos %}
+                    <tr>
+                        <td>
+                            <span style="font-family: 'SF Mono', monospace; font-weight: 600; color: #475569;">
+                                {{ item.CIDRuta }}
+                            </span>
+                        </td>
+                        <td>
+                            <span style="font-family: 'SF Mono', monospace; font-weight: 600; color: #475569;">
+                                {{ item.CFolio }}
+                            </span>
+                        </td>
+                        <td>
+                            <span style="font-family: 'SF Mono', monospace; font-weight: 600; color: #ea580c; background: #fff7ed; padding: 4px 10px; border-radius: 6px;">
+                                {{ item.CodCli }}
+                            </span>
+                        </td>
+                        <td style="font-weight: 600; color: #1e293b;">{{ item.CNombre }}</td>
+                        <td style="color: #475569; font-size: 12px;">{{ item.CDireccion }}</td>
+                        <td>
+                            <span class="ban-pill ban-pill-danger">
+                                <i class="fas fa-exclamation-circle" style="font-size: 9px;"></i>
+                                {{ item.Bco }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- NOTA -->
+        <div style="margin-top: 20px; padding: 16px; background: linear-gradient(135deg, #fef3c7, #fde68a); border-radius: 12px; border: 1px solid #fcd34d;">
+            <div style="display: flex; align-items: flex-start; gap: 12px;">
+                <div style="width: 32px; height: 32px; border-radius: 8px; background: #f59e0b; color: white; display: flex; align-items: center; justify-content: center; font-size: 14px; flex-shrink: 0;">
+                    <i class="fas fa-exclamation-triangle"></i>
+                </div>
+                <div style="font-size: 13px; color: #92400e; line-height: 1.6;">
+                    <strong>Atención:</strong> Estos clientes requieren reasignación en SIGECO. 
+                    Contacte al departamento de comercialización para corregir las inconsistencias.
+                </div>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="ban-empty">
+        <div class="ban-empty-icon">✅</div>
+        <div class="ban-empty-title">No se encontraron clientes mal asignados</div>
+        <div class="ban-empty-text">No hay inconsistencias para los filtros seleccionados.</div>
+    </div>
+    {% endif %}
+{% else %}
+<div class="ban-empty">
+    <div class="ban-empty-icon">🔍</div>
+    <div class="ban-empty-title">Seleccione filtros</div>
+    <div class="ban-empty-text">Seleccione una unidad o código de banco para ver los datos.</div>
+</div>
+{% endif %}
+
+{% endblock %}

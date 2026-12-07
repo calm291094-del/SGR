@@ -1,0 +1,168 @@
+{% extends "bancos/base_bancos.html" %}
+{% load static %}
+
+{% block title %}Inventario por Voltaje - Bancos{% endblock %}
+
+{% block bancos_content %}
+
+<!-- HEADER -->
+<div class="ban-alert ban-alert-info">
+    <div class="ban-alert-icon">
+        <i class="fas fa-bolt"></i>
+    </div>
+    <div style="flex: 1;">
+        <div class="ban-alert-title">Inventario de Transformadores por Voltaje</div>
+        <div class="ban-alert-text">
+            Resumen del inventario de transformadores clasificados por nivel de voltaje, diferenciando entre monofásicos y trifásicos.
+        </div>
+    </div>
+    <button class="ban-btn ban-btn-outline" onclick="window.print()">
+        <i class="fas fa-print"></i> Imprimir
+    </button>
+</div>
+
+<!-- RESULTADOS -->
+{% if datos %}
+<div class="ban-card">
+    <div class="ban-card-header">
+        <div class="ban-card-title">
+            <i class="fas fa-bolt"></i>
+            Distribución por Nivel de Voltaje
+        </div>
+        <span class="ban-pill ban-pill-orange">
+            <span class="ban-pill-dot"></span>
+            {{ datos|length }} nivel{{ datos|length|pluralize }}
+        </span>
+    </div>
+
+    <!-- STATS RESUMEN -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 24px;">
+        {% for item in datos %}
+        <div style="padding: 20px; background: linear-gradient(135deg, #fff7ed, #ffedd5); border-radius: 14px; border: 1px solid #fed7aa; text-align: center;">
+            <div style="font-size: 11px; color: #9a3412; text-transform: uppercase; letter-spacing: 0.8px; font-weight: 700; margin-bottom: 8px;">
+                <i class="fas fa-bolt"></i> {{ item.Voltaje }}
+            </div>
+            <div style="font-size: 32px; font-weight: 900; color: #ea580c; font-family: 'SF Mono', monospace;">
+                {{ item.Total }}
+            </div>
+            <div style="font-size: 11px; color: #c2410c; margin-top: 4px;">transformadores</div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- TABLA DETALLADA -->
+    <div class="ban-table-wrapper">
+        <table class="ban-table">
+            <thead>
+                <tr>
+                    <th>Nivel de Voltaje</th>
+                    <th style="text-align: center;">
+                        <i class="fas fa-circle" style="color: #3b82f6; font-size: 8px;"></i>
+                        Monofásicos
+                    </th>
+                    <th style="text-align: center;">
+                        <i class="fas fa-circle" style="color: #10b981; font-size: 8px;"></i>
+                        Trifásicos
+                    </th>
+                    <th style="text-align: center;">Total</th>
+                    <th style="text-align: center;">% del Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in datos %}
+                <tr>
+                    <td>
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <div style="width: 36px; height: 36px; border-radius: 10px; background: linear-gradient(135deg, #ffedd5, #fed7aa); display: flex; align-items: center; justify-content: center; font-size: 16px;">
+                                <i class="fas fa-bolt" style="color: #ea580c;"></i>
+                            </div>
+                            <span style="font-weight: 700; color: #1e293b; font-size: 15px;">{{ item.Voltaje }}</span>
+                        </div>
+                    </td>
+                    <td style="text-align: center;">
+                        <div style="display: inline-flex; flex-direction: column; align-items: center; gap: 2px;">
+                            <span style="font-weight: 900; color: #3b82f6; font-size: 20px; font-family: 'SF Mono', monospace;">
+                                {{ item.Monofasico }}
+                            </span>
+                            <span style="font-size: 10px; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px;">unidades</span>
+                        </div>
+                    </td>
+                    <td style="text-align: center;">
+                        <div style="display: inline-flex; flex-direction: column; align-items: center; gap: 2px;">
+                            <span style="font-weight: 900; color: #10b981; font-size: 20px; font-family: 'SF Mono', monospace;">
+                                {{ item.Trifasico }}
+                            </span>
+                            <span style="font-size: 10px; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px;">unidades</span>
+                        </div>
+                    </td>
+                    <td style="text-align: center;">
+                        <span style="font-weight: 900; color: #ea580c; font-size: 22px; font-family: 'SF Mono', monospace;">
+                            {{ item.Total }}
+                        </span>
+                    </td>
+                    <td style="text-align: center;">
+                        {% widthratio item.Total total_general 100 as porcentaje %}
+                        <div style="display: flex; flex-direction: column; align-items: center; gap: 6px;">
+                            <span style="font-weight: 700; color: #c2410c; font-family: 'SF Mono', monospace;">
+                                {{ porcentaje|floatformat:1 }}%
+                            </span>
+                            <div style="width: 80px; height: 6px; background: #f1f5f9; border-radius: 10px; overflow: hidden;">
+                                <div style="width: {{ porcentaje }}%; height: 100%; background: linear-gradient(135deg, #ea580c, #c2410c); border-radius: 10px;"></div>
+                            </div>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td style="font-weight: 900; font-size: 14px;">
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <div style="width: 36px; height: 36px; border-radius: 10px; background: #c2410c; color: white; display: flex; align-items: center; justify-content: center;">
+                                <i class="fas fa-calculator"></i>
+                            </div>
+                            TOTAL GENERAL
+                        </div>
+                    </td>
+                    <td style="text-align: center; font-family: 'SF Mono', monospace; font-size: 16px; font-weight: 900; color: #3b82f6;">
+                        {{ total_monofasico }}
+                    </td>
+                    <td style="text-align: center; font-family: 'SF Mono', monospace; font-size: 16px; font-weight: 900; color: #10b981;">
+                        {{ total_trifasico }}
+                    </td>
+                    <td style="text-align: center; font-family: 'SF Mono', monospace; font-size: 18px; font-weight: 900; color: #ea580c;">
+                        {{ total_general }}
+                    </td>
+                    <td style="text-align: center; font-weight: 900; color: #c2410c;">100%</td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+
+    <!-- LEYENDA -->
+    <div style="margin-top: 20px; padding: 16px; background: #f8fafc; border-radius: 12px; border: 1px solid #e2e8f0;">
+        <div style="font-weight: 700; color: #1e293b; margin-bottom: 12px; font-size: 13px;">
+            <i class="fas fa-info-circle" style="color: #ea580c;"></i>
+            Tipos de Transformadores
+        </div>
+        <div style="display: flex; gap: 20px; flex-wrap: wrap; font-size: 12px; color: #64748b;">
+            <div style="display: flex; align-items: center; gap: 6px;">
+                <span style="width: 12px; height: 12px; border-radius: 50%; background: #3b82f6;"></span>
+                <strong>Monofásicos:</strong> Transformadores de una sola fase (uso residencial)
+            </div>
+            <div style="display: flex; align-items: center; gap: 6px;">
+                <span style="width: 12px; height: 12px; border-radius: 50%; background: #10b981;"></span>
+                <strong>Trifásicos:</strong> Transformadores de tres fases (uso industrial/comercial)
+            </div>
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="ban-empty">
+    <div class="ban-empty-icon">🔌</div>
+    <div class="ban-empty-title">Sin datos de inventario</div>
+    <div class="ban-empty-text">No hay información de transformadores por voltaje disponible en este momento.</div>
+</div>
+{% endif %}
+
+{% endblock %}

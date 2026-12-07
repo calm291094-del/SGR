@@ -1,0 +1,175 @@
+{% extends "bancos/base_bancos.html" %}
+{% load static %}
+
+{% block title %}Resumen de Mantenimientos - Bancos{% endblock %}
+
+{% block bancos_content %}
+
+<!-- HEADER -->
+<div class="ban-alert ban-alert-info">
+    <div class="ban-alert-icon">
+        <i class="fas fa-tools"></i>
+    </div>
+    <div style="flex: 1;">
+        <div class="ban-alert-title">Resumen de Mantenimientos - Plan vs Real</div>
+        <div class="ban-alert-text">
+            Comparación entre el plan de mantenimientos programado y los mantenimientos realmente ejecutados, con cálculo de porcentajes de cumplimiento.
+        </div>
+    </div>
+    <button class="ban-btn ban-btn-outline" onclick="window.print()">
+        <i class="fas fa-print"></i> Imprimir
+    </button>
+</div>
+
+<!-- FILTROS -->
+<div class="ban-card">
+    <div class="ban-card-header">
+        <div class="ban-card-title">
+            <i class="fas fa-filter"></i>
+            Selección de Período
+        </div>
+    </div>
+    
+    <!-- ✅ CORRECCIÓN: name="Mes" (con M mayúscula) para coincidir con la vista -->
+    <form method="get" class="ban-filters" style="background: transparent; border: none; padding: 0; margin: 0;">
+        <div class="ban-filter-group">
+            <label class="ban-filter-label">Mes</label>
+            <select name="Mes" class="ban-filter-select">
+                <option value="">-- Seleccione --</option>
+                {% for i in "123456789101112"|make_list %}
+                <option value="{{ forloop.counter }}" {% if mes == forloop.counter|stringformat:"s" %}selected{% endif %}>
+                    {{ forloop.counter }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="ban-filter-group" style="justify-content: flex-end;">
+            <button type="submit" class="ban-btn ban-btn-primary">
+                <i class="fas fa-search"></i>
+                Consultar
+            </button>
+        </div>
+    </form>
+</div>
+
+<!-- RESULTADOS -->
+<!-- ✅ CORRECCIÓN: La condición ahora verifica 'mes' (variable del contexto) en lugar de 'datos' -->
+{% if mes %}
+    {% if datos %}
+    <div class="ban-card">
+        <div class="ban-card-header">
+            <div class="ban-card-title">
+                <i class="fas fa-tools"></i>
+                Cumplimiento de Mantenimientos - Mes {{ mes }}
+            </div>
+            <span class="ban-pill ban-pill-orange">
+                <span class="ban-pill-dot"></span>
+                {{ datos|length }} unidad{{ datos|length|pluralize }}
+            </span>
+        </div>
+
+        <div class="ban-table-wrapper">
+            <table class="ban-table">
+                <thead>
+                    <tr>
+                        <th rowspan="2" style="vertical-align: middle; border-right: 2px solid #fed7aa;">Unidad</th>
+                        <th colspan="3" style="text-align: center; border-right: 2px solid #fed7aa; background: linear-gradient(135deg, #fff7ed, #ffedd5);">
+                            <i class="fas fa-calendar-day" style="color: #ea580c;"></i> Mes
+                        </th>
+                        <th colspan="3" style="text-align: center; background: linear-gradient(135deg, #dbeafe, #bfdbfe);">
+                            <i class="fas fa-calendar-alt" style="color: #3b82f6;"></i> Acumulado
+                        </th>
+                    </tr>
+                    <tr>
+                        <th style="text-align: right;">Plan</th>
+                        <th style="text-align: right;">Real</th>
+                        <th style="text-align: center; border-right: 2px solid #fed7aa;">%</th>
+                        <th style="text-align: right;">Plan</th>
+                        <th style="text-align: right;">Real</th>
+                        <th style="text-align: center;">%</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in datos %}
+                    <tr>
+                        <td style="font-weight: 700; color: #1e293b; border-right: 2px solid #fed7aa;">
+                            <div style="display: flex; align-items: center; gap: 10px;">
+                                <div style="width: 32px; height: 32px; border-radius: 8px; background: linear-gradient(135deg, #ffedd5, #fed7aa); display: flex; align-items: center; justify-content: center; font-size: 14px;">
+                                    <i class="fas fa-building" style="color: #ea580c;"></i>
+                                </div>
+                                {{ item.Unidad }}
+                            </div>
+                        </td>
+                        <!-- Mes -->
+                        <td style="text-align: right; font-family: 'SF Mono', monospace; font-weight: 600; color: #475569;">
+                            {{ item.PlanMes }}
+                        </td>
+                        <td style="text-align: right; font-family: 'SF Mono', monospace; font-weight: 700; color: #ea580c;">
+                            {{ item.RealMes }}
+                        </td>
+                        <td style="text-align: center; border-right: 2px solid #fed7aa;">
+                            {% with porc=item.PorcMes|floatformat:1 %}
+                            <span class="ban-pill {% if porc >= '100.0' %}ban-pill-success{% elif porc >= '80.0' %}ban-pill-warning{% else %}ban-pill-danger{% endif %}" style="font-family: 'SF Mono', monospace; font-weight: 700;">
+                                {{ porc }}%
+                            </span>
+                            {% endwith %}
+                        </td>
+                        <!-- Acumulado -->
+                        <td style="text-align: right; font-family: 'SF Mono', monospace; font-weight: 600; color: #475569;">
+                            {{ item.PlanAcu }}
+                        </td>
+                        <td style="text-align: right; font-family: 'SF Mono', monospace; font-weight: 700; color: #3b82f6;">
+                            {{ item.RealAcu }}
+                        </td>
+                        <td style="text-align: center;">
+                            {% with porc=item.PorcAcu|floatformat:1 %}
+                            <span class="ban-pill {% if porc >= '100.0' %}ban-pill-success{% elif porc >= '80.0' %}ban-pill-warning{% else %}ban-pill-danger{% endif %}" style="font-family: 'SF Mono', monospace; font-weight: 700;">
+                                {{ porc }}%
+                            </span>
+                            {% endwith %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- LEYENDA -->
+        <div style="margin-top: 20px; padding: 16px; background: #f8fafc; border-radius: 12px; border: 1px solid #e2e8f0;">
+            <div style="font-weight: 700; color: #1e293b; margin-bottom: 12px; font-size: 13px;">
+                <i class="fas fa-info-circle" style="color: #ea580c;"></i>
+                Semáforo de Cumplimiento
+            </div>
+            <div style="display: flex; gap: 16px; flex-wrap: wrap; font-size: 12px;">
+                <div style="display: flex; align-items: center; gap: 6px;">
+                    <span class="ban-pill ban-pill-success" style="padding: 3px 8px;">≥ 100%</span>
+                    <span style="color: #64748b;">Cumplimiento total o superior</span>
+                </div>
+                <div style="display: flex; align-items: center; gap: 6px;">
+                    <span class="ban-pill ban-pill-warning" style="padding: 3px 8px;">80-99%</span>
+                    <span style="color: #64748b;">Cumplimiento aceptable</span>
+                </div>
+                <div style="display: flex; align-items: center; gap: 6px;">
+                    <span class="ban-pill ban-pill-danger" style="padding: 3px 8px;">&lt; 80%</span>
+                    <span style="color: #64748b;">Cumplimiento insuficiente</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="ban-empty">
+        <div class="ban-empty-icon">🔧</div>
+        <div class="ban-empty-title">Sin datos para el mes {{ mes }}</div>
+        <div class="ban-empty-text">No se encontraron registros de mantenimientos para el mes seleccionado.</div>
+    </div>
+    {% endif %}
+{% else %}
+<div class="ban-empty">
+    <div class="ban-empty-icon">📅</div>
+    <div class="ban-empty-title">Seleccione un mes</div>
+    <div class="ban-empty-text">Por favor seleccione un mes en el filtro superior y haga clic en "Consultar" para ver el resumen de mantenimientos.</div>
+</div>
+{% endif %}
+
+{% endblock %}

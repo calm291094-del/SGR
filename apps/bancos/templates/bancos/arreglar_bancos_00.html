@@ -1,0 +1,200 @@
+{% extends "bancos/base_bancos.html" %}
+{% load static %}
+
+{% block title %}Bajantes Primarios - Bancos{% endblock %}
+
+{% block bancos_content %}
+
+<!-- HEADER -->
+<div class="ban-alert ban-alert-info">
+    <div class="ban-alert-icon">
+        <i class="fas fa-arrow-down"></i>
+    </div>
+    <div style="flex: 1;">
+        <div class="ban-alert-title">Bajantes Primarios (Arreglar Bancos 00)</div>
+        <div class="ban-alert-text">
+            Detalle de bajantes primarios con información de pararrayos, drop out, pelícano y escuadra por circuito y sección.
+        </div>
+    </div>
+    <button class="ban-btn ban-btn-outline" onclick="window.print()">
+        <i class="fas fa-print"></i> Imprimir
+    </button>
+</div>
+
+<!-- FILTROS -->
+<div class="ban-card">
+    <div class="ban-card-header">
+        <div class="ban-card-title">
+            <i class="fas fa-filter"></i>
+            Filtros de Búsqueda
+        </div>
+    </div>
+    
+    <form method="get" class="ban-filters" style="background: transparent; border: none; padding: 0; margin: 0;">
+        <div class="ban-filter-group">
+            <label class="ban-filter-label">Unidad Provincia</label>
+            <select name="unidad" class="ban-filter-select">
+                <option value="">Todas</option>
+                {% for u in unidades %}
+                <option value="{{ u.id }}" {% if request.GET.unidad == u.id|stringformat:"s" %}selected{% endif %}>
+                    {{ u.Nombre }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="ban-filter-group">
+            <label class="ban-filter-label">Circuito</label>
+            <select name="circuito" class="ban-filter-select">
+                <option value="">Todos</option>
+                {% for c in circuitos %}
+                <option value="{{ c.id }}" {% if request.GET.circuito == c.id|stringformat:"s" %}selected{% endif %}>
+                    {{ c.Nombre }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="ban-filter-group">
+            <label class="ban-filter-label">Código Pararrayo</label>
+            <select name="pararrayo" class="ban-filter-select">
+                <option value="">Todos</option>
+                <option value="despues" {% if request.GET.pararrayo == 'despues' %}selected{% endif %}>Después portafusible</option>
+                <option value="antes" {% if request.GET.pararrayo == 'antes' %}selected{% endif %}>Antes portafusible</option>
+                <option value="no_tiene" {% if request.GET.pararrayo == 'no_tiene' %}selected{% endif %}>No tiene</option>
+                <option value="sin_datos" {% if request.GET.pararrayo == 'sin_datos' %}selected{% endif %}>Sin Datos</option>
+            </select>
+        </div>
+
+        <div class="ban-filter-group">
+            <label class="ban-filter-label">Drop Out</label>
+            <select name="dropout" class="ban-filter-select">
+                <option value="">Todos</option>
+                <option value="cruceta_linea" {% if request.GET.dropout == 'cruceta_linea' %}selected{% endif %}>Cruceta línea</option>
+                <option value="cruceta_aux" {% if request.GET.dropout == 'cruceta_aux' %}selected{% endif %}>Cruceta auxiliar</option>
+                <option value="transformador" {% if request.GET.dropout == 'transformador' %}selected{% endif %}>Transformador</option>
+                <option value="otras" {% if request.GET.dropout == 'otras' %}selected{% endif %}>Otras</option>
+                <option value="sin_datos" {% if request.GET.dropout == 'sin_datos' %}selected{% endif %}>Sin Datos</option>
+            </select>
+        </div>
+
+        <div class="ban-filter-group" style="justify-content: flex-end;">
+            <button type="submit" class="ban-btn ban-btn-primary">
+                <i class="fas fa-search"></i>
+                Seleccionar
+            </button>
+        </div>
+    </form>
+</div>
+
+<!-- RESULTADOS -->
+{% if datos %}
+<div class="ban-card">
+    <div class="ban-card-header">
+        <div class="ban-card-title">
+            <i class="fas fa-arrow-down"></i>
+            Detalle de Bajantes Primarios
+        </div>
+        <span class="ban-pill ban-pill-orange">
+            <span class="ban-pill-dot"></span>
+            {{ datos|length }} registro{{ datos|length|pluralize }}
+        </span>
+    </div>
+
+    <div class="ban-table-wrapper">
+        <table class="ban-table">
+            <thead>
+                <tr>
+                    <th>Circuito</th>
+                    <th>Sección</th>
+                    <th>Código</th>
+                    <th style="text-align: center;">Fase</th>
+                    <th style="text-align: center;">G.P.</th>
+                    <th style="text-align: center;">Escuadra</th>
+                    <th>Pararrayo</th>
+                    <th>Drop Out</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in datos %}
+                <tr>
+                    <td>
+                        <span style="font-family: 'SF Mono', monospace; font-weight: 600; color: #ea580c; background: #fff7ed; padding: 4px 10px; border-radius: 6px;">
+                            {{ row.Cto }}
+                        </span>
+                    </td>
+                    <td style="font-weight: 600; color: #1e293b;">{{ row.Seccionalizador }}</td>
+                    <td>
+                        <span style="font-family: 'SF Mono', monospace; font-weight: 600; color: #475569;">{{ row.Codigo }}</span>
+                    </td>
+                    <td style="text-align: center;">
+                        <span class="ban-pill ban-pill-info">{{ row.Fase }}</span>
+                    </td>
+                    <td style="text-align: center;">
+                        {% if row.Pelicano %}
+                        <span class="ban-pill ban-pill-success">
+                            <i class="fas fa-check" style="font-size: 9px;"></i>
+                            Sí
+                        </span>
+                        {% else %}
+                        <span class="ban-pill ban-pill-gray">No</span>
+                        {% endif %}
+                    </td>
+                    <td style="text-align: center;">
+                        {% if row.Escuadra %}
+                        <span class="ban-pill ban-pill-success">
+                            <i class="fas fa-check" style="font-size: 9px;"></i>
+                            Sí
+                        </span>
+                        {% else %}
+                        <span class="ban-pill ban-pill-gray">No</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if row.Prayo %}
+                        <span class="ban-pill ban-pill-warning">
+                            <i class="fas fa-bolt" style="font-size: 9px;"></i>
+                            {{ row.Prayo }}
+                        </span>
+                        {% else %}
+                        <span style="color: #94a3b8;">—</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if row.PDesc %}
+                        <span class="ban-pill ban-pill-orange">
+                            <i class="fas fa-plug" style="font-size: 9px;"></i>
+                            {{ row.PDesc }}
+                        </span>
+                        {% else %}
+                        <span style="color: #94a3b8;">—</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- LEYENDA -->
+    <div style="margin-top: 20px; padding: 16px; background: #f8fafc; border-radius: 12px; border: 1px solid #e2e8f0;">
+        <div style="font-weight: 700; color: #1e293b; margin-bottom: 12px; font-size: 13px;">
+            <i class="fas fa-info-circle" style="color: #ea580c;"></i>
+            Leyenda de Campos
+        </div>
+        <div style="display: flex; gap: 20px; flex-wrap: wrap; font-size: 12px; color: #64748b;">
+            <div><strong>G.P.:</strong> Pelícano (guarda cable)</div>
+            <div><strong>Pararrayo:</strong> Ubicación del pararrayo respecto al portafusible</div>
+            <div><strong>Drop Out:</strong> Tipo de montaje del desconectivo</div>
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="ban-empty">
+    <div class="ban-empty-icon">⚡</div>
+    <div class="ban-empty-title">No se encontraron datos</div>
+    <div class="ban-empty-text">Ajusta los filtros para ver los bajantes primarios.</div>
+</div>
+{% endif %}
+
+{% endblock %}

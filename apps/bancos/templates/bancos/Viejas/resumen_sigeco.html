@@ -1,0 +1,89 @@
+<!-- SigeDe/apps/bancos/templates/bancos/resumen_sigeco.html -->
+{% extends "bancos/base_bancos.html" %}
+
+{% block bancos_content %}
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">Total Provincial</h5>
+            </div>
+            <div class="card-body">
+                {% if datos %}
+                <table class="table table-sm">
+                    <thead class="table-dark">
+                        <tr>
+                            <th colspan="4" class="text-center">Bancos</th>
+                            <th colspan="4" class="text-center">Clientes</th>
+                        </tr>
+                        <tr>
+                            <th>Sigere</th>
+                            <th>Sigeco</th>
+                            <th>%</th>
+                            <th>Mal</th>
+                            <th>Total</th>
+                            <th>Con Bancos</th>
+                            <th>%</th>
+                            <th>Mal</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in datos %}
+                        {% if item.TBanco %}
+                        <tr>
+                            <td>{{ item.TBanco }}</td>
+                            <td>{{ item.TBcoC }}</td>
+                            <td>{{ item.PorcBcoT|floatformat:2 }}%</td>
+                            <td>{{ item.TBcoMal }}</td>
+                            <td>{{ item.TClientes }}</td>
+                            <td>{{ item.TCliBco }}</td>
+                            <td>{{ item.PorcCliT|floatformat:2 }}%</td>
+                            <td>{{ item.TCliMal }}</td>
+                        </tr>
+                        {% endif %}
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <div class="alert alert-warning">No hay datos disponibles.</div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0">Bancos con Mayor Cantidad de Clientes</h5>
+            </div>
+            <div class="card-body">
+                {% if bcos %}
+                <table class="table table-sm table-striped">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>UEB</th>
+                            <th>Clientes</th>
+                            <th>Banco</th>
+                            <th>Capacidad</th>
+                            <th>Dirección</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in bcos %}
+                        <tr>
+                            <td>{{ item.Nombre }}</td>
+                            <td>{{ item.Cli }}</td>
+                            <td><a href="{% url 'bancos:detalle_banco' %}?Banco={{ item.Bco }}">{{ item.Bco }}</a></td>
+                            <td>{{ item.Capacidad }}</td>
+                            <td>{{ item.Direccion }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <div class="alert alert-warning">No hay datos disponibles.</div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

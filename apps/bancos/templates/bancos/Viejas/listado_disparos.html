@@ -1,0 +1,69 @@
+<!-- SigeDe/apps/bancos/templates/bancos/listado_disparos.html -->
+{% extends "bancos/base_bancos.html" %}
+
+{% block bancos_content %}
+<form method="get" class="card p-3 mb-4">
+    <div class="row">
+        <div class="col-md-3">
+            <label>Unidad</label>
+            <select name="obe" class="form-control">
+                <option value="%">Todas</option>
+                {% for unidad in unidades %}
+                <option value="{{ unidad.OBE }}" {% if unidad == unidad %}selected{% endif %}>
+                    {{ unidad.OBE }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label>Total Disparos</label>
+            <input type="text" name="Disparo1" value="{{ disparo }}" class="form-control" placeholder="Número">
+        </div>
+        <div class="col-md-3">
+            <label>Fecha Último Disparo</label>
+            <input type="date" name="Fecha1" value="{{ fecha }}" class="form-control">
+        </div>
+        <div class="col-md-2 d-flex align-items-end">
+            <button type="submit" class="btn btn-primary w-100">Buscar</button>
+        </div>
+    </div>
+</form>
+
+{% if datos %}
+<div class="alert alert-info">
+    <i class="fas fa-info-circle"></i> Se encontraron <strong>{{ datos|length }}</strong> bancos con disparos.
+</div>
+<div class="table-responsive">
+    <table class="table table-striped table-hover">
+        <thead class="table-dark">
+            <tr>
+                <th>Banco</th>
+                <th>Total</th>
+                <th>Sobrecarga</th>
+                <th>Repetitivos</th>
+                <th>Último</th>
+                <th>Dirección</th>
+                <th>Solución</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in datos %}
+            <tr>
+                <td><a href="{% url 'bancos:detalle_banco' %}?Banco={{ item.Codigo }}">{{ item.Codigo }}</a></td>
+                <td>{{ item.Disparos }}</td>
+                <td>{{ item.Sobrecarga }}</td>
+                <td>{{ item.Repetitivo }}</td>
+                <td>{{ item.Fecha }}</td>
+                <td>{{ item.Calle }} - {{ item.Barrio }}</td>
+                <td>{{ item.Solucion }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="alert alert-warning">
+    <i class="fas fa-exclamation-triangle"></i> No se encontraron datos para los filtros seleccionados.
+</div>
+{% endif %}
+{% endblock %}

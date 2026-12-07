@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}Inventario Bancos{% endblock %}
+{% block content %}
+<div class="container mt-4">
+    <h2 class="mb-4 fw-bold"><i class="fas fa-list-alt text-primary"></i> Inventario de Bancos</h2>
+
+    <!-- Filtros -->
+    <div class="card mb-4 bg-light shadow-sm">
+        <div class="card-body">
+            <form method="get" class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label fw-bold">Buscar Código</label>
+                    <input type="text" name="Search" class="form-control" placeholder="Ej: T-1023" value="{{ search_code }}">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label fw-bold">Filtrar por Circuito</label>
+                    <input type="text" name="Circuito" class="form-control" placeholder="Nombre Circuito..." value="{% if circuito_filtro != '%' %}{{ circuito_filtro }}{% endif %}">
+                </div>
+                <div class="col-md-4 d-flex align-items-end">
+                    <button type="submit" class="btn btn-primary w-100"><i class="fas fa-search"></i> Filtrar Inventario</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Tabla Resultados -->
+    <div class="card shadow-sm">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover table-striped align-middle mb-0">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Código</th>
+                            <th>Circuito</th>
+                            <th>Unidad (OBE)</th>
+                            <th>Seccionalizador</th>
+                            <th>Tipo Salida</th>
+                            <th>Dirección</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for b in bancos %}
+                        <tr>
+                            <td class="fw-bold text-primary">{{ b.Codigo }}</td>
+                            <td>{{ b.Circuito }}</td>
+                            <td>{{ b.Obe }}</td>
+                            <td>{{ b.Seccionalizador }}</td>
+                            <td><span class="badge bg-secondary">{{ b.TipoSalida }}</span></td>
+                            <td class="small">{{ b.Calle }}, {{ b.BarrioPueblo }}</td>
+                            <td>
+                                <a href="{% url 'bancos:detalle_banco' %}?Banco={{ b.Codigo }}" class="btn btn-sm btn-outline-primary" title="Ver Detalle">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="7" class="text-center py-4 text-muted">No se encontraron bancos con esos filtros.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% if bancos %}
+        <div class="card-footer text-muted small">
+            Mostrando {{ bancos|length }} registros (Limitado a 500 para optimización).
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

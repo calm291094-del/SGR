@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Averías en Mantenimiento{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <div class="card">
+        <div class="card-header bg-warning text-dark">
+            <h5 class="mb-0">Averías en Bancos con Mantenimiento</h5>
+        </div>
+        <div class="card-body">
+            <form method="get" class="row g-3 mb-4">
+                <div class="col-md-3">
+                    <label class="form-label">Unidad</label>
+                    <select name="obe" class="form-select">
+                        <option value="">Todas</option>
+                        {% for u in unidades %}
+                        <option value="{{ u.Id_EAdministrativa }}" {% if request.GET.obe == u.Id_EAdministrativa|stringformat:"s" %}selected{% endif %}>{{ u.Nombre }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Circuito</label>
+                    <select name="cto" class="form-select">
+                        <option value="">Todos</option>
+                        {% for c in circuitos %}
+                        <option value="{{ c.Circuito }}" {% if request.GET.cto == c.Circuito %}selected{% endif %}>{{ c.Nombre }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Causa</label>
+                    <select name="causa" class="form-select">
+                        <option value="">Todas</option>
+                        {% for c in causas %}
+                        <option value="{{ c.Id_Causa }}" {% if request.GET.causa == c.Id_Causa|stringformat:"s" %}selected{% endif %}>{{ c.Causa }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2 d-flex align-items-end">
+                    <button type="submit" class="btn btn-primary">Seleccionar</button>
+                </div>
+            </form>
+
+            {% if datos %}
+            <div class="table-responsive">
+                <table class="table table-striped table-hover">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Unidad</th>
+                            <th>Circuito</th>
+                            <th>Código</th>
+                            <th>Antes</th>
+                            <th>Mantenimiento</th>
+                            <th>Después</th>
+                            <th>Última</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in datos %}
+                        <tr>
+                            <td>{{ row.Unidad }}</td>
+                            <td>{{ row.Circuito }}</td>
+                            <td><strong>{{ row.Codigo }}</strong></td>
+                            <td>{{ row.Antes }}</td>
+                            <td>{{ row.Mantenimiento }}</td>
+                            <td>{{ row.Despues }}</td>
+                            <td>{{ row.Ultima }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="alert alert-info">No se encontraron datos.</div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

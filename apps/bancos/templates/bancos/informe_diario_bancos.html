@@ -1,0 +1,139 @@
+{% extends "bancos/base_bancos.html" %}
+{% load static %}
+
+{% block title %}Informe Diario de Averías - Bancos{% endblock %}
+
+{% block bancos_content %}
+
+<!-- HEADER -->
+<div class="ban-alert ban-alert-info">
+    <div class="ban-alert-icon">
+        <i class="fas fa-file-alt"></i>
+    </div>
+    <div style="flex: 1;">
+        <div class="ban-alert-title">Informe Diario de Averías en Bancos</div>
+        <div class="ban-alert-text">
+            Resumen de los bancos con disparos registrados en el día seleccionado, comparando con el año anterior.
+        </div>
+    </div>
+    <button class="ban-btn ban-btn-outline" onclick="window.print()">
+        <i class="fas fa-print"></i> Imprimir
+    </button>
+</div>
+
+<!-- FILTROS -->
+<div class="ban-card">
+    <div class="ban-card-header">
+        <div class="ban-card-title">
+            <i class="fas fa-filter"></i>
+            Selección de Fecha
+        </div>
+    </div>
+    
+    <!-- ✅ CORRECCIÓN: Usar {% now "Y-m-d" %} en lugar de today_str -->
+    <form method="get" class="ban-filters" style="background: transparent; border: none; padding: 0; margin: 0;">
+        <div class="ban-filter-group">
+            <label class="ban-filter-label">Fecha del Informe</label>
+            <input type="date" name="Fechas" class="ban-filter-input" value="{{ request.GET.Fechas|default:'' }}">
+        </div>
+
+        <div class="ban-filter-group" style="justify-content: flex-end;">
+            <button type="submit" class="ban-btn ban-btn-primary">
+                <i class="fas fa-calendar-check"></i>
+                Generar Informe
+            </button>
+        </div>
+    </form>
+</div>
+
+<!-- RESULTADOS -->
+{% if datos %}
+<div class="ban-card">
+    <div class="ban-card-header">
+        <div class="ban-card-title">
+            <i class="fas fa-file-alt"></i>
+            Reporte de Disparos
+        </div>
+        <span class="ban-pill ban-pill-danger">
+            <span class="ban-pill-dot"></span>
+            {{ datos|length }} banco{{ datos|length|pluralize }} afectado{{ datos|length|pluralize }}
+        </span>
+    </div>
+
+    <div class="ban-table-wrapper">
+        <table class="ban-table">
+            <thead>
+                <tr>
+                    <th style="text-align: center; width: 60px;">No</th>
+                    <th>Banco</th>
+                    <th style="text-align: center;">Total</th>
+                    <th style="text-align: center;">Sobrecarga</th>
+                    <th style="text-align: center;">Repetitivo</th>
+                    <th style="text-align: center;">Año Anterior</th>
+                    <th>Ubicación</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in datos %}
+                <tr>
+                    <td style="text-align: center;">
+                        <div style="width: 32px; height: 32px; margin: 0 auto; border-radius: 50%; background: #fee2e2; color: #ef4444; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 12px;">
+                            {{ forloop.counter }}
+                        </div>
+                    </td>
+                    <td>
+                        <a href="{% url 'bancos:detalle_banco' %}?Banco={{ row.Codigo }}" style="text-decoration: none;">
+                            <span style="font-family: 'SF Mono', monospace; font-weight: 600; color: #ea580c; background: #fff7ed; padding: 4px 10px; border-radius: 6px; transition: all 0.3s;" onmouseover="this.style.background='#ffedd5'" onmouseout="this.style.background='#fff7ed'">
+                                {{ row.Codigo }}
+                            </span>
+                        </a>
+                    </td>
+                    <td style="text-align: center;">
+                        <span style="font-weight: 900; color: #ef4444; font-size: 16px; font-family: 'SF Mono', monospace;">
+                            {{ row.Disparos }}
+                        </span>
+                    </td>
+                    <td style="text-align: center;">
+                        {% if row.Sobrecarga > 0 %}
+                        <span class="ban-pill ban-pill-danger">
+                            <i class="fas fa-fire" style="font-size: 9px;"></i> {{ row.Sobrecarga }}
+                        </span>
+                        {% else %}
+                        <span style="color: #94a3b8;">0</span>
+                        {% endif %}
+                    </td>
+                    <td style="text-align: center;">
+                        {% if row.Repetitivo > 0 %}
+                        <span class="ban-pill ban-pill-warning">
+                            <i class="fas fa-redo" style="font-size: 9px;"></i> {{ row.Repetitivo }}
+                        </span>
+                        {% else %}
+                        <span style="color: #94a3b8;">0</span>
+                        {% endif %}
+                    </td>
+                    <td style="text-align: center;">
+                        <span style="font-weight: 600; color: #475569; font-family: 'SF Mono', monospace;">
+                            {{ row.AnoAnterior }}
+                        </span>
+                    </td>
+                    <td>
+                        <div style="font-size: 12px;">
+                            <div style="font-weight: 600; color: #1e293b;">{{ row.Calle }}</div>
+                            <div style="color: #64748b;">{{ row.Barrio }}</div>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% else %}
+<div class="ban-empty">
+    <div class="ban-empty-icon">📅</div>
+    <div class="ban-empty-title">Sin datos para esta fecha</div>
+    <div class="ban-empty-text">No se registraron disparos en el día seleccionado, o aún no ha seleccionado una fecha.</div>
+</div>
+{% endif %}
+
+{% endblock %}

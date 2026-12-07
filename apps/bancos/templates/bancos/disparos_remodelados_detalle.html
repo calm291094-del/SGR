@@ -1,0 +1,115 @@
+{% extends "bancos/base_bancos.html" %}
+{% load static %}
+
+{% block title %}Detalle Remodelados - Bancos{% endblock %}
+
+{% block bancos_content %}
+
+<!-- HEADER -->
+<div class="ban-alert ban-alert-info">
+    <div class="ban-alert-icon">
+        <i class="fas fa-info-circle"></i>
+    </div>
+    <div style="flex: 1;">
+        <div class="ban-alert-title">Detalle de Disparos en Bancos Remodelados</div>
+        <div class="ban-alert-text">
+            Información detallada de los eventos de disparo registrados en este banco remodelado.
+        </div>
+    </div>
+    <button class="ban-btn ban-btn-outline" onclick="window.print()">
+        <i class="fas fa-print"></i> Imprimir
+    </button>
+</div>
+
+<!-- DATOS DEL BANCO -->
+<div class="ban-card">
+    <div class="ban-card-header">
+        <div class="ban-card-title">
+            <i class="fas fa-building"></i>
+            Información del Banco
+        </div>
+    </div>
+    
+    <div style="display: flex; gap: 20px; flex-wrap: wrap; padding: 16px; background: #f8fafc; border-radius: 12px; border: 1px solid #e2e8f0;">
+        <div>
+            <span style="font-size: 12px; color: #64748b; text-transform: uppercase; font-weight: 700;">Código</span>
+            <div style="font-family: 'SF Mono', monospace; font-weight: 700; color: #ea580c;">{{ banco_codigo }}</div>
+        </div>
+        <div>
+            <span style="font-size: 12px; color: #64748b; text-transform: uppercase; font-weight: 700;">Ubicación</span>
+            <div style="font-weight: 600; color: #1e293b;">{{ banco_direccion }}</div>
+        </div>
+    </div>
+</div>
+
+<!-- TABLA DETALLE -->
+{% if detalles %}
+<div class="ban-card">
+    <div class="ban-card-header">
+        <div class="ban-card-title">
+            <i class="fas fa-bolt"></i>
+            Historial de Disparos
+        </div>
+        <span class="ban-pill ban-pill-danger">
+            <span class="ban-pill-dot"></span>
+            {{ detalles|length }} evento{{ detalles|length|pluralize }}
+        </span>
+    </div>
+
+    <div class="ban-table-wrapper">
+        <table class="ban-table">
+            <thead>
+                <tr>
+                    <th>Fecha</th>
+                    <th>Hora</th>
+                    <th>Causa</th>
+                    <th>Descripción</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for d in detalles %}
+                <tr>
+                    <td>
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            <i class="fas fa-calendar-day" style="color: #ea580c; font-size: 12px;"></i>
+                            <span style="color: #475569;">{{ d.Fecha|date:"d/m/Y" }}</span>
+                        </div>
+                    </td>
+                    <td>
+                        <span class="ban-pill ban-pill-info">
+                            <i class="fas fa-clock" style="font-size: 9px;"></i>
+                            {{ d.Hora|time:"H:i" }}
+                        </span>
+                    </td>
+                    <td>
+                        <span class="ban-pill ban-pill-danger">
+                            <i class="fas fa-exclamation-triangle" style="font-size: 9px;"></i>
+                            {{ d.Causa }}
+                        </span>
+                    </td>
+                    <td style="color: #475569; font-size: 12px;">
+                        {{ d.Descripcion|default:"Sin descripción" }}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% else %}
+<div class="ban-empty">
+    <div class="ban-empty-icon">🔍</div>
+    <div class="ban-empty-title">Sin eventos registrados</div>
+    <div class="ban-empty-text">Este banco no tiene registros de disparos en el sistema.</div>
+</div>
+{% endif %}
+
+<!-- VOLVER -->
+<div style="margin-top: 20px;">
+    <a href="javascript:history.back()" class="ban-btn ban-btn-outline">
+        <i class="fas fa-arrow-left"></i>
+        Volver
+    </a>
+</div>
+
+{% endblock %}

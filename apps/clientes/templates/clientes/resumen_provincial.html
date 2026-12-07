@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}Resumen de Clientes Provincial{% endblock %}
+{% block content %}
+<div class="container-fluid mt-4 px-4">
+    <h2 class="mb-4 text-center"><i class="fas fa-globe"></i> Resumen Provincial de Clientes en el SIGERE</h2>
+    
+    {% if datos %}
+    <div class="row g-4">
+        <!-- Tabla 1: Esquema Radial -->
+        <div class="col-lg-4">
+            <div class="card shadow-sm">
+                <div class="card-header bg-info text-white fw-bold text-center">Esquema Radial</div>
+                <div class="card-body p-0">
+                    <table class="table table-bordered table-sm mb-0 text-center" style="font-size: 0.9rem;">
+                        <thead class="table-light">
+                            <tr><th>#</th><th class="text-start">Parámetros</th><th>Clientes</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>1</td><td class="text-start">Declarados a los Bancos</td><td class="text-primary fw-bold">{{ datos.0.CliBcoR|intcomma }}</td></tr>
+                            <tr><td>2</td><td class="text-start">Declarados a las Secciones</td><td class="text-primary fw-bold">{{ datos.0.CliSecR|intcomma }}</td></tr>
+                            <tr><td>3</td><td class="text-start">Suma (1) + (2)</td><td class="text-primary fw-bold">{{ datos.0.CliRadialT|intcomma }}</td></tr>
+                            <tr><td>4</td><td class="text-start">Total en Instalaciones Interrumpibles</td><td class="text-primary fw-bold">{{ datos.0.CliIIR|intcomma }}</td></tr>
+                            <tr class="table-danger"><td>5</td><td class="text-start text-danger">Diferencia (4) - (3)</td><td class="text-danger fw-bold">{{ datos.0.DifRadial|intcomma }}</td></tr>
+                            <tr class="table-danger"><td>6</td><td class="text-start text-danger">Diferencia (4) - (Datos Comercial)</td><td class="text-danger fw-bold">{{ datos.0.DifRadialII|intcomma }}</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tabla 2: Totales -->
+        <div class="col-lg-4">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white fw-bold text-center">Totales</div>
+                <div class="card-body p-0">
+                    <table class="table table-bordered table-sm mb-0 text-center" style="font-size: 0.9rem;">
+                        <thead class="table-light">
+                            <tr><th>#</th><th class="text-start">Parámetros</th><th>Clientes</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>1</td><td class="text-start fw-bold">Datos Comercial</td><td class="text-primary fw-bold">{{ datos.0.CliComercial|intcomma }}</td></tr>
+                            <tr><td>2</td><td class="text-start fw-bold">Enlace SIGECO-SIGERE</td><td class="text-primary fw-bold">{{ datos.0.Enlace|intcomma }}</td></tr>
+                            <tr class="table-danger"><td>3</td><td class="text-start text-danger fw-bold">Diferencia (2) - (1)</td><td class="text-danger fw-bold">{{ datos.0.DifComercial|intcomma }}</td></tr>
+                            <tr><td>4</td><td class="text-start fw-bold">Bco Enlace</td><td class="text-primary fw-bold">{{ datos.0.BcoE|intcomma }}</td></tr>
+                            <tr><td>5</td><td class="text-start fw-bold">Sub Enlace</td><td class="text-primary fw-bold">{{ datos.0.SubE|intcomma }}</td></tr>
+                            <tr><td>6</td><td class="text-start fw-bold">Suma (4) + (5)</td><td class="text-primary fw-bold">{{ datos.0.BcoSubE|intcomma }}</td></tr>
+                            <tr class="table-danger"><td>7</td><td class="text-start text-danger fw-bold">Diferencia (6) - (2)</td><td class="text-danger fw-bold">{{ datos.0.DifEnlace|intcomma }}</td></tr>
+                            <tr><td>8</td><td class="text-start fw-bold">Estructuras en Mallado</td><td class="text-primary fw-bold">{{ datos.0.Malla|intcomma }}</td></tr>
+                            <tr class="table-danger"><td>9</td><td class="text-start text-danger fw-bold">Diferencia (8) - (Total en Secciones)</td><td class="text-danger fw-bold">{{ datos.0.DifMallaTotal|intcomma }}</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tabla 3: Esquema Mallado -->
+        <div class="col-lg-4">
+            <div class="card shadow-sm">
+                <div class="card-header bg-info text-white fw-bold text-center">Esquema Mallado</div>
+                <div class="card-body p-0">
+                    <table class="table table-bordered table-sm mb-0 text-center" style="font-size: 0.9rem;">
+                        <thead class="table-light">
+                            <tr><th>#</th><th class="text-start">Parámetros</th><th>Clientes</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>1</td><td class="text-start">Declarados a los Bancos</td><td class="text-primary fw-bold">{{ datos.0.CliBcoM|intcomma }}</td></tr>
+                            <tr class="table-danger"><td>2</td><td class="text-start text-danger">Diferencia (1) - (Bco Enlace)</td><td class="text-danger fw-bold">{{ datos.0.DifBcoM|intcomma }}</td></tr>
+                            <tr><td>3</td><td class="text-start">Declarados a las Subestaciones</td><td class="text-primary fw-bold">{{ datos.0.CliSubM|intcomma }}</td></tr>
+                            <tr class="table-danger"><td>4</td><td class="text-start text-danger">Diferencia (3) - (Sub Enlace)</td><td class="text-danger fw-bold">{{ datos.0.DifSubM|intcomma }}</td></tr>
+                            <tr><td>5</td><td class="text-start">Suma (1) + (3)</td><td class="text-primary fw-bold">{{ datos.0.SumM|intcomma }}</td></tr>
+                            <tr><td>6</td><td class="text-start">Total en Secciones</td><td class="text-primary fw-bold">{{ datos.0.CliSecM|intcomma }}</td></tr>
+                            <tr class="table-danger"><td>7</td><td class="text-start text-danger">Diferencia (6) - (5)</td><td class="text-danger fw-bold">{{ datos.0.DifSecM|intcomma }}</td></tr>
+                            <tr class="table-danger"><td>8</td><td class="text-start text-danger">Diferencia (6) - (Enlace SIGECO-SIGERE)</td><td class="text-danger fw-bold">{{ datos.0.DifMalla|intcomma }}</td></tr>
+                            <tr class="table-danger"><td>9</td><td class="text-start text-danger">Diferencia (Estructuras en Mallado) - (6)</td><td class="text-danger fw-bold">{{ datos.0.DifMallaSecM|intcomma }}</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="alert alert-warning text-center">No se encontraron datos.</div>
+    {% endif %}
+</div>
+{% endblock %}
